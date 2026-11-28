@@ -88,12 +88,17 @@ batch_B() {
 }
 
 batch_C() {
+  # Cấu hình theo đề xuất của Hùng: m5.2xlarge, driver memory cố định cho mọi lần chạy, pandas chạy CUỐI
+  # (có thể hết RAM). Trước khi chạy: df -h / (job có shuffle). Ước lượng thời gian: chạy thử
+  #   python -m data_spark.scaling strong --cores 1 --repeats 1   rồi xoá dòng đó khỏi results/benchmark/scaling.csv
+  export HG_DRIVER_MEMORY="${HG_DRIVER_MEMORY:-22g}"
   step C bench_funnel 0 python -m data_spark.scaling funnel
-  step C bench_pandas 0 python -m data_spark.scaling pandas
   step C bench_strong 0 python -m data_spark.scaling strong --cores ${BENCH_CORES:-1 2 4 8} --repeats "${BENCH_REPEATS:-3}"
   step C bench_weak 0 python -m data_spark.scaling weak --cores 2 4 8 --repeats "${BENCH_REPEATS:-3}"
-  step C bench_ablation 0 python -m data_spark.scaling ablation --cores 8 --repeats 2
+  step C bench_ablation 0 python -m data_spark.scaling ablation --cores 8 --repeats "${BENCH_REPEATS:-3}"
+  step C bench_pandas 0 python -m data_spark.scaling pandas
   step C bench_report 0 python -m data_spark.scaling report
+  echo "→ Dọn Gold tạm của benchmark: aws s3 rm --recursive $B3/gold/p1/ --exclude '*' --include '_bench_*'"
 }
 
 batch_D() {

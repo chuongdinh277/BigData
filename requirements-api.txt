@@ -1,5 +1,5 @@
 # Chỉ những gì container API cần để PHỤC VỤ mô hình (không có Spark, Optuna, Jupyter).
-pandas>=2.2
+pandas>=2.2,<3        # PySpark 3.5 chỉ hỗ trợ chính thức pandas 2.x
 numpy>=1.26
 pyyaml>=6.0
 scikit-learn>=1.5
