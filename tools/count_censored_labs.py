@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from pyspark.sql import functions as F
+
+# Chạy được cả khi gọi `python tools/count_censored_labs.py` (thư mục gốc repo chưa nằm trên sys.path)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from data_spark.common.io import load_yaml, read_table
 from data_spark.common.session import get_spark
