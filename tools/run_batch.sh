@@ -73,8 +73,9 @@ batch_A() {
 batch_B() {
   local G1="$B3/gold/p1/$VERSION/" S1="$B3/splits/p1/v1/split_manifest.json"
   step B train_lr 0 python -m ml.models.logistic --gold "$G1" --split "$S1" --trials 50
-  step B train_xgb 0 python -m ml.models.xgboost_model --gold "$G1" --split "$S1" --trials 50 --jobs 8
-  step B train_lgbm 0 python -m ml.models.lightgbm_model --gold "$G1" --split "$S1" --trials 50 --jobs 8
+  # Ghi ra file riêng theo phiên bản dữ liệu: script XGBoost/LightGBM không ghi đè kết quả GĐ4 (v1)
+  step B train_xgb 0 python -m ml.models.xgboost_model --gold "$G1" --split "$S1" --trials 50 --jobs 8        --out "results/models/xgboost_${VERSION}.csv"
+  step B train_lgbm 0 python -m ml.models.lightgbm_model --gold "$G1" --split "$S1" --trials 50 --jobs 8        --out "results/models/lightgbm_${VERSION}.csv"
   step B compare 0 python -m ml.compare
   for t in p1 p2 p3; do
     step B "trust_$t" 0 env HG_TASK=$t python -m ml.trust.run --gold "$B3/gold/$t/$VERSION/" \
@@ -87,6 +88,14 @@ batch_B() {
   step B trust_c6 0 env HG_TASK=p1 python -m ml.trust.run --gold "$B3/gold/p1/_c6_no_null_storetime/" \
        --split "$B3/splits/p1/v1/split_manifest.json" --jobs 8 --skip-extra --no-bundle \
        --docs-dir results/trust/p1_c6
+}
+
+# Chỉ chạy lại 3 mô hình + bảng so sánh (khi Gold đã có, không cần chạy lại cả lượt B)
+batch_models() {
+  local G1="$B3/gold/p1/$VERSION/" S1="$B3/splits/p1/v1/split_manifest.json"
+  step M train_xgb 0 python -m ml.models.xgboost_model --gold "$G1" --split "$S1" --trials 50 --jobs 8        --out "results/models/xgboost_${VERSION}.csv"
+  step M train_lgbm 0 python -m ml.models.lightgbm_model --gold "$G1" --split "$S1" --trials 50 --jobs 8        --out "results/models/lightgbm_${VERSION}.csv"
+  step M compare 0 python -m ml.compare
 }
 
 batch_C() {
@@ -116,6 +125,7 @@ batch_D() {
 case "${1:-}" in
   A) batch_A ;; B) batch_B ;; C) batch_C ;; D) batch_D ;;
   AB) batch_A; batch_B ;;
-  *) echo "Dùng: bash tools/run_batch.sh A|B|C|D|AB   (D: đặt MODEL_P1=LogisticRegression … nếu nhóm chọn mô hình khác mô hình tốt nhất theo CV)"; exit 1 ;;
+  MODELS) batch_models ;;
+  *) echo "Dùng: bash tools/run_batch.sh A|B|C|D|AB|MODELS   (D: đặt MODEL_P1=LogisticRegression … nếu nhóm chọn mô hình khác mô hình tốt nhất theo CV)"; exit 1 ;;
 esac
 finish "$FAILED"
