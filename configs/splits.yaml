@@ -11,11 +11,11 @@ p1:
     test: {patients: 4544, rows: 11008, positives: 539}
 p2:
   manifest: s3://heartguard-mimic-group11/splits/p2/v1/split_manifest.json
-  sha256: null                         # điền sau khi chạy `make split TASK=p2` trên EC2
+  sha256: 77d81c8fb6c20f999cb5fe26154481e642a2f41608094557847ff7fbc383211c   # Gold P2 v1_1, EC2 29/11
   ratios: [0.70, 0.15, 0.15]
   seed: 42
 p3:
   manifest: s3://heartguard-mimic-group11/splits/p3/v1/split_manifest.json
-  sha256: null                         # điền sau khi chạy `make split TASK=p3` trên EC2
+  sha256: 4acc53d11e41d25bd7b35ba6b41fac10e70f41d7f3c16b8e42db4da5455f172d   # Gold P3 v1_1, EC2 29/11
   ratios: [0.70, 0.15, 0.15]
   seed: 42
