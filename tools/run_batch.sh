@@ -56,6 +56,8 @@ finish() {
 
 batch_A() {
   step A table_sizes 0 python -m data_spark.scaling sizes
+  # Khoẻ: kiểm chứng giá trị bị chặn "<0.01" trước khi tạo Gold v1.1
+  step A censored_audit 0 python tools/count_censored_labs.py --root "$B/silver/mimiciv/3.1"
   # P1: dùng nhãn đã có của Hà (không chạy lại cohort/nhãn → không ghi đè dữ liệu thật)
   step A gold_p1 1 python -m data_spark.pipeline_runner --task p1 --steps features validate --version "$VERSION" \
        --labels "$B/processed/labels/p1" --label-col label_mortality --expect-rows 73768 --expect-positives 3588

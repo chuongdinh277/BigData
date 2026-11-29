@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 
 from pyspark.sql import functions as F
 
@@ -93,6 +95,12 @@ def main():
         default="silver",
     )
 
+    parser.add_argument(
+        "--out",
+        default="results/data/censored_labs_audit.json",
+        help="Ghi bảng tổng hợp (không có dòng bệnh nhân) để commit làm bằng chứng",
+    )
+
     args = parser.parse_args()
 
     spark = get_spark("hg-count-censored-labs")
@@ -110,6 +118,10 @@ def main():
         # Chỉ hiển thị số liệu thống kê tổng hợp.
         # Không hiển thị dữ liệu chi tiết của từng bệnh nhân.
         result.show(truncate=False)
+        rows = [r.asDict() for r in result.collect()]
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Đã ghi {args.out}")
 
     finally:
         spark.stop()
