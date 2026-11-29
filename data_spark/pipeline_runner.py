@@ -342,6 +342,10 @@ def main(argv: list[str] | None = None) -> int:
         steps_log.append({"step": "validate", "status": "OK", "seconds": round(time.time() - t0, 1)})
 
         q_status = qrep["status"]
+        for name, chk in qrep.get("checks", {}).items():
+            if chk.get("status") != "PASSED":
+                detail = {k: v for k, v in chk.items() if isinstance(v, (int, float)) and v} or chk.get("reason")
+                print(f"[quality] {name}: {chk.get('status')} {detail}")
         q_note = ""
         if q_status == "NOT_CHECKED":
             q_note = "chưa có lineage của features nên phần leakage theo nguồn chưa kiểm được"

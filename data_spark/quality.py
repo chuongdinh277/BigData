@@ -349,7 +349,7 @@ def _lineage_history(base: DataFrame, adm_all: DataFrame, dx: DataFrame, hfc: di
 
 def _lineage_omr(base: DataFrame, omr: DataFrame) -> DataFrame:
     from pyspark.sql import Window
-    from data_spark.features import LBS_TO_KG, OMR_LOOKBACK_DAYS, OMR_RANGES, _num, _or
+    from data_spark.features import LBS_TO_KG, OMR_LOOKBACK_DAYS, OMR_RANGES, _censored_num, _num, _or
 
     b = base.select("subject_id", "hadm_id", F.to_date("admittime").alias("adm_date"))
     o = omr.withColumn("chartdate", F.to_date("chartdate")).select(
@@ -375,6 +375,8 @@ def _lineage_omr(base: DataFrame, omr: DataFrame) -> DataFrame:
         "v",
         F.when(F.col("metric") == "sbp", _num(F.split(val, "/").getItem(0)))
         .when(F.col("metric") == "weight_kg", _num(val) * LBS_TO_KG)
+        # phải khớp features.omr_features: eGFR ">60" được đọc thành 60 (Dataset v1.1)
+        .when(F.col("metric") == "egfr", F.coalesce(_num(val), _censored_num(val)))
         .otherwise(_num(val)),
     )
     j = j.filter(
