@@ -1,0 +1,41 @@
+\section{Kết quả}\label{sec:results}
+
+Phần này tổng hợp kết quả theo bảy mục tiêu của đề. Mọi bảng được sinh tự động từ \texttt{results/} bằng
+\texttt{tools/build\_report\_assets.py}, không chép tay số liệu.
+
+\subsection{Pipeline (mục tiêu 1)}
+Pipeline đã chạy trên toàn bộ MIMIC-IV v3.1 thật. Gold P1 Dataset v1.1 có 73.768 dòng, 3.588 ca dương (4,86\%) và
+124 cột (114 đặc trưng), qua toàn bộ kiểm tra chất lượng và lineage; Gold P2, P3 và bản chia tập của chúng được tạo
+trong cùng lượt và khoá sha256. Cửa sổ $[-6\text{h}, +24\text{h}]$ của P1 chứa 2.388.844 phép đo xét nghiệm và
+2.089.983 phép đo sinh hiệu. Kết quả benchmark ở Bảng~\ref{tab:funnel}, \ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
+
+\subsection{Mô hình và chỉ số (mục tiêu 2, 3)}
+Trên validation P1, LightGBM và XGBoost đã dò tham số gần như ngang nhau (PR-AUC 0,322 và 0,320; ROC-AUC 0,845 và
+0,846) và hơn hồi quy logistic (0,302 / 0,834). Kết quả kiểm định chéo, so sánh ghép cặp và mốc lâm sàng ở
+Bảng~\ref{tab:cv}--\ref{tab:baselines}; mô hình cuối của từng bài toán được chọn theo luật đặt trước tại buổi họp nhóm.
+Kết quả test --- mở một lần sau buổi họp --- ở Bảng~\ref{tab:test}.
+
+\gen{test}
+
+\subsection{Độ tin cậy (mục tiêu 3--7)}
+Hiệu chuẩn (Bảng~\ref{tab:calibration}) đưa O/E về gần 1 và slope về gần 1. Giải thích SHAP qua cả bốn kiểm chứng
+(Bảng~\ref{tab:shap_checks}). Độ bền khi thiếu dữ liệu, nhóm con, drift và review ở Bảng~\ref{tab:robustness},
+\ref{tab:subgroup_gaps}, \ref{tab:drift}, \ref{tab:maintenance}, \ref{tab:review}. Bảng~\ref{tab:trace} truy vết từng
+mục tiêu của đề tới thành phần và bằng chứng.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Truy vết bảy mục tiêu của đề tới thành phần hệ thống và bằng chứng}\label{tab:trace}
+\begin{tabular}{p{0.24\textwidth}p{0.33\textwidth}p{0.35\textwidth}}
+\toprule
+Mục tiêu & Thành phần & Bằng chứng \\
+\midrule
+1. Pipeline phân tán & \texttt{data\_spark/} (Bronze--Silver--Gold, quality, lineage) & Gold 3 bài, manifest, benchmark, physical plan \\
+2. Mô hình nền phù hợp & \texttt{ml/models/}, \texttt{ml/baselines.py} & CV 5 fold, bootstrap ghép cặp, GWTG-HF/HOSPITAL/LACE \\
+3. ROC-AUC, PR-AUC, F1, hiệu chuẩn & \texttt{trustworthy\_ai/evaluation.py, calibration.py} & CI 95\%, O/E, slope, ECE, DCA, test 1 lần \\
+4. Giải thích từng bệnh nhân & \texttt{trustworthy\_ai/explain.py}, API, thẻ tin cậy & Tính cộng, ổn định, deletion, hợp lý lâm sàng, ca mẫu \\
+5. Drift dữ liệu và mô hình & \texttt{trustworthy\_ai/drift.py}, \texttt{POST /drift} & PSI + ngưỡng null, AUC miền, drift ICD, 3 chiến lược bảo trì \\
+6. Nhất quán giữa nhóm & \texttt{trustworthy\_ai/subgroup.py} & 13 trục kèm CI, chênh lệch, nhóm kém nhất \\
+7. Xem xét thủ công & \texttt{trustworthy\_ai/review.py}, hàng đợi + kiểm toán & 7 lý do, risk--coverage, năng lực review \\
+\bottomrule
+\end{tabular}
+\end{table*}

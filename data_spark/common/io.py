@@ -5,6 +5,7 @@ Silver: <root>/<module>/<table>/         (Parquet, do bronze_to_silver.py tạo)
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -52,9 +53,16 @@ TABLE_SPECS: dict[str, dict] = {
 }
 
 
+DEFAULT_BUCKET = "heartguard-mimic-group11"
+
+
 def load_yaml(rel_path: str) -> dict:
-    with open(REPO_ROOT / rel_path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+    """Đọc cấu hình; HG_BUCKET (nếu đặt) thay tên bucket mặc định — dùng khi chạy trên tài khoản AWS khác."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    bucket = os.environ.get("HG_BUCKET")
+    if bucket and bucket != DEFAULT_BUCKET:
+        text = text.replace(DEFAULT_BUCKET, bucket)
+    return yaml.safe_load(text)
 
 
 def _cast(df: DataFrame, cols: dict[str, str]) -> DataFrame:

@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .evaluation import bootstrap_ci, full_metrics
+from .evaluation import bootstrap_ci, calibration_stats, full_metrics, logit
 
 MIN_EVENTS = 10  # dưới ngưỡng này không tính chỉ số (và che số đếm trong báo cáo)
 
@@ -125,3 +125,54 @@ RELEVANCE = {
     "gioi_x_tuoi": "Giao nhau: chênh lệch ẩn ở giao điểm giới × tuổi",
     "bao_hiem_x_icu": "Giao nhau: kinh tế – xã hội × mức độ nặng",
 }
+
+
+def _intercept_shift(z: np.ndarray, y: np.ndarray, iters: int = 50) -> float:
+    """Độ dịch log-odds d sao cho trung bình expit(z + d) = tỷ lệ dương (Newton, hội tụ nhanh)."""
+    d, target = 0.0, float(np.mean(y))
+    for _ in range(iters):
+        q = 1 / (1 + np.exp(-(z + d)))
+        g, h = q.mean() - target, (q * (1 - q)).mean()
+        if h < 1e-12 or abs(g) < 1e-10:
+            break
+        d -= g / h
+    return float(d)
+
+
+def worst_group_analysis(groups_df: pd.DataFrame, y, p, folds, missing_frac, table: pd.DataFrame,
+                         min_n: int = 100, min_pos: int = 20) -> dict | None:
+    """Nhóm hiệu chuẩn kém nhất (|log O/E| lớn nhất trong các nhóm đủ cỡ mẫu): tìm nguyên nhân và thử hiệu chỉnh
+    lại RIÊNG cho nhóm (dịch intercept, cross-fit theo fold nên không dùng nhãn của chính ca để sửa ca đó).
+    Dịch intercept không đổi thứ hạng nên ROC-AUC trong nhóm giữ nguyên; chỉ O/E, ECE, Brier thay đổi."""
+    y = np.asarray(y).astype(int)
+    p = np.asarray(p, float)
+    folds = np.asarray(folds)
+    t = table[(table["attribute"] != "TỔNG THỂ")].copy()
+    t = t[(t["n"] >= min_n) & (pd.to_numeric(t["n_pos"], errors="coerce") >= min_pos)]
+    t = t[pd.to_numeric(t["oe_ratio"], errors="coerce") > 0]
+    if t.empty:
+        return None
+    w = t.loc[np.abs(np.log(t["oe_ratio"].astype(float))).idxmax()]
+    mask = (groups_df[w["attribute"]].astype(str) == str(w["group"])).to_numpy()
+    z, p_new = logit(p), p.copy()
+    for k in np.unique(folds):
+        tr, te = mask & (folds != k), mask & (folds == k)
+        if tr.sum() and te.sum():
+            p_new[te] = 1 / (1 + np.exp(-(z[te] + _intercept_shift(z[tr], y[tr]))))
+    miss = np.asarray(missing_frac, float) if missing_frac is not None else None
+
+    def calib(pp):
+        c = calibration_stats(y[mask], pp[mask])
+        return {"oe_ratio": c["oe_ratio"], "ece": c["ece"], "calibration_slope": c["calibration_slope"],
+                "brier": float(np.mean((pp[mask] - y[mask]) ** 2))}
+
+    return {"attribute": w["attribute"], "group": str(w["group"]), "n": int(mask.sum()), "n_pos": int(y[mask].sum()),
+            "why_worst": "|log O/E| lớn nhất trong các nhóm có ≥ %d lượt và ≥ %d ca dương" % (min_n, min_pos),
+            "causes": {"positive_rate_group": float(y[mask].mean()), "positive_rate_overall": float(y.mean()),
+                       "mean_predicted_group": float(p[mask].mean()),
+                       "missing_fraction_group": float(miss[mask].mean()) if miss is not None else None,
+                       "missing_fraction_overall": float(miss.mean()) if miss is not None else None,
+                       "roc_auc_group": float(w["roc_auc"]) if pd.notna(w.get("roc_auc")) else None},
+            "before": calib(p), "after_group_recalibration": calib(p_new),
+            "note": "Hiệu chỉnh theo nhóm chỉ sửa được lệch mức nguy cơ trung bình; nếu ROC-AUC của nhóm thấp thì "
+                    "vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."}

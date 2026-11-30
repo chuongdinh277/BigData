@@ -1,0 +1,44 @@
+\section{Thảo luận}\label{sec:discussion}
+
+\subsection{Bài học}
+\textbf{Chất lượng dữ liệu quyết định độ tin cậy.} Lỗi đọc giá trị bị chặn khiến 31,2\% phép đo troponin T bị coi là
+thiếu. Mô hình vẫn ``chạy tốt'' với lỗi này --- nó học rằng thiếu troponin là một tín hiệu --- nên không chỉ số hiệu
+năng nào phát hiện được. Chỉ việc nhìn tỷ lệ thiếu bằng con mắt lâm sàng mới tìm ra. Tương tự, kiểm tra lineage đã chặn
+một lần ghi Gold sai. Bài học là kiểm tra dữ liệu phải là cổng bắt buộc của pipeline, không phải bước tuỳ chọn.
+
+\textbf{Hiệu chuẩn quan trọng ngang khả năng phân biệt.} Trọng số lớp tăng nhẹ độ nhạy tại một ngưỡng nhưng làm Brier
+tăng 2--4 lần: xác suất ``30\%'' khi đó không còn nghĩa là 30\%. Với một hệ thống hiển thị con số cho bác sĩ, đây là
+lỗi nghiêm trọng hơn mất vài phần nghìn PR-AUC.
+
+\textbf{Mô hình phức tạp phải chứng minh giá trị.} Chênh lệch giữa các mô hình cây và hồi quy logistic nhỏ; luật chọn
+đặt trước và bootstrap ghép cặp giúp nhóm không chọn mô hình phức tạp chỉ vì con số lớn hơn một chút.
+
+\textbf{Drift là có thật.} Tỷ lệ tử vong P1 tăng gấp đôi trong 12 năm và hệ mã đổi năm 2015. Một mô hình huấn luyện một
+lần rồi dùng mãi sẽ lệch mức nguy cơ; hiệu chỉnh lại intercept là biện pháp rẻ và hiệu quả cho drift tỷ lệ nền.
+
+\subsection{Giới hạn}
+\begin{itemize}
+\item Dữ liệu một trung tâm (BIDMC, Boston), chưa kiểm định ngoài; kết quả có thể không chuyển sang bệnh viện Việt Nam.
+\item Cohort chọn bằng mã ICD gán lúc xuất viện; phân tích C2 (chỉ ca đã biết suy tim từ trước) kiểm tra ảnh hưởng này.
+\item P2 chỉ thấy tái nhập tại cùng bệnh viện; \texttt{dod} ngoài viện phụ thuộc hồ sơ tử vong của tiểu bang.
+\item Sinh hiệu chỉ có ở ca ICU (77\% thiếu); một số phép đo thiếu \texttt{storetime} (phân tích C6).
+\item \texttt{anchor\_year\_group} là khoảng 3 năm gắn theo bệnh nhân, nên lô thời gian chỉ gần đúng.
+\item Thang điểm lâm sàng là bản xấp xỉ do thiếu một số biến; SHAP mô tả mô hình, không phải quan hệ nhân quả.
+\item Người duyệt ca trong thử nghiệm là thành viên nhóm, chưa phải bác sĩ; khoá quản trị là kiểm soát truy cập tối
+thiểu, chưa phải xác thực theo từng người dùng.
+\end{itemize}
+
+\subsection{Các mối đe doạ tính hợp lệ}
+\textbf{Rò rỉ thời gian}: được kiểm soát bằng \texttt{storetime} $\le$ mốc dự đoán và kiểm tra lineage từng giá trị;
+tuy vậy các cờ bệnh nền lấy từ lượt trước phụ thuộc mã ICD gán lúc xuất viện của lượt đó (hợp lệ vì lượt đó đã kết
+thúc). \textbf{Rò rỉ giữa các tập}: loại trừ bằng chia theo bệnh nhân. \textbf{Chọn mô hình quá khớp validation}:
+Optuna tối ưu trên validation nên điểm validation lạc quan; kiểm định chéo 5 lần, luật chọn đặt trước và tập test mở
+một lần giới hạn ảnh hưởng này. \textbf{Nhiều phép so sánh nhóm con}: với 13 trục và hàng chục nhóm, một vài chênh
+lệch sẽ xuất hiện do ngẫu nhiên; nhóm báo cáo CI và chỉ diễn giải các chênh lệch có CI tách biệt. \textbf{Drift do cỡ
+mẫu}: PSI tăng khi lô nhỏ ngay cả khi không có thay đổi thật; ngưỡng null bootstrap theo cỡ lô khắc phục điều này.
+
+\subsection{Đạo đức và quyền riêng tư}
+Dữ liệu được dùng đúng DUA của PhysioNet: chỉ thành viên đã được cấp quyền truy cập, lưu trên S3 riêng tư có mã hoá,
+không đưa vào công cụ AI trực tuyến; kho mã chỉ chứa số liệu tổng hợp với ô nhỏ được che. Chủng tộc và bảo hiểm chỉ
+dùng để \emph{kiểm tra} công bằng, không làm đầu vào. Hệ thống là nguyên mẫu nghiên cứu, mọi màn hình ghi rõ không dùng
+cho quyết định lâm sàng, và mọi ca bất định đều được chuyển cho người.

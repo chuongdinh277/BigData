@@ -1,0 +1,41 @@
+\section{Giới thiệu}
+
+Suy tim (heart failure, HF) ảnh hưởng tới hơn 60 triệu người trên thế giới và là nguyên nhân nhập viện hàng đầu ở
+người trên 65 tuổi~\cite{savarese2023global}. Một lần nhập viện vì suy tim thường kéo theo nguy cơ tử vong trong viện,
+tái nhập viện trong 30 ngày và tử vong trong vài tháng sau xuất viện. Nếu ước lượng được các nguy cơ này sớm, bác sĩ
+có thể ưu tiên theo dõi sát, lập kế hoạch xuất viện và hẹn tái khám phù hợp, hoặc trao đổi về mục tiêu điều trị.
+
+Bệnh án điện tử (EHR) chứa nhiều tín hiệu cho các dự đoán này: xét nghiệm, sinh hiệu, chẩn đoán, tiền sử nhập viện.
+Tuy nhiên có hai rào cản. Thứ nhất là \textbf{quy mô và độ phức tạp của dữ liệu}: bảng \texttt{labevents} của
+MIMIC-IV v3.1 có khoảng 158 triệu dòng và \texttt{chartevents} khoảng 433 triệu dòng, với đơn vị, cách ghi và thời
+điểm lưu trữ khác nhau; nạp toàn bộ bằng pandas trên một máy là không khả thi, và mọi sai sót trong cửa sổ thời gian
+đều dẫn tới rò rỉ thông tin tương lai làm kết quả đẹp giả tạo. Thứ hai là \textbf{độ tin cậy}: một mô hình có
+ROC-AUC cao vẫn có thể cho xác suất lệch mức, dựa vào các tín hiệu vô nghĩa về lâm sàng, kém hẳn ở một nhóm bệnh nhân,
+suy giảm khi dữ liệu thay đổi theo thời gian, hoặc tự tin sai ở những ca thiếu thông tin. Những vấn đề này khiến
+nhiều mô hình y tế không được dùng trong thực tế~\cite{wynants2020prediction,van2019calibration}.
+
+Đề tài 4 của môn học yêu cầu xây dựng một hệ thống \emph{Trustworthy Heart Failure Risk Intelligence} với bảy mục tiêu:
+xây pipeline tạo đặc trưng phân tán cho dữ liệu EHR; huấn luyện và so sánh các mô hình nền phù hợp; đánh giá bằng
+ROC-AUC, PR-AUC, F1 và hiệu chuẩn; giải thích mô hình ở mức từng bệnh nhân; phát hiện drift dữ liệu và drift mô hình;
+đánh giá tính nhất quán giữa các nhóm bệnh nhân; và đưa con người vào xem xét các dự đoán nguy cơ cao hoặc độ tin cậy
+thấp. Báo cáo này trình bày cách nhóm giải quyết từng mục tiêu và bằng chứng thực nghiệm đi kèm.
+
+\textbf{Đóng góp chính} của dự án gồm:
+\begin{itemize}
+\item Pipeline Spark Bronze--Silver--Gold trên S3 cho ba bài toán, với \emph{kiểm tra lineage}: mọi giá trị đặc trưng
+khác rỗng phải truy được về một phép đo nguồn có thời điểm hợp lệ trước mốc dự đoán; Gold chỉ được ghi khi kiểm tra
+PASSED. Benchmark strong/weak scaling, ablation các tối ưu của Spark và so sánh với pandas.
+\item Phát hiện và sửa lỗi đọc \emph{giá trị bị chặn} của máy xét nghiệm (``$<$0,01'', ``$>$60''), khôi phục 24.073
+phép đo troponin T (31,2\%) và làm cột eGFR từ gần như rỗng thành dùng được (Dataset v1.1).
+\item Quy trình đánh giá trung thực: chia tập theo bệnh nhân khoá bằng sha256, kiểm định chéo 5 lần theo bệnh nhân,
+bootstrap ghép cặp với luật chọn mô hình đặt trước, so sánh với thang điểm lâm sàng, tập test chỉ mở một lần.
+\item Một lớp độ tin cậy đầy đủ dùng chung cho đánh giá và ứng dụng: hiệu chuẩn, SHAP có kiểm chứng, thiếu dữ liệu,
+nhóm con kèm khoảng tin cậy, drift với ngưỡng null bootstrap và bộ phân loại miền, và luật xem xét thủ công có
+chứng minh tác dụng.
+\item Ứng dụng web hai cổng với ``thẻ tin cậy'' cho từng dự đoán, hàng đợi review có vòng đời và nhật ký kiểm toán.
+\end{itemize}
+
+Phần còn lại của báo cáo: mục~\ref{sec:related} điểm qua nghiên cứu liên quan; mục~\ref{sec:data} mô tả dữ liệu và ba
+bài toán; mục~\ref{sec:pipeline} trình bày pipeline Spark; mục~\ref{sec:models} mô tả mô hình và quy trình đánh giá;
+mục~\ref{sec:trust} trình bày lớp độ tin cậy; mục~\ref{sec:system} mô tả hệ thống phần mềm; mục~\ref{sec:results}
+báo cáo kết quả; mục~\ref{sec:discussion} thảo luận giới hạn; mục~\ref{sec:conclusion} kết luận.

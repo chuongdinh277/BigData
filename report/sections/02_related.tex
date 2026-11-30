@@ -1,0 +1,28 @@
+\section{Nghiên cứu liên quan}\label{sec:related}
+
+\subsection{Dự đoán nguy cơ ở bệnh nhân suy tim}
+Các thang điểm lâm sàng kinh điển được xây bằng hồi quy logistic trên vài biến dễ thu thập. GWTG-HF~\cite{peterson2010gwtg}
+dự đoán tử vong trong viện từ tuổi, huyết áp tâm thu, BUN, nhịp tim, natri, COPD và chủng tộc, với ROC-AUC khoảng
+0,75 trên dữ liệu gốc. HOSPITAL~\cite{donze2013hospital} và LACE~\cite{vanwalraven2010lace} dự đoán tái nhập viện có
+thể phòng tránh, thường chỉ đạt ROC-AUC 0,60--0,72 khi kiểm định ngoài. Các nghiên cứu học máy trên EHR cho thấy cây
+tăng cường thường nhỉnh hơn hồi quy logistic trên dữ liệu bảng~\cite{grinsztajn2022tree}, nhưng tổng quan hệ thống
+chỉ ra lợi thế này hay bị phóng đại khi đánh giá không chặt~\cite{christodoulou2019systematic}. Vì vậy nhóm luôn so
+sánh với cả mốc sàn và thang điểm lâm sàng, và dùng luật chọn mô hình đặt trước.
+
+\subsection{MIMIC và dữ liệu lớn y tế}
+MIMIC-IV~\cite{johnson2023mimiciv} là bộ dữ liệu EHR công khai (có kiểm soát truy cập) của Beth Israel Deaconess
+Medical Center, gồm hơn 500 nghìn lượt nhập viện từ 2008 đến 2022. Các pipeline tiền xử lý như MIMIC-Extract~\cite{wang2020mimicextract}
+chạy trên một máy với PostgreSQL. Apache Spark~\cite{zaharia2016spark} cho phép xử lý song song trên dữ liệu cột
+(Parquet) và tách lưu trữ khỏi tính toán trên nền đám mây; kiến trúc medallion (Bronze--Silver--Gold) là cách tổ
+chức phổ biến của data lakehouse~\cite{armbrust2021lakehouse}.
+
+\subsection{AI đáng tin cậy trong y tế}
+Hướng dẫn TRIPOD+AI~\cite{collins2024tripodai} yêu cầu báo cáo đầy đủ hiệu chuẩn, phân tích nhóm con và giới hạn.
+Hiệu chuẩn được xem là ``gót chân Achilles'' của mô hình dự đoán~\cite{van2019calibration}: xác suất lệch mức gây
+quyết định sai dù khả năng phân biệt tốt. SHAP~\cite{lundberg2017unified} và TreeSHAP~\cite{lundberg2020local} cho
+giải thích cộng tính chính xác cho mô hình cây, nhưng cần kiểm chứng độ ổn định và độ trung thực~\cite{adebayo2018sanity}.
+Về drift, Finlayson và cộng sự~\cite{finlayson2021clinician} phân loại các nguồn dịch chuyển trong y tế (thay đổi
+quần thể, thực hành, hệ mã); kiểm định bằng bộ phân loại miền là cách phát hiện dịch chuyển đa biến hiệu quả~\cite{rabanser2019failing}.
+Về công bằng, Obermeyer và cộng sự~\cite{obermeyer2019dissecting} cho thấy thuật toán y tế có thể thiên lệch theo
+chủng tộc qua biến đại diện. Cuối cùng, cơ chế ``từ chối dự đoán'' và chuyển cho người (selective prediction,
+learning to defer)~\cite{geifman2017selective,mozannar2020consistent} là nền tảng cho quy trình xem xét thủ công.

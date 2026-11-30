@@ -18,8 +18,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export PYTHONUTF8=1
 VERSION="${VERSION:-v1_1}"
-B="s3a://heartguard-mimic-group11"
-B3="s3://heartguard-mimic-group11"
+BUCKET="${HG_BUCKET:-heartguard-mimic-group11}"   # tài khoản AWS khác: HG_BUCKET=<tên-bucket> bash tools/run_batch.sh ...
+B="s3a://$BUCKET"
+B3="s3://$BUCKET"
 RUN_ID="$(date -u +%Y%m%dT%H%MZ)"
 LOG_DIR="$ROOT/reports/runs/$RUN_ID"
 mkdir -p "$LOG_DIR"
@@ -103,6 +104,12 @@ batch_C() {
   # (có thể hết RAM). Trước khi chạy: df -h / (job có shuffle). Ước lượng thời gian: chạy thử
   #   python -m data_spark.scaling strong --cores 1 --repeats 1   rồi xoá dòng đó khỏi results/benchmark/scaling.csv
   export HG_DRIVER_MEMORY="${HG_DRIVER_MEMORY:-22g}"
+  # Event log để xem lại Spark UI (DAG, Stages, SQL plan) bằng History Server sau khi chạy:
+  #   $(python -c "import pyspark,os;print(os.path.dirname(pyspark.__file__))")/sbin/start-history-server.sh
+  #   rồi mở http://<ip>:18080 (mở cổng 18080 chỉ cho IP của nhóm) hoặc dùng SSH tunnel: ssh -L 18080:localhost:18080 ...
+  export HG_EVENT_LOG="${HG_EVENT_LOG:-file:///tmp/spark-events}"
+  mkdir -p /tmp/spark-events
+  export SPARK_HISTORY_OPTS="-Dspark.history.fs.logDirectory=/tmp/spark-events"
   step C bench_funnel 0 python -m data_spark.scaling funnel
   step C bench_strong 0 python -m data_spark.scaling strong --cores ${BENCH_CORES:-1 2 4 8} --repeats "${BENCH_REPEATS:-3}"
   step C bench_weak 0 python -m data_spark.scaling weak --cores 2 4 8 --repeats "${BENCH_REPEATS:-3}"

@@ -1,0 +1,82 @@
+\section{Hệ thống phần mềm}\label{sec:system}
+
+\subsection{Gói mô hình}
+Lượt đánh giá cuối tạo một \emph{gói mô hình} bất biến cho mỗi bài toán, đặt tên theo bài toán, mô hình, ngày và
+commit (ví dụ \texttt{p1-xgboost-20261202-ab12cd3}): mô hình cuối, bộ hiệu chuẩn, 5 mô hình fold (để ước lượng độ bất
+định), nền giải thích, lược đồ đặc trưng (tên tiếng Việt, đơn vị, khoảng hợp lệ), ngưỡng, luật review, tham chiếu drift
+(chỉ biên bin và tỷ lệ --- số liệu tổng hợp), các chỉ số, \emph{model card}, và tệp \texttt{SHA256SUMS}. Gói được tải lên
+\texttt{s3://…/model-artifacts/<task>/<version>/}. API kiểm tra SHA256 khi nạp; bài toán nào chưa có gói thì tự tắt
+mà không ảnh hưởng các bài khác.
+
+\subsection{API}
+Backend dùng FastAPI và SQLAlchemy, cơ sở dữ liệu PostgreSQL 16 (SQLite khi phát triển). Mô hình được nạp \emph{một lần}
+khi khởi động, không huấn luyện lại. Các endpoint chính (\texttt{/api/v1}): \texttt{POST /predict/\{task\}} trả xác suất
+thô và đã hiệu chuẩn, mức nguy cơ, độ lệch giữa 5 mô hình fold, SHAP top-k, chất lượng đầu vào (trường thiếu, ngoài
+khoảng) và cờ review, đồng thời tự tạo ca trong hàng đợi nếu cần; \texttt{POST /explain} và \texttt{POST /validate};
+\texttt{POST /drift/\{task\}} kiểm tra drift của một lô ca mới so với tham chiếu trong gói mà không cần nhãn;
+\texttt{GET /reports/\{task\}/\{kind\}} trả các bảng đánh giá; \texttt{GET/PATCH /reviews} cho hàng đợi; và
+\texttt{GET /admin/*} cho cổng quản trị. Mỗi dự đoán lưu phiên bản mô hình, thời điểm và đầu vào để truy vết. Hợp đồng
+API ở \texttt{contracts/api\_contract.md}; OpenAPI tự sinh tại \texttt{/docs}.
+
+\subsection{Giao diện hai cổng}
+Giao diện React + TypeScript gồm hai cổng (Hình~\ref{fig:ui}):
+\begin{itemize}
+\item \textbf{Cổng người dùng} (\texttt{/app}) cho nhân viên y tế: chọn bài toán, nhập ca hoặc chọn ca demo, nhận
+\textbf{thẻ tin cậy} gồm xác suất đã hiệu chuẩn với vạch ngưỡng, mức nguy cơ, độ bất định, mức tin cậy (cao/vừa/thấp)
+kèm lý do, 5 yếu tố SHAP dạng biểu đồ thác, trạng thái review và phiên bản mô hình; các trang Giải thích, Kiểm tra đầu
+vào và Lịch sử.
+\item \textbf{Cổng quản trị} (\texttt{/admin}) cho nhóm vận hành và người duyệt ca, cần khoá quản trị (header
+\texttt{X-Admin-Token}): tổng quan ba bài toán, hàng đợi review, dữ liệu và pipeline (phễu cohort, nhãn, manifest các lần
+chạy, benchmark), danh mục mô hình, đánh giá (chỉ số, so sánh ghép cặp, hiệu chuẩn, thiếu dữ liệu, nhóm con, review),
+drift (kể cả kiểm tra một lô mới), nhật ký kiểm toán và trạng thái hệ thống.
+\end{itemize}
+Hàng đợi review chứa đầu vào của ca bệnh nên được khoá ở phía máy chủ, không chỉ ẩn trên giao diện.
+
+\begin{figure}[!t]\centering\footnotesize
+\fbox{\parbox{0.94\columnwidth}{
+\textbf{Thẻ tin cậy} (cổng người dùng)\\[2pt]
+\begin{tabular}{@{}p{0.36\columnwidth}p{0.52\columnwidth}@{}}
+\textbf{Tử vong trong viện}\newline\textbf{\Large 23,4\%}\newline Mức nguy cơ: CAO\newline vạch ngưỡng HIGH 0,18\newline
+$\pm$0,02 giữa 5 mô hình fold &
+Độ tin cậy: VỪA --- thiếu xét nghiệm lactate\newline
+5 yếu tố: BUN lớn nhất (+), tuổi (+), lactate (+), natri thấp (+), albumin (+)\newline
+Đã chuyển xem xét thủ công · ưu tiên 1\newline Mô hình \texttt{p1-…}\\
+\end{tabular}}}
+\caption{Bố cục thẻ tin cậy trên cổng người dùng (số minh hoạ).}\label{fig:ui}
+\end{figure}
+
+\subsection{Triển khai và vận hành}
+Ứng dụng chạy bằng Docker Compose với ba dịch vụ: \texttt{db} (PostgreSQL, không mở cổng ra ngoài), \texttt{api}
+(FastAPI) và \texttt{web} (nginx phục vụ React và chuyển tiếp \texttt{/api}). Cấu hình qua \texttt{.env} (không commit):
+mật khẩu CSDL, khoá quản trị, nguồn mô hình (cục bộ hoặc S3) và phiên bản từng bài. EC2 dùng IAM Role với chính sách
+quyền tối thiểu (Bronze chỉ đọc). Thí nghiệm trên dữ liệu thật chạy theo \textbf{lượt} bằng \texttt{tools/run\_batch.sh}:
+A (dữ liệu: Gold, chia tập), B (mô hình và độ tin cậy), C (benchmark), D (mở test và đóng gói, sau buổi họp chốt). Mỗi
+bước ghi log riêng; bước tạo dữ liệu lỗi thì dừng cả lượt; tuỳ chọn \texttt{SHUTDOWN=1} tự tắt máy khi xong để tiết kiệm
+chi phí. Sau mỗi lượt, \texttt{tools/check\_results.py} là \emph{cổng chất lượng} (ví dụ ROC-AUC $>$ 0,95 bị coi là
+dấu hiệu rò rỉ; O/E phải nằm trong [0,8; 1,25]; test chưa được mở ở lượt B), và \texttt{tools/publish\_results.sh}
+quét cột định danh bệnh nhân trước khi đưa số liệu tổng hợp lên GitHub.
+
+\subsection{Kiểm thử và tích hợp liên tục}
+Bộ kiểm thử pytest gồm: pipeline Spark đầu--cuối trên dữ liệu MIMIC giả có \emph{gài lỗi rò rỉ} để chứng minh kiểm tra
+bắt được; đọc giá trị bị chặn; bảng điểm lâm sàng từng mức điểm; các hàm độ tin cậy; và API (hợp đồng response, mã lỗi,
+vòng đời review, phân quyền cổng quản trị). GitHub Actions chạy ruff, pytest với Java 17, build frontend và hai Docker
+image ở mỗi lần đẩy code, đồng thời chặn file dữ liệu bị commit nhầm.
+
+\subsection{Cổng chất lượng sau mỗi lượt chạy}
+Mỗi lượt trên dữ liệu thật phải qua một cổng tự động trước khi được phân tích hoặc mở bước tiếp theo
+(Bảng~\ref{tab:gates}); sai một mục là dừng. Các ngưỡng được đặt trước, dựa trên số liệu đã kiểm chứng (số dòng, số ca
+dương) hoặc dấu hiệu sai thường gặp (ROC-AUC quá cao thường là rò rỉ).
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Cổng chất lượng của từng lượt chạy (\texttt{tools/check\_results.py})}\label{tab:gates}
+\begin{tabular}{p{0.07\textwidth}p{0.86\textwidth}}
+\toprule
+Lượt & Kiểm tra (sai một mục là dừng) \\
+\midrule
+A & Gold P1/P2/P3 đúng số dòng và số ca dương đã kiểm chứng; \texttt{hadm\_id} không trùng; kiểm tra chất lượng và lineage PASSED; sha256 bản chia tập khớp \texttt{configs/splits.yaml} \\
+B & Chạy trên dữ liệu thật, đúng phiên bản Gold; PR-AUC CV $>$ 1,5 lần tỷ lệ nền; ROC-AUC CV trong (0,60; 0,95); SHAP cộng đúng (sai số $<10^{-3}$); O/E trong [0,8; 1,25]; có so sánh ghép cặp; drift đủ 5 giai đoạn; có nhóm con, thiếu dữ liệu, review, độ nhạy; đủ hình; \textbf{test chưa mở}; có phân tích C6 và bảng so sánh mô hình đúng phiên bản \\
+C & Có quy mô bảng, phễu, thử pandas, báo cáo scaling; strong scaling $\ge$ 3 mức core, mỗi mức $\ge$ 2 lần chạy, không lần nào lỗi \\
+D & Test mở đúng một lần cho mỗi bài; có kết quả test kèm CI; ROC-AUC test $<$ 0,95; gói mô hình đã tải lên S3 \\
+\bottomrule
+\end{tabular}
+\end{table*}

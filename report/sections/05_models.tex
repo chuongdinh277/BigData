@@ -1,0 +1,55 @@
+\section{Mô hình và quy trình đánh giá}\label{sec:models}
+
+\subsection{Lựa chọn mô hình ``phù hợp''}
+Dữ liệu Gold là dữ liệu bảng cỡ vừa (khoảng 73 nghìn dòng, 114--146 cột) với nhiều giá trị thiếu có ý nghĩa (không
+làm xét nghiệm thường phản ánh mức độ nặng nhẹ). Trên loại dữ liệu này, cây tăng cường gradient là chuẩn mạnh nhất
+hiện nay~\cite{grinsztajn2022tree}, xử lý tự nhiên quan hệ phi tuyến, tương tác và giá trị thiếu. Hồi quy logistic
+là mốc bắt buộc: dễ giải thích, ổn định, và trên dữ liệu lâm sàng thường khó bị vượt có ý nghĩa~\cite{christodoulou2019systematic}.
+Mạng nơ-ron sâu không được chọn vì dữ liệu dạng bảng, cỡ mẫu vừa và yêu cầu giải thích từng ca. Nhóm so sánh:
+\begin{itemize}
+\item \textbf{Dummy}: dự đoán tỷ lệ nền --- mốc sàn, PR-AUC bằng tỷ lệ dương.
+\item \textbf{Thang điểm lâm sàng}: GWTG-HF cho P1 (bản đầy đủ trên ca có sinh hiệu và bản rút gọn bỏ huyết áp, nhịp
+tim); HOSPITAL rút gọn 5/7 biến và LACE xấp xỉ cho P2. Bảng điểm được thành viên Hà đối chiếu với bài báo gốc;
+biến nào Gold không có được ghi rõ và kết quả trình bày là \emph{bản xấp xỉ}.
+\item \textbf{Hồi quy logistic} (L1/L2), \textbf{XGBoost} (hist) và \textbf{LightGBM}, mỗi mô hình ba chiến lược:
+tham số mặc định, có trọng số lớp, và dò tham số bằng Optuna TPE 50 lượt tối đa PR-AUC trên validation.
+Không gian của LightGBM ràng buộc \texttt{num\_leaves} $\le 2^{\texttt{max\_depth}}$ (bản GĐ4 từng chọn 101 lá với độ
+sâu 6, thực chất chỉ dùng được 64).
+\end{itemize}
+
+\subsection{Kiểm định chéo theo bệnh nhân}
+Trên tập phát triển (train + validation), nhóm chạy \texttt{GroupKFold} 5 lần theo \texttt{subject\_id}. Mỗi lượt nhập
+viện nhận đúng một dự đoán \emph{ngoài fold} (out-of-fold, OOF) từ mô hình không thấy bệnh nhân đó. Mọi phân tích độ tin
+cậy ở mục~\ref{sec:trust} (hiệu chuẩn, ngưỡng, SHAP, nhóm con, review) đều chạy trên OOF, nên không cần đụng tới tập test.
+
+\subsection{So sánh có ý nghĩa thống kê}
+Chênh lệch PR-AUC giữa hai mô hình được ước lượng bằng \textbf{bootstrap ghép cặp theo bệnh nhân}: mỗi lần lấy mẫu lại
+bệnh nhân (có hoàn lại), tính PR-AUC của cả hai mô hình trên \emph{cùng} mẫu, lấy hiệu; lặp 1.000 lần để có CI 95\%.
+\textbf{Luật chọn đặt trước}: mô hình phức tạp hơn chỉ được chọn khi CI của $\Delta$PR-AUC so với mô hình đơn giản hơn
+không chứa 0; ngược lại chọn mô hình đơn giản. Luật được ghi trước khi xem kết quả để tránh chọn theo ý muốn.
+
+\subsection{Chỉ số}
+\textbf{Phân biệt}: PR-AUC (chỉ số chính) kèm \emph{lift} = PR-AUC / tỷ lệ nền để so được giữa các bài toán có tỷ lệ dương
+khác nhau; ROC-AUC. \textbf{Phân loại tại ngưỡng}: F1, độ nhạy, PPV, độ đặc hiệu, NPV, tỷ lệ cảnh báo và NNE = 1/PPV
+(số ca phải xem để gặp một ca dương). \textbf{Hiệu chuẩn}: Brier, Brier skill, ECE (10 bin), tỷ số quan sát/dự đoán
+O/E, calibration slope và intercept. \textbf{Lợi ích lâm sàng}: Decision Curve Analysis~\cite{vickers2006decision}
+(net benefit so với ``điều trị tất cả'' và ``không điều trị ai''). Mọi chỉ số chính kèm CI 95\% bootstrap theo bệnh nhân.
+
+\subsection{Tập test mở một lần}
+Tập test 15\% chỉ được mở sau khi nhóm họp chốt mô hình cho từng bài toán, bằng một lệnh riêng (lượt D). Lần mở được
+ghi vào \texttt{test\_lock.json} (thời điểm, commit, mô hình); mở lại phải dùng cờ \texttt{--force-reopen-test} và việc
+này cũng được ghi lại. Cách làm này đảm bảo con số test phản ánh đúng hiệu năng trên dữ liệu chưa thấy.
+
+\subsection{Kết quả trên validation và kiểm định chéo}
+Bảng~\ref{tab:model_comparison} là kết quả trên tập validation P1 của Dataset v1.1. Hai mô hình cây đã dò tham số đạt
+PR-AUC khoảng 0,32 và ROC-AUC 0,845, hơn hồi quy logistic (PR-AUC 0,302) và gấp khoảng 6,7 lần tỷ lệ nền 0,048.
+Trọng số lớp làm giảm PR-AUC và làm hỏng hiệu chuẩn (Brier tăng từ 0,039 lên 0,08--0,16), nên các bản tốt nhất đều
+không dùng trọng số. Bảng~\ref{tab:cv} và~\ref{tab:paired} cho kết quả kiểm định chéo 5 lần và so sánh ghép cặp trên
+cả ba bài toán; Bảng~\ref{tab:baselines} so với mốc lâm sàng trên cùng tập con bệnh nhân mà thang điểm tính được.
+
+\gen{model_comparison}
+\gen{cv}
+\gen{paired}
+\gen{baselines}
+\fig{p1/cv_pr_auc.png}{PR-AUC từng fold của các mô hình (P1).}{cvp1}
+\fig{p1/learning_curve.png}{Learning curve P1: PR-AUC theo tỷ lệ dữ liệu huấn luyện --- nối câu chuyện dữ liệu lớn với học máy.}{lcp1}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, num } from "../api";
+import { api, num, pct } from "../api";
 import { TaskPicker, useTask } from "../components/TaskContext";
 import { ErrorBox, Table, Waterfall } from "../components/ui";
 
@@ -91,6 +91,24 @@ export default function Explain() {
               <span key="v" className={`pill ${p.verdict === "đúng chiều" ? "LOW" : p.verdict === "NGƯỢC CHIỀU" ? "HIGH" : "gray"}`}>{p.verdict}</span>,
               p.rationale,
             ])} />
+        </div>
+      )}
+
+      {sh?.example_cases?.length > 0 && (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h2>Ba ca mẫu trên tập phát triển (giải thích bằng mô hình fold không thấy ca đó)</h2>
+          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))" }}>
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+            {sh.example_cases.map((c: any) => (
+              <div key={c.kind}>
+                <h3 style={{ marginTop: 0 }}>{c.kind} · {c.title}</h3>
+                <p className="sub" style={{ margin: "0 0 6px" }}>Xác suất {pct(c.calibrated_probability)} · ngưỡng HIGH {pct(c.threshold)} · nhãn thật {c.label ? "dương" : "âm"}</p>
+                <Waterfall items={c.top_features.map((f: { feature: string; shap: number; direction: string; missing: boolean }) => ({
+                  feature: f.feature, label: f.feature, unit: "", value: f.missing ? "không có" : "có giá trị", shap: f.shap, direction: f.direction }))} />
+              </div>
+            ))}
+          </div>
+          <p className="sub" style={{ margin: "8px 0 0" }}>Không hiển thị giá trị đặc trưng của bệnh nhân thật (thoả thuận sử dụng MIMIC-IV); chỉ tên yếu tố, chiều và độ lớn đóng góp.</p>
         </div>
       )}
 

@@ -24,6 +24,7 @@ from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
 from ml.common.config import (
+    bucket_path,
     locked_split_sha256,
     GROUP_KEY,
     LABEL,
@@ -39,8 +40,8 @@ from ml.common.split import apply_split, load_manifest
 
 LOG = logging.getLogger("heartguard.khoe.xgboost")
 
-DEFAULT_GOLD = "s3://heartguard-mimic-group11/gold/p1/v1/"
-DEFAULT_SPLIT = "s3://heartguard-mimic-group11/splits/p1/v1/split_manifest.json"
+DEFAULT_GOLD = bucket_path("s3://heartguard-mimic-group11/gold/p1/v1/")
+DEFAULT_SPLIT = bucket_path("s3://heartguard-mimic-group11/splits/p1/v1/split_manifest.json")
 DEFAULT_OUT = "results/models/xgboost.csv"
 # Nguồn: configs/splits.yaml. SHA256 là hash danh sách bệnh nhân theo split.
 LOCKED_SPLIT_SHA256 = locked_split_sha256("p1")  # configs/splits.yaml

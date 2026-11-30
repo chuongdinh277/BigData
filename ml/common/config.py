@@ -13,6 +13,16 @@ if TASK not in ("p1", "p2", "p3"):
     raise ValueError(f"HG_TASK phải là p1, p2 hoặc p3 (đang là {TASK!r})")
 SCHEMA = json.loads((REPO_ROOT / "contracts" / f"gold_schema_{TASK}.json").read_text(encoding="utf-8"))
 
+# Bucket S3 của nhóm; đổi bằng HG_BUCKET khi chạy trên tài khoản AWS khác (tên bucket là duy nhất toàn cầu)
+DEFAULT_BUCKET = "heartguard-mimic-group11"
+BUCKET = os.environ.get("HG_BUCKET", DEFAULT_BUCKET)
+
+
+def bucket_path(path: str) -> str:
+    """Đổi đường dẫn s3(a)://<bucket mặc định>/... sang bucket đang dùng (HG_BUCKET)."""
+    return path.replace(f"//{DEFAULT_BUCKET}/", f"//{BUCKET}/") if isinstance(path, str) else path
+
+
 SEED = 42
 RATIOS = (0.70, 0.15, 0.15)            # train / validation / test, chia theo bệnh nhân
 LABEL = SCHEMA["label"]                 # label_mortality | label_readmit30 | label_mort90
@@ -34,3 +44,9 @@ def locked_split_sha256(task: str = TASK) -> str | None:
     import yaml
     cfg = yaml.safe_load((REPO_ROOT / "configs" / "splits.yaml").read_text(encoding="utf-8"))
     return (cfg.get(task) or {}).get("sha256")
+
+
+def split_manifest_path(task: str = TASK) -> str | None:
+    import yaml
+    cfg = yaml.safe_load((REPO_ROOT / "configs" / "splits.yaml").read_text(encoding="utf-8"))
+    return bucket_path((cfg.get(task) or {}).get("manifest"))

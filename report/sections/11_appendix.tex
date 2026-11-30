@@ -1,0 +1,80 @@
+\appendices
+
+\section{Từ điển đặc trưng}
+Bảng~\ref{tab:feature_dictionary} liệt kê 20 xét nghiệm và 7 sinh hiệu dùng làm đặc trưng, với \texttt{itemid} của
+MIMIC-IV, đơn vị chủ đạo và khoảng sinh lý; giá trị ngoài khoảng bị loại và được đếm trong báo cáo chất lượng. Ngoài ra
+P1 có 6 đặc trưng nhân khẩu/nhập viện (tuổi, giới, loại nhập viện, nơi nhập viện, đến từ cấp cứu, nằm ICU trong 24 giờ),
+16 đặc trưng tiền sử (số lần nhập viện 365 ngày, số lần nhập vì suy tim, số ngày từ lần ra viện trước, 8 cờ bệnh nền lấy
+\emph{chỉ} từ các lượt trước) và các chỉ số ngoại trú gần nhất từ bảng OMR (huyết áp, cân nặng, BMI, eGFR).
+
+\gen{feature_dictionary}
+
+\section{Kết quả chi tiết của P2 và P3}
+Các bảng ở phần chính gộp ba bài toán. Hình~\ref{fig:relp2}--\ref{fig:sgp3} là các hình tương ứng của P2 và P3.
+
+Bảng~\ref{tab:subgroup_p1} liệt kê đầy đủ từng nhóm của P1.
+
+\gen{subgroup_p1}
+\gen{shap_top_p2}
+\gen{shap_top_p3}
+\fig{p2/reliability.png}{Đường cong hiệu chuẩn P2.}{relp2}
+\fig{p3/reliability.png}{Đường cong hiệu chuẩn P3.}{relp3}
+\fig{p2/shap_families.png}{Tầm quan trọng SHAP theo khái niệm (P2).}{shapp2}
+\fig{p3/shap_families.png}{Tầm quan trọng SHAP theo khái niệm (P3).}{shapp3}
+\fig{p2/drift.png}{Drift theo giai đoạn (P2).}{driftp2}
+\fig{p3/drift.png}{Drift theo giai đoạn (P3).}{driftp3}
+\fig{p2/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân (P2).}{sgp2}
+\fig{p3/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân (P3).}{sgp3}
+\fig{p1/drift_psi.png}{PSI các đặc trưng trôi nhiều nhất theo giai đoạn, so với ngưỡng null (P1).}{psip1}
+\fig{p1/shap_top20.png}{20 đặc trưng SHAP lớn nhất (P1).}{shaptop}
+
+\section{Cấu hình và giao diện lập trình}
+\begin{table}[!t]\centering\footnotesize
+\caption{Các tệp cấu hình chính}\label{tab:config}
+\begin{tabular}{p{0.34\columnwidth}p{0.58\columnwidth}}
+\toprule
+Tệp & Nội dung \\
+\midrule
+\texttt{configs/data.yaml} & Đường dẫn S3 từng lớp, mốc dự đoán, cửa sổ xét nghiệm, ngưỡng che ô nhỏ \\
+\texttt{configs/hf\_codes.yaml} & Mã ICD-9/10 xác định suy tim và 8 bệnh nền \\
+\texttt{configs/feature\_items.yaml} & itemid, đơn vị, khoảng sinh lý của 20 xét nghiệm và 7 sinh hiệu \\
+\texttt{configs/splits.yaml} & Manifest và sha256 bản chia tập đã khoá của 3 bài toán \\
+\texttt{contracts/gold\_schema\_*.json} & Cột cho phép, cột cấm, nhãn, cột chỉ dùng phân nhóm \\
+\texttt{.env} & Spark (master, bộ nhớ, partition, event log), bucket, mật khẩu CSDL, khoá quản trị, phiên bản mô hình \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]\centering\footnotesize
+\caption{Các endpoint chính của API (\texttt{/api/v1})}\label{tab:api}
+\begin{tabular}{p{0.42\columnwidth}p{0.5\columnwidth}}
+\toprule
+Endpoint & Chức năng \\
+\midrule
+\texttt{GET /health}, \texttt{/tasks} & Sức khoẻ, bài toán đang bật, phiên bản, ngưỡng \\
+\texttt{GET /schema/\{task\}}, \texttt{/cases/\{task\}} & Trường đầu vào có nhãn, đơn vị, khoảng · ca demo \\
+\texttt{POST /predict/\{task\}} & Thẻ tin cậy: xác suất, mức, độ bất định, SHAP, chất lượng đầu vào, cờ review \\
+\texttt{POST /explain}, \texttt{/validate} & Chỉ giải thích · chỉ kiểm tra đầu vào \\
+\texttt{POST /drift/\{task\}} & Drift của một lô ca mới, không cần nhãn \\
+\texttt{GET /reports/\{task\}/\{kind\}} & Bảng đánh giá (8 loại) \\
+\texttt{GET/PATCH /reviews} (khoá) & Hàng đợi, vòng đời, nhật ký \\
+\texttt{GET /admin/*} (khoá) & Dữ liệu, mô hình, hệ thống, kiểm toán \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tái lập thí nghiệm}
+Trên EC2 có quyền đọc bucket (hoặc tài khoản khác với biến \texttt{HG\_BUCKET}):
+\begin{enumerate}
+\item \texttt{bash deploy/ec2/bootstrap.sh} --- cài Java 17, Python 3.12, Docker và môi trường.
+\item \texttt{make silver} --- Bronze $\rightarrow$ Silver (một lần).
+\item \texttt{bash tools/run\_batch.sh A} --- Gold P1/P2/P3 v1.1, kiểm tra chất lượng, chia tập; ghi sha256 vào \texttt{configs/splits.yaml}.
+\item \texttt{bash tools/run\_batch.sh B} --- mô hình, kiểm định chéo, toàn bộ phân tích độ tin cậy, phân tích C6.
+\item \texttt{bash tools/run\_batch.sh C} --- benchmark (strong/weak scaling, ablation, pandas, phễu, physical plan).
+\item Họp nhóm chốt mô hình theo luật đặt trước; \texttt{bash tools/run\_batch.sh D} --- mở test một lần, tải gói lên S3.
+\item \texttt{python tools/check\_results.py --stage <A|B|C|D>} sau mỗi lượt; \texttt{bash tools/publish\_results.sh <lượt>}
+để đưa số liệu tổng hợp lên kho mã.
+\item \texttt{python tools/build\_report\_assets.py} rồi \texttt{latexmk -xelatex main.tex} trong \texttt{report/}.
+\end{enumerate}
+Không có AWS, toàn bộ hệ thống chạy được trên máy cá nhân với dữ liệu giả: \texttt{python tools/make\_demo\_bundles.py},
+\texttt{make api}, \texttt{make web}.

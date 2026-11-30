@@ -1,0 +1,116 @@
+\section{Lớp độ tin cậy}\label{sec:trust}
+
+Lớp độ tin cậy được viết thành thư viện \texttt{trustworthy\_ai/} dùng chung cho đánh giá offline (\texttt{ml/trust/run.py})
+và cho API phục vụ. Nhờ vậy xác suất, ngưỡng, giải thích và cờ review mà bác sĩ thấy trên web giống hệt những gì được
+đánh giá trong báo cáo.
+
+\subsection{Hiệu chuẩn và ngưỡng}
+Ba phương pháp --- không hiệu chuẩn, Platt (hồi quy logistic trên logit) và isotonic --- được so bằng
+\emph{cross-fitting}: bộ hiệu chuẩn của fold $k$ học trên OOF của các fold còn lại và áp vào fold $k$, nên đánh giá
+không lạc quan. Phương pháp có Brier thấp nhất được chọn (Bảng~\ref{tab:calibration}); bộ hiệu chuẩn cuối học trên
+toàn bộ OOF và được đóng gói cùng mô hình. Hai ngưỡng đặt trên xác suất \emph{đã hiệu chuẩn}: \textbf{HIGH} là ngưỡng
+tối đa F1; \textbf{MEDIUM} là ngưỡng lớn nhất vẫn bắt được ít nhất 80\% ca dương (Bảng~\ref{tab:thresholds}). Mỗi ngưỡng
+đi kèm tỷ lệ cảnh báo, độ nhạy, PPV và NNE để người dùng hiểu cái giá của một cảnh báo.
+
+\gen{calibration}
+\gen{thresholds}
+\fig{p1/reliability.png}{Đường cong hiệu chuẩn P1 trước và sau hiệu chuẩn (dev, ngoài fold).}{relp1}
+\fig{p1/decision_curve.png}{Decision Curve Analysis P1: net benefit của mô hình so với ``cảnh báo tất cả'' và ``không cảnh báo''.}{dcap1}
+
+\subsection{Giải thích từng bệnh nhân}
+Mỗi dự đoán được giải thích bằng SHAP~\cite{lundberg2017unified}: TreeSHAP cho cây tăng cường~\cite{lundberg2020local},
+LinearSHAP cho hồi quy logistic, trên thang log-odds \emph{trước} hiệu chuẩn (hiệu chuẩn là biến đổi đơn điệu nên không
+đổi thứ tự các yếu tố). Vì giải thích sai còn nguy hiểm hơn không giải thích~\cite{adebayo2018sanity}, nhóm kiểm chứng
+bốn tính chất (Bảng~\ref{tab:shap_checks}):
+\begin{enumerate}
+\item \textbf{Đúng về toán}: $|\phi_0 + \sum_j \phi_j - \mathrm{logit}(p)| < 10^{-3}$ trên mẫu kiểm tra.
+\item \textbf{Ổn định}: tương quan thứ hạng Spearman và Jaccard của top-20 tầm quan trọng giữa 5 mô hình fold.
+\item \textbf{Trung thực} (deletion curve): che $k$ yếu tố có |SHAP| lớn nhất phải làm dự đoán thay đổi nhiều hơn che $k$
+yếu tố ngẫu nhiên.
+\item \textbf{Hợp lý lâm sàng}: chiều tác động (tương quan Spearman giữa giá trị và SHAP) của các biến như tuổi, BUN,
+creatinine, natri, lactate, huyết áp tâm thu, albumin, NT-proBNP, troponin, RDW được đối chiếu với y văn.
+\end{enumerate}
+Tầm quan trọng còn được gộp theo khái niệm (creatinine first/min/max/last/missing $\rightarrow$ ``Creatinine'') để bác
+sĩ đọc được. Mỗi bài toán có ba ca mẫu --- dương được cảnh báo đúng, âm đúng và \emph{dương bị bỏ sót} --- giải thích
+bằng mô hình fold không thấy ca đó; báo cáo không công bố giá trị đặc trưng của bệnh nhân thật. Bốn lưu ý khi đọc SHAP
+được ghi trên giao diện: SHAP ở thang log-odds trước hiệu chuẩn; cờ thiếu sinh hiệu nghĩa là ``không nằm ICU''; các cột
+first/min/max của cùng xét nghiệm tương quan nên chia nhau tầm quan trọng; và SHAP không phải quan hệ nhân quả.
+
+\gen{shap_checks}
+\gen{shap_top_p1}
+\fig{p1/shap_families.png}{Tầm quan trọng SHAP gộp theo khái niệm lâm sàng (P1).}{shapfam}
+\fig{p1/deletion_curve.png}{Deletion curve: che theo thứ tự SHAP so với che ngẫu nhiên.}{deletion}
+
+\subsection{Độ bền khi thiếu dữ liệu}
+Dữ liệu lâm sàng thường thiếu một phần lúc dự đoán. Nhóm mô phỏng bằng cách che ngẫu nhiên từng nhóm thông tin (xét
+nghiệm cơ bản, sinh hiệu ICU, dấu ấn sinh học tim, đo lường ngoại trú, tiền sử) ở các mức 10--90\%, lặp nhiều lần, và đo
+suy giảm PR-AUC cùng O/E trên OOF (Bảng~\ref{tab:robustness}, Hình~\ref{fig:robust}). Ngoài ra, \textbf{phân tích độ
+nhạy C0--C6} kiểm tra các giả định thiết kế: ví dụ C2 chỉ giữ ca đã có chẩn đoán suy tim từ lượt trước (vì cohort chọn
+bằng mã ICD lúc xuất viện, có thể mang thông tin tương lai), và C6 bỏ các phép đo có \texttt{storetime} rỗng rồi tạo lại
+Gold riêng (Bảng~\ref{tab:sensitivity}).
+
+\gen{robustness}
+\gen{sensitivity}
+\fig{p1/robustness.png}{Suy giảm PR-AUC khi che ngẫu nhiên từng nhóm thông tin (P1).}{robust}
+
+\subsection{Nhất quán giữa các nhóm bệnh nhân}
+Nhóm đánh giá 13 trục, mỗi trục có lý do rõ ràng: giới và nhóm tuổi (18--64, 65--79, $\ge$80; người rất cao tuổi ít
+có trong thử nghiệm lâm sàng), giai đoạn (drift), có nằm ICU (sinh hiệu chỉ có ở ICU), suy tim chính hay phụ, phiên bản
+ICD (hệ mã đổi năm 2015), loại nhập viện, có đo NT-proBNP, mức thiếu dữ liệu, chủng tộc và bảo hiểm (công bằng; bảo
+hiểm Medicaid là đại diện kinh tế--xã hội~\cite{obermeyer2019dissecting}), và hai nhóm giao nhau giới$\times$tuổi,
+bảo hiểm$\times$ICU để phát hiện chênh lệch ẩn ở giao điểm. Chủng tộc và bảo hiểm \emph{chỉ dùng để đánh giá}, không
+là đầu vào mô hình. Mỗi nhóm có n, số ca dương, ROC-AUC, PR-AUC và lift, O/E, ECE, độ nhạy, FPR, tỷ lệ gắn cờ, kèm
+CI bootstrap; nhóm dưới 10 ca dương không tính chỉ số. Bảng~\ref{tab:subgroup_gaps} tóm tắt chênh lệch lớn nhất trong
+mỗi trục. Nhóm hiệu chuẩn kém nhất được phân tích nguyên nhân (tỷ lệ nền, mức thiếu dữ liệu, ROC-AUC trong nhóm) và
+thử hiệu chuẩn lại riêng cho nhóm bằng dịch intercept cross-fit (Bảng~\ref{tab:worst_group}): cách này sửa được lệch
+mức nguy cơ trung bình nhưng không sửa được khả năng phân biệt kém.
+
+\gen{subgroup_gaps}
+\gen{worst_group}
+\fig{p1/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P1).}{sgroc}
+
+\subsection{Giám sát drift dữ liệu và drift mô hình}
+Theo phạm vi đề tài, drift được giám sát \emph{theo lô}, dùng 5 giai đoạn \texttt{anchor\_year\_group} với lô tham
+chiếu 2008--2010.
+
+\textbf{Drift dữ liệu} (không cần nhãn): PSI từng đặc trưng (giá trị thiếu là một bin riêng nên thay đổi tỷ lệ thiếu
+cũng được phát hiện) và PSI của điểm dự đoán. Ngưỡng quen dùng 0,10/0,25 không tính tới cỡ mẫu, nên nhóm bổ sung
+\textbf{ngưỡng null bootstrap}: lấy hai nửa ngẫu nhiên của chính lô tham chiếu với cỡ bằng lô cần so, tính PSI, lặp
+lại và lấy phân vị 99\% --- PSI vượt ngưỡng này mới là khác biệt thật. Để phát hiện dịch chuyển đa biến, một
+\textbf{bộ phân loại miền} LightGBM học phân biệt lô tham chiếu với từng lô sau; AUC $\approx$ 0,5 nghĩa là không phân
+biệt được (không drift), và SHAP của bộ phân loại chỉ ra đặc trưng nào trôi~\cite{rabanser2019failing}.
+
+\textbf{Drift nhãn và drift hệ mã}: tỷ lệ tử vong theo giai đoạn; tỷ lệ cờ bệnh nền \texttt{hx\_*} theo phiên bản ICD vì
+việc chuyển ICD-9 sang ICD-10 (10/2015) làm thay đổi cách mã hoá cùng một bệnh~\cite{finlayson2021clinician}.
+
+\textbf{Drift mô hình} (cần nhãn): huấn luyện trên 2008--2013, đánh giá từng lô sau về PR-AUC, ROC-AUC, ECE và O/E.
+Độ trễ nhãn được ghi rõ: P1 có nhãn khi ra viện, P2 sau 30 ngày, P3 sau 90 ngày; trong thời gian chờ chỉ có drift dữ
+liệu và drift điểm. Khi phát hiện drift, nhóm so \textbf{ba chiến lược bảo trì}: giữ nguyên mô hình, hiệu chỉnh lại
+intercept trên lô mới (rẻ, sửa được drift tỷ lệ nền), và huấn luyện lại (đắt, sửa được drift quan hệ). Thứ hạng SHAP
+theo giai đoạn cho biết ``lý do'' của mô hình có đổi theo thời gian không. Kết quả ở Bảng~\ref{tab:drift},
+\ref{tab:maintenance} và Hình~\ref{fig:driftfig}, \ref{fig:maint}.
+
+\gen{drift}
+\gen{drift_features}
+\gen{maintenance}
+\fig{p1/drift.png}{Drift theo giai đoạn: tỷ lệ dương, O/E và PSI điểm (P1).}{driftfig}
+\fig{p1/maintenance.png}{Ba chiến lược bảo trì: O/E và PR-AUC theo lô (P1).}{maint}
+
+\subsection{Xem xét thủ công}
+Một ca được đưa vào hàng đợi khi gặp ít nhất một trong bảy lý do: \textbf{HIGH\_RISK} (xác suất $\ge$ ngưỡng HIGH,
+ưu tiên 1); \textbf{NEAR\_THRESHOLD} (75--100\% ngưỡng HIGH, quyết định dễ đổi chiều); \textbf{LOW\_CONFIDENCE} (độ
+lệch chuẩn dự đoán giữa 5 mô hình fold vượt phân vị 90\% của dev); \textbf{HIGH\_MISSINGNESS} (tỷ lệ thiếu vượt phân vị
+95\%); \textbf{OUT\_OF\_DISTRIBUTION} ($\ge$3 đặc trưng ngoài khoảng 0,5--99,5\% của dev) --- bốn lý do này ưu tiên 2;
+\textbf{OUT\_OF\_RANGE} (giá trị ngoài khoảng sinh lý) và \textbf{MISSING\_KEY\_LAB} (thiếu creatinine, BUN, natri,
+hemoglobin hoặc bạch cầu) --- ưu tiên 3. Định nghĩa dựa trên phân vị của dev nên tự thích nghi với từng bài toán.
+
+Câu hỏi quan trọng là luật có \emph{bắt đúng ca khó} không. Nhóm so Brier, ECE của nhóm bị gắn cờ ``tin cậy thấp'' với
+nhóm còn lại; vẽ đường \textbf{risk--coverage}~\cite{geifman2017selective} (nếu chuyển x\% ca bất định nhất cho người
+thì sai số trên phần máy tự xử lý giảm bao nhiêu); và tính với năng lực xem K\% ca thì bắt được bao nhiêu phần trăm ca
+dương (Bảng~\ref{tab:review}, Hình~\ref{fig:riskcov}). Trên ứng dụng, ca có vòng đời PENDING $\rightarrow$ IN\_REVIEW
+$\rightarrow$ REVIEWED hoặc ESCALATED; chuyển sai thứ tự bị từ chối (HTTP 409); đóng ca phải ghi quyết định (đồng ý,
+không đồng ý, cần thêm thông tin); mọi lần chuyển ghi một dòng nhật ký kiểm toán (ai, lúc nào, từ đâu sang đâu, ghi chú).
+Hệ thống không bao giờ tự đóng ca.
+
+\gen{review}
+\fig{p1/risk_coverage.png}{Risk--coverage: chất lượng phần dự đoán máy tự xử lý khi chuyển dần ca bất định cho người.}{riskcov}

@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections import defaultdict
 
-BUCKET = "heartguard-mimic-group11"
+BUCKET = os.environ.get("HG_BUCKET", "heartguard-mimic-group11")
 # Lớp → các tiền tố con mong đợi (dùng để báo thiếu)
 EXPECTED = {
     "bronze/mimiciv/3.1/hosp/": ["patients.csv.gz", "admissions.csv.gz", "diagnoses_icd.csv.gz", "labevents.csv.gz", "omr.csv.gz"],

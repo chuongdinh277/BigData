@@ -1,0 +1,62 @@
+% HeartGuard AI — Báo cáo dự án (IEEE hai cột, tiếng Việt). Biên dịch bằng XeLaTeX:
+%   python tools/build_report_assets.py      # sinh bảng + chép hình từ results/ (thêm --demo để thử bố cục)
+%   cd report && latexmk -xelatex main.tex
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{TeX Gyre Cursor}[Scale=0.95]
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khoá}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\contentsname}{Mục lục}
+
+\graphicspath{{figures/}}
+\newcommand{\gen}[1]{\IfFileExists{generated/#1.tex}{\input{generated/#1.tex}}{%
+  \begin{table}[!t]\centering\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize Chưa sinh bảng \texttt{#1}:
+  chạy \texttt{python tools/build\_report\_assets.py}}}\end{table}}}
+\newcommand{\fig}[4][\columnwidth]{\begin{figure}[!t]\centering
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize
+  Chờ hình \texttt{#2} (lượt chạy trên EC2)}}}\caption{#3}\label{fig:#4}\end{figure}}
+\newcommand{\figw}[3]{\begin{figure*}[!t]\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=0.92\textwidth]{#1}}{\fbox{\parbox{0.9\textwidth}{\centering\footnotesize
+  Chờ hình \texttt{#1} (lượt chạy trên EC2)}}}\caption{#2}\label{fig:#3}\end{figure*}}
+
+\begin{document}
+
+\title{HeartGuard AI: Hệ thống dự đoán nguy cơ đáng tin cậy cho bệnh nhân suy tim trên MIMIC-IV với pipeline Spark phân tán}
+
+\author{\IEEEauthorblockN{Đinh Văn Quốc Chưởng (trưởng nhóm), Tôn Thiện Khoẻ, Đặng Thái Hà, Bùi Anh Chiến, Đoàn Thái Hùng}
+\IEEEauthorblockA{Nhóm 11 · Môn Dữ liệu lớn (INT3229) · Đề tài 4: Trustworthy Heart Failure Risk Intelligence}}
+
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_data}
+\input{sections/04_pipeline}
+\input{sections/05_models}
+\input{sections/05b_metrics}
+\input{sections/06_trust}
+\input{sections/07_system}
+\input{sections/08_results}
+\input{sections/09_discussion}
+\input{sections/10_conclusion}
+\input{sections/11_appendix}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

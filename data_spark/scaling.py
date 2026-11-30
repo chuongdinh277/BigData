@@ -125,16 +125,36 @@ def cmd_funnel(_a) -> None:
     subj = F.broadcast(cohort.select("subject_id").distinct())
     f2 = f1.join(subj, "subject_id")
     steps["thuộc bệnh nhân cohort suy tim"] = f2.count()
-    win = F.broadcast(cohort.select("subject_id", "hadm_id", "admittime"))
-    f3 = f1.join(win, "subject_id").filter(
-        (F.col("charttime") >= F.expr("admittime - INTERVAL 6 HOURS")) & (F.col("charttime") <= F.expr("admittime + INTERVAL 24 HOURS")))
-    steps["trong cửa sổ [−6h, +24h] của lượt nhập viện"] = f3.count()
-    res = {"steps": steps, "seconds": round(time.perf_counter() - t0, 1)}
+    def window_join(broadcast: bool):
+        win = cohort.select("subject_id", "hadm_id", "admittime")
+        return f1.join(F.broadcast(win) if broadcast else win, "subject_id").filter(
+            (F.col("charttime") >= F.expr("admittime - INTERVAL 6 HOURS"))
+            & (F.col("charttime") <= F.expr("admittime + INTERVAL 24 HOURS")))
+
+    steps["trong cửa sổ [−6h, +24h] của lượt nhập viện"] = window_join(True).count()
+    res = {"steps": steps, "seconds": round(time.perf_counter() - t0, 1), "plans": _save_plans(spark, window_join)}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "funnel.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
     for k, v in steps.items():
         print(f"{v:>14,}  {k}")
     spark.stop()
+
+
+def _save_plans(spark, make_query) -> dict:
+    """Lưu physical plan của phép join cửa sổ — bằng chứng tối ưu của Spark cho báo cáo (bổ sung cho ảnh Spark UI):
+    có broadcast → BroadcastHashJoin, không trộn (shuffle) bảng labevents lớn; tắt broadcast → SortMergeJoin + Exchange."""
+    plan_dir = OUT / "plans"
+    plan_dir.mkdir(parents=True, exist_ok=True)
+    old = spark.conf.get("spark.sql.autoBroadcastJoinThreshold")
+    out = {}
+    for name, broadcast, threshold in (("broadcast", True, old), ("no_broadcast", False, "-1")):
+        spark.conf.set("spark.sql.autoBroadcastJoinThreshold", threshold)
+        text = spark._jvm.PythonSQLUtils.explainString(make_query(broadcast)._jdf.queryExecution(), "formatted")
+        (plan_dir / f"funnel_window_join_{name}.txt").write_text(text, encoding="utf-8")
+        out[name] = {"BroadcastHashJoin": "BroadcastHashJoin" in text, "SortMergeJoin": "SortMergeJoin" in text,
+                     "exchanges": text.count("Exchange"), "file": f"results/benchmark/plans/funnel_window_join_{name}.txt"}
+    spark.conf.set("spark.sql.autoBroadcastJoinThreshold", old)
+    return out
 
 
 def cmd_sizes(_a) -> None:

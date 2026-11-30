@@ -1,0 +1,20 @@
+\begin{abstract}
+Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi, với tỷ lệ tử vong và tái nhập viện cao. Báo cáo trình bày
+HeartGuard AI, một hệ thống dự đoán nguy cơ \emph{đáng tin cậy} cho bệnh nhân suy tim xây dựng trên MIMIC-IV v3.1.
+Hệ thống gồm bốn tầng: (i) pipeline xử lý dữ liệu phân tán bằng Apache Spark trên Amazon S3 theo kiến trúc
+Bronze--Silver--Gold, có kiểm tra chất lượng và kiểm tra lineage chống rò rỉ thông tin tương lai cho từng giá trị
+đặc trưng; (ii) ba bài toán dự đoán là tử vong trong viện ở giờ 24 (P1, 73.768 lượt, 4,86\% dương), tái nhập viện
+30 ngày (P2, 72.666 lượt, 24,49\%) và tử vong 90 ngày sau xuất viện (P3, 75.285 lượt, 10,06\%), so sánh hồi quy
+logistic, XGBoost, LightGBM với mốc sàn và thang điểm lâm sàng GWTG-HF, HOSPITAL, LACE; (iii) một lớp độ tin cậy
+gồm hiệu chuẩn xác suất, giải thích SHAP cho từng bệnh nhân có kiểm chứng, độ bền khi thiếu dữ liệu, nhất quán giữa
+13 nhóm bệnh nhân, giám sát drift dữ liệu và drift mô hình theo thời gian, và quy trình xem xét thủ công có nhật ký
+kiểm toán; (iv) ứng dụng web hai cổng (người dùng và quản trị) trên FastAPI, PostgreSQL và React. Toàn bộ đánh giá
+dùng kiểm định chéo 5 lần theo bệnh nhân, bootstrap ghép cặp, và tập test chỉ mở một lần. Trên tập validation của P1
+(Dataset v1.1), mô hình cây tăng cường đạt PR-AUC 0,32 (gấp khoảng 6,7 lần tỷ lệ nền) và ROC-AUC 0,845. Việc đọc đúng
+các giá trị bị chặn của máy xét nghiệm (ví dụ troponin ``$<$0,01'') khôi phục 31,2\% phép đo troponin T bị coi nhầm
+là thiếu, minh hoạ rằng chất lượng dữ liệu là điều kiện tiên quyết của độ tin cậy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+suy tim, MIMIC-IV, Apache Spark, dữ liệu lớn y tế, AI đáng tin cậy, hiệu chuẩn, SHAP, drift, công bằng, human-in-the-loop
+\end{IEEEkeywords}

@@ -1,0 +1,55 @@
+\section{Dữ liệu và bài toán}\label{sec:data}
+
+\subsection{MIMIC-IV v3.1}
+Nhóm dùng MIMIC-IV phiên bản 3.1~\cite{johnson2023mimiciv}, truy cập qua PhysioNet theo thoả thuận sử dụng dữ liệu
+(DUA). Dữ liệu gồm 22 bảng mô-đun \texttt{hosp} và 9 bảng mô-đun \texttt{icu}, khoảng 10 GB nén (csv.gz); hai bảng lớn
+nhất là \texttt{chartevents} (3,3 GB nén) và \texttt{labevents} (2,4 GB nén). Theo DUA, dữ liệu chỉ nằm trong bucket
+S3 riêng tư của nhóm; kho mã nguồn và báo cáo chỉ chứa số liệu tổng hợp, ô có ít hơn 10 ca được che. Năm trong
+MIMIC-IV đã được dịch chuyển để khử định danh; mỗi bệnh nhân có \texttt{anchor\_year\_group} là một khoảng 3 năm thật
+(2008--2010 đến 2020--2022), được dùng làm trục thời gian cho phân tích drift. Bảng~\ref{tab:table_sizes} cho quy mô các bảng được pipeline đọc.
+
+\gen{table_sizes}
+
+\subsection{Cohort suy tim}
+Một lượt nhập viện thuộc cohort khi có ít nhất một mã chẩn đoán suy tim ở bất kỳ vị trí nào (ICD-9 428.x, 402.x1,
+404.x1/x3; ICD-10 I50.x, I11.0, I13.0, I13.2, I09.81 --- danh sách đầy đủ ở \texttt{configs/hf\_codes.yaml}), bệnh nhân từ 18 tuổi,
+và thời gian nhập/xuất viện hợp lệ. Bảng~\ref{tab:cohort_funnel} cho thấy phễu: từ 546.028 lượt nhập viện còn 80.746
+lượt của 31.423 bệnh nhân. Trong cohort, 15.105 lượt có suy tim là chẩn đoán chính và 65.641 lượt là chẩn đoán phụ.
+
+\gen{cohort_funnel}
+
+\subsection{Ba bài toán dự đoán}
+Mỗi bài toán được đặc tả theo khung PICOTS (quần thể, mốc dự đoán, kết cục, thời gian, bối cảnh sử dụng); số liệu ở
+Bảng~\ref{tab:labels}.
+
+\textbf{P1 --- tử vong trong viện}, dự đoán tại $t = \texttt{admittime} + 24$h, chỉ dùng thông tin có trước $t$.
+Quần thể loại các lượt đã ra viện trước giờ 24 (6.977 lượt) và các ca tử vong trước giờ 24 (417 ca, chiếm 10,4\% số
+ca tử vong của cohort): với những ca này, dự đoán ở giờ 24 không còn ý nghĩa.
+
+\textbf{P2 --- tái nhập viện ngoài kế hoạch trong 30 ngày}, dự đoán lúc xuất viện. Loại các ca tử vong trong viện
+(4.005), chuyển viện, tự bỏ về hoặc chuyển hospice (2.321), và các ca tử vong trong 30 ngày mà không tái nhập (1.754)
+--- vì với họ kết cục ``không tái nhập'' không có nghĩa là ``tốt''.
+
+\textbf{P3 --- tử vong trong 90 ngày sau xuất viện}, dự đoán lúc xuất viện, dùng \texttt{deathtime} và \texttt{dod}.
+Loại tử vong trong viện và chuyển hospice (1.456).
+
+\gen{labels}
+
+Kiểm tra chéo nhãn giữa các nguồn (\texttt{hospital\_expire\_flag}, \texttt{deathtime}, \texttt{dod}) cho 0 ca mâu
+thuẫn. Tỷ lệ dương của P1 thấp (4,86\%) nên PR-AUC là chỉ số chính: mức ngẫu nhiên của PR-AUC bằng tỷ lệ dương,
+trong khi ROC-AUC có thể cao dù mô hình ít hữu ích ở lớp hiếm~\cite{saito2015precision}.
+
+\subsection{Lô thời gian}
+Tỷ lệ tử vong P1 tăng đều theo giai đoạn, từ 3,79\% (2008--2010) lên 8,01\% (2020--2022), trong khi cỡ lô giảm từ
+34.553 xuống 5.117 lượt (Bảng~\ref{tab:year_groups}). Đây là một nguồn \emph{drift nhãn} thật mà hệ thống phải phát
+hiện và xử lý (mục~\ref{sec:trust}).
+
+\gen{year_groups}
+
+\subsection{Chia tập}
+Dữ liệu được chia \emph{theo bệnh nhân} 70/15/15 (train/validation/test), seed 42, để mọi lượt nhập viện của một bệnh
+nhân nằm cùng một tập --- tránh việc mô hình ``nhớ'' bệnh nhân. Bản chia được ghi thành manifest trên S3 (chứa
+\texttt{subject\_id}, không commit) và mã sha256 của manifest được khoá trong \texttt{configs/splits.yaml}; mọi script
+huấn luyện kiểm tra mã này trước khi chạy. Bảng~\ref{tab:split_p1} là bản chia của P1.
+
+\gen{split_p1}

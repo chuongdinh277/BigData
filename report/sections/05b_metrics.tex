@@ -1,0 +1,41 @@
+\subsection{Định nghĩa các chỉ số}\label{sec:metrics}
+Gọi $y_i \in \{0,1\}$ là nhãn, $p_i$ là xác suất dự đoán (đã hiệu chuẩn) của lượt $i$, $N$ là số lượt, $\bar y$ là tỷ lệ
+dương.
+
+\textbf{PR-AUC} (average precision) là diện tích dưới đường precision--recall:
+\begin{equation}
+\mathrm{AP} = \sum_k (R_k - R_{k-1})\, P_k ,
+\end{equation}
+với $P_k, R_k$ là precision và recall tại ngưỡng thứ $k$. Mô hình ngẫu nhiên có $\mathrm{AP} \approx \bar y$, nên nhóm
+báo cáo thêm $\mathrm{lift} = \mathrm{AP}/\bar y$.
+
+\textbf{Brier} và \textbf{Brier skill}:
+\begin{equation}
+\mathrm{BS} = \frac{1}{N}\sum_i (p_i - y_i)^2, \qquad \mathrm{BSS} = 1 - \frac{\mathrm{BS}}{\bar y (1-\bar y)} .
+\end{equation}
+
+\textbf{Hiệu chuẩn.} Tỷ số quan sát/dự đoán $\mathrm{O/E} = \bar y / \bar p$ (bằng 1 khi mức nguy cơ trung bình đúng).
+Calibration slope $\beta$ và intercept $\alpha$ lấy từ hồi quy logistic $\mathrm{logit}\,P(y=1) = \alpha + \beta\,\mathrm{logit}(p)$;
+$\beta < 1$ nghĩa là mô hình quá tự tin. Sai số hiệu chuẩn kỳ vọng với $B=10$ bin:
+\begin{equation}
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{|S_b|}{N}\, \big|\, \bar y_{S_b} - \bar p_{S_b} \big| .
+\end{equation}
+
+\textbf{Ngưỡng.} F1 $= 2\,\mathrm{PPV}\cdot\mathrm{TPR}/(\mathrm{PPV}+\mathrm{TPR})$; NNE $= 1/\mathrm{PPV}$ là số ca phải
+xem để gặp một ca dương.
+
+\textbf{Net benefit} (Decision Curve Analysis~\cite{vickers2006decision}) tại ngưỡng $p_t$:
+\begin{equation}
+\mathrm{NB}(p_t) = \frac{\mathrm{TP}}{N} - \frac{\mathrm{FP}}{N}\cdot\frac{p_t}{1-p_t} .
+\end{equation}
+
+\textbf{PSI} giữa phân phối tham chiếu $a$ và phân phối hiện tại $b$ trên các bin (giá trị thiếu là một bin):
+\begin{equation}
+\mathrm{PSI} = \sum_{k} (b_k - a_k)\ln\frac{b_k}{a_k} .
+\end{equation}
+
+\textbf{Strong scaling.} Speedup $S(n) = T(1)/T(n)$, hiệu suất $E(n) = S(n)/n$. Theo Amdahl, với phần tuần tự $s$,
+$S(n) = 1/(s + (1-s)/n)$, nên $s$ được ước lượng từ $S(n)$ đo được.
+
+\textbf{Khoảng tin cậy.} Mọi CI 95\% dùng bootstrap theo \emph{bệnh nhân} (lấy mẫu lại \texttt{subject\_id}, giữ mọi
+lượt nhập viện của người đó) với 1.000--2.000 lần lặp, phương pháp phân vị.

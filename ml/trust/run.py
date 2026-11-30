@@ -50,7 +50,7 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.model_selection import StratifiedGroupKFold
 
-from ml.common.config import GROUP_KEY, LABEL, REPO_ROOT, SEED, TASK, locked_split_sha256
+from ml.common.config import BUCKET, GROUP_KEY, LABEL, REPO_ROOT, SEED, TASK, locked_split_sha256
 from ml.common.data import data_version as gold_version, feature_columns, load_gold
 from ml.common.runner import split_feature_types
 from ml.common.split import apply_split, load_manifest
@@ -62,21 +62,22 @@ from trustworthy_ai.drift import (DriftReference, coding_drift, domain_classifie
 from trustworthy_ai.evaluation import (bootstrap_ci, calibration_stats, discrimination, fit_logistic_1d,
                                        full_metrics, logit, paired_bootstrap_diff)
 from trustworthy_ai.explain import (Explainer, clinical_plausibility, deletion_curve, direction_summary,
-                                    family_importance, global_importance, importance_stability)
+                                    example_cases, family_importance, global_importance, importance_stability)
 from trustworthy_ai.review import (build_rules, confidence_validation, flag_cases, queue_report,
                                    risk_coverage)
 from trustworthy_ai.utility import (DEFAULT_DCA_RANGE, capacity_curve, dca_summary, decision_curve,
                                     operating_table)
 from trustworthy_ai.robustness import missing_fraction, missingness_curve, summarize_curve
-from trustworthy_ai.subgroup import RELEVANCE, add_subgroup_columns, fairness_gaps, subgroup_table
+from trustworthy_ai.subgroup import (RELEVANCE, add_subgroup_columns, fairness_gaps, subgroup_table,
+                                     worst_group_analysis)
 
 LOG = logging.getLogger("heartguard.stage5")
 # Bài toán chọn bằng HG_TASK (ml/common/config.py); mỗi bài có Gold, split, gói mô hình riêng.
-DEFAULT_GOLD = f"s3://heartguard-mimic-group11/gold/{TASK}/v1/"
-DEFAULT_SPLIT = f"s3://heartguard-mimic-group11/splits/{TASK}/v1/split_manifest.json"
+DEFAULT_GOLD = f"s3://{BUCKET}/gold/{TASK}/v1/"
+DEFAULT_SPLIT = f"s3://{BUCKET}/splits/{TASK}/v1/split_manifest.json"
 # Split đã khóa (D-013). P2/P3 khóa khi nhóm tạo split v1 và ghi sha256 vào decision_log.
 LOCKED_SPLIT_SHA256 = {t: locked_split_sha256(t) for t in ("p1", "p2", "p3")}  # configs/splits.yaml
-S3_ARTIFACTS = f"s3://heartguard-mimic-group11/model-artifacts/{TASK}"
+S3_ARTIFACTS = f"s3://{BUCKET}/model-artifacts/{TASK}"
 TASK_NAMES = {"p1": "P1 — tử vong trong viện (mốc +24h)",
               "p2": "P2 — tái nhập viện 30 ngày (mốc xuất viện)",
               "p3": "P3 — tử vong 90 ngày sau xuất viện (mốc xuất viện)"}
@@ -453,7 +454,8 @@ def main(argv=None) -> int:
                  .to_dict(orient="records"),
                  "deletion_curve": deletion_curve(final, sample.head(500), shap_df.head(500)).to_dict(orient="records"),
                  "additivity_max_error": float(np.max(np.abs(
-                     base + shap_df.sum(axis=1).to_numpy() - logit(final.predict_proba(sample)[:, 1]))))}
+                     base + shap_df.sum(axis=1).to_numpy() - logit(final.predict_proba(sample)[:, 1])))),
+                 "example_cases": example_cases(fold_models, folds, X, y, p_cal, thresholds["medium_high"], background)}
 
     # ---------- 4. Thiếu dữ liệu ----------
     LOG.info("Độ bền khi thiếu dữ liệu...")
@@ -475,6 +477,7 @@ def main(argv=None) -> int:
     R["subgroup_dev"] = sg_table.to_dict(orient="records")
     R["subgroup_relevance"] = {k: v for k, v in RELEVANCE.items() if k in sg.columns}
     R["fairness_dev"] = fairness_gaps(sg_table).to_dict(orient="records")
+    R["worst_group_dev"] = worst_group_analysis(sg, y, p_cal, folds, missing_fraction(X), sg_table)
 
     # ---------- 6. Drift ----------
     LOG.info("Drift theo giai đoạn...")

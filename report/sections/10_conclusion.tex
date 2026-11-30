@@ -1,0 +1,19 @@
+\section{Kết luận}\label{sec:conclusion}
+
+HeartGuard AI cho thấy một hệ thống dự đoán nguy cơ suy tim có thể vừa xử lý được dữ liệu EHR quy mô lớn bằng Spark,
+vừa đáp ứng các tiêu chí đáng tin cậy mà một bác sĩ cần: xác suất đúng mức, giải thích có kiểm chứng cho từng bệnh nhân,
+hiệu năng được kiểm tra trên từng nhóm bệnh nhân, giám sát khi dữ liệu thay đổi theo thời gian, và con người luôn được
+hỏi ý kiến ở những ca máy không chắc. Đóng góp quan trọng nhất về mặt phương pháp là coi độ tin cậy như một thuộc tính
+của \emph{cả hệ thống} --- từ cách đọc một giá trị xét nghiệm, cách chia tập, cách chọn mô hình, tới cách hiển thị một
+con số --- chứ không chỉ của mô hình.
+
+Hướng phát triển: kiểm định ngoài trên dữ liệu bệnh viện khác (eICU, dữ liệu Việt Nam); giám sát drift theo luồng thay
+vì theo lô; đánh giá với bác sĩ thật về tính hữu ích của thẻ tin cậy và hàng đợi review; mở rộng đặc trưng từ ghi chú
+lâm sàng (MIMIC-IV-Note); và xác thực người dùng theo vai trò.
+
+\section*{Phân công}
+\textbf{Đinh Văn Quốc Chưởng} (trưởng nhóm): kiến trúc, chia tập, lớp độ tin cậy, đánh giá, drift, nhóm con, vận hành
+EC2, ứng dụng web. \textbf{Đoàn Thái Hùng}: Bronze--Silver, benchmark, hồi quy logistic, màn hình Dự đoán.
+\textbf{Đặng Thái Hà}: cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, quy trình review. \textbf{Tôn Thiện Khoẻ}: đặc
+trưng P1, giá trị bị chặn của máy xét nghiệm, XGBoost, giải thích SHAP. \textbf{Bùi Anh Chiến}: đặc trưng P2/P3,
+LightGBM, kiểm tra đầu vào, phân tích độ nhạy C6.

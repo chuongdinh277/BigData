@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-B3 = "s3://heartguard-mimic-group11"
+B3 = f"s3://{os.environ.get('HG_BUCKET', 'heartguard-mimic-group11')}"
 EXPECTED = {"p1": ("label_mortality", 73768, 3588), "p2": ("label_readmit30", 72666, 17796),
             "p3": ("label_mort90", 75285, 7571)}
 TASKS = ("p1", "p2", "p3")

@@ -62,3 +62,18 @@ derby.log
 .claude/
 .DS_Store
 Thumbs.db
+
+# Báo cáo LaTeX: file biên dịch. Bảng/hình trong report/generated, report/figures do tools/build_report_assets.py
+# sinh từ results/ — commit bằng `git add -f` chỉ khi đã sinh từ dữ liệu thật (không commit bản --demo).
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.xdv
+report/*.synctex.gz
+report/main.pdf
+report/generated/
+report/figures/

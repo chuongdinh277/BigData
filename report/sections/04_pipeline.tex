@@ -1,0 +1,92 @@
+\section{Pipeline tạo đặc trưng phân tán}\label{sec:pipeline}
+
+\subsection{Kiến trúc Bronze--Silver--Gold trên S3}
+Pipeline viết bằng PySpark 3.5.3, đọc/ghi S3 qua connector \texttt{s3a} (hadoop-aws 3.3.4), chạy trên EC2
+m5.2xlarge (8 vCPU, 32 GB) ở chế độ \texttt{local[n]} hoặc trên cụm Spark standalone nhiều máy cùng VPC. Hình~\ref{fig:arch}
+tóm tắt các lớp:
+\begin{itemize}
+\item \textbf{Bronze}: bản sao nguyên vẹn csv.gz từ PhysioNet, chỉ đọc (IAM policy không cho ghi).
+\item \textbf{Silver}: mỗi bảng được đọc theo \emph{schema khai báo sẵn} (không suy luận kiểu --- suy luận kiểu trên
+csv.gz buộc Spark đọc toàn bộ tệp hai lần và có thể đoán sai), ép kiểu thời gian và số, ghi Parquet.
+\item \textbf{Processed}: cohort và nhãn của ba bài toán.
+\item \textbf{Gold}: bảng đặc trưng một dòng mỗi lượt nhập viện cho từng bài toán và phiên bản, kèm \texttt{\_manifest.json}.
+\end{itemize}
+
+\begin{figure}[!t]\centering\footnotesize
+\setlength{\fboxsep}{4pt}
+\fbox{\parbox{0.94\columnwidth}{\centering
+\textbf{PhysioNet} $\rightarrow$ \textbf{Bronze} csv.gz (10 GB) $\rightarrow$ \textbf{Silver} Parquet\\[2pt]
+$\rightarrow$ \textbf{Processed} \{cohort, nhãn P1/P2/P3\} $\rightarrow$ \textbf{Gold} \{p1, p2, p3\}/\textless phiên bản\textgreater\\[2pt]
+\textit{kiểm tra chất lượng + lineage: FAILED thì không ghi Gold}\\[2pt]
+$\rightarrow$ chia tập (sha256) $\rightarrow$ huấn luyện + độ tin cậy $\rightarrow$ gói mô hình $\rightarrow$ API $\rightarrow$ Web}}
+\caption{Luồng dữ liệu tổng thể của HeartGuard AI.}\label{fig:arch}
+\end{figure}
+
+\subsection{Đặc trưng}
+Đặc trưng P1 (114 cột) gồm bốn nhóm: nhân khẩu học và thông tin nhập viện (6), tiền sử từ các lượt nhập viện trước
+(16, ví dụ số lần nhập viện 365 ngày, số lần nhập vì suy tim, cờ bệnh nền CKD, đái tháo đường, rung nhĩ, COPD, tăng
+huyết áp, bệnh mạch vành, nhồi máu cũ, đột quỵ), 20 xét nghiệm máu (81 cột: giá trị đầu tiên, nhỏ nhất, lớn nhất,
+cuối cùng và cờ thiếu, ví dụ creatinine, BUN, natri, kali, hemoglobin, bạch cầu, lactate, troponin T, NT-proBNP, INR,
+albumin, RDW), và 7 sinh hiệu ICU (11 cột). Xét nghiệm lấy trong cửa sổ $[\texttt{admittime} - 6\text{h},\ t]$ với
+$t$ là mốc dự đoán, và chỉ lấy phép đo có \texttt{storetime} $\le t$ --- tức kết quả \emph{đã có trong hệ thống} lúc dự
+đoán, không chỉ đã lấy mẫu. Mỗi xét nghiệm dùng một đơn vị chủ đạo và khoảng sinh lý khai báo trong
+\texttt{configs/feature\_items.yaml}; giá trị ngoài khoảng bị loại. Đặc trưng P2/P3 (146 cột) thêm xét nghiệm 48 giờ cuối
+trước xuất viện, thời gian nằm viện, có nằm ICU trong lượt, và các chẩn đoán của lượt.
+
+Sinh hiệu chỉ có cho ca nằm ICU trong 24 giờ đầu (16.939/73.768 lượt P1), nên 77\% lượt thiếu sinh hiệu. Cờ thiếu
+sinh hiệu vì vậy thực chất mã hoá ``không nằm ICU''; điều này được ghi rõ khi diễn giải SHAP.
+
+\subsection{Giá trị bị chặn của máy xét nghiệm (Dataset v1.1)}
+Khi phân tích tỷ lệ thiếu (Bảng~\ref{tab:missing_p1}), nhóm nhận thấy troponin T thiếu 66\% và eGFR ngoại trú thiếu
+99,9\% --- bất thường với hai chỉ số được làm rất thường quy ở bệnh nhân suy tim. Nguyên nhân: máy xét nghiệm trả kết
+quả dạng chuỗi khi giá trị nằm ngoài khoảng đo (``$<$0,01'', ``$>$60''); cột số \texttt{valuenum} khi đó rỗng nên
+pipeline coi là thiếu. Dataset v1.1 đọc các chuỗi này thành số (giới hạn của khoảng đo) kèm cờ \texttt{censored},
+và kiểm tra lineage được cập nhật để chấp nhận nguồn này. Bảng~\ref{tab:v11_fixes} cho thấy riêng troponin T đã khôi
+phục 24.073 phép đo (31,2\%). Đây là ví dụ cho thấy độ tin cậy của mô hình bắt đầu từ việc đọc đúng dữ liệu.
+
+\gen{missing_p1}
+\gen{v11_fixes}
+
+\subsection{Kiểm tra chất lượng và chống rò rỉ}
+Trước khi ghi Gold, \texttt{quality.py} kiểm tra: khoá \texttt{hadm\_id} duy nhất; nhãn không rỗng và chỉ gồm 0/1;
+không có cột bị cấm theo hợp đồng \texttt{contracts/gold\_schema\_*.json} (ví dụ \texttt{dischtime},
+\texttt{deathtime}, \texttt{hospital\_expire\_flag} cho P1); đủ cột theo hợp đồng; \texttt{prediction\_time} đúng
+bằng \texttt{admittime}+24h; số dòng Gold khớp số ca tính lại từ cohort. Quan trọng nhất là \textbf{kiểm tra lineage}:
+với mỗi đặc trưng và mỗi giá trị khác rỗng, phải tìm được ít nhất một phép đo nguồn có thời điểm nằm trong cửa sổ hợp
+lệ. Chỉ số \texttt{uncovered\_feature\_values} phải bằng 0. Kiểm tra này đã bắt được một lỗi thật ở lần chạy 29/11:
+eGFR ``$>$60'' được đọc ở bước đặc trưng nhưng chưa được đọc ở bước lineage, nên kết quả bị đánh FAILED và Gold không
+được ghi cho tới khi sửa. Mỗi lần chạy ghi manifest (commit, thời điểm, số dòng, số ca dương, kết quả từng kiểm tra) lên
+S3 và bản tổng hợp đã che ô nhỏ vào \texttt{results/data/}.
+
+\subsection{Tối ưu Spark}
+Ba kỹ thuật chính: (1) \emph{lọc sớm} --- chỉ giữ 20 \texttt{itemid} cần dùng ngay khi đọc \texttt{labevents}, cho
+phép Parquet đẩy điều kiện xuống và bỏ qua các row group không liên quan; (2) \emph{broadcast join} --- bảng cohort
+(vài chục nghìn dòng) được phát tới mọi executor, nên bảng xét nghiệm lớn không phải trộn (shuffle) qua mạng;
+(3) \emph{Adaptive Query Execution} (AQE) --- gộp partition nhỏ sau shuffle và xử lý lệch dữ liệu. Số partition
+shuffle đặt bằng 2--3 lần số core. Bảng~\ref{tab:funnel} cho thấy phễu thu gọn \texttt{labevents} qua từng bước lọc;
+physical plan của phép join cửa sổ được lưu ở \texttt{results/benchmark/plans/} làm bằng chứng
+(\texttt{BroadcastHashJoin} khi bật broadcast, \texttt{SortMergeJoin} kèm \texttt{Exchange} khi tắt).
+
+\gen{funnel}
+
+\subsection{Benchmark khả năng mở rộng}
+Benchmark GĐ1 của nhóm đo trên mẫu 1--10\% bệnh nhân và cho thấy thời gian Spark gần như không đổi theo cỡ mẫu ---
+tức chỉ đo chi phí khởi động cố định, và pandas khi đó chạy trên dữ liệu đã lọc sẵn nên hai bên không làm cùng một
+việc. Bộ benchmark mới (\texttt{data\_spark/scaling.py}) đo đúng câu hỏi: \textbf{strong scaling} (cùng toàn bộ cohort,
+1/2/4/8 core; speedup $S(n)=T(1)/T(n)$, hiệu suất $E(n)=S(n)/n$, ước lượng phần tuần tự theo định luật Amdahl),
+\textbf{weak scaling} (dữ liệu tăng tỷ lệ với số core), \textbf{ablation} (tắt AQE, tắt broadcast), và \textbf{pandas
+nạp toàn bộ labevents} trên cùng máy (ghi thời gian, RAM đỉnh hoặc lỗi hết bộ nhớ). Mỗi cấu hình chạy 3 lần, lấy
+trung vị, cùng bộ nhớ driver cố định. Kết quả ở Bảng~\ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
+
+\gen{strong_scaling}
+\gen{ablation}
+\fig{benchmark/scaling.png}{Strong và weak scaling của job đặc trưng P1.}{scaling}
+
+\subsection{Vận hành và chi phí trên AWS}
+Để kiểm soát chi phí, mọi tính toán chạy theo \emph{lượt} trên một EC2 m5.2xlarge bật khi cần và tự tắt khi xong
+(\texttt{SHUTDOWN=1}); dữ liệu nằm trên S3 nên tắt máy không mất gì. Mỗi lượt chạy trong \texttt{tmux} để không chết khi
+mất kết nối SSH, ghi log từng bước và đồng bộ log lên S3. Lượt A (Gold ba bài toán và chia tập) mất khoảng 18 phút,
+lượt B (ba mô hình, kiểm định chéo và toàn bộ phân tích độ tin cậy của ba bài toán, cùng phân tích C6) khoảng 1,5 giờ
+trên dữ liệu thật. Với giá theo giờ của m5.2xlarge và vài chục GB trên S3, toàn bộ thí nghiệm tốn dưới 15 USD.
+Chỉ một thành viên (người vận hành) chạy trên dữ liệu thật; các thành viên khác phát triển và kiểm thử trên dữ liệu giả
+có cùng lược đồ (\texttt{tools/make\_synthetic\_gold.py}), nhờ đó dữ liệu thật không bị sao chép ra máy cá nhân.

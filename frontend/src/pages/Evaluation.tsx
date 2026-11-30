@@ -146,6 +146,19 @@ export default function Evaluation() {
                   num(r.oe_ratio_min, 2), num(r.oe_ratio_max, 2), r.worst_roc_group, d.subgroup.subgroup_relevance?.[r.attribute] ?? ""])} />
             </div>
           )}
+          {d.subgroup.worst_group_dev && (() => {
+            const w = d.subgroup.worst_group_dev;
+            return (
+              <div className="card">
+                <h2>Nhóm hiệu chuẩn kém nhất: {w.attribute} = {w.group} (n {w.n}, {w.n_pos} ca dương)</h2>
+                <p className="sub">{w.why_worst}. Tỷ lệ dương trong nhóm {pct(w.causes.positive_rate_group)} so với {pct(w.causes.positive_rate_overall)} toàn bộ; dự đoán trung bình {pct(w.causes.mean_predicted_group)}; tỷ lệ thiếu dữ liệu {pct(w.causes.missing_fraction_group)} so với {pct(w.causes.missing_fraction_overall)}; ROC-AUC nhóm {num(w.causes.roc_auc_group)}.</p>
+                <Table head={["", "O/E", "ECE", "Slope", "Brier"]}
+                  rows={([["Trước", w.before], ["Sau hiệu chỉnh lại theo nhóm (cross-fit)", w.after_group_recalibration]] as [string, R][])
+                    .map(([k, v]) => [k, num(v.oe_ratio, 2), num(v.ece, 3), num(v.calibration_slope, 2), num(v.brier, 4)])} />
+                <p className="sub" style={{ margin: "6px 0 0" }}>{w.note}</p>
+              </div>
+            );
+          })()}
           <div className="card">
             <h2>Từng nhóm · CI 95% bootstrap</h2>
             <Table head={["Thuộc tính", "Nhóm", "n", "Ca dương", "ROC-AUC [CI95]", "PR lift", "O/E [CI95]", "ECE", "Độ nhạy", "FPR", "Cảnh báo"]}

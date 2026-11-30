@@ -218,3 +218,36 @@ def clinical_plausibility(direction: pd.DataFrame) -> pd.DataFrame:
         rows.append({"feature": r["feature"], "concept": k, "expected": "↑ nguy cơ" if exp > 0 else "↓ nguy cơ",
                      "spearman_value_vs_shap": float(rho), "verdict": verdict, "rationale": why})
     return pd.DataFrame(rows)
+
+
+def example_cases(fold_models, folds, X: pd.DataFrame, y, p, threshold: float, background=None,
+                  top_k: int = 8) -> list[dict]:
+    """Ba ca mẫu cho báo cáo: dương bắt đúng (TP), âm đúng (TN), dương bị BỎ SÓT (FN).
+
+    Mỗi ca được giải thích bằng mô hình fold KHÔNG thấy ca đó khi huấn luyện (trung thực như dự đoán ngoài fold).
+    Chọn ca điển hình (xác suất gần trung vị của nhóm) cho TP/TN, ca bị đánh giá thấp nhất cho FN.
+    Không lưu giá trị đặc trưng hay định danh (results/ được commit; DUA MIMIC): chỉ tên đặc trưng, SHAP,
+    cờ "không có giá trị" và xác suất làm tròn.
+    """
+    y = np.asarray(y).astype(int)
+    p = np.asarray(p, float)
+    pos, hit = y == 1, p >= threshold
+    groups = {"TP": np.where(pos & hit)[0], "TN": np.where(~pos & ~hit)[0], "FN": np.where(pos & ~hit)[0]}
+    titles = {"TP": "Dương tính được cảnh báo đúng", "TN": "Âm tính không cảnh báo (đúng)",
+              "FN": "Dương tính bị BỎ SÓT (xác suất thấp nhất trong các ca dương)"}
+    out = []
+    for kind, idx in groups.items():
+        if len(idx) == 0:
+            continue
+        if kind == "FN":
+            i = int(idx[np.argmin(p[idx])])
+        else:
+            i = int(idx[np.argmin(np.abs(p[idx] - np.median(p[idx])))])
+        model = fold_models[int(folds[i])]
+        e = Explainer(model, background).explain_row(X.iloc[[i]], top_k=top_k)
+        out.append({"kind": kind, "title": titles[kind], "label": int(y[i]),
+                    "calibrated_probability": round(float(p[i]), 3), "threshold": round(float(threshold), 3),
+                    "base_value": e["base_value"],
+                    "top_features": [{"feature": f["feature"], "shap": f["shap"], "direction": f["direction"],
+                                      "missing": f["value"] is None} for f in e["top_features"]]})
+    return out
