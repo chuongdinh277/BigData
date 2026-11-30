@@ -133,9 +133,16 @@ def trust_tables(src: Path) -> None:
     R = {t: load(src / t / "results.json") for t in TASKS}
     have = {t: r for t, r in R.items() if r}
     if not have:
-        for n, c in (("cv", "CV 5 fold"), ("calibration", "Hiệu chuẩn"), ("subgroup_gaps", "Nhóm con"),
-                     ("drift", "Drift"), ("review", "Review"), ("test", "Tập test")):
-            pending(n, c, "results/trust/<task>/results.json (lượt B trên EC2)")
+        names = {"cv": "CV 5 fold theo bệnh nhân", "paired": "Bootstrap ghép cặp", "baselines": "Mốc sàn và thang điểm lâm sàng",
+                 "calibration": "Chọn phương pháp hiệu chuẩn", "thresholds": "Ngưỡng mức nguy cơ", "shap_checks": "Kiểm chứng SHAP",
+                 "shap_top_p1": "Đặc trưng SHAP lớn nhất (P1)", "shap_top_p2": "Đặc trưng SHAP lớn nhất (P2)",
+                 "shap_top_p3": "Đặc trưng SHAP lớn nhất (P3)", "robustness": "Che ngẫu nhiên thông tin",
+                 "sensitivity": "Phân tích độ nhạy C0--C6", "subgroup_gaps": "Chênh lệch giữa nhóm",
+                 "worst_group": "Nhóm hiệu chuẩn kém nhất", "subgroup_p1": "Hiệu năng P1 theo nhóm", "drift": "Drift theo lô",
+                 "drift_features": "Đặc trưng trôi nhiều nhất", "maintenance": "Ba chiến lược bảo trì", "review": "Hàng đợi review"}
+        for n, c in names.items():
+            pending(n, c, r"results/trust/<task>/results.json (lượt B, đã chạy trên EC2)")
+        pending("test", "Kết quả trên tập test", "lượt D (mở test một lần sau buổi họp chốt mô hình)")
         return
     # CV + so sánh ghép cặp
     rows = []

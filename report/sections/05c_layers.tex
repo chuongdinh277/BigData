@@ -1,0 +1,26 @@
+\subsection{Tám lớp kiểm chứng: mỗi lớp một lỗi ẩn}\label{sec:layers}
+Một chỉ số phân biệt như ROC-AUC hay PR-AUC chỉ trả lời một câu hỏi: mô hình xếp hạng ca dương trên ca âm tốt đến đâu.
+Nó không thấy dữ liệu bị đọc sai, xác suất lệch mức, lý do sai, nhóm bệnh nhân bị kém, dữ liệu trôi theo thời gian hay
+ca mô hình tự tin sai. Vì vậy nhóm tổ chức toàn bộ hệ thống thành \textbf{tám lớp kiểm chứng} quanh mô hình
+(Bảng~\ref{tab:layers}). Mỗi lớp được viết như một \emph{giả thuyết về một lỗi ẩn}, đo trên dữ liệu thật, và chạy tự
+động qua cổng chất lượng ở mỗi lượt. Ba lớp đầu đứng \emph{trước} mô hình (dữ liệu và cách đánh giá); năm lớp sau đứng
+\emph{quanh} mô hình (con số, lý do, nhóm, thời gian, con người). Mục~\ref{sec:trust} trình bày phương pháp của từng lớp;
+mục~\ref{sec:results} trả lời câu hỏi: lỗi nào đã xảy ra thật, và lớp nào bắt được.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Tám lớp kiểm chứng: lỗi ẩn cần bắt, AUC có thấy không, và cách kiểm chứng}\label{tab:layers}
+\begin{tabular}{p{0.11\textwidth}p{0.29\textwidth}p{0.09\textwidth}p{0.42\textwidth}}
+\toprule
+Lớp & Lỗi ẩn & AUC thấy? & Cách kiểm chứng \\
+\midrule
+L1 Dữ liệu & Giá trị xét nghiệm bị đọc thành ``thiếu'' & Không & Rà tỷ lệ thiếu bằng hiểu biết lâm sàng; đọc giá trị bị chặn (Dataset v1.1) \\
+L2 Rò rỉ & Đặc trưng dùng thông tin tương lai & Thấy ``quá tốt'' & \texttt{storetime} $\le$ mốc; hợp đồng cột cấm; lineage từng giá trị; ROC-AUC $>$ 0,95 bị chặn \\
+L3 So sánh & Chọn mô hình vì con số nhỉnh hơn ngẫu nhiên & Không & CV 5 fold theo bệnh nhân; bootstrap ghép cặp; luật chọn đặt trước; test mở một lần \\
+L4 Hiệu chuẩn & Xác suất lệch mức & Không & Brier, O/E, slope, ECE; chọn none/Platt/isotonic bằng cross-fit \\
+L5 Giải thích & Mô hình đúng vì lý do sai & Không & SHAP: tính cộng, ổn định giữa fold, deletion curve, hợp lý lâm sàng \\
+L6 Nhóm con & Tốt trung bình nhưng kém ở một nhóm & Không & 13 trục kể cả giao nhau, CI bootstrap, phân tích nhóm kém nhất \\
+L7 Drift & Dữ liệu và tỷ lệ bệnh trôi theo năm & Không & PSI + ngưỡng null; bộ phân loại miền; drift ICD; 3 chiến lược bảo trì \\
+L8 Review & Tự tin sai ở ca thiếu dữ liệu, ngoài phân phối & Không & 7 lý do gắn cờ; risk--coverage; hàng đợi có kiểm toán \\
+\bottomrule
+\end{tabular}
+\end{table*}

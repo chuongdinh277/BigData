@@ -24,14 +24,14 @@
 
 \graphicspath{{figures/}}
 \newcommand{\gen}[1]{\IfFileExists{generated/#1.tex}{\input{generated/#1.tex}}{%
-  \begin{table}[!t]\centering\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize Chưa sinh bảng \texttt{#1}:
+  \begin{table}[!t]\centering\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize Chưa sinh bảng \texttt{\detokenize{#1}}:
   chạy \texttt{python tools/build\_report\_assets.py}}}\end{table}}}
 \newcommand{\fig}[4][\columnwidth]{\begin{figure}[!t]\centering
   \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize
-  Chờ hình \texttt{#2} (lượt chạy trên EC2)}}}\caption{#3}\label{fig:#4}\end{figure}}
+  Chờ hình \texttt{\detokenize{#2}} (lượt chạy trên EC2)}}}\caption{#3}\label{fig:#4}\end{figure}}
 \newcommand{\figw}[3]{\begin{figure*}[!t]\centering
   \IfFileExists{figures/#1}{\includegraphics[width=0.92\textwidth]{#1}}{\fbox{\parbox{0.9\textwidth}{\centering\footnotesize
-  Chờ hình \texttt{#1} (lượt chạy trên EC2)}}}\caption{#2}\label{fig:#3}\end{figure*}}
+  Chờ hình \texttt{\detokenize{#1}} (lượt chạy trên EC2)}}}\caption{#2}\label{fig:#3}\end{figure*}}
 
 \begin{document}
 
@@ -49,6 +49,7 @@
 \input{sections/04_pipeline}
 \input{sections/05_models}
 \input{sections/05b_metrics}
+\input{sections/05c_layers}
 \input{sections/06_trust}
 \input{sections/07_system}
 \input{sections/08_results}

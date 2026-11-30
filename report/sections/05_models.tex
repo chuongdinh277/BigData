@@ -41,13 +41,13 @@ ghi vào \texttt{test\_lock.json} (thời điểm, commit, mô hình); mở lạ
 này cũng được ghi lại. Cách làm này đảm bảo con số test phản ánh đúng hiệu năng trên dữ liệu chưa thấy.
 
 \subsection{Kết quả trên validation và kiểm định chéo}
-Bảng~\ref{tab:model_comparison} là kết quả trên tập validation P1 của Dataset v1.1. Hai mô hình cây đã dò tham số đạt
+Bảng~\ref{tab:model_v11} là kết quả trên tập validation P1 của Dataset v1.1. Hai mô hình cây đã dò tham số đạt
 PR-AUC khoảng 0,32 và ROC-AUC 0,845, hơn hồi quy logistic (PR-AUC 0,302) và gấp khoảng 6,7 lần tỷ lệ nền 0,048.
 Trọng số lớp làm giảm PR-AUC và làm hỏng hiệu chuẩn (Brier tăng từ 0,039 lên 0,08--0,16), nên các bản tốt nhất đều
 không dùng trọng số. Bảng~\ref{tab:cv} và~\ref{tab:paired} cho kết quả kiểm định chéo 5 lần và so sánh ghép cặp trên
 cả ba bài toán; Bảng~\ref{tab:baselines} so với mốc lâm sàng trên cùng tập con bệnh nhân mà thang điểm tính được.
 
-\gen{model_comparison}
+\input{tables/model_v11}
 \gen{cv}
 \gen{paired}
 \gen{baselines}

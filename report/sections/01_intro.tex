@@ -22,6 +22,9 @@ thấp. Báo cáo này trình bày cách nhóm giải quyết từng mục tiêu
 
 \textbf{Đóng góp chính} của dự án gồm:
 \begin{itemize}
+\item Một khung \textbf{tám lớp kiểm chứng} quanh mô hình (mục~\ref{sec:layers}): mỗi lớp là một giả thuyết về một lỗi ẩn
+mà AUC không thấy, được đo trên dữ liệu thật và chạy tự động qua cổng chất lượng. Năm lỗi đã xảy ra thật trong dự án
+và đều bị bắt (mục~\ref{sec:results}).
 \item Pipeline Spark Bronze--Silver--Gold trên S3 cho ba bài toán, với \emph{kiểm tra lineage}: mọi giá trị đặc trưng
 khác rỗng phải truy được về một phép đo nguồn có thời điểm hợp lệ trước mốc dự đoán; Gold chỉ được ghi khi kiểm tra
 PASSED. Benchmark strong/weak scaling, ablation các tối ưu của Spark và so sánh với pandas.

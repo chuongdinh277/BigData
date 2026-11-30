@@ -17,6 +17,57 @@ Kết quả test --- mở một lần sau buổi họp --- ở Bảng~\ref{tab:t
 
 \gen{test}
 
+\subsection{Tám lớp, tám lỗi: lỗi nào đã xảy ra thật}
+Bảng~\ref{tab:layer_results} trả lời câu hỏi trung tâm của dự án. Năm trong tám lỗi ẩn đã \emph{thật sự xảy ra} trong
+quá trình làm dự án trên MIMIC-IV, và mỗi lỗi bị một lớp kiểm chứng bắt --- không phải bởi AUC:
+\begin{itemize}
+\item \textbf{L1}: 24.073/77.209 phép đo troponin T (31,2\%) bị đọc thành ``thiếu''; eGFR ngoại trú thiếu 99,9\%. Mô hình
+vẫn đạt AUC tốt vì học rằng ``thiếu troponin'' là một tín hiệu.
+\item \textbf{L2}: ở lượt chạy 29/11, bước lineage chưa đọc eGFR ``$>$60'' như bước tạo đặc trưng; kiểm tra báo
+\texttt{uncovered\_feature\_values} $>$ 0 và Gold không được ghi cho tới khi sửa.
+\item \textbf{L3}: hai mô hình cây tốt nhất cách nhau 0,002 PR-AUC (Bảng~\ref{tab:model_v11}) --- nhỏ hơn nhiều so với độ
+dao động giữa các fold, nên không thể chọn chỉ bằng con số.
+\item \textbf{L4}: dùng trọng số lớp làm Brier tăng 2--4 lần (0,039 $\rightarrow$ 0,079--0,158) và PR-AUC còn giảm
+(Bảng~\ref{tab:brier_weight}).
+\item \textbf{L7}: tỷ lệ tử vong P1 tăng từ 3,79\% (2008--2010) lên 8,01\% (2020--2022); hệ mã đổi từ ICD-9 sang ICD-10 năm 2015.
+\end{itemize}
+Ba lớp còn lại (L5 giải thích, L6 nhóm con, L8 review) là kiểm chứng chủ động: kết quả của chúng ở các bảng của
+mục~\ref{sec:trust}.
+
+\begin{table}[!t]\centering\footnotesize
+\caption{Trọng số lớp và xác suất: tập kiểm định P1, Dataset v1.1}\label{tab:brier_weight}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Brier} & \multicolumn{2}{c}{PR-AUC} \\
+Mô hình & trọng số & không & trọng số & không \\
+\midrule
+Hồi quy logistic & 0,1578 & 0,0394 & 0,2874 & 0,3019 \\
+LightGBM & 0,1120 & 0,0386 & 0,2712 & 0,3223 \\
+XGBoost & 0,0791 & 0,0387 & 0,2287 & 0,3202 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\footnotesize ``Không'' = bản dò tham số bằng Optuna, không dùng trọng số lớp.}
+\end{table}
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Tám lớp, tám lỗi: lỗi nào đã xảy ra thật trên MIMIC-IV và bằng chứng}\label{tab:layer_results}
+\begin{tabular}{p{0.11\textwidth}p{0.27\textwidth}p{0.14\textwidth}p{0.4\textwidth}}
+\toprule
+Lớp & Lỗi ẩn & Đã xảy ra? & Bằng chứng \\
+\midrule
+L1 Dữ liệu & Giá trị bị chặn đọc thành thiếu & \textbf{Có} & 31,2\% troponin T, 99,9\% eGFR (Bảng~\ref{tab:v11_fixes}) \\
+L2 Rò rỉ & Lineage lệch giữa hai bước & \textbf{Có} & Cổng FAILED 29/11, Gold không được ghi \\
+L3 So sánh & Chênh lệch nhỏ giữa mô hình & \textbf{Có} & LightGBM $-$ XGBoost = 0,002 PR-AUC (Bảng~\ref{tab:paired}) \\
+L4 Hiệu chuẩn & Xác suất lệch mức & \textbf{Có} & Brier $\times$2--4 khi dùng trọng số lớp (Bảng~\ref{tab:brier_weight}) \\
+L5 Giải thích & Lý do sai, không ổn định & Kiểm chứng & Bảng~\ref{tab:shap_checks} \\
+L6 Nhóm con & Kém ở một nhóm & Kiểm chứng & Bảng~\ref{tab:subgroup_gaps}, \ref{tab:worst_group} \\
+L7 Drift & Tỷ lệ bệnh và hệ mã trôi & \textbf{Có} & Tử vong 3,79\% $\rightarrow$ 8,01\%; ICD-9 $\rightarrow$ ICD-10 (Bảng~\ref{tab:year_groups}, \ref{tab:drift}) \\
+L8 Review & Tự tin sai ở ca khó & Kiểm chứng & Bảng~\ref{tab:review} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Độ tin cậy (mục tiêu 3--7)}
 Hiệu chuẩn (Bảng~\ref{tab:calibration}) đưa O/E về gần 1 và slope về gần 1. Giải thích SHAP qua cả bốn kiểm chứng
 (Bảng~\ref{tab:shap_checks}). Độ bền khi thiếu dữ liệu, nhóm con, drift và review ở Bảng~\ref{tab:robustness},
