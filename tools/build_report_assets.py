@@ -342,6 +342,63 @@ def bench_tables() -> None:
         shutil.copy2(png, REPORT / "figures" / "benchmark" / png.name)
 
 
+def slide_numbers(src: Path, demo: bool) -> None:
+    """Số liệu chốt cho slide (report/slides/build_slides.js đọc file này). Thiếu kết quả thì để null → slide ghi "chờ"."""
+    out: dict = {"demo": demo}
+    for t in TASKS:
+        r = load(src / t / "results.json")
+        if not r:
+            continue
+        ch = r["chosen_model"]
+        cv = r["cv"][ch]
+        prev = r["dev"]["positives"] / r["dev"]["rows"]
+        mc = (r.get("model_comparison") or {})
+        comp = {m: {"diff": v["pr_auc"]["diff"], "lo": v["pr_auc"]["ci95"][0], "hi": v["pr_auc"]["ci95"][1],
+                    "sig": v["pr_auc"]["significant"]} for m, v in (mc.get("vs") or {}).items()}
+        cal = r["calibration"][ch]
+        raw, chosen_cal = cal["raw"], cal["comparison"].get(cal["method"], {})
+        sh = r["shap"]
+        k5 = next((d for d in sh["deletion_curve"] if d["k"] == 5), {})
+        fair = r.get("fairness_test") or r.get("fairness_dev") or []
+        gap = max(fair, key=lambda x: x["roc_auc_gap"]) if fair else None
+        periods = r["drift"]["periods"]
+        dom = [p for p in periods if (p.get("domain_classifier") or {}).get("auc")]
+        rv, cvd = r["review_dev"], r.get("confidence_validation_dev") or {}
+        tm = ((r.get("test") or {}).get("models") or {}).get(ch)
+        maint = (r.get("maintenance") or {}).get("rows", [])
+        last = periods[-1]["period"] if periods else None
+        out[t] = {
+            "chosen": ch, "prevalence": prev, "cv_pr": cv["pr_auc_mean"], "cv_pr_sd": cv["pr_auc_sd"], "cv_roc": cv["roc_auc_mean"],
+            "lift": cv["pr_auc_mean"] / prev, "reference": mc.get("reference"), "paired": comp,
+            "cal_method": cal["method"], "brier_raw": raw.get("brier"), "brier_cal": chosen_cal.get("brier"),
+            "ece_raw": raw.get("ece"), "ece_cal": chosen_cal.get("ece"), "slope_raw": raw.get("calibration_slope"),
+            "slope_cal": chosen_cal.get("calibration_slope"), "oe_dev": r["dev_metrics"]["oe_ratio"],
+            "shap_add": sh["additivity_max_error"], "shap_spearman": sh["fold_stability"]["spearman_mean"],
+            "shap_jaccard": sh["fold_stability"]["jaccard_top20_mean"], "deletion_k5": k5.get("ratio_shap_vs_random"),
+            "plausible": sum(1 for p in sh.get("plausibility", []) if p.get("verdict") == "đúng chiều"),
+            "plausible_n": len(sh.get("plausibility", [])), "top_features": [x["feature"] for x in sh["top_features"][:5]],
+            "gap_attr": gap and gap["attribute"], "gap_roc": gap and gap["roc_auc_gap"], "gap_group": gap and gap["worst_roc_group"],
+            "worst": r.get("worst_group_dev"),
+            "domain_auc_max": max((p["domain_classifier"]["auc"] for p in dom), default=None),
+            "oe_by_period": [[p["period"], p["oe_ratio"]] for p in periods],
+            "maint_last": [m for m in maint if m["period"] == last],
+            "flag_share": rv["flagged_share"], "deaths_captured": rv["deaths_captured_share"],
+            "rate_in_queue": rv["death_rate_in_queue"], "rate_not_flagged": rv["death_rate_not_flagged"],
+            "brier_lowconf": (cvd.get("low_confidence") or {}).get("brier"), "brier_conf": (cvd.get("confident") or {}).get("brier"),
+            "test": tm and {"pr": tm["metrics"]["pr_auc"], "pr_ci": tm["ci95"]["pr_auc"], "roc": tm["metrics"]["roc_auc"],
+                            "roc_ci": tm["ci95"]["roc_auc"], "brier": tm["metrics"]["brier"], "oe": tm["metrics"].get("oe_ratio")},
+        }
+    b = ROOT / "results/benchmark"
+    if (b / "scaling.csv").exists():
+        import pandas as pd
+        s = pd.read_csv(b / "scaling.csv")
+        st = s[(s["mode"] == "strong") & s["ok"]].groupby("cores")["seconds"].median()
+        out["strong"] = {int(k): float(v) for k, v in st.items()}
+    out["funnel"] = (load(b / "funnel.json") or {}).get("steps")
+    out["pandas"] = load(b / "pandas_full_load.json")
+    (GEN / "slide_numbers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def main() -> None:
     global DEMO_NOTE
     ap = argparse.ArgumentParser()
@@ -355,6 +412,7 @@ def main() -> None:
     if a.demo:
         DEMO_NOTE = r" \textcolor{red}{[DỮ LIỆU GIẢ --- chỉ để thử bố cục]}"
     trust_tables(ROOT / ("artifacts/demo_results" if a.demo else "results/trust"))
+    slide_numbers(ROOT / ("artifacts/demo_results" if a.demo else "results/trust"), a.demo)
     print(f"Đã ghi {len(list(GEN.glob('*.tex')))} bảng vào {GEN.relative_to(ROOT)}")
 
 
