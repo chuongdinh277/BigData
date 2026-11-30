@@ -140,7 +140,7 @@ Cấu hình gợi ý cho từng tham số (bộ nhớ executor, số partition s
 ### 5.3 Ứng dụng (PostgreSQL + FastAPI + React)
 
 ```bash
-cp .env.example .env                  # đặt POSTGRES_PASSWORD, MODEL_SOURCE=s3
+cp .env.example .env                  # đặt POSTGRES_PASSWORD, ADMIN_TOKEN, MODEL_SOURCE=s3
 make up                               # = docker compose -f deploy/docker-compose.yml --env-file .env up -d --build
 # mở http://<EC2-public-IP>:8080 · tài liệu API: http://<ip>:8080/api/v1/... (OpenAPI ở /docs khi chạy dev)
 make logs | make down
@@ -181,7 +181,8 @@ Toàn bộ thao tác đi qua `make` (`make help` để xem danh sách). Thứ t�
 Nguyên tắc vận hành:
 - **Tập test chỉ mở một lần**. Lần mở được ghi vào `test_lock.json`; mở lại phải dùng `--force-reopen-test` và việc này cũng được ghi lại.
 - Gold chỉ được ghi khi kiểm tra chất lượng và rò rỉ **PASSED**.
-- Một mình Hùng giữ quyền bật/tắt EC2. Chạy job dài trong `tmux`.
+- Chỉ người vận hành (Chưởng) chạy trên EC2, theo lượt: `bash tools/run_batch.sh A|B|C|D|MODELS` (log từng bước trong `reports/runs/<RUN_ID>/`, `SHUTDOWN=1` để tự tắt máy). Chạy trong `tmux`.
+- Sau mỗi lượt: `bash tools/publish_results.sh <lượt>` chạy cổng kiểm tra, quét cột định danh bệnh nhân, rồi đẩy `results/` (chỉ số liệu tổng hợp) lên GitHub cho cả nhóm.
 - Muốn cập nhật mô hình đang phục vụ: đặt `MODEL_VERSION_Px` trong `.env` rồi `make up`.
 
 ## 8. Usage
@@ -194,6 +195,15 @@ make api                               # http://localhost:8000/docs
 make web                               # http://localhost:5173
 ```
 
+**Giao diện web: hai cổng** (`http://<ip>:8080`)
+
+| Cổng | Người dùng | Trang |
+|---|---|---|
+| `/app` · Người dùng | Nhân viên y tế | Dự đoán (thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, SHAP, độ tin cậy) · Giải thích · Kiểm tra đầu vào · Lịch sử |
+| `/admin` · Quản trị 🔒 | Nhóm vận hành, người duyệt ca | Tổng quan · Hàng đợi review · Dữ liệu & pipeline · Danh mục mô hình · Đánh giá (chỉ số, so sánh ghép cặp, hiệu chuẩn, thiếu dữ liệu, nhóm con, review) · Drift · Nhật ký kiểm toán · Hệ thống |
+
+🔒 = cần header `X-Admin-Token` bằng `ADMIN_TOKEN` trong `.env` (cổng quản trị hỏi khoá khi vào). Để trống `ADMIN_TOKEN` chỉ khi chạy trên máy cá nhân; giao diện sẽ cảnh báo. Đây là kiểm soát truy cập tối thiểu cho nguyên mẫu, chưa phải đăng nhập theo từng người.
+
 **API chính** (`/api/v1`, đầy đủ ở `/docs`):
 
 | Endpoint | Chức năng |
@@ -202,10 +212,10 @@ make web                               # http://localhost:5173
 | `GET /schema/{task}` · `GET /cases/{task}` | Trường đầu vào (tên dễ hiểu, đơn vị, khoảng hợp lệ) · ca demo |
 | `POST /predict/{task}` | Xác suất đã hiệu chuẩn, mức nguy cơ, SHAP top-k, chất lượng đầu vào, cờ review (tự tạo ca trong hàng đợi) |
 | `POST /explain/{task}` · `POST /validate/{task}` | Chỉ giải thích · chỉ kiểm tra đầu vào |
-| `GET /reviews` · `GET/PATCH /reviews/{id}` | Hàng đợi; chuyển `PENDING → IN_REVIEW → REVIEWED/ESCALATED` (sai thứ tự trả 409), mỗi bước ghi nhật ký |
+| `GET /reviews` · `GET/PATCH /reviews/{id}` 🔒 | Hàng đợi; chuyển `PENDING → IN_REVIEW → REVIEWED/ESCALATED` (sai thứ tự trả 409), mỗi bước ghi nhật ký |
 | `POST /drift/{task}` | Kiểm tra drift của một lô ca mới so với tham chiếu trong gói mô hình (không cần nhãn) |
 | `GET /reports/{task}/{kind}` | Báo cáo đánh giá: `metrics`, `baselines`, `calibration`, `explain`, `robustness`, `subgroup`, `drift`, `review` |
-| `GET /admin/{data,models,system,audit}` | Cổng quản trị: số liệu pipeline, danh mục mô hình, khối lượng, nhật ký kiểm toán |
+| `GET /admin/{whoami,data,models,system,audit}` 🔒 | Cổng quản trị: số liệu pipeline, danh mục mô hình, khối lượng, nhật ký kiểm toán |
 
 ```bash
 curl -s localhost:8000/api/v1/cases/p1 | jq '.[2]' > case.json
