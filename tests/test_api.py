@@ -95,3 +95,18 @@ def test_history_reports_and_drift(client):
     cases = [c["features"] for c in _case(client)] * 10
     d = client.post("/api/v1/drift/p1", json={"records": cases}).json()
     assert "status" in d and d["features"]
+
+
+def test_admin_portal_requires_token_when_set(client, monkeypatch):
+    from dataclasses import replace
+
+    from backend.app import auth
+    assert client.get("/api/v1/admin/whoami").json()["auth_enabled"] is False   # dev: không khoá
+    monkeypatch.setattr(auth, "settings", replace(auth.settings, admin_token="khoa-test"))
+    for path in ("/api/v1/admin/system", "/api/v1/admin/audit", "/api/v1/reviews", "/api/v1/reviews/stats"):
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"X-Admin-Token": "sai"}).status_code == 401
+        assert client.get(path, headers={"X-Admin-Token": "khoa-test"}).status_code == 200
+    assert client.get("/api/v1/tasks").status_code == 200        # cổng người dùng vẫn mở
+    assert client.get("/api/v1/admin/models", headers={"X-Admin-Token": "khoa-test"}).status_code == 200
+    assert client.get("/api/v1/admin/data", headers={"X-Admin-Token": "khoa-test"}).status_code == 200

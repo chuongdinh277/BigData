@@ -31,6 +31,8 @@ class Settings:
     tasks: list[str] = field(default_factory=lambda: _list("TASKS", "p1,p2,p3"))
     results_dir: Path = field(default_factory=lambda: Path(os.getenv("RESULTS_DIR", str(REPO_ROOT / "results" / "trust"))))
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080"))
+    # Khoá cổng quản trị (header X-Admin-Token); trống = không khoá (chỉ dùng trên máy cá nhân/test)
+    admin_token: str = field(default_factory=lambda: os.getenv("ADMIN_TOKEN", ""))
     verify_bundle: bool = field(default_factory=lambda: os.getenv("VERIFY_BUNDLE", "1") == "1")
 
 

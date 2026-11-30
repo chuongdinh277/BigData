@@ -8,15 +8,15 @@ import { ErrorBox, Kpis, Table } from "../components/ui";
 type R = Record<string, any>;
 
 const PILLARS: [string, string, string][] = [
-  ["Hiệu chuẩn", "Xác suất 30% có đúng là 30%?", "/evaluation"],
-  ["Giải thích", "Vì sao bệnh nhân này nguy cơ cao?", "/explain"],
-  ["Dữ liệu thiếu", "Thiếu xét nghiệm thì còn đúng không?", "/evaluation"],
-  ["Nhóm phụ", "Có đều với mọi nhóm bệnh nhân?", "/evaluation"],
-  ["Drift", "Dữ liệu và mô hình có trôi theo thời gian?", "/drift"],
-  ["Xem xét thủ công", "Máy không chắc thì ai quyết?", "/reviews"],
+  ["Hiệu chuẩn", "Xác suất 30% có đúng là 30%?", "/admin/evaluation"],
+  ["Giải thích", "Vì sao bệnh nhân này nguy cơ cao?", "/app/explain"],
+  ["Dữ liệu thiếu", "Thiếu xét nghiệm thì còn đúng không?", "/admin/evaluation"],
+  ["Nhóm phụ", "Có đều với mọi nhóm bệnh nhân?", "/admin/evaluation"],
+  ["Drift", "Dữ liệu và mô hình có trôi theo thời gian?", "/admin/drift"],
+  ["Xem xét thủ công", "Máy không chắc thì ai quyết?", "/admin/reviews"],
 ];
 
-/** Tổng quan (Chưởng): bảng so sánh 3 bài toán + hàng đợi + 6 trụ "đáng tin cậy". */
+/** Tổng quan cổng quản trị: bảng so sánh 3 bài toán + hàng đợi + 6 trụ "đáng tin cậy". */
 export default function Dashboard() {
   const { tasks, error: ctxError } = useTask();
   const [rep, setRep] = useState<Record<string, R>>({});

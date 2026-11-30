@@ -118,10 +118,37 @@ export class ApiError extends Error {
   }
 }
 
+// Khoá cổng quản trị: giữ trong sessionStorage (mất khi đóng tab). Có thể bị chặn (chế độ riêng tư) → chỉ giữ trong bộ nhớ.
+const TOKEN_KEY = "hg_admin_token";
+let memoryToken: string | null = null;
+export const adminToken = {
+  get: (): string | null => {
+    try {
+      return sessionStorage.getItem(TOKEN_KEY) ?? memoryToken;
+    } catch {
+      return memoryToken;
+    }
+  },
+  set: (t: string | null) => {
+    memoryToken = t;
+    try {
+      if (t) sessionStorage.setItem(TOKEN_KEY, t);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* bộ nhớ trình duyệt bị chặn: dùng memoryToken */
+    }
+  },
+};
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = adminToken.get();
   const res = await fetch(`/api/v1${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { "X-Admin-Token": token } : {}),
+      ...(init?.headers ?? {}),
+    },
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, body?.detail ?? res.statusText);
@@ -159,6 +186,18 @@ export const api = {
   figure: (t: Task, name: string) => `/api/v1/reports/${t}/figures/${name}`,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drift: (t: Task, records: Record<string, FeatureValue>[]) => post<Record<string, any>>(`/drift/${t}`, { records }),
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Json = Record<string, any>;
+
+/** Cổng quản trị: mọi lời gọi cần khoá (X-Admin-Token) khi máy chủ bật ADMIN_TOKEN. */
+export const adminApi = {
+  whoami: () => call<{ role: string; auth_enabled: boolean }>("/admin/whoami"),
+  data: () => call<Json>("/admin/data"),
+  models: () => call<Json[]>("/admin/models"),
+  system: () => call<Json>("/admin/system"),
+  audit: (limit = 200) => call<Json[]>(`/admin/audit?limit=${limit}`),
 };
 
 export const pct = (v: number | null | undefined, d = 1) => (v == null || Number.isNaN(v) ? "–" : `${(100 * v).toFixed(d)}%`);

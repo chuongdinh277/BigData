@@ -9,10 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..auth import require_admin
 from ..db import Prediction, Review, ReviewAudit, get_session
 from ..schemas import AuditOut, ReviewOut, ReviewPatch
 
-router = APIRouter(tags=["xem xét thủ công"])
+# Hàng đợi chứa đầu vào của ca bệnh → chỉ cổng quản trị (người duyệt) truy cập
+router = APIRouter(tags=["xem xét thủ công"], dependencies=[Depends(require_admin)])
 
 TRANSITIONS = {"PENDING": {"IN_REVIEW"}, "IN_REVIEW": {"REVIEWED", "ESCALATED"}, "REVIEWED": set(), "ESCALATED": set()}
 

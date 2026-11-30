@@ -11,12 +11,13 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..auth import require_admin
 from ..config import REPO_ROOT, settings
 from ..db import Prediction, Review, ReviewAudit, get_session
 from ..registry import registry
 from .predict import _clean
 
-router = APIRouter(prefix="/admin", tags=["quản trị"])
+router = APIRouter(prefix="/admin", tags=["quản trị"], dependencies=[Depends(require_admin)])
 RESULTS = REPO_ROOT / "results"
 
 
@@ -25,6 +26,12 @@ def _json(p: Path):
         return json.loads(p.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return None
+
+
+@router.get("/whoami")
+def whoami(role: str = Depends(require_admin)):
+    """Cổng quản trị gọi khi đăng nhập để kiểm tra khoá."""
+    return {"role": role, "auth_enabled": bool(settings.admin_token)}
 
 
 @router.get("/data")

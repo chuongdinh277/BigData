@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { api, DemoCase, FeatureValue, Field } from "../api";
 import { TaskPicker, useTask } from "../components/TaskContext";
 import { ErrorBox, TrustCard } from "../components/ui";
@@ -15,7 +14,6 @@ const GROUP_TEXT: Record<string, string> = {
 /** Màn hình Dự đoán (Hùng): chọn bài toán, chọn ca demo hoặc nhập tay, nhận Thẻ tin cậy. */
 export default function Predict() {
   const { task, setLast, last } = useTask();
-  const nav = useNavigate();
   const [fields, setFields] = useState<Field[]>([]);
   const [cases, setCases] = useState<DemoCase[]>([]);
   const [values, setValues] = useState<Record<string, FeatureValue>>({});
@@ -89,7 +87,7 @@ export default function Predict() {
 
       {last && last.task === task && (
         <div style={{ marginBottom: 18 }}>
-          <TrustCard r={last} onOpenReview={(id) => nav(`/reviews?open=${id}`)} />
+          <TrustCard r={last} />
         </div>
       )}
 

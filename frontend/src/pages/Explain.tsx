@@ -41,7 +41,7 @@ export default function Explain() {
             </>
           ) : (
             <div className="empty">
-              Chưa có ca nào. <Link to="/predict">Dự đoán một ca</Link> để xem giải thích.
+              Chưa có ca nào. <Link to="/app/predict">Dự đoán một ca</Link> để xem giải thích.
             </div>
           )}
         </div>

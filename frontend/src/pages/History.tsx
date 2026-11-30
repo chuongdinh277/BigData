@@ -4,7 +4,7 @@ import { api, pct, PredictionRow } from "../api";
 import { useTask } from "../components/TaskContext";
 import { ErrorBox, RiskPill } from "../components/ui";
 
-/** Lịch sử dự đoán (Chưởng): mọi dự đoán đều truy vết được về phiên bản mô hình và thời điểm. */
+/** Lịch sử dự đoán (cổng người dùng): mọi dự đoán đều truy vết được về phiên bản mô hình và thời điểm. */
 export default function History() {
   const { setLast } = useTask();
   const nav = useNavigate();
@@ -17,7 +17,7 @@ export default function History() {
   const open = async (id: number) => {
     const p = await api.prediction(id);
     setLast({ ...p.result, prediction_id: p.id, case_id: p.case_id, task: p.task });
-    nav("/explain");
+    nav("/app/explain");
   };
 
   return (
