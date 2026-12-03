@@ -1,0 +1,5605 @@
+{
+  "task": "p1",
+  "task_name": "P1 — tử vong trong viện (mốc +24h)",
+  "label": "label_mortality",
+  "run_id": "20261203T122923Z",
+  "git_commit": "e0853ac",
+  "data_version": "_c4_hospice_as_death",
+  "split_version": "v1",
+  "split_sha256": "584278c737fcbc884e88bb57ed1dc6f5f64fd0c211e645af16cd1e4532390ab5",
+  "real_data": true,
+  "n_features": 114,
+  "dev": {
+    "rows": 62760,
+    "patients": 25743,
+    "positives": 4284
+  },
+  "cv": {
+    "XGBoost": {
+      "pr_auc_mean": 0.3455701047033436,
+      "pr_auc_sd": 0.015396575657631868,
+      "roc_auc_mean": 0.8362438479908224,
+      "roc_auc_sd": 0.010637421492984713,
+      "brier_mean": 0.05324393369385473,
+      "seconds": 27.113689497999985,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8296874618051276,
+          "pr_auc": 0.33297003915058243,
+          "brier": 0.05387318049264248,
+          "brier_skill": 0.15312867353521253
+        },
+        {
+          "fold": 1,
+          "n": 12553,
+          "positive_rate": 0.06827053294033299,
+          "roc_auc": 0.8327860845024557,
+          "pr_auc": 0.33896527935743004,
+          "brier": 0.05344188396044428,
+          "brier_skill": 0.15984650993996363
+        },
+        {
+          "fold": 2,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8542282627837147,
+          "pr_auc": 0.36018193789021036,
+          "brier": 0.052566036128997684,
+          "brier_skill": 0.17367661726153516
+        },
+        {
+          "fold": 3,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8368671249968196,
+          "pr_auc": 0.36401870834064964,
+          "brier": 0.052653005597642216,
+          "brier_skill": 0.17230948154392167
+        },
+        {
+          "fold": 4,
+          "n": 12551,
+          "positive_rate": 0.06820173691339336,
+          "roc_auc": 0.8276503058659943,
+          "pr_auc": 0.33171455877784556,
+          "brier": 0.053685562289546976,
+          "brier_skill": 0.1552267088530921
+        }
+      ],
+      "params": {
+        "colsample_bytree": 0.8929591711542987,
+        "gamma": 3.4607932073111196,
+        "learning_rate": 0.015738531933311935,
+        "max_depth": 7,
+        "min_child_weight": 14,
+        "n_estimators": 450,
+        "reg_alpha": 0.02050225808572866,
+        "reg_lambda": 0.015097439735272168,
+        "scale_pos_weight": 1.0,
+        "subsample": 0.8856446921481376
+      },
+      "pr_auc_diff_vs_chosen_mean": 0.0,
+      "pr_auc_diff_vs_chosen_sd": 0.0
+    },
+    "LightGBM": {
+      "pr_auc_mean": 0.3422280584203295,
+      "pr_auc_sd": 0.013831524025183874,
+      "roc_auc_mean": 0.834139843923114,
+      "roc_auc_sd": 0.009629372999674639,
+      "brier_mean": 0.053411871839610645,
+      "seconds": 11.232570552000027,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8287938826344221,
+          "pr_auc": 0.33163052981202784,
+          "brier": 0.0538739326640247,
+          "brier_skill": 0.15311684961150196
+        },
+        {
+          "fold": 1,
+          "n": 12553,
+          "positive_rate": 0.06827053294033299,
+          "roc_auc": 0.8297957035246869,
+          "pr_auc": 0.3352963682144871,
+          "brier": 0.0536901457895422,
+          "brier_skill": 0.1559436153054915
+        },
+        {
+          "fold": 2,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.850101096370558,
+          "pr_auc": 0.3577157717606593,
+          "brier": 0.05272477687668419,
+          "brier_skill": 0.17118125711520704
+        },
+        {
+          "fold": 3,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8359551873438218,
+          "pr_auc": 0.35671980126396924,
+          "brier": 0.052889450593294376,
+          "brier_skill": 0.16859263235713096
+        },
+        {
+          "fold": 4,
+          "n": 12551,
+          "positive_rate": 0.06820173691339336,
+          "roc_auc": 0.8260533497420817,
+          "pr_auc": 0.329777821050504,
+          "brier": 0.05388105327450776,
+          "brier_skill": 0.1521505454357439
+        }
+      ],
+      "params": {
+        "colsample_bytree": 0.9257299267535853,
+        "learning_rate": 0.02709403163682349,
+        "max_depth": 6,
+        "min_child_samples": 82,
+        "n_estimators": 200,
+        "num_leaves": 101,
+        "reg_alpha": 0.6488881109280422,
+        "reg_lambda": 0.24363510516283265,
+        "scale_pos_weight": 1.0,
+        "subsample": 0.7182056053258322,
+        "subsample_freq": 1
+      },
+      "pr_auc_diff_vs_chosen_mean": 0.003342046283014111,
+      "pr_auc_diff_vs_chosen_sd": 0.0023725408516457602
+    },
+    "LogisticRegression": {
+      "pr_auc_mean": 0.33257183329536305,
+      "pr_auc_sd": 0.013554339954420062,
+      "roc_auc_mean": 0.8261035530770059,
+      "roc_auc_sd": 0.009062119488507023,
+      "brier_mean": 0.05399335219449204,
+      "seconds": 72.586712293,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8208870639049789,
+          "pr_auc": 0.31820552016650905,
+          "brier": 0.05482221312077009,
+          "brier_skill": 0.1382101461104106
+        },
+        {
+          "fold": 1,
+          "n": 12553,
+          "positive_rate": 0.06827053294033299,
+          "roc_auc": 0.8191269452341464,
+          "pr_auc": 0.3295255251021599,
+          "brier": 0.0542563901832966,
+          "brier_skill": 0.1470417546601629
+        },
+        {
+          "fold": 2,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8409403134810625,
+          "pr_auc": 0.347077395819559,
+          "brier": 0.05334639804913766,
+          "brier_skill": 0.16140954618111503
+        },
+        {
+          "fold": 3,
+          "n": 12552,
+          "positive_rate": 0.0682759719566603,
+          "roc_auc": 0.8285882476778764,
+          "pr_auc": 0.34636579907849885,
+          "brier": 0.05343711246053488,
+          "brier_skill": 0.15998354101106704
+        },
+        {
+          "fold": 4,
+          "n": 12551,
+          "positive_rate": 0.06820173691339336,
+          "roc_auc": 0.820975195086965,
+          "pr_auc": 0.32168492631008877,
+          "brier": 0.05410464715872098,
+          "brier_skill": 0.148632166687499
+        }
+      ],
+      "params": {
+        "C": 0.139172033339329,
+        "class_weight": null,
+        "penalty": "l1"
+      },
+      "pr_auc_diff_vs_chosen_mean": 0.012998271407980499,
+      "pr_auc_diff_vs_chosen_sd": 0.0034011924008654597
+    }
+  },
+  "model_comparison": {
+    "reference": "XGBoost",
+    "vs": {
+      "LightGBM": {
+        "pr_auc": {
+          "diff": 0.003526071715488188,
+          "ci95": [
+            0.00011816720442373464,
+            0.00693562151738523
+          ],
+          "significant": true,
+          "p_two_sided": 0.05
+        },
+        "roc_auc": {
+          "diff": 0.0021599494735533575,
+          "ci95": [
+            0.0009909727659801804,
+            0.0032221902164076663
+          ],
+          "significant": true,
+          "p_two_sided": 0.0
+        },
+        "brier": {
+          "diff": -0.00016793898659155093,
+          "ci95": [
+            -0.00029138299480814187,
+            -3.864536266262233e-05
+          ],
+          "significant": true,
+          "p_two_sided": 0.01
+        }
+      },
+      "LogisticRegression": {
+        "pr_auc": {
+          "diff": 0.01262072082100707,
+          "ci95": [
+            0.0048961954074428675,
+            0.02113412412865834
+          ],
+          "significant": true,
+          "p_two_sided": 0.002
+        },
+        "roc_auc": {
+          "diff": 0.01019049712367337,
+          "ci95": [
+            0.006687447047152617,
+            0.01350225347709657
+          ],
+          "significant": true,
+          "p_two_sided": 0.0
+        },
+        "brier": {
+          "diff": -0.0007494248011687688,
+          "ci95": [
+            -0.0010863262682649468,
+            -0.00041544509519447423
+          ],
+          "significant": true,
+          "p_two_sided": 0.0
+        }
+      }
+    }
+  },
+  "recommendation": "XGBoost hơn Logistic Regression có ý nghĩa (ΔPR-AUC +0.013, CI95 [+0.005, +0.021]) → giữ XGBoost",
+  "chosen_model": "XGBoost",
+  "chosen_by": "--model (nhóm chọn)",
+  "best_by_cv": "XGBoost",
+  "calibration": {
+    "XGBoost": {
+      "method": "none",
+      "comparison": {
+        "none": {
+          "brier": 0.053243929811153494,
+          "pr_auc": 0.3435804106169611,
+          "roc_auc": 0.8362692681217778,
+          "ece": 0.003949455869595725,
+          "calibration_slope": 1.0323625055082466,
+          "oe_ratio": 1.017323590580469
+        },
+        "platt": {
+          "brier": 0.05327155415761947,
+          "pr_auc": 0.3430065090930819,
+          "roc_auc": 0.836171689644004,
+          "ece": 0.003952086780455573,
+          "calibration_slope": 0.9987830098252213,
+          "oe_ratio": 0.9997229313908124
+        },
+        "isotonic": {
+          "brier": 0.053259705380970725,
+          "pr_auc": 0.3368588718347034,
+          "roc_auc": 0.8346257426973801,
+          "ece": 0.0014661177918809502,
+          "calibration_slope": 0.9825622148292635,
+          "oe_ratio": 1.000104763973746
+        }
+      },
+      "raw": {
+        "n": 62760,
+        "positive_rate": 0.06826003824091778,
+        "roc_auc": 0.8362692681217778,
+        "pr_auc": 0.3435804106169611,
+        "brier": 0.053243929811153494,
+        "brier_skill": 0.16283926136672588,
+        "ece": 0.003949455869595725,
+        "calibration_slope": 1.0323625055082466,
+        "calibration_intercept": 0.02194902860969511,
+        "observed_rate": 0.06826003824091778,
+        "mean_predicted": 0.0670976657505501,
+        "oe_ratio": 1.017323590580469
+      }
+    },
+    "LightGBM": {
+      "method": "none",
+      "comparison": {
+        "none": {
+          "brier": 0.053411868797745045,
+          "pr_auc": 0.3400543389014729,
+          "roc_auc": 0.8341093186482245,
+          "ece": 0.005255273813043786,
+          "calibration_slope": 1.0638257436311986,
+          "oe_ratio": 1.0136127215434143
+        },
+        "platt": {
+          "brier": 0.05344743727518227,
+          "pr_auc": 0.33959921194015885,
+          "roc_auc": 0.834022867418167,
+          "ece": 0.005473019635804478,
+          "calibration_slope": 0.9986147484759107,
+          "oe_ratio": 0.9996637511341115
+        },
+        "isotonic": {
+          "brier": 0.05345954114536364,
+          "pr_auc": 0.33254085518034354,
+          "roc_auc": 0.8323022995252779,
+          "ece": 0.0008038292188311854,
+          "calibration_slope": 0.9803525130775016,
+          "oe_ratio": 0.9996874712127266
+        }
+      },
+      "raw": {
+        "n": 62760,
+        "positive_rate": 0.06826003824091778,
+        "roc_auc": 0.8341093186482245,
+        "pr_auc": 0.3400543389014729,
+        "brier": 0.053411868797745045,
+        "brier_skill": 0.16019873639873494,
+        "ece": 0.005255273813043786,
+        "calibration_slope": 1.0638257436311986,
+        "calibration_intercept": 0.017076865241619017,
+        "observed_rate": 0.06826003824091778,
+        "mean_predicted": 0.06734331248031215,
+        "oe_ratio": 1.0136127215434143
+      }
+    },
+    "LogisticRegression": {
+      "method": "isotonic",
+      "comparison": {
+        "none": {
+          "brier": 0.05399335461232226,
+          "pr_auc": 0.330959689795954,
+          "roc_auc": 0.8260787709981045,
+          "ece": 0.005146257495342729,
+          "calibration_slope": 0.9958701680532823,
+          "oe_ratio": 0.9969638132919262
+        },
+        "platt": {
+          "brier": 0.054004170299794194,
+          "pr_auc": 0.33056901144148687,
+          "roc_auc": 0.8259743485145158,
+          "ece": 0.004915712712101802,
+          "calibration_slope": 0.9986926208671156,
+          "oe_ratio": 0.9997779412433928
+        },
+        "isotonic": {
+          "brier": 0.053905306583637,
+          "pr_auc": 0.32335021775469297,
+          "roc_auc": 0.8237132698235141,
+          "ece": 0.0015045547712631499,
+          "calibration_slope": 0.9794063085997586,
+          "oe_ratio": 1.0001579333710648
+        }
+      },
+      "raw": {
+        "n": 62760,
+        "positive_rate": 0.06826003824091778,
+        "roc_auc": 0.8260787709981045,
+        "pr_auc": 0.330959689795954,
+        "brier": 0.05399335461232226,
+        "brier_skill": 0.15105596471071692,
+        "ece": 0.005146257495342729,
+        "calibration_slope": 0.9958701680532823,
+        "calibration_intercept": -0.003927195783153892,
+        "observed_rate": 0.06826003824091778,
+        "mean_predicted": 0.06846791962842307,
+        "oe_ratio": 0.9969638132919262
+      }
+    }
+  },
+  "reliability_dev": {
+    "raw": [
+      {
+        "bin": 0,
+        "lo": 0.001388119999319315,
+        "hi": 0.007994112465530634,
+        "n": 6276,
+        "mean_pred": 0.005680541492392558,
+        "obs_rate": 0.0022307202039515616
+      },
+      {
+        "bin": 1,
+        "lo": 0.007994112465530634,
+        "hi": 0.012328264676034451,
+        "n": 6276,
+        "mean_pred": 0.010165244944861374,
+        "obs_rate": 0.006851497769279796
+      },
+      {
+        "bin": 2,
+        "lo": 0.012328264676034451,
+        "hi": 0.017080033384263518,
+        "n": 6276,
+        "mean_pred": 0.014607184028479705,
+        "obs_rate": 0.011790949649458253
+      },
+      {
+        "bin": 3,
+        "lo": 0.017080033384263518,
+        "hi": 0.02276127301156521,
+        "n": 6276,
+        "mean_pred": 0.01982620178316432,
+        "obs_rate": 0.01752708731676227
+      },
+      {
+        "bin": 4,
+        "lo": 0.02276127301156521,
+        "hi": 0.030171520076692104,
+        "n": 6276,
+        "mean_pred": 0.026275747515311032,
+        "obs_rate": 0.024219247928616953
+      },
+      {
+        "bin": 5,
+        "lo": 0.030171520076692104,
+        "hi": 0.041072711348533644,
+        "n": 6276,
+        "mean_pred": 0.03520900778498541,
+        "obs_rate": 0.038878266411727216
+      },
+      {
+        "bin": 6,
+        "lo": 0.041072711348533644,
+        "hi": 0.05859552472829821,
+        "n": 6276,
+        "mean_pred": 0.049128628195215365,
+        "obs_rate": 0.05066921606118547
+      },
+      {
+        "bin": 7,
+        "lo": 0.05859552472829821,
+        "hi": 0.09175639897584915,
+        "n": 6276,
+        "mean_pred": 0.07331528144409563,
+        "obs_rate": 0.08046526449968132
+      },
+      {
+        "bin": 8,
+        "lo": 0.09175639897584915,
+        "hi": 0.16718206554651258,
+        "n": 6276,
+        "mean_pred": 0.12305710490002345,
+        "obs_rate": 0.13336520076481836
+      },
+      {
+        "bin": 9,
+        "lo": 0.16718206554651258,
+        "hi": 0.9293784499168396,
+        "n": 6276,
+        "mean_pred": 0.31371171541697207,
+        "obs_rate": 0.31660293180369664
+      }
+    ],
+    "calibrated": [
+      {
+        "bin": 0,
+        "lo": 0.001388119999319315,
+        "hi": 0.007994112465530634,
+        "n": 6276,
+        "mean_pred": 0.005680541492392558,
+        "obs_rate": 0.0022307202039515616
+      },
+      {
+        "bin": 1,
+        "lo": 0.007994112465530634,
+        "hi": 0.012328264676034451,
+        "n": 6276,
+        "mean_pred": 0.010165244944861374,
+        "obs_rate": 0.006851497769279796
+      },
+      {
+        "bin": 2,
+        "lo": 0.012328264676034451,
+        "hi": 0.017080033384263518,
+        "n": 6276,
+        "mean_pred": 0.014607184028479705,
+        "obs_rate": 0.011790949649458253
+      },
+      {
+        "bin": 3,
+        "lo": 0.017080033384263518,
+        "hi": 0.02276127301156521,
+        "n": 6276,
+        "mean_pred": 0.01982620178316432,
+        "obs_rate": 0.01752708731676227
+      },
+      {
+        "bin": 4,
+        "lo": 0.02276127301156521,
+        "hi": 0.030171520076692104,
+        "n": 6276,
+        "mean_pred": 0.026275747515311032,
+        "obs_rate": 0.024219247928616953
+      },
+      {
+        "bin": 5,
+        "lo": 0.030171520076692104,
+        "hi": 0.041072711348533644,
+        "n": 6276,
+        "mean_pred": 0.03520900778498541,
+        "obs_rate": 0.038878266411727216
+      },
+      {
+        "bin": 6,
+        "lo": 0.041072711348533644,
+        "hi": 0.05859552472829821,
+        "n": 6276,
+        "mean_pred": 0.049128628195215365,
+        "obs_rate": 0.05066921606118547
+      },
+      {
+        "bin": 7,
+        "lo": 0.05859552472829821,
+        "hi": 0.09175639897584915,
+        "n": 6276,
+        "mean_pred": 0.07331528144409563,
+        "obs_rate": 0.08046526449968132
+      },
+      {
+        "bin": 8,
+        "lo": 0.09175639897584915,
+        "hi": 0.16718206554651258,
+        "n": 6276,
+        "mean_pred": 0.12305710490002345,
+        "obs_rate": 0.13336520076481836
+      },
+      {
+        "bin": 9,
+        "lo": 0.16718206554651258,
+        "hi": 0.9293784499168396,
+        "n": 6276,
+        "mean_pred": 0.31371171541697207,
+        "obs_rate": 0.31660293180369664
+      }
+    ]
+  },
+  "thresholds": {
+    "low_medium": 0.0530155673623085,
+    "medium_high": 0.1853501796722412,
+    "target_recall_medium": 0.8,
+    "at_medium": {
+      "threshold": 0.0530155673623085,
+      "tp": 3428.0,
+      "fp": 17091.0,
+      "fn": 856.0,
+      "tn": 41385.0,
+      "precision": 0.16706467176763,
+      "recall": 0.800186741363212,
+      "specificity": 0.7077262466652986,
+      "npv": 0.9797353282356005,
+      "fpr": 0.2922737533347014,
+      "flag_rate": 0.32694391332058637,
+      "f1": 0.2764181752207394
+    },
+    "at_high": {
+      "threshold": 0.1853501796722412,
+      "tp": 1841.0,
+      "fp": 3633.0,
+      "fn": 2443.0,
+      "tn": 54843.0,
+      "precision": 0.33631713554987214,
+      "recall": 0.4297385620915033,
+      "specificity": 0.937871947465627,
+      "npv": 0.9573543274098384,
+      "fpr": 0.06212805253437308,
+      "flag_rate": 0.08722115997450605,
+      "f1": 0.37733142037302725
+    }
+  },
+  "dev_metrics": {
+    "n": 62760,
+    "positive_rate": 0.06826003824091778,
+    "roc_auc": 0.8362692681217778,
+    "pr_auc": 0.3435804106169611,
+    "brier": 0.053243929811153494,
+    "brier_skill": 0.16283926136672588,
+    "pr_auc_lift": 5.033404895032792,
+    "ece": 0.003949455869595725,
+    "calibration_slope": 1.0323625055082466,
+    "calibration_intercept": 0.02194902860969511,
+    "observed_rate": 0.06826003824091778,
+    "mean_predicted": 0.0670976657505501,
+    "oe_ratio": 1.017323590580469,
+    "threshold": 0.1853501796722412,
+    "tp": 1841.0,
+    "fp": 3633.0,
+    "fn": 2443.0,
+    "tn": 54843.0,
+    "precision": 0.33631713554987214,
+    "recall": 0.4297385620915033,
+    "specificity": 0.937871947465627,
+    "npv": 0.9573543274098384,
+    "fpr": 0.06212805253437308,
+    "flag_rate": 0.08722115997450605,
+    "f1": 0.37733142037302725
+  },
+  "dev_risk_levels": {
+    "LOW": 42241,
+    "MEDIUM": 15045,
+    "HIGH": 5474
+  },
+  "dev_risk_level_mortality": {
+    "LOW": 0.020264671764399517,
+    "MEDIUM": 0.10548354935194416,
+    "HIGH": 0.33631713554987214
+  },
+  "baselines_dev": [
+    {
+      "baseline": "Dummy (tỷ lệ nền)",
+      "n": 62760,
+      "coverage": 1.0,
+      "positive_rate": 0.06826003824091778,
+      "roc_auc": 0.5,
+      "pr_auc": 0.06826003824091778,
+      "pr_auc_lift": 1.0
+    },
+    {
+      "baseline": "GWTG-HF (đầy đủ, chỉ ca có sinh hiệu)",
+      "n": 11579,
+      "coverage": 0.18449649458253664,
+      "positive_rate": 0.15424475343293895,
+      "roc_auc": 0.6634394108093528,
+      "pr_auc": 0.24969754095824845,
+      "pr_auc_lift": 1.6188397686201337,
+      "model_roc_auc_same_subset": 0.7743601338296238,
+      "model_pr_auc_same_subset": 0.41928635915515683
+    },
+    {
+      "baseline": "GWTG-HF (rút gọn, không sinh hiệu)",
+      "n": 57934,
+      "coverage": 0.9231038878266412,
+      "positive_rate": 0.06446991404011461,
+      "roc_auc": 0.6427675313145792,
+      "pr_auc": 0.10702998986682935,
+      "pr_auc_lift": 1.6601540650454865,
+      "model_roc_auc_same_subset": 0.8304925452839977,
+      "model_pr_auc_same_subset": 0.31639490301912765
+    }
+  ],
+  "dca_dev": {
+    "curve": [
+      {
+        "threshold": 0.01,
+        "net_benefit_model": 0.059873914415023405,
+        "net_benefit_treat_all": 0.05884852347567453,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.02,
+        "net_benefit_model": 0.05348037876718566,
+        "net_benefit_treat_all": 0.04924493698052834,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.03,
+        "net_benefit_model": 0.048455743693862394,
+        "net_benefit_treat_all": 0.03944333839269874,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.04,
+        "net_benefit_model": 0.0438515774378585,
+        "net_benefit_treat_all": 0.02943753983428935,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.05,
+        "net_benefit_model": 0.04056556304719734,
+        "net_benefit_treat_all": 0.019221092885176608,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.06,
+        "net_benefit_model": 0.03733100090856081,
+        "net_benefit_treat_all": 0.008787274724380616,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.07,
+        "net_benefit_model": 0.03433801407649554,
+        "net_benefit_treat_all": -0.001870926622669064,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.08,
+        "net_benefit_model": 0.032113364923656726,
+        "net_benefit_treat_all": -0.012760827999002411,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.09,
+        "net_benefit_model": 0.02973599058685101,
+        "net_benefit_treat_all": -0.02389006786712332,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.1,
+        "net_benefit_model": 0.02803979888109907,
+        "net_benefit_treat_all": -0.03526662417675802,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.11,
+        "net_benefit_model": 0.026095487714926133,
+        "net_benefit_treat_all": -0.046898833437171036,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.12,
+        "net_benefit_model": 0.02425256387971493,
+        "net_benefit_treat_all": -0.05879541108986616,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.13,
+        "net_benefit_model": 0.022815249481696373,
+        "net_benefit_treat_all": -0.07096547328630143,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.14,
+        "net_benefit_model": 0.021564246224079917,
+        "net_benefit_treat_all": -0.08341856018497934,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.15,
+        "net_benefit_model": 0.02015896224646646,
+        "net_benefit_treat_all": -0.0961646608930379,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.16,
+        "net_benefit_model": 0.018700112294758566,
+        "net_benefit_treat_all": -0.10921424018938361,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.17,
+        "net_benefit_model": 0.017642846721494007,
+        "net_benefit_treat_all": -0.12257826717961715,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.18,
+        "net_benefit_model": 0.01652637224268992,
+        "net_benefit_treat_all": -0.13626824604766122,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.19,
+        "net_benefit_model": 0.015579436457915319,
+        "net_benefit_treat_all": -0.1502962490852867,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.2,
+        "net_benefit_model": 0.014455863607393243,
+        "net_benefit_treat_all": -0.16467495219885278,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.21,
+        "net_benefit_model": 0.013830465264499683,
+        "net_benefit_treat_all": -0.1794176731127623,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.22,
+        "net_benefit_model": 0.013186988282590578,
+        "net_benefit_treat_all": -0.19453841251164386,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.23,
+        "net_benefit_model": 0.012612674132750613,
+        "net_benefit_treat_all": -0.2100518983884185,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.24,
+        "net_benefit_model": 0.011697863204857268,
+        "net_benefit_treat_all": -0.22597363389352923,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.25,
+        "net_benefit_model": 0.010962396430847674,
+        "net_benefit_treat_all": -0.24231994901210965,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.26,
+        "net_benefit_model": 0.010501610597212892,
+        "net_benefit_treat_all": -0.2591080564311923,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.27,
+        "net_benefit_model": 0.009904877899717994,
+        "net_benefit_treat_all": -0.2763561119987429,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.28,
+        "net_benefit_model": 0.009377876920897954,
+        "net_benefit_treat_all": -0.29408328022094765,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.29,
+        "net_benefit_model": 0.008943976157775204,
+        "net_benefit_treat_all": -0.31230980529448205,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.3,
+        "net_benefit_model": 0.008606482746062096,
+        "net_benefit_treat_all": -0.3310570882272603,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.31,
+        "net_benefit_model": 0.008362429683819656,
+        "net_benefit_treat_all": -0.3503477706653366,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.32,
+        "net_benefit_model": 0.007895624789112583,
+        "net_benefit_treat_all": -0.3702058261162975,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.33,
+        "net_benefit_model": 0.007373267505683817,
+        "net_benefit_treat_all": -0.39065665934191385,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.34,
+        "net_benefit_model": 0.007043668037931898,
+        "net_benefit_treat_all": -0.4117272147864883,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.35,
+        "net_benefit_model": 0.006709319998038929,
+        "net_benefit_treat_all": -0.4334460950139727,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.36,
+        "net_benefit_model": 0.00650095602294455,
+        "net_benefit_treat_all": -0.45584369024856597,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.37,
+        "net_benefit_model": 0.0060927494005887884,
+        "net_benefit_treat_all": -0.47895232025251144,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.38,
+        "net_benefit_model": 0.005736651658134419,
+        "net_benefit_treat_all": -0.5028063899340036,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.39,
+        "net_benefit_model": 0.005597697186262526,
+        "net_benefit_treat_all": -0.5274425602607906,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      },
+      {
+        "threshold": 0.4,
+        "net_benefit_model": 0.005199702570639474,
+        "net_benefit_treat_all": -0.5528999362651371,
+        "net_benefit_treat_none": 0.0,
+        "model_beats_defaults": true
+      }
+    ],
+    "summary": {
+      "useful_threshold_min": 0.01,
+      "useful_threshold_max": 0.4,
+      "share_of_range_useful": 1.0
+    }
+  },
+  "operating_dev": [
+    {
+      "threshold": 0.05,
+      "alert_rate": 0.3427023581899299,
+      "sensitivity": 0.8155929038281979,
+      "ppv": 0.16245118095592337,
+      "nne": 6.1556954779622215
+    },
+    {
+      "threshold": 0.1,
+      "alert_rate": 0.18247291268323773,
+      "sensitivity": 0.6370214752567693,
+      "ppv": 0.2382989870764932,
+      "nne": 4.196408941004031
+    },
+    {
+      "threshold": 0.15,
+      "alert_rate": 0.11542383683875079,
+      "sensitivity": 0.5046685340802988,
+      "ppv": 0.29845389287686364,
+      "nne": 3.3506012950971322
+    },
+    {
+      "threshold": 0.2,
+      "alert_rate": 0.07817080943275972,
+      "sensitivity": 0.39845938375350143,
+      "ppv": 0.34794129637178967,
+      "nne": 2.874048037492677
+    },
+    {
+      "threshold": 0.3,
+      "alert_rate": 0.04004142766093053,
+      "sensitivity": 0.2642390289449113,
+      "ppv": 0.4504576203740549,
+      "nne": 2.2199646643109543
+    },
+    {
+      "threshold": 0.4,
+      "alert_rate": 0.02155831739961759,
+      "sensitivity": 0.17203548085901027,
+      "ppv": 0.5447154471544715,
+      "nne": 1.8358208955223883
+    },
+    {
+      "threshold": 0.5,
+      "alert_rate": 0.012189292543021032,
+      "sensitivity": 0.11087768440709617,
+      "ppv": 0.6209150326797386,
+      "nne": 1.6105263157894736
+    }
+  ],
+  "capacity_dev": [
+    {
+      "review_share": 0.01,
+      "n_reviewed": 628,
+      "positives_captured_share": 0.09477124183006536,
+      "positive_rate_in_queue": 0.6464968152866242
+    },
+    {
+      "review_share": 0.02,
+      "n_reviewed": 1255,
+      "positives_captured_share": 0.1619981325863679,
+      "positive_rate_in_queue": 0.552988047808765
+    },
+    {
+      "review_share": 0.05,
+      "n_reviewed": 3138,
+      "positives_captured_share": 0.30322128851540614,
+      "positive_rate_in_queue": 0.41395793499043976
+    },
+    {
+      "review_share": 0.1,
+      "n_reviewed": 6276,
+      "positives_captured_share": 0.4638188608776844,
+      "positive_rate_in_queue": 0.31660293180369664
+    },
+    {
+      "review_share": 0.15,
+      "n_reviewed": 9414,
+      "positives_captured_share": 0.5763305322128851,
+      "positive_rate_in_queue": 0.2622689611217336
+    },
+    {
+      "review_share": 0.2,
+      "n_reviewed": 12552,
+      "positives_captured_share": 0.6591970121381886,
+      "positive_rate_in_queue": 0.2249840662842575
+    },
+    {
+      "review_share": 0.3,
+      "n_reviewed": 18828,
+      "positives_captured_share": 0.777077497665733,
+      "positive_rate_in_queue": 0.17681113235606544
+    }
+  ],
+  "sensitivity": [
+    {
+      "code": "C0",
+      "question": "Toàn bộ tập phát triển (mốc so sánh)",
+      "n": 62760,
+      "n_pos": 4284,
+      "positive_rate": 0.06826003824091778,
+      "pr_auc": 0.3435804106169611,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc_lift": 5.033404895032792,
+      "oe_ratio": 1.017323590580469,
+      "note": ""
+    },
+    {
+      "code": "C2",
+      "question": "Chỉ ca đã có chẩn đoán suy tim từ lần nhập viện trước (suy tim đã biết lúc vào viện)",
+      "n": 37885,
+      "n_pos": 2257,
+      "positive_rate": 0.05957502969513,
+      "pr_auc": 0.3275726008451627,
+      "roc_auc": 0.8368391423133318,
+      "pr_auc_lift": 5.498488251226846,
+      "oe_ratio": 0.9925008288493178,
+      "note": "Cohort chọn bằng ICD lúc xuất viện; tập con này không phụ thuộc thông tin đó"
+    },
+    {
+      "code": "C3",
+      "question": "Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân (các dòng độc lập)",
+      "n": 25743,
+      "n_pos": 2058,
+      "positive_rate": 0.07994406246358234,
+      "pr_auc": 0.3600944252622545,
+      "roc_auc": 0.8328701763283195,
+      "pr_auc_lift": 4.504329829701757,
+      "oe_ratio": 1.0396495433060429,
+      "note": ""
+    },
+    {
+      "code": "C4",
+      "question": "Tính xuất viện về hospice là tử vong (P1')",
+      "note": "Gold riêng với nhãn data_spark.labels --hospice-as-death (run_batch.sh C4); kết quả ở results/trust/p1_c4/"
+    },
+    {
+      "code": "C6",
+      "question": "Bỏ phép đo có storetime NULL",
+      "note": "chạy data_spark.features --drop-null-storetime → Gold riêng, rồi chạy lại ml.trust.run và so PR-AUC"
+    }
+  ],
+  "shap": {
+    "method": "TreeSHAP",
+    "sample_n": 5000,
+    "base_value_mean": -2.6206133365631104,
+    "top_features": [
+      {
+        "feature": "age",
+        "mean_abs_shap": 0.3843974504134152,
+        "mean_shap": -0.08503540019248612,
+        "family": "age"
+      },
+      {
+        "feature": "n_lab_tests_24h",
+        "mean_abs_shap": 0.2466886864763568,
+        "mean_shap": -0.11523632687192294,
+        "family": "n_lab_tests_24h"
+      },
+      {
+        "feature": "vitals_missing",
+        "mean_abs_shap": 0.2139934621050954,
+        "mean_shap": -0.028443604512512682,
+        "family": "vitals"
+      },
+      {
+        "feature": "wbc_min",
+        "mean_abs_shap": 0.12448040876857266,
+        "mean_shap": -0.034635477220641045,
+        "family": "wbc"
+      },
+      {
+        "feature": "admission_location_group",
+        "mean_abs_shap": 0.10896280636194533,
+        "mean_shap": -0.020457080912322637,
+        "family": "admission_location_group"
+      },
+      {
+        "feature": "rdw_min",
+        "mean_abs_shap": 0.08806523008333607,
+        "mean_shap": -0.017830700657614214,
+        "family": "rdw"
+      },
+      {
+        "feature": "omr_weight_last",
+        "mean_abs_shap": 0.08601008685264679,
+        "mean_shap": -0.018771368212715606,
+        "family": "omr_weight"
+      },
+      {
+        "feature": "albumin_min",
+        "mean_abs_shap": 0.07928415295942104,
+        "mean_shap": -0.016434610243473435,
+        "family": "albumin"
+      },
+      {
+        "feature": "albumin_first",
+        "mean_abs_shap": 0.07686083509345336,
+        "mean_shap": -0.010228734857721428,
+        "family": "albumin"
+      },
+      {
+        "feature": "omr_sbp_last",
+        "mean_abs_shap": 0.07636578699188831,
+        "mean_shap": -0.009805241023507551,
+        "family": "omr_sbp"
+      },
+      {
+        "feature": "rdw_max",
+        "mean_abs_shap": 0.07482430061971318,
+        "mean_shap": -0.014355546598720684,
+        "family": "rdw"
+      },
+      {
+        "feature": "bun_min",
+        "mean_abs_shap": 0.07044348806468188,
+        "mean_shap": -0.01152165953758522,
+        "family": "bun"
+      },
+      {
+        "feature": "chloride_max",
+        "mean_abs_shap": 0.06810641359261936,
+        "mean_shap": -0.008645940465468448,
+        "family": "chloride"
+      },
+      {
+        "feature": "admission_type_group",
+        "mean_abs_shap": 0.06796455076540588,
+        "mean_shap": -0.017601599566970254,
+        "family": "admission_type_group"
+      },
+      {
+        "feature": "bicarbonate_max",
+        "mean_abs_shap": 0.06163623637672572,
+        "mean_shap": -0.00982392204909993,
+        "family": "bicarbonate"
+      },
+      {
+        "feature": "rdw_first",
+        "mean_abs_shap": 0.05283302514389434,
+        "mean_shap": -0.00931321726797687,
+        "family": "rdw"
+      },
+      {
+        "feature": "in_icu_24h",
+        "mean_abs_shap": 0.04899925758400932,
+        "mean_shap": -0.012214583015535027,
+        "family": "in_icu_24h"
+      },
+      {
+        "feature": "wbc_max",
+        "mean_abs_shap": 0.04857739165277671,
+        "mean_shap": -0.007709201854580169,
+        "family": "wbc"
+      },
+      {
+        "feature": "days_since_last_discharge",
+        "mean_abs_shap": 0.04519831519104518,
+        "mean_shap": -0.009421194779727011,
+        "family": "days_since_last_discharge"
+      },
+      {
+        "feature": "lactate_min",
+        "mean_abs_shap": 0.04496902694295277,
+        "mean_shap": -0.013782934622227913,
+        "family": "lactate"
+      },
+      {
+        "feature": "platelet_first",
+        "mean_abs_shap": 0.042308875844126306,
+        "mean_shap": -0.008549857218274701,
+        "family": "platelet"
+      },
+      {
+        "feature": "rr_mean",
+        "mean_abs_shap": 0.04174220016131876,
+        "mean_shap": -0.0166877397120581,
+        "family": "sinh_hieu"
+      },
+      {
+        "feature": "chloride_min",
+        "mean_abs_shap": 0.03976060587586835,
+        "mean_shap": -0.005240815246431157,
+        "family": "chloride"
+      },
+      {
+        "feature": "lactate_max",
+        "mean_abs_shap": 0.03930914064556709,
+        "mean_shap": -0.013410581582196756,
+        "family": "lactate"
+      },
+      {
+        "feature": "glucose_min",
+        "mean_abs_shap": 0.03928175318051908,
+        "mean_shap": -0.0018773540346945082,
+        "family": "glucose"
+      }
+    ],
+    "families": [
+      {
+        "family": "age",
+        "mean_abs_shap": 0.3843974504134152
+      },
+      {
+        "family": "n_lab_tests_24h",
+        "mean_abs_shap": 0.2466886864763568
+      },
+      {
+        "family": "rdw",
+        "mean_abs_shap": 0.21572255584694358
+      },
+      {
+        "family": "vitals",
+        "mean_abs_shap": 0.2139934621050954
+      },
+      {
+        "family": "albumin",
+        "mean_abs_shap": 0.18628957630974147
+      },
+      {
+        "family": "wbc",
+        "mean_abs_shap": 0.18610594193658034
+      },
+      {
+        "family": "chloride",
+        "mean_abs_shap": 0.1364378810109729
+      },
+      {
+        "family": "admission_location_group",
+        "mean_abs_shap": 0.10896280636194533
+      },
+      {
+        "family": "bicarbonate",
+        "mean_abs_shap": 0.10213098976804431
+      },
+      {
+        "family": "sinh_hieu",
+        "mean_abs_shap": 0.10070500966834588
+      },
+      {
+        "family": "bun",
+        "mean_abs_shap": 0.09440677797189383
+      },
+      {
+        "family": "lactate",
+        "mean_abs_shap": 0.09350195107290346
+      },
+      {
+        "family": "platelet",
+        "mean_abs_shap": 0.09022136524915077
+      },
+      {
+        "family": "omr_weight",
+        "mean_abs_shap": 0.08601008685264679
+      },
+      {
+        "family": "omr_sbp",
+        "mean_abs_shap": 0.07636578699188831
+      }
+    ],
+    "direction": [
+      {
+        "feature": "age",
+        "spearman_value_vs_shap": 0.9856986551613337,
+        "doc": "giá trị cao → nguy cơ cao"
+      },
+      {
+        "feature": "n_lab_tests_24h",
+        "spearman_value_vs_shap": 0.8778734719540847,
+        "doc": "giá trị cao → nguy cơ cao"
+      },
+      {
+        "feature": "vitals_missing",
+        "spearman_value_vs_shap": -0.7225883620607293,
+        "doc": "giá trị cao → nguy cơ thấp"
+      },
+      {
+        "feature": "wbc_min",
+        "spearman_value_vs_shap": 0.8184874257933379,
+        "doc": "giá trị cao → nguy cơ cao"
+      },
+      {
+        "feature": "rdw_min",
+        "spearman_value_vs_shap": 0.9726890699523723,
+        "doc": "giá trị cao → nguy cơ cao"
+      },
+      {
+        "feature": "omr_weight_last",
+        "spearman_value_vs_shap": -0.9712931208217203,
+        "doc": "giá trị cao → nguy cơ thấp"
+      },
+      {
+        "feature": "albumin_min",
+        "spearman_value_vs_shap": -0.8674597079964326,
+        "doc": "giá trị cao → nguy cơ thấp"
+      },
+      {
+        "feature": "albumin_first",
+        "spearman_value_vs_shap": -0.9564098172513386,
+        "doc": "giá trị cao → nguy cơ thấp"
+      },
+      {
+        "feature": "omr_sbp_last",
+        "spearman_value_vs_shap": -0.9282217752054416,
+        "doc": "giá trị cao → nguy cơ thấp"
+      },
+      {
+        "feature": "rdw_max",
+        "spearman_value_vs_shap": 0.9725160060627381,
+        "doc": "giá trị cao → nguy cơ cao"
+      },
+      {
+        "feature": "bun_min",
+        "spearman_value_vs_shap": 0.9227578340068576,
+        "doc": "giá trị cao → nguy cơ cao"
+      },
+      {
+        "feature": "chloride_max",
+        "spearman_value_vs_shap": -0.8836056631053971,
+        "doc": "giá trị cao → nguy cơ thấp"
+      },
+      {
+        "feature": "bicarbonate_max",
+        "spearman_value_vs_shap": -0.8253933710137922,
+        "doc": "giá trị cao → nguy cơ thấp"
+      }
+    ],
+    "fold_stability": {
+      "spearman_mean": 0.9785822374566575,
+      "spearman_min": 0.972877406564844,
+      "jaccard_top20_mean": 0.8560511951816301
+    },
+    "plausibility": [
+      {
+        "feature": "age",
+        "concept": "age",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9856986551613337,
+        "verdict": "đúng chiều",
+        "rationale": "Tuổi cao"
+      },
+      {
+        "feature": "ntprobnp_first",
+        "concept": "ntprobnp",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9054898541491847,
+        "verdict": "đúng chiều",
+        "rationale": "Căng giãn cơ tim"
+      },
+      {
+        "feature": "ntprobnp_min",
+        "concept": "ntprobnp",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9138734274062932,
+        "verdict": "đúng chiều",
+        "rationale": "Căng giãn cơ tim"
+      },
+      {
+        "feature": "ntprobnp_max",
+        "concept": "ntprobnp",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.889196598874838,
+        "verdict": "đúng chiều",
+        "rationale": "Căng giãn cơ tim"
+      },
+      {
+        "feature": "creatinine_first",
+        "concept": "creatinine",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": -0.8859560618797574,
+        "verdict": "NGƯỢC CHIỀU",
+        "rationale": "Suy giảm chức năng thận"
+      },
+      {
+        "feature": "creatinine_min",
+        "concept": "creatinine",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.14243382855393286,
+        "verdict": "không đơn điệu",
+        "rationale": "Suy giảm chức năng thận"
+      },
+      {
+        "feature": "creatinine_max",
+        "concept": "creatinine",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": -0.7225789336987735,
+        "verdict": "NGƯỢC CHIỀU",
+        "rationale": "Suy giảm chức năng thận"
+      },
+      {
+        "feature": "bun_first",
+        "concept": "bun",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": -0.3477780252098651,
+        "verdict": "NGƯỢC CHIỀU",
+        "rationale": "Hội chứng tim–thận"
+      },
+      {
+        "feature": "bun_min",
+        "concept": "bun",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9227578340068576,
+        "verdict": "đúng chiều",
+        "rationale": "Hội chứng tim–thận"
+      },
+      {
+        "feature": "bun_max",
+        "concept": "bun",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8972675350905841,
+        "verdict": "đúng chiều",
+        "rationale": "Hội chứng tim–thận"
+      },
+      {
+        "feature": "sodium_first",
+        "concept": "sodium",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": 0.3563834697737187,
+        "verdict": "NGƯỢC CHIỀU",
+        "rationale": "Hạ natri máu là yếu tố tiên lượng xấu"
+      },
+      {
+        "feature": "sodium_min",
+        "concept": "sodium",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": 0.12610914401193765,
+        "verdict": "không đơn điệu",
+        "rationale": "Hạ natri máu là yếu tố tiên lượng xấu"
+      },
+      {
+        "feature": "sodium_max",
+        "concept": "sodium",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.5015333386991042,
+        "verdict": "đúng chiều",
+        "rationale": "Hạ natri máu là yếu tố tiên lượng xấu"
+      },
+      {
+        "feature": "bicarbonate_first",
+        "concept": "bicarbonate",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": 0.8874681657743739,
+        "verdict": "NGƯỢC CHIỀU",
+        "rationale": "Toan chuyển hóa"
+      },
+      {
+        "feature": "bicarbonate_min",
+        "concept": "bicarbonate",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.5272965934215293,
+        "verdict": "đúng chiều",
+        "rationale": "Toan chuyển hóa"
+      },
+      {
+        "feature": "bicarbonate_max",
+        "concept": "bicarbonate",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.8253933710137922,
+        "verdict": "đúng chiều",
+        "rationale": "Toan chuyển hóa"
+      },
+      {
+        "feature": "anion_gap_first",
+        "concept": "anion_gap",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": -0.4639636586855466,
+        "verdict": "NGƯỢC CHIỀU",
+        "rationale": "Toan chuyển hóa"
+      },
+      {
+        "feature": "anion_gap_min",
+        "concept": "anion_gap",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.7176415913830408,
+        "verdict": "đúng chiều",
+        "rationale": "Toan chuyển hóa"
+      },
+      {
+        "feature": "anion_gap_max",
+        "concept": "anion_gap",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.28321867151120084,
+        "verdict": "đúng chiều",
+        "rationale": "Toan chuyển hóa"
+      },
+      {
+        "feature": "hemoglobin_first",
+        "concept": "hemoglobin",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.6806911774381476,
+        "verdict": "đúng chiều",
+        "rationale": "Thiếu máu"
+      },
+      {
+        "feature": "hemoglobin_min",
+        "concept": "hemoglobin",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.5738746256977935,
+        "verdict": "đúng chiều",
+        "rationale": "Thiếu máu"
+      },
+      {
+        "feature": "hemoglobin_max",
+        "concept": "hemoglobin",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.920994273149986,
+        "verdict": "đúng chiều",
+        "rationale": "Thiếu máu"
+      },
+      {
+        "feature": "wbc_first",
+        "concept": "wbc",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": -0.11246578083857389,
+        "verdict": "không đơn điệu",
+        "rationale": "Viêm, nhiễm trùng"
+      },
+      {
+        "feature": "wbc_min",
+        "concept": "wbc",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8184874257933379,
+        "verdict": "đúng chiều",
+        "rationale": "Viêm, nhiễm trùng"
+      },
+      {
+        "feature": "wbc_max",
+        "concept": "wbc",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.6527067613183102,
+        "verdict": "đúng chiều",
+        "rationale": "Viêm, nhiễm trùng"
+      },
+      {
+        "feature": "rdw_first",
+        "concept": "rdw",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.949290296643225,
+        "verdict": "đúng chiều",
+        "rationale": "Yếu tố tiên lượng đã ghi nhận trong suy tim"
+      },
+      {
+        "feature": "rdw_min",
+        "concept": "rdw",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9726890699523723,
+        "verdict": "đúng chiều",
+        "rationale": "Yếu tố tiên lượng đã ghi nhận trong suy tim"
+      },
+      {
+        "feature": "rdw_max",
+        "concept": "rdw",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9725160060627381,
+        "verdict": "đúng chiều",
+        "rationale": "Yếu tố tiên lượng đã ghi nhận trong suy tim"
+      },
+      {
+        "feature": "troponin_t_first",
+        "concept": "troponin_t",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.7651852254949304,
+        "verdict": "đúng chiều",
+        "rationale": "Tổn thương cơ tim"
+      },
+      {
+        "feature": "troponin_t_min",
+        "concept": "troponin_t",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8200534487106833,
+        "verdict": "đúng chiều",
+        "rationale": "Tổn thương cơ tim"
+      },
+      {
+        "feature": "troponin_t_max",
+        "concept": "troponin_t",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8195016737044272,
+        "verdict": "đúng chiều",
+        "rationale": "Tổn thương cơ tim"
+      },
+      {
+        "feature": "lactate_first",
+        "concept": "lactate",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8957376002024005,
+        "verdict": "đúng chiều",
+        "rationale": "Giảm tưới máu mô"
+      },
+      {
+        "feature": "lactate_min",
+        "concept": "lactate",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8961108218478041,
+        "verdict": "đúng chiều",
+        "rationale": "Giảm tưới máu mô"
+      },
+      {
+        "feature": "lactate_max",
+        "concept": "lactate",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8460154812155972,
+        "verdict": "đúng chiều",
+        "rationale": "Giảm tưới máu mô"
+      },
+      {
+        "feature": "albumin_first",
+        "concept": "albumin",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.9564098172513386,
+        "verdict": "đúng chiều",
+        "rationale": "Suy dinh dưỡng, viêm"
+      },
+      {
+        "feature": "albumin_min",
+        "concept": "albumin",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.8674597079964326,
+        "verdict": "đúng chiều",
+        "rationale": "Suy dinh dưỡng, viêm"
+      },
+      {
+        "feature": "albumin_max",
+        "concept": "albumin",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.9650390107254119,
+        "verdict": "đúng chiều",
+        "rationale": "Suy dinh dưỡng, viêm"
+      },
+      {
+        "feature": "hr_mean",
+        "concept": "hr",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.8026613412748281,
+        "verdict": "đúng chiều",
+        "rationale": "Nhịp nhanh"
+      },
+      {
+        "feature": "hr_max",
+        "concept": "hr",
+        "expected": "↑ nguy cơ",
+        "spearman_value_vs_shap": 0.9039317247955129,
+        "verdict": "đúng chiều",
+        "rationale": "Nhịp nhanh"
+      },
+      {
+        "feature": "sbp_min",
+        "concept": "sbp",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.5186351651954111,
+        "verdict": "đúng chiều",
+        "rationale": "Huyết áp tâm thu thấp, nguy cơ sốc tim"
+      },
+      {
+        "feature": "sbp_mean",
+        "concept": "sbp",
+        "expected": "↓ nguy cơ",
+        "spearman_value_vs_shap": -0.8929871625607835,
+        "verdict": "đúng chiều",
+        "rationale": "Huyết áp tâm thu thấp, nguy cơ sốc tim"
+      }
+    ],
+    "deletion_curve": [
+      {
+        "k": 1,
+        "mean_abs_logit_change_shap_order": 0.453679953597263,
+        "mean_abs_logit_change_random": 0.027244311040219828,
+        "ratio_shap_vs_random": 16.652282119651
+      },
+      {
+        "k": 2,
+        "mean_abs_logit_change_shap_order": 0.5520324700748472,
+        "mean_abs_logit_change_random": 0.0524157295403488,
+        "ratio_shap_vs_random": 10.531809342649735
+      },
+      {
+        "k": 3,
+        "mean_abs_logit_change_shap_order": 0.6118773089712465,
+        "mean_abs_logit_change_random": 0.0695149013601191,
+        "ratio_shap_vs_random": 8.802102815358122
+      },
+      {
+        "k": 5,
+        "mean_abs_logit_change_shap_order": 0.7129671782455588,
+        "mean_abs_logit_change_random": 0.10744048829929442,
+        "ratio_shap_vs_random": 6.635926451297047
+      },
+      {
+        "k": 10,
+        "mean_abs_logit_change_shap_order": 0.8268638205338764,
+        "mean_abs_logit_change_random": 0.1896459865005231,
+        "ratio_shap_vs_random": 4.360038595025029
+      },
+      {
+        "k": 20,
+        "mean_abs_logit_change_shap_order": 0.9167247126828716,
+        "mean_abs_logit_change_random": 0.30142538962610627,
+        "ratio_shap_vs_random": 3.0412989224961913
+      }
+    ],
+    "additivity_max_error": 7.270255963476302e-06,
+    "example_cases": [
+      {
+        "kind": "TP",
+        "title": "Dương tính được cảnh báo đúng",
+        "label": 1,
+        "calibrated_probability": 0.351,
+        "threshold": 0.185,
+        "base_value": -2.62045,
+        "top_features": [
+          {
+            "feature": "vitals_missing",
+            "shap": 0.42288,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "age",
+            "shap": 0.41339,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "albumin_min",
+            "shap": 0.23814,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "albumin_first",
+            "shap": 0.19848,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "chloride_max",
+            "shap": 0.14198,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "admission_location_group",
+            "shap": 0.14135,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "n_lab_tests_24h",
+            "shap": -0.13285,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "rdw_min",
+            "shap": 0.10793,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "kind": "TN",
+        "title": "Âm tính không cảnh báo (đúng)",
+        "label": 0,
+        "calibrated_probability": 0.026,
+        "threshold": 0.185,
+        "base_value": -2.61896,
+        "top_features": [
+          {
+            "feature": "vitals_missing",
+            "shap": 0.42799,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "age",
+            "shap": -0.30266,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "glucose_first",
+            "shap": -0.22416,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "admission_location_group",
+            "shap": -0.15478,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "rr_mean",
+            "shap": 0.14634,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "bicarbonate_max",
+            "shap": 0.14415,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "temp_max_c",
+            "shap": 0.10825,
+            "direction": "tăng nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "wbc_min",
+            "shap": -0.1053,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "kind": "FN",
+        "title": "Dương tính bị BỎ SÓT (xác suất thấp nhất trong các ca dương)",
+        "label": 1,
+        "calibrated_probability": 0.003,
+        "threshold": 0.185,
+        "base_value": -2.62067,
+        "top_features": [
+          {
+            "feature": "age",
+            "shap": -0.49453,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "omr_weight_last",
+            "shap": -0.36793,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "omr_sbp_last",
+            "shap": -0.18113,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "rdw_max",
+            "shap": -0.13894,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "admission_location_group",
+            "shap": -0.12657,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "wbc_min",
+            "shap": -0.10764,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "bicarbonate_max",
+            "shap": -0.104,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          },
+          {
+            "feature": "vitals_missing",
+            "shap": -0.10167,
+            "direction": "giảm nguy cơ",
+            "missing": false
+          }
+        ]
+      }
+    ]
+  },
+  "robustness_dev": [
+    {
+      "scenario": "omr_ngoai_tru",
+      "rate": 0.0,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "brier": 0.053243929811153494,
+      "ece": 0.003949455869595725,
+      "oe_ratio": 1.017323590580469,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "omr_ngoai_tru",
+      "rate": 0.1,
+      "roc_auc": 0.836138133590608,
+      "pr_auc": 0.3434726626551643,
+      "brier": 0.05324868974239932,
+      "ece": 0.003915951348019731,
+      "oe_ratio": 1.0164966792611858,
+      "pr_auc_drop_pct": 0.03136033326327503,
+      "roc_auc_drop": 0.00013113453116986307
+    },
+    {
+      "scenario": "omr_ngoai_tru",
+      "rate": 0.25,
+      "roc_auc": 0.8357228966405481,
+      "pr_auc": 0.34312092137890865,
+      "brier": 0.053262434900611166,
+      "ece": 0.004021438783970582,
+      "oe_ratio": 1.0158166433607088,
+      "pr_auc_drop_pct": 0.13373557509502865,
+      "roc_auc_drop": 0.0005463714812297127
+    },
+    {
+      "scenario": "omr_ngoai_tru",
+      "rate": 0.5,
+      "roc_auc": 0.8348318665618271,
+      "pr_auc": 0.3426218068788974,
+      "brier": 0.053292030504806694,
+      "ece": 0.0038772786908679805,
+      "oe_ratio": 1.0136210283895786,
+      "pr_auc_drop_pct": 0.2790041889589645,
+      "roc_auc_drop": 0.0014374015599507572
+    },
+    {
+      "scenario": "omr_ngoai_tru",
+      "rate": 0.75,
+      "roc_auc": 0.8340715132835479,
+      "pr_auc": 0.3422721374810907,
+      "brier": 0.053311870337910884,
+      "ece": 0.003964558217171017,
+      "oe_ratio": 1.0115023468398068,
+      "pr_auc_drop_pct": 0.38077640501131826,
+      "roc_auc_drop": 0.002197754838229926
+    },
+    {
+      "scenario": "omr_ngoai_tru",
+      "rate": 1.0,
+      "roc_auc": 0.8331314401515901,
+      "pr_auc": 0.3414667030418266,
+      "brier": 0.05334547014953631,
+      "ece": 0.004124456756555939,
+      "oe_ratio": 1.0086755565712644,
+      "pr_auc_drop_pct": 0.6152002587513583,
+      "roc_auc_drop": 0.00313782797018769
+    },
+    {
+      "scenario": "sinh_hieu_icu",
+      "rate": 0.0,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "brier": 0.053243929811153494,
+      "ece": 0.003949455869595725,
+      "oe_ratio": 1.017323590580469,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "sinh_hieu_icu",
+      "rate": 0.1,
+      "roc_auc": 0.834678760955705,
+      "pr_auc": 0.3401552618977326,
+      "brier": 0.05342187145019713,
+      "ece": 0.005021214238158738,
+      "oe_ratio": 1.039062444683512,
+      "pr_auc_drop_pct": 0.9968987210528191,
+      "roc_auc_drop": 0.0015905071660727854
+    },
+    {
+      "scenario": "sinh_hieu_icu",
+      "rate": 0.25,
+      "roc_auc": 0.832798183573313,
+      "pr_auc": 0.3346701398576373,
+      "brier": 0.053704364748274704,
+      "ece": 0.006943971594282238,
+      "oe_ratio": 1.0729649750524501,
+      "pr_auc_drop_pct": 2.593358202035956,
+      "roc_auc_drop": 0.0034710845484647868
+    },
+    {
+      "scenario": "sinh_hieu_icu",
+      "rate": 0.5,
+      "roc_auc": 0.8296475604325382,
+      "pr_auc": 0.32398112175432153,
+      "brier": 0.05426449034403377,
+      "ece": 0.010080040344874185,
+      "oe_ratio": 1.1362520529284865,
+      "pr_auc_drop_pct": 5.704425589178808,
+      "roc_auc_drop": 0.006621707689239642
+    },
+    {
+      "scenario": "sinh_hieu_icu",
+      "rate": 0.75,
+      "roc_auc": 0.8264747267065463,
+      "pr_auc": 0.3193801574341687,
+      "brier": 0.05470349678166828,
+      "ece": 0.013096326025499315,
+      "oe_ratio": 1.2071428670186197,
+      "pr_auc_drop_pct": 7.043548594442983,
+      "roc_auc_drop": 0.009794541415231506
+    },
+    {
+      "scenario": "sinh_hieu_icu",
+      "rate": 1.0,
+      "roc_auc": 0.8249038454107503,
+      "pr_auc": 0.31421914182738087,
+      "brier": 0.05523126609182035,
+      "ece": 0.016378052217770923,
+      "oe_ratio": 1.286749666417008,
+      "pr_auc_drop_pct": 8.54567602875168,
+      "roc_auc_drop": 0.011365422711027473
+    },
+    {
+      "scenario": "tat_ca_ngau_nhien",
+      "rate": 0.0,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "brier": 0.053243929811153494,
+      "ece": 0.003949455869595725,
+      "oe_ratio": 1.017323590580469,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "tat_ca_ngau_nhien",
+      "rate": 0.1,
+      "roc_auc": 0.8305381241315491,
+      "pr_auc": 0.33115390928072413,
+      "brier": 0.05392533950227593,
+      "ece": 0.00810918686502638,
+      "oe_ratio": 1.09493059653634,
+      "pr_auc_drop_pct": 3.616766542051375,
+      "roc_auc_drop": 0.005731143990228671
+    },
+    {
+      "scenario": "tat_ca_ngau_nhien",
+      "rate": 0.25,
+      "roc_auc": 0.8202581027280603,
+      "pr_auc": 0.30985246792816284,
+      "brier": 0.055161243862986375,
+      "ece": 0.013670446598077,
+      "oe_ratio": 1.219763256010873,
+      "pr_auc_drop_pct": 9.816608178630904,
+      "roc_auc_drop": 0.016011165393717497
+    },
+    {
+      "scenario": "tat_ca_ngau_nhien",
+      "rate": 0.5,
+      "roc_auc": 0.7992531157145196,
+      "pr_auc": 0.27718078536634766,
+      "brier": 0.057394866941812756,
+      "ece": 0.02176861248563976,
+      "oe_ratio": 1.454186166264754,
+      "pr_auc_drop_pct": 19.32578901439137,
+      "roc_auc_drop": 0.037016152407258196
+    },
+    {
+      "scenario": "tat_ca_ngau_nhien",
+      "rate": 0.75,
+      "roc_auc": 0.7676358360378299,
+      "pr_auc": 0.23155898384715046,
+      "brier": 0.05996678802716631,
+      "ece": 0.028427826166743563,
+      "oe_ratio": 1.7136995303867397,
+      "pr_auc_drop_pct": 32.604136705191024,
+      "roc_auc_drop": 0.0686334320839479
+    },
+    {
+      "scenario": "tat_ca_ngau_nhien",
+      "rate": 1.0,
+      "roc_auc": 0.7295874462834361,
+      "pr_auc": 0.18752690928622448,
+      "brier": 0.06204669717843716,
+      "ece": 0.03316646645090382,
+      "oe_ratio": 1.9450866571621381,
+      "pr_auc_drop_pct": 45.419790101104475,
+      "roc_auc_drop": 0.10668182183834174
+    },
+    {
+      "scenario": "xet_nghiem_co_ban",
+      "rate": 0.0,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "brier": 0.053243929811153494,
+      "ece": 0.003949455869595725,
+      "oe_ratio": 1.017323590580469,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "xet_nghiem_co_ban",
+      "rate": 0.1,
+      "roc_auc": 0.8344170480894245,
+      "pr_auc": 0.33958052359978547,
+      "brier": 0.05344793283242336,
+      "ece": 0.00543811773578567,
+      "oe_ratio": 1.0434495948693143,
+      "pr_auc_drop_pct": 1.1641778441306094,
+      "roc_auc_drop": 0.0018522200323533022
+    },
+    {
+      "scenario": "xet_nghiem_co_ban",
+      "rate": 0.25,
+      "roc_auc": 0.8293424762491508,
+      "pr_auc": 0.33375640624827546,
+      "brier": 0.05382204146633817,
+      "ece": 0.007206534772402093,
+      "oe_ratio": 1.0830929993353966,
+      "pr_auc_drop_pct": 2.85930281969361,
+      "roc_auc_drop": 0.006926791872627014
+    },
+    {
+      "scenario": "xet_nghiem_co_ban",
+      "rate": 0.5,
+      "roc_auc": 0.8226034098608016,
+      "pr_auc": 0.3262196227144489,
+      "brier": 0.05430995951897466,
+      "ece": 0.010046141506063151,
+      "oe_ratio": 1.1459770766847195,
+      "pr_auc_drop_pct": 5.052903881026793,
+      "roc_auc_drop": 0.013665858260976216
+    },
+    {
+      "scenario": "xet_nghiem_co_ban",
+      "rate": 0.75,
+      "roc_auc": 0.8152167709206948,
+      "pr_auc": 0.3183242196600711,
+      "brier": 0.0548976504773814,
+      "ece": 0.012807012839557388,
+      "oe_ratio": 1.2030462089240366,
+      "pr_auc_drop_pct": 7.350882115641555,
+      "roc_auc_drop": 0.021052497201083042
+    },
+    {
+      "scenario": "xet_nghiem_co_ban",
+      "rate": 1.0,
+      "roc_auc": 0.8063252896525371,
+      "pr_auc": 0.3080873731630524,
+      "brier": 0.055499888011169264,
+      "ece": 0.01407161846597337,
+      "oe_ratio": 1.2447943193048883,
+      "pr_auc_drop_pct": 10.330343744037817,
+      "roc_auc_drop": 0.029943978469240684
+    },
+    {
+      "scenario": "xet_nghiem_dac_hieu",
+      "rate": 0.0,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "brier": 0.053243929811153494,
+      "ece": 0.003949455869595725,
+      "oe_ratio": 1.017323590580469,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "xet_nghiem_dac_hieu",
+      "rate": 0.1,
+      "roc_auc": 0.8350338814946215,
+      "pr_auc": 0.3389180834886374,
+      "brier": 0.05345584131332326,
+      "ece": 0.005266390627946468,
+      "oe_ratio": 1.042827428729918,
+      "pr_auc_drop_pct": 1.3569828151586583,
+      "roc_auc_drop": 0.0012353866271562763
+    },
+    {
+      "scenario": "xet_nghiem_dac_hieu",
+      "rate": 0.25,
+      "roc_auc": 0.8331653461560955,
+      "pr_auc": 0.33208048549103664,
+      "brier": 0.053814747269571285,
+      "ece": 0.0074917756843430145,
+      "oe_ratio": 1.0820185771701187,
+      "pr_auc_drop_pct": 3.3470840509429056,
+      "roc_auc_drop": 0.0031039219656823214
+    },
+    {
+      "scenario": "xet_nghiem_dac_hieu",
+      "rate": 0.5,
+      "roc_auc": 0.8285557455723547,
+      "pr_auc": 0.3202442854645924,
+      "brier": 0.05449582465721744,
+      "ece": 0.01094975244987721,
+      "oe_ratio": 1.1547424707366558,
+      "pr_auc_drop_pct": 6.792041813578509,
+      "roc_auc_drop": 0.007713522549423146
+    },
+    {
+      "scenario": "xet_nghiem_dac_hieu",
+      "rate": 0.75,
+      "roc_auc": 0.8251205562942051,
+      "pr_auc": 0.309416191797559,
+      "brier": 0.05522211516758659,
+      "ece": 0.014281648351565875,
+      "oe_ratio": 1.2338105655041611,
+      "pr_auc_drop_pct": 9.94358751654496,
+      "roc_auc_drop": 0.01114871182757271
+    },
+    {
+      "scenario": "xet_nghiem_dac_hieu",
+      "rate": 1.0,
+      "roc_auc": 0.8207118150062315,
+      "pr_auc": 0.29724369420463237,
+      "brier": 0.056083997591561664,
+      "ece": 0.017793129968297107,
+      "oe_ratio": 1.323126730617201,
+      "pr_auc_drop_pct": 13.486425587862449,
+      "roc_auc_drop": 0.015557453115546349
+    }
+  ],
+  "subgroup_dev": [
+    {
+      "attribute": "TỔNG THỂ",
+      "group": "Tất cả",
+      "n": 62760,
+      "positive_rate": 0.06826003824091778,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "pr_auc_lift": 5.033404895032792,
+      "brier": 0.053243929811153494,
+      "ece": 0.003949455869595725,
+      "oe_ratio": 1.017323590580469,
+      "calibration_slope": 1.0323625055082466,
+      "recall": 0.4297385620915033,
+      "precision": 0.33631713554987214,
+      "fpr": 0.06212805253437308,
+      "flag_rate": 0.08722115997450605,
+      "n_pos": 4284,
+      "roc_auc_ci": null,
+      "pr_auc_ci": null,
+      "flags": "",
+      "oe_ratio_ci": NaN
+    },
+    {
+      "attribute": "gioi_tinh",
+      "group": "Nam",
+      "n": 33032,
+      "positive_rate": 0.0686909663356745,
+      "roc_auc": 0.8421822034210935,
+      "pr_auc": 0.35177884316680724,
+      "pr_auc_lift": 5.121180585053318,
+      "brier": 0.05312752685532998,
+      "ece": 0.003942131950599436,
+      "oe_ratio": 1.023415418561151,
+      "calibration_slope": 1.0280320709200927,
+      "recall": 0.4473336271485236,
+      "precision": 0.3467714383327639,
+      "fpr": 0.062152585898644475,
+      "flag_rate": 0.08861104383627998,
+      "n_pos": 2269,
+      "roc_auc_ci": [
+        0.8330440599884132,
+        0.8505437959959032
+      ],
+      "pr_auc_ci": [
+        0.3281818612304797,
+        0.368497792700773
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9881338273972883,
+        1.0599581139277152
+      ]
+    },
+    {
+      "attribute": "gioi_tinh",
+      "group": "Nữ",
+      "n": 29728,
+      "positive_rate": 0.06778121636167922,
+      "roc_auc": 0.8296173674527607,
+      "pr_auc": 0.33467047190073257,
+      "pr_auc_lift": 4.937510565094282,
+      "brier": 0.053373269909268495,
+      "ece": 0.004379635403098238,
+      "oe_ratio": 1.010550093194384,
+      "calibration_slope": 1.0372493614123692,
+      "recall": 0.4099255583126551,
+      "precision": 0.3243031016882607,
+      "fpr": 0.062100819110164907,
+      "flag_rate": 0.08567680301399354,
+      "n_pos": 2015,
+      "roc_auc_ci": [
+        0.8181409581057678,
+        0.8377798375944073
+      ],
+      "pr_auc_ci": [
+        0.31373024523359877,
+        0.35538737888382194
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9693070901906343,
+        1.0465235641765616
+      ]
+    },
+    {
+      "attribute": "nhom_tuoi",
+      "group": "18-64",
+      "n": 15309,
+      "positive_rate": 0.037951531778692274,
+      "roc_auc": 0.872230444241465,
+      "pr_auc": 0.30223531871880327,
+      "pr_auc_lift": 7.963718578771358,
+      "brier": 0.030657270338559427,
+      "ece": 0.003259729463744562,
+      "oe_ratio": 0.9632838261937889,
+      "calibration_slope": 1.0760064757869763,
+      "recall": 0.3889845094664372,
+      "precision": 0.345565749235474,
+      "fpr": 0.029060293318848452,
+      "flag_rate": 0.04271996864589457,
+      "n_pos": 581,
+      "roc_auc_ci": [
+        0.859791622849712,
+        0.8868030812716362
+      ],
+      "pr_auc_ci": [
+        0.2657177477867665,
+        0.33929141637630245
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.8883772044357144,
+        1.0387513502283363
+      ]
+    },
+    {
+      "attribute": "nhom_tuoi",
+      "group": "65-79",
+      "n": 23880,
+      "positive_rate": 0.06520100502512563,
+      "roc_auc": 0.8391274759716134,
+      "pr_auc": 0.3457398663754778,
+      "pr_auc_lift": 5.302676948648947,
+      "brier": 0.050707806728650495,
+      "ece": 0.0047099513933355095,
+      "oe_ratio": 1.0152594813834983,
+      "calibration_slope": 1.030751754487705,
+      "recall": 0.43159922928709055,
+      "precision": 0.33905146316851664,
+      "fpr": 0.05868386865564664,
+      "flag_rate": 0.08299832495812395,
+      "n_pos": 1557,
+      "roc_auc_ci": [
+        0.8298146295508505,
+        0.8484649664032331
+      ],
+      "pr_auc_ci": [
+        0.3201109242023539,
+        0.3685962320454791
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9654091153565268,
+        1.0599255985460476
+      ]
+    },
+    {
+      "attribute": "nhom_tuoi",
+      "group": "80+",
+      "n": 23571,
+      "positive_rate": 0.09104407958932587,
+      "roc_auc": 0.7990195865200895,
+      "pr_auc": 0.35389054004065207,
+      "pr_auc_lift": 3.887024193521999,
+      "brier": 0.07048298581540084,
+      "ece": 0.005517975947604747,
+      "oe_ratio": 1.0345627701154911,
+      "calibration_slope": 1.0087371540100973,
+      "recall": 0.43942218080149115,
+      "precision": 0.33227625088090207,
+      "fpr": 0.08844807467911318,
+      "flag_rate": 0.12040218913071146,
+      "n_pos": 2146,
+      "roc_auc_ci": [
+        0.789627546115074,
+        0.80767916011374
+      ],
+      "pr_auc_ci": [
+        0.33431860135147173,
+        0.3720174825737718
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9985092551423388,
+        1.0702631727889835
+      ]
+    },
+    {
+      "attribute": "giai_doan",
+      "group": "2008 - 2010",
+      "n": 29434,
+      "positive_rate": 0.05191275395800775,
+      "roc_auc": 0.8338465559209057,
+      "pr_auc": 0.3022257817208203,
+      "pr_auc_lift": 5.821802132965068,
+      "brier": 0.04211521168689761,
+      "ece": 0.004562719416228081,
+      "oe_ratio": 0.9282219594042298,
+      "calibration_slope": 1.060485207257401,
+      "recall": 0.3632198952879581,
+      "precision": 0.3069690265486726,
+      "fpr": 0.044900738192503405,
+      "flag_rate": 0.06142556227492016,
+      "n_pos": 1528,
+      "roc_auc_ci": [
+        0.8235005985639462,
+        0.8427189345592697
+      ],
+      "pr_auc_ci": [
+        0.27752967003276097,
+        0.3276103156641786
+      ],
+      "flags": "mô hình đánh giá CAO nguy cơ (O/E < 1)",
+      "oe_ratio_ci": [
+        0.8859189399028072,
+        0.9657985102555008
+      ]
+    },
+    {
+      "attribute": "giai_doan",
+      "group": "2011 - 2013",
+      "n": 11988,
+      "positive_rate": 0.06890223556890224,
+      "roc_auc": 0.8344568197269098,
+      "pr_auc": 0.3515075794388661,
+      "pr_auc_lift": 5.101540995536474,
+      "brier": 0.053595160466253136,
+      "ece": 0.006689617465246928,
+      "oe_ratio": 1.0685524373756325,
+      "calibration_slope": 1.068774017694682,
+      "recall": 0.42857142857142855,
+      "precision": 0.35685483870967744,
+      "fpr": 0.057158215373588964,
+      "flag_rate": 0.08274941608274941,
+      "n_pos": 826,
+      "roc_auc_ci": [
+        0.8186853953400933,
+        0.8471109089443558
+      ],
+      "pr_auc_ci": [
+        0.3159900698097465,
+        0.38793642282771496
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.999882018593407,
+        1.1335828552949292
+      ]
+    },
+    {
+      "attribute": "giai_doan",
+      "group": "2014 - 2016",
+      "n": 9555,
+      "positive_rate": 0.07702773417059132,
+      "roc_auc": 0.8207541646740979,
+      "pr_auc": 0.3139857240283326,
+      "pr_auc_lift": 4.076268468873257,
+      "brier": 0.061264007524182304,
+      "ece": 0.00612992617921306,
+      "oe_ratio": 1.0163190511373428,
+      "calibration_slope": 0.934836094792642,
+      "recall": 0.4483695652173913,
+      "precision": 0.3206997084548105,
+      "fpr": 0.0792606871527384,
+      "flag_rate": 0.1076923076923077,
+      "n_pos": 736,
+      "roc_auc_ci": [
+        0.806431155437272,
+        0.8370677857355595
+      ],
+      "pr_auc_ci": [
+        0.2812961948713516,
+        0.3470577587936385
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.953113682051585,
+        1.0820059815593797
+      ]
+    },
+    {
+      "attribute": "giai_doan",
+      "group": "2017 - 2019",
+      "n": 7389,
+      "positive_rate": 0.09324671809446475,
+      "roc_auc": 0.8311821155470831,
+      "pr_auc": 0.3918443588064101,
+      "pr_auc_lift": 4.202232173034201,
+      "brier": 0.06967393359695272,
+      "ece": 0.008274266817108489,
+      "oe_ratio": 1.0705737642182218,
+      "calibration_slope": 0.9849846974898223,
+      "recall": 0.4934687953555878,
+      "precision": 0.3490759753593429,
+      "fpr": 0.09462686567164179,
+      "flag_rate": 0.13181756665313304,
+      "n_pos": 689,
+      "roc_auc_ci": [
+        0.8151894448561428,
+        0.8473236807890653
+      ],
+      "pr_auc_ci": [
+        0.3539116810685156,
+        0.4232100357973407
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.0060898716530482,
+        1.1504334185231886
+      ]
+    },
+    {
+      "attribute": "giai_doan",
+      "group": "2020 - 2022",
+      "n": 4394,
+      "positive_rate": 0.11492944924897587,
+      "roc_auc": 0.8301174421890635,
+      "pr_auc": 0.4502752401329632,
+      "pr_auc_lift": 3.917840406226219,
+      "brier": 0.08176441129835255,
+      "ece": 0.021823864212142226,
+      "oe_ratio": 1.1906980716575977,
+      "calibration_slope": 1.0042685584835045,
+      "recall": 0.5188118811881188,
+      "precision": 0.39046199701937406,
+      "fpr": 0.10516842375932116,
+      "flag_rate": 0.1527082385070551,
+      "n_pos": 505,
+      "roc_auc_ci": [
+        0.8154448779672693,
+        0.8451458341057668
+      ],
+      "pr_auc_ci": [
+        0.40440571271145753,
+        0.4888464251538109
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.1083335914575516,
+        1.2808575355119856
+      ]
+    },
+    {
+      "attribute": "chung_toc",
+      "group": "ASIAN",
+      "n": 1304,
+      "positive_rate": 0.0843558282208589,
+      "roc_auc": 0.7910232983097305,
+      "pr_auc": 0.32343955787207074,
+      "pr_auc_lift": 3.834228940592548,
+      "brier": 0.06730557725724517,
+      "ece": 0.021914268989348788,
+      "oe_ratio": 0.9832966448852521,
+      "calibration_slope": 0.8848908827163743,
+      "recall": 0.43636363636363634,
+      "precision": 0.3018867924528302,
+      "fpr": 0.09296482412060302,
+      "flag_rate": 0.12193251533742332,
+      "n_pos": 110,
+      "roc_auc_ci": [
+        0.7374189663871666,
+        0.8390568714139154
+      ],
+      "pr_auc_ci": [
+        0.23966442598600812,
+        0.4179341772779792
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.8270983632153481,
+        1.1376550700349244
+      ]
+    },
+    {
+      "attribute": "chung_toc",
+      "group": "BLACK",
+      "n": 10718,
+      "positive_rate": 0.04730360141817503,
+      "roc_auc": 0.849901979475667,
+      "pr_auc": 0.3175817060338462,
+      "pr_auc_lift": 6.71368979343346,
+      "brier": 0.03784121268304331,
+      "ece": 0.003521584180298582,
+      "oe_ratio": 0.9468142317328829,
+      "calibration_slope": 1.0573955143262166,
+      "recall": 0.38461538461538464,
+      "precision": 0.33678756476683935,
+      "fpr": 0.03760650279110763,
+      "flag_rate": 0.05402127262548983,
+      "n_pos": 507,
+      "roc_auc_ci": [
+        0.8307176553136305,
+        0.8661688753966327
+      ],
+      "pr_auc_ci": [
+        0.2844916197032143,
+        0.365730407712299
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.877246516922689,
+        1.025333313111373
+      ]
+    },
+    {
+      "attribute": "chung_toc",
+      "group": "HISPANIC",
+      "n": 2881,
+      "positive_rate": 0.04408191600138841,
+      "roc_auc": 0.8469884891839501,
+      "pr_auc": 0.3039218190148755,
+      "pr_auc_lift": 6.894478429778396,
+      "brier": 0.03565557278677189,
+      "ece": 0.008354253352531458,
+      "oe_ratio": 0.9651675988183845,
+      "calibration_slope": 1.0403188717805618,
+      "recall": 0.3858267716535433,
+      "precision": 0.35251798561151076,
+      "fpr": 0.032679738562091505,
+      "flag_rate": 0.048247136410968415,
+      "n_pos": 127,
+      "roc_auc_ci": [
+        0.8086630732265531,
+        0.8808641750203322
+      ],
+      "pr_auc_ci": [
+        0.22863510807594514,
+        0.3856403796260873
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.8239953351157491,
+        1.1538569774143783
+      ]
+    },
+    {
+      "attribute": "chung_toc",
+      "group": "OTHER",
+      "n": 2272,
+      "positive_rate": 0.061179577464788734,
+      "roc_auc": 0.8174186389285196,
+      "pr_auc": 0.2808624829031585,
+      "pr_auc_lift": 4.590788209755224,
+      "brier": 0.050589410393862166,
+      "ece": 0.01140652535555796,
+      "oe_ratio": 0.9694270522851239,
+      "calibration_slope": 0.9301060439403763,
+      "recall": 0.38848920863309355,
+      "precision": 0.30857142857142855,
+      "fpr": 0.05672761368963901,
+      "flag_rate": 0.07702464788732394,
+      "n_pos": 139,
+      "roc_auc_ci": [
+        0.7872191206239845,
+        0.8489780866705006
+      ],
+      "pr_auc_ci": [
+        0.2206021254185713,
+        0.3506006732729754
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.8194240732064966,
+        1.1272797482321828
+      ]
+    },
+    {
+      "attribute": "chung_toc",
+      "group": "UNKNOWN",
+      "n": 2434,
+      "positive_rate": 0.17953985209531634,
+      "roc_auc": 0.8279696432520635,
+      "pr_auc": 0.5389629397293373,
+      "pr_auc_lift": 3.0019125750599702,
+      "brier": 0.11556212583617642,
+      "ece": 0.04830491555146429,
+      "oe_ratio": 1.3609382803086023,
+      "calibration_slope": 0.9951061457216867,
+      "recall": 0.6224256292906178,
+      "precision": 0.47058823529411764,
+      "fpr": 0.15322984476715074,
+      "flag_rate": 0.23746918652423993,
+      "n_pos": 437,
+      "roc_auc_ci": [
+        0.8048200073771015,
+        0.8453295163590726
+      ],
+      "pr_auc_ci": [
+        0.48233158833558015,
+        0.5863277024333523
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.2546141784877343,
+        1.484283753898334
+      ]
+    },
+    {
+      "attribute": "chung_toc",
+      "group": "WHITE",
+      "n": 43151,
+      "positive_rate": 0.06868902227063103,
+      "roc_auc": 0.827021730091982,
+      "pr_auc": 0.32674218438087704,
+      "pr_auc_lift": 4.7568326579687,
+      "brier": 0.05444368345505062,
+      "ece": 0.004489463398943823,
+      "oe_ratio": 0.9987761324684565,
+      "calibration_slope": 1.02201452642109,
+      "recall": 0.41261808367071523,
+      "precision": 0.31815816857440166,
+      "fpr": 0.06522009605096175,
+      "flag_rate": 0.0890825241593474,
+      "n_pos": 2964,
+      "roc_auc_ci": [
+        0.8193585637736015,
+        0.8331670247231169
+      ],
+      "pr_auc_ci": [
+        0.31067818351050835,
+        0.3429538190772893
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9679061912575335,
+        1.0287853028037628
+      ]
+    },
+    {
+      "attribute": "bao_hiem",
+      "group": "Medicaid",
+      "n": 7322,
+      "positive_rate": 0.04233815897295821,
+      "roc_auc": 0.857751228309074,
+      "pr_auc": 0.28018945790416366,
+      "pr_auc_lift": 6.6178942283041495,
+      "brier": 0.03511402041106468,
+      "ece": 0.005577371120140619,
+      "oe_ratio": 0.9002492805173753,
+      "calibration_slope": 1.0231642133554655,
+      "recall": 0.3709677419354839,
+      "precision": 0.2963917525773196,
+      "fpr": 0.03893325727324586,
+      "flag_rate": 0.05299098606937995,
+      "n_pos": 310,
+      "roc_auc_ci": [
+        0.8379229063078084,
+        0.8764049970583461
+      ],
+      "pr_auc_ci": [
+        0.23336765429428222,
+        0.3294994141757626
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.8197789383088686,
+        1.0000731186254597
+      ]
+    },
+    {
+      "attribute": "bao_hiem",
+      "group": "Medicare",
+      "n": 46453,
+      "positive_rate": 0.07433319699481196,
+      "roc_auc": 0.8222054633988645,
+      "pr_auc": 0.33967502080600814,
+      "pr_auc_lift": 4.569627495366782,
+      "brier": 0.058140299234056114,
+      "ece": 0.0043503518574662505,
+      "oe_ratio": 1.0194452871180557,
+      "calibration_slope": 1.018067092552537,
+      "recall": 0.4300608166811468,
+      "precision": 0.3312513941556993,
+      "fpr": 0.06972093023255814,
+      "flag_rate": 0.09650614599702925,
+      "n_pos": 3453,
+      "roc_auc_ci": [
+        0.815135793493979,
+        0.8297325213737692
+      ],
+      "pr_auc_ci": [
+        0.32453904545735207,
+        0.35851526490026703
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9854674932852938,
+        1.0495828844971946
+      ]
+    },
+    {
+      "attribute": "bao_hiem",
+      "group": "No charge",
+      "n": 4,
+      "positive_rate": 0.0,
+      "roc_auc": NaN,
+      "pr_auc": NaN,
+      "pr_auc_lift": NaN,
+      "brier": NaN,
+      "ece": NaN,
+      "oe_ratio": NaN,
+      "calibration_slope": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": NaN,
+      "flag_rate": NaN,
+      "n_pos": 0,
+      "roc_auc_ci": NaN,
+      "pr_auc_ci": NaN,
+      "flags": "quá ít ca để đánh giá",
+      "oe_ratio_ci": NaN
+    },
+    {
+      "attribute": "bao_hiem",
+      "group": "None",
+      "n": 176,
+      "positive_rate": 0.10227272727272728,
+      "roc_auc": 0.9215893108298171,
+      "pr_auc": 0.6080431176420326,
+      "pr_auc_lift": 5.945310483610984,
+      "brier": 0.06313296998716954,
+      "ece": 0.06613831127999054,
+      "oe_ratio": 1.2314647629719617,
+      "calibration_slope": 1.420434015021954,
+      "recall": 0.8333333333333334,
+      "precision": 0.6,
+      "fpr": 0.06329113924050633,
+      "flag_rate": 0.14204545454545456,
+      "n_pos": 18,
+      "roc_auc_ci": [
+        0.8191231009951164,
+        0.9764356752058087
+      ],
+      "pr_auc_ci": [
+        0.37827817216105075,
+        0.8052941126978894
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.7660406163481482,
+        1.7023970727440303
+      ]
+    },
+    {
+      "attribute": "bao_hiem",
+      "group": "Other",
+      "n": 715,
+      "positive_rate": 0.12727272727272726,
+      "roc_auc": 0.9357741617357002,
+      "pr_auc": 0.6982847106842438,
+      "pr_auc_lift": 5.486522726804774,
+      "brier": 0.06774767017616269,
+      "ece": 0.04732168148095896,
+      "oe_ratio": 1.4054381542178356,
+      "calibration_slope": 1.32917663647809,
+      "recall": 0.6813186813186813,
+      "precision": 0.6138613861386139,
+      "fpr": 0.0625,
+      "flag_rate": 0.14125874125874127,
+      "n_pos": 91,
+      "roc_auc_ci": [
+        0.9091106100783047,
+        0.9573428570665049
+      ],
+      "pr_auc_ci": [
+        0.6039081838222141,
+        0.7927125213592621
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.1952963103572354,
+        1.6267332179793483
+      ]
+    },
+    {
+      "attribute": "bao_hiem",
+      "group": "Private",
+      "n": 8090,
+      "positive_rate": 0.050927070457354756,
+      "roc_auc": 0.8663999018757412,
+      "pr_auc": 0.3370263038217412,
+      "pr_auc_lift": 6.617822325043414,
+      "brier": 0.04006689144991245,
+      "ece": 0.004535784945079002,
+      "oe_ratio": 1.0296184705978642,
+      "calibration_slope": 1.0475255104599486,
+      "recall": 0.39805825242718446,
+      "precision": 0.3438155136268344,
+      "fpr": 0.04076582443344621,
+      "flag_rate": 0.05896168108776267,
+      "n_pos": 412,
+      "roc_auc_ci": [
+        0.8509079531543142,
+        0.8838415519641529
+      ],
+      "pr_auc_ci": [
+        0.29768857031377544,
+        0.38910316842442316
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9397407718302879,
+        1.1179187326747166
+      ]
+    },
+    {
+      "attribute": "phien_ban_icd",
+      "group": "ICD10",
+      "n": 33683,
+      "positive_rate": 0.07959504794703559,
+      "roc_auc": 0.8367077411304407,
+      "pr_auc": 0.3694294782564061,
+      "pr_auc_lift": 4.641362594595497,
+      "brier": 0.060579492551319856,
+      "ece": 0.007314226548176649,
+      "oe_ratio": 1.0706288733798464,
+      "calibration_slope": 1.0128395617580188,
+      "recall": 0.45617306975009325,
+      "precision": 0.3519424460431655,
+      "fpr": 0.0726404748080769,
+      "flag_rate": 0.10316777009173766,
+      "n_pos": 2681,
+      "roc_auc_ci": [
+        0.8294043040449643,
+        0.8445448876990062
+      ],
+      "pr_auc_ci": [
+        0.3518336088605455,
+        0.3897058693795771
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.0370726899628735,
+        1.103031229144776
+      ]
+    },
+    {
+      "attribute": "phien_ban_icd",
+      "group": "ICD9",
+      "n": 29075,
+      "positive_rate": 0.055133276010318144,
+      "roc_auc": 0.8304925271159093,
+      "pr_auc": 0.3015544284229095,
+      "pr_auc_lift": 5.469553965312598,
+      "brier": 0.04474939655337795,
+      "ece": 0.003572413209887413,
+      "oe_ratio": 0.9391470697756863,
+      "calibration_slope": 1.0489133327307874,
+      "recall": 0.3855271366188397,
+      "precision": 0.3091545772886443,
+      "fpr": 0.0502693651718113,
+      "flag_rate": 0.06875322441960448,
+      "n_pos": 1603,
+      "roc_auc_ci": [
+        0.8205633574615829,
+        0.8410219246551192
+      ],
+      "pr_auc_ci": [
+        0.2819178102627288,
+        0.32397639351698904
+      ],
+      "flags": "mô hình đánh giá CAO nguy cơ (O/E < 1)",
+      "oe_ratio_ci": [
+        0.9055549484895058,
+        0.9751247413896142
+      ]
+    },
+    {
+      "attribute": "phien_ban_icd",
+      "group": "MIXED",
+      "n": 2,
+      "positive_rate": 0.0,
+      "roc_auc": NaN,
+      "pr_auc": NaN,
+      "pr_auc_lift": NaN,
+      "brier": NaN,
+      "ece": NaN,
+      "oe_ratio": NaN,
+      "calibration_slope": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": NaN,
+      "flag_rate": NaN,
+      "n_pos": 0,
+      "roc_auc_ci": NaN,
+      "pr_auc_ci": NaN,
+      "flags": "quá ít ca để đánh giá",
+      "oe_ratio_ci": NaN
+    },
+    {
+      "attribute": "loai_nhap_vien",
+      "group": "ELECTIVE",
+      "n": 3798,
+      "positive_rate": 0.020800421274354924,
+      "roc_auc": 0.7836426696981971,
+      "pr_auc": 0.18517341618535818,
+      "pr_auc_lift": 8.902387780658106,
+      "brier": 0.01869365349166295,
+      "ece": 0.0043263805356061075,
+      "oe_ratio": 0.847441036055864,
+      "calibration_slope": 1.1769488947909128,
+      "recall": 0.11392405063291139,
+      "precision": 0.3333333333333333,
+      "fpr": 0.004840010755579457,
+      "flag_rate": 0.0071090047393364926,
+      "n_pos": 79,
+      "roc_auc_ci": [
+        0.7313337778751433,
+        0.8340389425181147
+      ],
+      "pr_auc_ci": [
+        0.10759313750376301,
+        0.2776080842004332
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.6900613511320307,
+        1.0450398011014939
+      ]
+    },
+    {
+      "attribute": "loai_nhap_vien",
+      "group": "EMERGENCY",
+      "n": 31442,
+      "positive_rate": 0.0763628267921888,
+      "roc_auc": 0.8262976193260843,
+      "pr_auc": 0.3534411636577606,
+      "pr_auc_lift": 4.628445259361645,
+      "brier": 0.0590703229979143,
+      "ece": 0.004020008142224715,
+      "oe_ratio": 1.041563736258944,
+      "calibration_slope": 1.0096085355739317,
+      "recall": 0.4414827155351937,
+      "precision": 0.34061696658097684,
+      "fpr": 0.07065872387314487,
+      "flag_rate": 0.09897589211882196,
+      "n_pos": 2401,
+      "roc_auc_ci": [
+        0.8182276938319897,
+        0.834767027412323
+      ],
+      "pr_auc_ci": [
+        0.33778467567921266,
+        0.3720426168045553
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể); mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.0050772383756867,
+        1.0755741510829906
+      ]
+    },
+    {
+      "attribute": "loai_nhap_vien",
+      "group": "OBSERVATION",
+      "n": 20424,
+      "positive_rate": 0.047248335291813555,
+      "roc_auc": 0.8335914731838191,
+      "pr_auc": 0.24777584579472098,
+      "pr_auc_lift": 5.244118004675006,
+      "brier": 0.03986686399379458,
+      "ece": 0.0038914085015787922,
+      "oe_ratio": 0.9667522037714984,
+      "calibration_slope": 1.071997761653395,
+      "recall": 0.29844559585492225,
+      "precision": 0.301255230125523,
+      "fpr": 0.03432858831389075,
+      "flag_rate": 0.04680767724245985,
+      "n_pos": 965,
+      "roc_auc_ci": [
+        0.8212319851162179,
+        0.8457194440349817
+      ],
+      "pr_auc_ci": [
+        0.21869193959470073,
+        0.2823234602430544
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9105665774121727,
+        1.0323901558091895
+      ]
+    },
+    {
+      "attribute": "loai_nhap_vien",
+      "group": "URGENT",
+      "n": 7096,
+      "positive_rate": 0.11823562570462232,
+      "roc_auc": 0.8160501239803315,
+      "pr_auc": 0.4336578637278512,
+      "pr_auc_lift": 3.6677427902417548,
+      "brier": 0.08442229609314762,
+      "ece": 0.005890445258684156,
+      "oe_ratio": 1.0301400579522204,
+      "calibration_slope": 0.9960625211171192,
+      "recall": 0.5768772348033373,
+      "precision": 0.3509789702683104,
+      "fpr": 0.14303979542911938,
+      "flag_rate": 0.1943348365276212,
+      "n_pos": 839,
+      "roc_auc_ci": [
+        0.8008151916003039,
+        0.829880629453102
+      ],
+      "pr_auc_ci": [
+        0.40034050837034796,
+        0.47019343965357385
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9774805849033615,
+        1.0876582752114476
+      ]
+    },
+    {
+      "attribute": "icu_24h",
+      "group": "Có ICU",
+      "n": 14422,
+      "positive_rate": 0.1583691582304812,
+      "roc_auc": 0.7888462663318134,
+      "pr_auc": 0.4470162967890495,
+      "pr_auc_lift": 2.822622168253797,
+      "brier": 0.11023344183873468,
+      "ece": 0.006198632562381402,
+      "oe_ratio": 1.0162802133420474,
+      "calibration_slope": 0.9788344374527017,
+      "recall": 0.6431698774080561,
+      "precision": 0.35093167701863354,
+      "fpr": 0.2238424781677377,
+      "flag_rate": 0.2902510054084038,
+      "n_pos": 2284,
+      "roc_auc_ci": [
+        0.7804875396893832,
+        0.7983873087307592
+      ],
+      "pr_auc_ci": [
+        0.4262611932500155,
+        0.4681148479922562
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9807459429571967,
+        1.052678735780311
+      ]
+    },
+    {
+      "attribute": "icu_24h",
+      "group": "Không ICU",
+      "n": 48338,
+      "positive_rate": 0.041375315486780584,
+      "roc_auc": 0.8062059378911476,
+      "pr_auc": 0.20187709999337436,
+      "pr_auc_lift": 4.879167629739865,
+      "brier": 0.03624068717675043,
+      "ece": 0.004245472059178737,
+      "oe_ratio": 1.0185177507854748,
+      "calibration_slope": 1.099724402971969,
+      "recall": 0.186,
+      "precision": 0.2888198757763975,
+      "fpr": 0.01976779317191074,
+      "flag_rate": 0.026645703173486697,
+      "n_pos": 2000,
+      "roc_auc_ci": [
+        0.7964921569950202,
+        0.8162587603698986
+      ],
+      "pr_auc_ci": [
+        0.18719187483494157,
+        0.21938758748260542
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9783741546872209,
+        1.0683859925496815
+      ]
+    },
+    {
+      "attribute": "suy_tim_chinh",
+      "group": "Chẩn đoán chính",
+      "n": 12179,
+      "positive_rate": 0.050989407997372525,
+      "roc_auc": 0.8441905683831096,
+      "pr_auc": 0.2764352875611121,
+      "pr_auc_lift": 5.421425712088219,
+      "brier": 0.04215953775358541,
+      "ece": 0.007268577185082824,
+      "oe_ratio": 0.8937163013720167,
+      "calibration_slope": 1.1013652368286246,
+      "recall": 0.35909822866344604,
+      "precision": 0.28998699609882966,
+      "fpr": 0.04724000692161274,
+      "flag_rate": 0.06314147302734215,
+      "n_pos": 621,
+      "roc_auc_ci": [
+        0.8289385503010863,
+        0.8564155142425511
+      ],
+      "pr_auc_ci": [
+        0.2424435638076327,
+        0.3175583866860282
+      ],
+      "flags": "mô hình đánh giá CAO nguy cơ (O/E < 1)",
+      "oe_ratio_ci": [
+        0.8426860297320088,
+        0.9559863371590739
+      ]
+    },
+    {
+      "attribute": "suy_tim_chinh",
+      "group": "Chẩn đoán phụ",
+      "n": 50581,
+      "positive_rate": 0.07241849706411499,
+      "roc_auc": 0.8341787509058065,
+      "pr_auc": 0.35494239932841903,
+      "pr_auc_lift": 4.901267130884729,
+      "brier": 0.055912853139461004,
+      "ece": 0.004486938457145159,
+      "oe_ratio": 1.0417501705421774,
+      "calibration_slope": 1.0170569753314334,
+      "recall": 0.44171444171444174,
+      "precision": 0.3438894792773645,
+      "fpr": 0.06579564346306321,
+      "flag_rate": 0.0930191178505763,
+      "n_pos": 3663,
+      "roc_auc_ci": [
+        0.8282871146214806,
+        0.8409850909433253
+      ],
+      "pr_auc_ci": [
+        0.3400271642889269,
+        0.37218742454193265
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.013771929945483,
+        1.0688987195492403
+      ]
+    },
+    {
+      "attribute": "co_ntprobnp",
+      "group": "Có NT-proBNP",
+      "n": 19468,
+      "positive_rate": 0.07448119991781385,
+      "roc_auc": 0.8462498421119111,
+      "pr_auc": 0.3665861380318253,
+      "pr_auc_lift": 4.921861334623156,
+      "brier": 0.056796432474207424,
+      "ece": 0.0038800006504034735,
+      "oe_ratio": 0.9897619580096968,
+      "calibration_slope": 1.0569878063386497,
+      "recall": 0.48482758620689653,
+      "precision": 0.3409311348205626,
+      "fpr": 0.07542457542457542,
+      "flag_rate": 0.10591740291760839,
+      "n_pos": 1450,
+      "roc_auc_ci": [
+        0.8384438645982003,
+        0.8569208482668874
+      ],
+      "pr_auc_ci": [
+        0.3427170485380905,
+        0.39136316716785563
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9411431231040042,
+        1.0374544643588497
+      ]
+    },
+    {
+      "attribute": "co_ntprobnp",
+      "group": "Không có",
+      "n": 43292,
+      "positive_rate": 0.06546244109766239,
+      "roc_auc": 0.8308716466745112,
+      "pr_auc": 0.3320249078021097,
+      "pr_auc_lift": 5.071990934569136,
+      "brier": 0.051646403204752,
+      "ece": 0.0040047861476911395,
+      "oe_ratio": 1.032027527094205,
+      "calibration_slope": 1.0230831149778743,
+      "recall": 0.4015525758645025,
+      "precision": 0.3335287221570926,
+      "fpr": 0.056206436304315585,
+      "flag_rate": 0.07881363762357942,
+      "n_pos": 2834,
+      "roc_auc_ci": [
+        0.8239425658671948,
+        0.838404448978023
+      ],
+      "pr_auc_ci": [
+        0.3151063247091927,
+        0.34848270606797477
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.001895870300607,
+        1.0658676129653268
+      ]
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "group": "Nam × 18-64",
+      "n": 9383,
+      "positive_rate": 0.037301502717680915,
+      "roc_auc": 0.8801173475035979,
+      "pr_auc": 0.330093575533939,
+      "pr_auc_lift": 8.84933719781414,
+      "brier": 0.029423926850324376,
+      "ece": 0.0041023988859752005,
+      "oe_ratio": 0.9435119169910513,
+      "calibration_slope": 1.1076103456500486,
+      "recall": 0.42,
+      "precision": 0.36476426799007444,
+      "fpr": 0.028340529170818113,
+      "flag_rate": 0.04295001598635831,
+      "n_pos": 350,
+      "roc_auc_ci": [
+        0.8636544351236501,
+        0.8945910058291172
+      ],
+      "pr_auc_ci": [
+        0.2851692260046661,
+        0.3837989505513959
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.8563588170237626,
+        1.0361154668723538
+      ]
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "group": "Nam × 65-79",
+      "n": 13006,
+      "positive_rate": 0.0659695525142242,
+      "roc_auc": 0.8389826752108609,
+      "pr_auc": 0.3501298792214659,
+      "pr_auc_lift": 5.307446630716067,
+      "brier": 0.05112844403737268,
+      "ece": 0.004367935225588382,
+      "oe_ratio": 1.0089080820363552,
+      "calibration_slope": 1.0254094170794013,
+      "recall": 0.4522144522144522,
+      "precision": 0.35304822565969063,
+      "fpr": 0.058528152782351,
+      "flag_rate": 0.0844994617868676,
+      "n_pos": 858,
+      "roc_auc_ci": [
+        0.824880952006607,
+        0.8537075551202415
+      ],
+      "pr_auc_ci": [
+        0.3252292516050159,
+        0.38485210641140694
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9453088227809411,
+        1.069923235833579
+      ]
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "group": "Nam × 80+",
+      "n": 10643,
+      "positive_rate": 0.09968993704782486,
+      "roc_auc": 0.7968951365966386,
+      "pr_auc": 0.3614555318975786,
+      "pr_auc_lift": 3.6257975739735433,
+      "brier": 0.0764678397349053,
+      "ece": 0.008698629753497524,
+      "oe_ratio": 1.0655743572497842,
+      "calibration_slope": 0.9734363404795753,
+      "recall": 0.4524033930254477,
+      "precision": 0.3368421052631579,
+      "fpr": 0.09862241703193488,
+      "flag_rate": 0.1338908202574462,
+      "n_pos": 1061,
+      "roc_auc_ci": [
+        0.7837430361433008,
+        0.8102665110987424
+      ],
+      "pr_auc_ci": [
+        0.33500580178983513,
+        0.384541432072001
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể); mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.005499197903134,
+        1.1216129966119397
+      ]
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "group": "Nữ × 18-64",
+      "n": 5926,
+      "positive_rate": 0.038980762740465746,
+      "roc_auc": 0.8600443162339562,
+      "pr_auc": 0.26413331894690634,
+      "pr_auc_lift": 6.775991550127129,
+      "brier": 0.032610098882283604,
+      "ece": 0.004603685583910489,
+      "oe_ratio": 0.9948719978335215,
+      "calibration_slope": 1.0291054951413434,
+      "recall": 0.341991341991342,
+      "precision": 0.3147410358565737,
+      "fpr": 0.030201931518876207,
+      "flag_rate": 0.042355720553493084,
+      "n_pos": 231,
+      "roc_auc_ci": [
+        0.8328821890488978,
+        0.8829036209086814
+      ],
+      "pr_auc_ci": [
+        0.2155615236532293,
+        0.3254911325755537
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.893043152006844,
+        1.1150243818924261
+      ]
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "group": "Nữ × 65-79",
+      "n": 10874,
+      "positive_rate": 0.06428177303660107,
+      "roc_auc": 0.839313445322029,
+      "pr_auc": 0.3420166596970319,
+      "pr_auc_lift": 5.320585346989305,
+      "brier": 0.05020469758415531,
+      "ece": 0.006115329029213781,
+      "oe_ratio": 1.023165793290126,
+      "calibration_slope": 1.0378654766442286,
+      "recall": 0.4062947067238913,
+      "precision": 0.32163080407701017,
+      "fpr": 0.05886977886977887,
+      "flag_rate": 0.08120286922935442,
+      "n_pos": 699,
+      "roc_auc_ci": [
+        0.8252024103152994,
+        0.8536992128143
+      ],
+      "pr_auc_ci": [
+        0.3111685618131496,
+        0.37952138688250686
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9559892192513502,
+        1.0979537851955752
+      ]
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "group": "Nữ × 80+",
+      "n": 12928,
+      "positive_rate": 0.08392636138613861,
+      "roc_auc": 0.7997746242992516,
+      "pr_auc": 0.34700142570054193,
+      "pr_auc_lift": 4.134593946042955,
+      "brier": 0.06555594371567267,
+      "ece": 0.005476973058009233,
+      "oe_ratio": 1.0059344695344523,
+      "calibration_slope": 1.0401646502008124,
+      "recall": 0.42672811059907834,
+      "precision": 0.32767162066525124,
+      "fpr": 0.08021616144557966,
+      "flag_rate": 0.10929764851485149,
+      "n_pos": 1085,
+      "roc_auc_ci": [
+        0.7865041480507552,
+        0.8129578575287666
+      ],
+      "pr_auc_ci": [
+        0.3183220894285137,
+        0.3731790655653659
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9545485708793443,
+        1.057532845173338
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Medicaid × Có ICU",
+      "n": 1597,
+      "positive_rate": 0.11020663744520977,
+      "roc_auc": 0.7906523894824388,
+      "pr_auc": 0.3712496299665054,
+      "pr_auc_lift": 3.368668517366529,
+      "brier": 0.08435163479020896,
+      "ece": 0.014462047867691546,
+      "oe_ratio": 0.9324308963957695,
+      "calibration_slope": 0.9148013331748576,
+      "recall": 0.5397727272727273,
+      "precision": 0.3125,
+      "fpr": 0.1470795214637579,
+      "flag_rate": 0.19035691922354414,
+      "n_pos": 176,
+      "roc_auc_ci": [
+        0.7594619776771537,
+        0.8259569322232085
+      ],
+      "pr_auc_ci": [
+        0.30628633101902736,
+        0.45088922787507585
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.8326507132711645,
+        1.0796472643696684
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Medicaid × Không ICU",
+      "n": 5725,
+      "positive_rate": 0.023406113537117905,
+      "roc_auc": 0.8359169988013785,
+      "pr_auc": 0.14772036450994402,
+      "pr_auc_lift": 6.31118721507037,
+      "brier": 0.021379091124864948,
+      "ece": 0.004391586397709449,
+      "oe_ratio": 0.861209456561122,
+      "calibration_slope": 1.114719520351108,
+      "recall": 0.14925373134328357,
+      "precision": 0.23809523809523808,
+      "fpr": 0.011446968341978178,
+      "flag_rate": 0.014672489082969432,
+      "n_pos": 134,
+      "roc_auc_ci": [
+        0.805943091592523,
+        0.8674393364938785
+      ],
+      "pr_auc_ci": [
+        0.10677709211527817,
+        0.21437560713468032
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.7196647124404807,
+        1.0115130087735609
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Medicare × Có ICU",
+      "n": 10527,
+      "positive_rate": 0.17421867578607392,
+      "roc_auc": 0.7740369700435841,
+      "pr_auc": 0.4550535999448032,
+      "pr_auc_lift": 2.6119679643505687,
+      "brier": 0.11999672713398896,
+      "ece": 0.007121047594974592,
+      "oe_ratio": 1.0237600941984666,
+      "calibration_slope": 0.9698512330789837,
+      "recall": 0.6570338058887677,
+      "precision": 0.3496807893209518,
+      "fpr": 0.25779362705625214,
+      "flag_rate": 0.32734872233304835,
+      "n_pos": 1834,
+      "roc_auc_ci": [
+        0.7627501549719041,
+        0.7852114685129375
+      ],
+      "pr_auc_ci": [
+        0.4310027758651512,
+        0.4783479611886486
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9831163779539095,
+        1.0639721316781454
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Medicare × Không ICU",
+      "n": 35926,
+      "positive_rate": 0.04506485553638034,
+      "roc_auc": 0.7845808672349599,
+      "pr_auc": 0.17649094881422286,
+      "pr_auc_lift": 3.916376668993064,
+      "brier": 0.04001519160997903,
+      "ece": 0.004079966204207111,
+      "oe_ratio": 1.0146012100467412,
+      "calibration_slope": 1.0633722795568545,
+      "recall": 0.17294626312538605,
+      "precision": 0.2700096432015429,
+      "fpr": 0.022065467688809865,
+      "flag_rate": 0.028864888938373322,
+      "n_pos": 1619,
+      "roc_auc_ci": [
+        0.7728231548935462,
+        0.7942489535398372
+      ],
+      "pr_auc_ci": [
+        0.16098043002129872,
+        0.19339672301587646
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9705595822376677,
+        1.0606634596124953
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "No charge × Có ICU",
+      "n": 1,
+      "positive_rate": 0.0,
+      "roc_auc": NaN,
+      "pr_auc": NaN,
+      "pr_auc_lift": NaN,
+      "brier": NaN,
+      "ece": NaN,
+      "oe_ratio": NaN,
+      "calibration_slope": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": NaN,
+      "flag_rate": NaN,
+      "n_pos": 0,
+      "roc_auc_ci": NaN,
+      "pr_auc_ci": NaN,
+      "flags": "quá ít ca để đánh giá",
+      "oe_ratio_ci": NaN
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "No charge × Không ICU",
+      "n": 3,
+      "positive_rate": 0.0,
+      "roc_auc": NaN,
+      "pr_auc": NaN,
+      "pr_auc_lift": NaN,
+      "brier": NaN,
+      "ece": NaN,
+      "oe_ratio": NaN,
+      "calibration_slope": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": NaN,
+      "flag_rate": NaN,
+      "n_pos": 0,
+      "roc_auc_ci": NaN,
+      "pr_auc_ci": NaN,
+      "flags": "quá ít ca để đánh giá",
+      "oe_ratio_ci": NaN
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "None × Có ICU",
+      "n": 79,
+      "positive_rate": 0.17721518987341772,
+      "roc_auc": 0.910989010989011,
+      "pr_auc": 0.6418387131567139,
+      "pr_auc_lift": 3.6218041670986,
+      "brier": 0.10428030188440093,
+      "ece": 0.12004156861029848,
+      "oe_ratio": 1.1872444041275614,
+      "calibration_slope": 1.551475374440992,
+      "recall": 0.9285714285714286,
+      "precision": 0.5909090909090909,
+      "fpr": 0.13846153846153847,
+      "flag_rate": 0.27848101265822783,
+      "n_pos": 14,
+      "roc_auc_ci": [
+        0.8357994990084542,
+        0.9658476631393299
+      ],
+      "pr_auc_ci": [
+        0.4117294011064042,
+        0.8497110758477181
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.7345631982715072,
+        1.7347237662969388
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "None × Không ICU",
+      "n": 97,
+      "positive_rate": 0.041237113402061855,
+      "roc_auc": NaN,
+      "pr_auc": NaN,
+      "pr_auc_lift": NaN,
+      "brier": NaN,
+      "ece": NaN,
+      "oe_ratio": NaN,
+      "calibration_slope": NaN,
+      "recall": NaN,
+      "precision": NaN,
+      "fpr": NaN,
+      "flag_rate": NaN,
+      "n_pos": 4,
+      "roc_auc_ci": NaN,
+      "pr_auc_ci": NaN,
+      "flags": "quá ít ca để đánh giá",
+      "oe_ratio_ci": NaN
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Other × Có ICU",
+      "n": 186,
+      "positive_rate": 0.13978494623655913,
+      "roc_auc": 0.8108173076923076,
+      "pr_auc": 0.43610241933277566,
+      "pr_auc_lift": 3.11980961522678,
+      "brier": 0.10006483896147449,
+      "ece": 0.04113856741597736,
+      "oe_ratio": 1.0563918929800733,
+      "calibration_slope": 0.9518807158907038,
+      "recall": 0.6153846153846154,
+      "precision": 0.34782608695652173,
+      "fpr": 0.1875,
+      "flag_rate": 0.24731182795698925,
+      "n_pos": 26,
+      "roc_auc_ci": [
+        0.7059816584100024,
+        0.890008960773378
+      ],
+      "pr_auc_ci": [
+        0.23608911404859348,
+        0.6495709149858299
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.7027377892355682,
+        1.418822881768613
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Other × Không ICU",
+      "n": 529,
+      "positive_rate": 0.12287334593572778,
+      "roc_auc": 0.9687002652519894,
+      "pr_auc": 0.8158965621791033,
+      "pr_auc_lift": 6.640142790657626,
+      "brier": 0.05638473370344439,
+      "ece": 0.06058080978110602,
+      "oe_ratio": 1.6194770603607491,
+      "calibration_slope": 1.6361613617585096,
+      "recall": 0.7076923076923077,
+      "precision": 0.8363636363636363,
+      "fpr": 0.01939655172413793,
+      "flag_rate": 0.10396975425330812,
+      "n_pos": 65,
+      "roc_auc_ci": [
+        0.9510833863615096,
+        0.9848381671427736
+      ],
+      "pr_auc_ci": [
+        0.6986029544637983,
+        0.9169682692084576
+      ],
+      "flags": "mô hình đánh giá THẤP nguy cơ (O/E > 1)",
+      "oe_ratio_ci": [
+        1.3831219636823973,
+        1.8575258436384396
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Private × Có ICU",
+      "n": 2032,
+      "positive_rate": 0.11515748031496063,
+      "roc_auc": 0.8363186066189404,
+      "pr_auc": 0.44075083117825103,
+      "pr_auc_lift": 3.827374739120539,
+      "brier": 0.08121121993787986,
+      "ece": 0.012580132902981208,
+      "oe_ratio": 1.0138446462120687,
+      "calibration_slope": 1.0369850147725017,
+      "recall": 0.5982905982905983,
+      "precision": 0.3804347826086957,
+      "fpr": 0.12680756395995552,
+      "flag_rate": 0.18110236220472442,
+      "n_pos": 234,
+      "roc_auc_ci": [
+        0.8090461680805551,
+        0.8625317734397406
+      ],
+      "pr_auc_ci": [
+        0.38308791428398753,
+        0.5126623653270947
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9157603302015895,
+        1.0983929602186553
+      ]
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "group": "Private × Không ICU",
+      "n": 6058,
+      "positive_rate": 0.029382634532849124,
+      "roc_auc": 0.8410637850645875,
+      "pr_auc": 0.1823920870727806,
+      "pr_auc_lift": 6.207479008353398,
+      "brier": 0.02626608664840208,
+      "ece": 0.005523030812428239,
+      "oe_ratio": 1.0511171895744171,
+      "calibration_slope": 1.102259200931548,
+      "recall": 0.1348314606741573,
+      "precision": 0.22018348623853212,
+      "fpr": 0.01445578231292517,
+      "flag_rate": 0.017992736876857048,
+      "n_pos": 178,
+      "roc_auc_ci": [
+        0.8110842537330086,
+        0.8656754179406191
+      ],
+      "pr_auc_ci": [
+        0.14356280465402316,
+        0.23274281920216822
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9120159896114194,
+        1.1967332543475502
+      ]
+    },
+    {
+      "attribute": "muc_thieu_du_lieu",
+      "group": "Thiếu nhiều",
+      "n": 20920,
+      "positive_rate": 0.03704588910133843,
+      "roc_auc": 0.8019383341740125,
+      "pr_auc": 0.21165026924065444,
+      "pr_auc_lift": 5.713191783889666,
+      "brier": 0.03237960121831433,
+      "ece": 0.004463095418086282,
+      "oe_ratio": 1.0117053492195833,
+      "calibration_slope": 1.1125950428244145,
+      "recall": 0.1703225806451613,
+      "precision": 0.32673267326732675,
+      "fpr": 0.01350210970464135,
+      "flag_rate": 0.019311663479923517,
+      "n_pos": 775,
+      "roc_auc_ci": [
+        0.7870832930591483,
+        0.8148056144593517
+      ],
+      "pr_auc_ci": [
+        0.18300877494560275,
+        0.24108034383385837
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.9435241189510356,
+        1.082527676118371
+      ]
+    },
+    {
+      "attribute": "muc_thieu_du_lieu",
+      "group": "Thiếu vừa",
+      "n": 20920,
+      "positive_rate": 0.05994263862332696,
+      "roc_auc": 0.8322376835091807,
+      "pr_auc": 0.2877368060906418,
+      "pr_auc_lift": 4.8002025386094305,
+      "brier": 0.0490055623818164,
+      "ece": 0.00584972655308481,
+      "oe_ratio": 1.0292431911834656,
+      "calibration_slope": 1.0784845704789416,
+      "recall": 0.35167464114832536,
+      "precision": 0.3094736842105263,
+      "fpr": 0.05003559442692972,
+      "flag_rate": 0.06811663479923519,
+      "n_pos": 1254,
+      "roc_auc_ci": [
+        0.819582345694105,
+        0.8437262153332247
+      ],
+      "pr_auc_ci": [
+        0.26567849835249074,
+        0.31506992267311207
+      ],
+      "flags": "",
+      "oe_ratio_ci": [
+        0.9758475693411247,
+        1.0760993993897352
+      ]
+    },
+    {
+      "attribute": "muc_thieu_du_lieu",
+      "group": "Thiếu ít",
+      "n": 20920,
+      "positive_rate": 0.10779158699808795,
+      "roc_auc": 0.8239528196709042,
+      "pr_auc": 0.411699006583415,
+      "pr_auc_lift": 3.819398322716205,
+      "brier": 0.07834662583332976,
+      "ece": 0.005884360717344642,
+      "oe_ratio": 1.012734294175107,
+      "calibration_slope": 0.9870634298226062,
+      "recall": 0.5623059866962306,
+      "precision": 0.3478737997256516,
+      "fpr": 0.127350656308599,
+      "flag_rate": 0.17423518164435947,
+      "n_pos": 2255,
+      "roc_auc_ci": [
+        0.8147853478648494,
+        0.8337362675687641
+      ],
+      "pr_auc_ci": [
+        0.39016635893149143,
+        0.4347147173769772
+      ],
+      "flags": "ROC-AUC thấp hơn tổng thể (CI không chứa giá trị tổng thể)",
+      "oe_ratio_ci": [
+        0.980371611784545,
+        1.0442270501821505
+      ]
+    }
+  ],
+  "subgroup_relevance": {
+    "gioi_tinh": "Công bằng: triệu chứng và điều trị suy tim khác nhau giữa nam và nữ",
+    "nhom_tuoi": "Lâm sàng: tuổi là yếu tố tiên lượng mạnh nhất; ≥80 tuổi ít có trong thử nghiệm lâm sàng",
+    "giai_doan": "Drift: phác đồ, hệ mã ICD (2015), COVID-19 (2020–2022) thay đổi theo thời gian",
+    "chung_toc": "Công bằng: chênh lệch tiếp cận y tế; GWTG-HF có biến chủng tộc",
+    "bao_hiem": "Công bằng: proxy kinh tế – xã hội (Medicaid)",
+    "phien_ban_icd": "Dữ liệu: bệnh nền mã hóa ICD-9 và ICD-10 khác nhau",
+    "loai_nhap_vien": "Lâm sàng: nhập cấp cứu và nhập theo kế hoạch có nguy cơ nền khác nhau",
+    "icu_24h": "Dữ liệu: sinh hiệu chỉ có ở ca ICU, mô hình có thể dựa vào việc có/không có sinh hiệu",
+    "suy_tim_chinh": "Cohort: suy tim là lý do nhập viện chính hay chỉ là bệnh kèm",
+    "co_ntprobnp": "Dữ liệu: dấu ấn sinh học quan trọng nhất của suy tim nhưng thiếu 68.9%",
+    "muc_thieu_du_lieu": "Độ tin cậy: hiệu năng ở ca thiếu nhiều dữ liệu",
+    "gioi_x_tuoi": "Giao nhau: chênh lệch ẩn ở giao điểm giới × tuổi",
+    "bao_hiem_x_icu": "Giao nhau: kinh tế – xã hội × mức độ nặng"
+  },
+  "fairness_dev": [
+    {
+      "attribute": "bao_hiem",
+      "n_groups": 5,
+      "roc_auc_gap": 0.1135686983368357,
+      "pr_auc_lift_gap": 2.0482667329373676,
+      "recall_gap": 0.4623655913978495,
+      "fpr_gap": 0.030787672959312277,
+      "oe_ratio_min": 0.9002492805173753,
+      "oe_ratio_max": 1.4054381542178356,
+      "worst_roc_group": "Medicare"
+    },
+    {
+      "attribute": "bao_hiem_x_icu",
+      "n_groups": 9,
+      "roc_auc_gap": 0.1946632952084053,
+      "pr_auc_lift_gap": 4.0281748263070565,
+      "recall_gap": 0.7937399678972713,
+      "fpr_gap": 0.24634665871427397,
+      "oe_ratio_min": 0.861209456561122,
+      "oe_ratio_max": 1.6194770603607491,
+      "worst_roc_group": "Medicare × Có ICU"
+    },
+    {
+      "attribute": "chung_toc",
+      "n_groups": 6,
+      "roc_auc_gap": 0.05887868116593653,
+      "pr_auc_lift_gap": 3.892565854718426,
+      "recall_gap": 0.2378102446752332,
+      "fpr_gap": 0.12055010620505924,
+      "oe_ratio_min": 0.9468142317328829,
+      "oe_ratio_max": 1.3609382803086023,
+      "worst_roc_group": "ASIAN"
+    },
+    {
+      "attribute": "co_ntprobnp",
+      "n_groups": 2,
+      "roc_auc_gap": 0.015378195437399933,
+      "pr_auc_lift_gap": 0.15012959994598063,
+      "recall_gap": 0.08327501034239404,
+      "fpr_gap": 0.01921813912025984,
+      "oe_ratio_min": 0.9897619580096968,
+      "oe_ratio_max": 1.032027527094205,
+      "worst_roc_group": "Không có"
+    },
+    {
+      "attribute": "giai_doan",
+      "n_groups": 5,
+      "roc_auc_gap": 0.013702655052811874,
+      "pr_auc_lift_gap": 1.9039617267388493,
+      "recall_gap": 0.1555919859001607,
+      "fpr_gap": 0.060267685566817754,
+      "oe_ratio_min": 0.9282219594042298,
+      "oe_ratio_max": 1.1906980716575977,
+      "worst_roc_group": "2014 - 2016"
+    },
+    {
+      "attribute": "gioi_tinh",
+      "n_groups": 2,
+      "roc_auc_gap": 0.0125648359683328,
+      "pr_auc_lift_gap": 0.18367001995903554,
+      "recall_gap": 0.0374080688358685,
+      "fpr_gap": 5.176678847956806e-05,
+      "oe_ratio_min": 1.010550093194384,
+      "oe_ratio_max": 1.023415418561151,
+      "worst_roc_group": "Nữ"
+    },
+    {
+      "attribute": "gioi_x_tuoi",
+      "n_groups": 6,
+      "roc_auc_gap": 0.08322221090695936,
+      "pr_auc_lift_gap": 5.223539623840598,
+      "recall_gap": 0.11041205103410567,
+      "fpr_gap": 0.07028188786111676,
+      "oe_ratio_min": 0.9435119169910513,
+      "oe_ratio_max": 1.0655743572497842,
+      "worst_roc_group": "Nam × 80+"
+    },
+    {
+      "attribute": "icu_24h",
+      "n_groups": 2,
+      "roc_auc_gap": 0.017359671559334156,
+      "pr_auc_lift_gap": 2.0565454614860683,
+      "recall_gap": 0.4571698774080561,
+      "fpr_gap": 0.20407468499582695,
+      "oe_ratio_min": 1.0162802133420474,
+      "oe_ratio_max": 1.0185177507854748,
+      "worst_roc_group": "Có ICU"
+    },
+    {
+      "attribute": "loai_nhap_vien",
+      "n_groups": 4,
+      "roc_auc_gap": 0.04994880348562203,
+      "pr_auc_lift_gap": 5.234644990416351,
+      "recall_gap": 0.4629531841704259,
+      "fpr_gap": 0.1381997846735399,
+      "oe_ratio_min": 0.847441036055864,
+      "oe_ratio_max": 1.041563736258944,
+      "worst_roc_group": "ELECTIVE"
+    },
+    {
+      "attribute": "muc_thieu_du_lieu",
+      "n_groups": 3,
+      "roc_auc_gap": 0.030299349335168202,
+      "pr_auc_lift_gap": 1.8937934611734613,
+      "recall_gap": 0.3919834060510693,
+      "fpr_gap": 0.11384854660395763,
+      "oe_ratio_min": 1.0117053492195833,
+      "oe_ratio_max": 1.0292431911834656,
+      "worst_roc_group": "Thiếu nhiều"
+    },
+    {
+      "attribute": "nhom_tuoi",
+      "n_groups": 3,
+      "roc_auc_gap": 0.07321085772137548,
+      "pr_auc_lift_gap": 4.076694385249359,
+      "recall_gap": 0.050437671335053946,
+      "fpr_gap": 0.059387781360264735,
+      "oe_ratio_min": 0.9632838261937889,
+      "oe_ratio_max": 1.0345627701154911,
+      "worst_roc_group": "80+"
+    },
+    {
+      "attribute": "phien_ban_icd",
+      "n_groups": 2,
+      "roc_auc_gap": 0.0062152140145314005,
+      "pr_auc_lift_gap": 0.8281913707171009,
+      "recall_gap": 0.07064593313125356,
+      "fpr_gap": 0.022371109636265596,
+      "oe_ratio_min": 0.9391470697756863,
+      "oe_ratio_max": 1.0706288733798464,
+      "worst_roc_group": "ICD9"
+    },
+    {
+      "attribute": "suy_tim_chinh",
+      "n_groups": 2,
+      "roc_auc_gap": 0.010011817477303064,
+      "pr_auc_lift_gap": 0.5201585812034901,
+      "recall_gap": 0.0826162130509957,
+      "fpr_gap": 0.018555636541450475,
+      "oe_ratio_min": 0.8937163013720167,
+      "oe_ratio_max": 1.0417501705421774,
+      "worst_roc_group": "Chẩn đoán phụ"
+    }
+  ],
+  "worst_group_dev": {
+    "attribute": "bao_hiem_x_icu",
+    "group": "Other × Không ICU",
+    "n": 529,
+    "n_pos": 65,
+    "why_worst": "|log O/E| lớn nhất trong các nhóm có ≥ 100 lượt và ≥ 20 ca dương",
+    "causes": {
+      "positive_rate_group": 0.12287334593572778,
+      "positive_rate_overall": 0.06826003824091778,
+      "mean_predicted_group": 0.07587223613303726,
+      "missing_fraction_group": 0.3770132325141777,
+      "missing_fraction_overall": 0.28156724028043345,
+      "roc_auc_group": 0.9687002652519894
+    },
+    "before": {
+      "oe_ratio": 1.6194770603607491,
+      "ece": 0.06058080978110602,
+      "calibration_slope": 1.6361613617585096,
+      "brier": 0.05638473370344439
+    },
+    "after_group_recalibration": {
+      "oe_ratio": 0.9991667636573294,
+      "ece": 0.034939283001446386,
+      "calibration_slope": 1.6146081587635215,
+      "brier": 0.04547907793316909
+    },
+    "note": "Hiệu chỉnh theo nhóm chỉ sửa được lệch mức nguy cơ trung bình; nếu ROC-AUC của nhóm thấp thì vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."
+  },
+  "drift": {
+    "reference_period": "2008 - 2010",
+    "periods": [
+      {
+        "period": "2008 - 2010",
+        "n": 29434,
+        "n_pos": 1528,
+        "positive_rate": 0.05191275395800775,
+        "mean_predicted_cal": 0.055927090963596084,
+        "oe_ratio": 0.9282219594042298,
+        "share_features_major": 0.0,
+        "share_features_moderate_plus": 0.0,
+        "score_psi": 0.0,
+        "status": "ỔN ĐỊNH",
+        "top_features": [
+          {
+            "feature": "age",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "gender_male",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "admission_type_group",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "admission_location_group",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "came_from_ed",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "in_icu_24h",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_adm_365d",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_hf_adm",
+            "psi": 0.0,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          }
+        ],
+        "psi_all": {
+          "age": 0.0,
+          "gender_male": 0.0,
+          "admission_type_group": 0.0,
+          "admission_location_group": 0.0,
+          "came_from_ed": 0.0,
+          "in_icu_24h": 0.0,
+          "n_prior_adm_365d": 0.0,
+          "n_prior_hf_adm": 0.0,
+          "first_admission": 0.0,
+          "days_since_last_discharge": 0.0,
+          "hx_ckd": 0.0,
+          "hx_diabetes": 0.0,
+          "hx_afib": 0.0,
+          "hx_copd": 0.0,
+          "hx_hypertension": 0.0,
+          "hx_cad": 0.0,
+          "hx_prior_mi": 0.0,
+          "hx_stroke": 0.0,
+          "omr_bmi_last": 0.0,
+          "omr_weight_last": 0.0,
+          "omr_sbp_last": 0.0,
+          "omr_egfr_last": 0.0,
+          "ntprobnp_first": 0.0,
+          "ntprobnp_min": 0.0,
+          "ntprobnp_max": 0.0,
+          "ntprobnp_missing": 0.0,
+          "creatinine_first": 0.0,
+          "creatinine_min": 0.0,
+          "creatinine_max": 0.0,
+          "creatinine_missing": 0.0,
+          "bun_first": 0.0,
+          "bun_min": 0.0,
+          "bun_max": 0.0,
+          "bun_missing": 0.0,
+          "sodium_first": 0.0,
+          "sodium_min": 0.0,
+          "sodium_max": 0.0,
+          "sodium_missing": 0.0,
+          "potassium_first": 0.0,
+          "potassium_min": 0.0,
+          "potassium_max": 0.0,
+          "potassium_missing": 0.0,
+          "chloride_first": 0.0,
+          "chloride_min": 0.0,
+          "chloride_max": 0.0,
+          "chloride_missing": 0.0,
+          "bicarbonate_first": 0.0,
+          "bicarbonate_min": 0.0,
+          "bicarbonate_max": 0.0,
+          "bicarbonate_missing": 0.0,
+          "anion_gap_first": 0.0,
+          "anion_gap_min": 0.0,
+          "anion_gap_max": 0.0,
+          "anion_gap_missing": 0.0,
+          "glucose_first": 0.0,
+          "glucose_min": 0.0,
+          "glucose_max": 0.0,
+          "glucose_missing": 0.0,
+          "hemoglobin_first": 0.0,
+          "hemoglobin_min": 0.0,
+          "hemoglobin_max": 0.0,
+          "hemoglobin_missing": 0.0,
+          "hematocrit_first": 0.0,
+          "hematocrit_min": 0.0,
+          "hematocrit_max": 0.0,
+          "hematocrit_missing": 0.0,
+          "wbc_first": 0.0,
+          "wbc_min": 0.0,
+          "wbc_max": 0.0,
+          "wbc_missing": 0.0,
+          "platelet_first": 0.0,
+          "platelet_min": 0.0,
+          "platelet_max": 0.0,
+          "platelet_missing": 0.0,
+          "rdw_first": 0.0,
+          "rdw_min": 0.0,
+          "rdw_max": 0.0,
+          "rdw_missing": 0.0,
+          "troponin_t_first": 0.0,
+          "troponin_t_min": 0.0,
+          "troponin_t_max": 0.0,
+          "troponin_t_missing": 0.0,
+          "lactate_first": 0.0,
+          "lactate_min": 0.0,
+          "lactate_max": 0.0,
+          "lactate_missing": 0.0,
+          "albumin_first": 0.0,
+          "albumin_min": 0.0,
+          "albumin_max": 0.0,
+          "albumin_missing": 0.0,
+          "magnesium_first": 0.0,
+          "magnesium_min": 0.0,
+          "magnesium_max": 0.0,
+          "magnesium_missing": 0.0,
+          "bilirubin_first": 0.0,
+          "bilirubin_min": 0.0,
+          "bilirubin_max": 0.0,
+          "bilirubin_missing": 0.0,
+          "inr_first": 0.0,
+          "inr_min": 0.0,
+          "inr_max": 0.0,
+          "inr_missing": 0.0,
+          "n_lab_tests_24h": 0.0,
+          "hr_mean": 0.0,
+          "hr_max": 0.0,
+          "sbp_min": 0.0,
+          "sbp_mean": 0.0,
+          "dbp_mean": 0.0,
+          "mbp_min": 0.0,
+          "rr_mean": 0.0,
+          "rr_max": 0.0,
+          "spo2_min": 0.0,
+          "temp_max_c": 0.0,
+          "vitals_missing": 0.0
+        },
+        "n_features_over_null": 0,
+        "share_over_null": 0.0,
+        "features_over_null": []
+      },
+      {
+        "period": "2011 - 2013",
+        "n": 11988,
+        "n_pos": 826,
+        "positive_rate": 0.06890223556890224,
+        "mean_predicted_cal": 0.06448184773985102,
+        "oe_ratio": 1.0685524373756325,
+        "share_features_major": 0.0,
+        "share_features_moderate_plus": 0.017543859649122806,
+        "score_psi": 0.014456804297732998,
+        "status": "ỔN ĐỊNH",
+        "top_features": [
+          {
+            "feature": "n_prior_hf_adm",
+            "psi": 0.14345209812328746,
+            "level": "VỪA",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_adm_365d",
+            "psi": 0.12108389676783571,
+            "level": "VỪA",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "admission_location_group",
+            "psi": 0.08396610775106034,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "days_since_last_discharge",
+            "psi": 0.08339924146937605,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.09075986702201283
+          },
+          {
+            "feature": "hx_diabetes",
+            "psi": 0.0638110345599276,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "hx_ckd",
+            "psi": 0.061043219986052215,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "first_admission",
+            "psi": 0.05529297575360746,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "hx_hypertension",
+            "psi": 0.055007161262391135,
+            "level": "ỔN ĐỊNH",
+            "missing_rate_delta": 0.0
+          }
+        ],
+        "psi_all": {
+          "n_prior_hf_adm": 0.14345209812328746,
+          "n_prior_adm_365d": 0.12108389676783571,
+          "admission_location_group": 0.08396610775106034,
+          "days_since_last_discharge": 0.08339924146937605,
+          "hx_diabetes": 0.0638110345599276,
+          "hx_ckd": 0.061043219986052215,
+          "first_admission": 0.05529297575360746,
+          "hx_hypertension": 0.055007161262391135,
+          "admission_type_group": 0.05422362742333882,
+          "hx_cad": 0.041628622827568254,
+          "omr_weight_last": 0.03648295039774345,
+          "rdw_first": 0.02874065079087609,
+          "rdw_max": 0.027458052110173405,
+          "creatinine_first": 0.026872855536789003,
+          "omr_sbp_last": 0.026821557253545444,
+          "rdw_min": 0.025884305589171933,
+          "came_from_ed": 0.025747622381452666,
+          "creatinine_max": 0.025307536129487503,
+          "creatinine_min": 0.02356660650322153,
+          "n_lab_tests_24h": 0.020317880270670857,
+          "bilirubin_max": 0.019311828071689085,
+          "bilirubin_first": 0.018192587071567713,
+          "omr_bmi_last": 0.017882563494141433,
+          "bilirubin_min": 0.01743331034454535,
+          "temp_max_c": 0.01566239786908165,
+          "hr_max": 0.01501091525718211,
+          "in_icu_24h": 0.014408705864799589,
+          "rr_max": 0.014328668951897255,
+          "spo2_min": 0.014206142699317968,
+          "hr_mean": 0.01415703015434401,
+          "dbp_mean": 0.013382323474101605,
+          "troponin_t_min": 0.013373174916936884,
+          "rr_mean": 0.013046781111288923,
+          "sbp_mean": 0.013038170357395263,
+          "vitals_missing": 0.012952042096396166,
+          "troponin_t_first": 0.012805073402052095,
+          "hx_prior_mi": 0.012738485216715775,
+          "troponin_t_max": 0.012608000496514001,
+          "bicarbonate_first": 0.011705649277025044,
+          "bilirubin_missing": 0.010955648211918754,
+          "bicarbonate_max": 0.010923294277019605,
+          "sbp_min": 0.01063185234664857,
+          "albumin_first": 0.010625919428725508,
+          "mbp_min": 0.010529487152073016,
+          "albumin_max": 0.010473157625396717,
+          "albumin_min": 0.010048857283992312,
+          "hematocrit_max": 0.00984114513594183,
+          "bicarbonate_min": 0.009671474796987113,
+          "age": 0.009530744542638482,
+          "albumin_missing": 0.009150870618410705,
+          "hemoglobin_max": 0.009081736733920674,
+          "hemoglobin_min": 0.008948312730106107,
+          "bun_max": 0.00885278398196107,
+          "troponin_t_missing": 0.008307342635517693,
+          "hematocrit_first": 0.008180249910617946,
+          "hemoglobin_first": 0.008018360935644666,
+          "bun_first": 0.007638339385014356,
+          "platelet_max": 0.007546564054378712,
+          "hematocrit_min": 0.007543435946273359,
+          "platelet_first": 0.00754102362827919,
+          "platelet_min": 0.007528120253195528,
+          "potassium_first": 0.007221747737717659,
+          "potassium_min": 0.006927898054256308,
+          "glucose_max": 0.00648356267389395,
+          "glucose_min": 0.006330916716648985,
+          "potassium_max": 0.0063106994843940755,
+          "glucose_first": 0.006062915406153963,
+          "gender_male": 0.0057301707473077605,
+          "bun_min": 0.004993305671224298,
+          "anion_gap_min": 0.0045549225943464534,
+          "hx_copd": 0.004375576819950061,
+          "anion_gap_first": 0.004191218768023871,
+          "lactate_max": 0.0039058598982782138,
+          "ntprobnp_first": 0.003875984036269474,
+          "ntprobnp_min": 0.0037976973802233862,
+          "magnesium_first": 0.0037480536041911683,
+          "ntprobnp_max": 0.003730438302695928,
+          "magnesium_min": 0.003480284007175709,
+          "inr_min": 0.0030545904860696926,
+          "inr_max": 0.0029473536117703867,
+          "hx_stroke": 0.002895193226130856,
+          "omr_egfr_last": 0.002635331526097914,
+          "wbc_first": 0.0024941961442161097,
+          "wbc_max": 0.0024938821296679966,
+          "magnesium_max": 0.002427613181128092,
+          "hx_afib": 0.002385257012636308,
+          "inr_first": 0.00237709473398667,
+          "wbc_min": 0.002269926009934951,
+          "chloride_first": 0.002200679309452152,
+          "lactate_first": 0.002146432137674685,
+          "chloride_min": 0.002127453858875819,
+          "sodium_first": 0.0019286902205662435,
+          "anion_gap_max": 0.00177464202440147,
+          "sodium_max": 0.0016766142899843608,
+          "chloride_max": 0.0015891311322877243,
+          "sodium_min": 0.0015776276850011147,
+          "lactate_min": 0.0013919937544872708,
+          "ntprobnp_missing": 0.0006462090254216177,
+          "magnesium_missing": 0.0004271535602744666,
+          "inr_missing": 0.0003579868691441812,
+          "lactate_missing": 0.00013212482602401434,
+          "chloride_missing": 0.0,
+          "creatinine_missing": 0.0,
+          "bun_missing": 0.0,
+          "sodium_missing": 0.0,
+          "potassium_missing": 0.0,
+          "bicarbonate_missing": 0.0,
+          "rdw_missing": 0.0,
+          "wbc_missing": 0.0,
+          "platelet_missing": 0.0,
+          "glucose_missing": 0.0,
+          "anion_gap_missing": 0.0,
+          "hemoglobin_missing": 0.0,
+          "hematocrit_missing": 0.0
+        },
+        "n_features_over_null": 53,
+        "share_over_null": 0.4649122807017544,
+        "features_over_null": [
+          "n_prior_hf_adm",
+          "n_prior_adm_365d",
+          "admission_location_group",
+          "days_since_last_discharge",
+          "hx_diabetes",
+          "hx_ckd",
+          "first_admission",
+          "hx_hypertension",
+          "admission_type_group",
+          "hx_cad",
+          "omr_weight_last",
+          "rdw_first",
+          "rdw_max",
+          "creatinine_first",
+          "omr_sbp_last"
+        ]
+      },
+      {
+        "period": "2014 - 2016",
+        "n": 9555,
+        "n_pos": 736,
+        "positive_rate": 0.07702773417059132,
+        "mean_predicted_cal": 0.0757908986202621,
+        "oe_ratio": 1.0163190511373428,
+        "share_features_major": 0.02631578947368421,
+        "share_features_moderate_plus": 0.07894736842105263,
+        "score_psi": 0.05229371028111151,
+        "status": "ỔN ĐỊNH",
+        "top_features": [
+          {
+            "feature": "admission_location_group",
+            "psi": 0.3041677893384645,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_hf_adm",
+            "psi": 0.2920774147163483,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "admission_type_group",
+            "psi": 0.28958074985891424,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "days_since_last_discharge",
+            "psi": 0.19205079419882667,
+            "level": "VỪA",
+            "missing_rate_delta": 0.17325012808370246
+          },
+          {
+            "feature": "n_prior_adm_365d",
+            "psi": 0.1794951803278732,
+            "level": "VỪA",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "first_admission",
+            "psi": 0.17801243645152104,
+            "level": "VỪA",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "hx_hypertension",
+            "psi": 0.1743402319898842,
+            "level": "VỪA",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "hx_ckd",
+            "psi": 0.13619381471386016,
+            "level": "VỪA",
+            "missing_rate_delta": 0.0
+          }
+        ],
+        "psi_all": {
+          "admission_location_group": 0.3041677893384645,
+          "n_prior_hf_adm": 0.2920774147163483,
+          "admission_type_group": 0.28958074985891424,
+          "days_since_last_discharge": 0.19205079419882667,
+          "n_prior_adm_365d": 0.1794951803278732,
+          "first_admission": 0.17801243645152104,
+          "hx_hypertension": 0.1743402319898842,
+          "hx_ckd": 0.13619381471386016,
+          "hx_diabetes": 0.12546623146468117,
+          "bilirubin_min": 0.08967870863652039,
+          "bilirubin_first": 0.08946076590488858,
+          "bilirubin_max": 0.08909746964036465,
+          "hx_cad": 0.08178301239224625,
+          "n_lab_tests_24h": 0.07780548409585511,
+          "came_from_ed": 0.07581191815877564,
+          "bilirubin_missing": 0.06974258905760694,
+          "bicarbonate_max": 0.06570862412862978,
+          "creatinine_first": 0.0601635842124209,
+          "bicarbonate_first": 0.057532459451375854,
+          "omr_sbp_last": 0.055503031063735594,
+          "creatinine_max": 0.054420576757890166,
+          "bicarbonate_min": 0.05402548639560322,
+          "creatinine_min": 0.0536819426528337,
+          "albumin_min": 0.04878740991804641,
+          "albumin_max": 0.04779274533560357,
+          "albumin_first": 0.04775883748674134,
+          "albumin_missing": 0.04642753014521693,
+          "temp_max_c": 0.037421420485497486,
+          "bun_max": 0.03552108404022506,
+          "bun_first": 0.03537723989148164,
+          "in_icu_24h": 0.03481987630552265,
+          "hr_mean": 0.03362648038185347,
+          "hr_max": 0.03356203207920535,
+          "rdw_first": 0.033526386712778515,
+          "rr_max": 0.03304336092005808,
+          "rr_mean": 0.03224964453387281,
+          "spo2_min": 0.031978877526842815,
+          "troponin_t_max": 0.031594686060708935,
+          "rdw_min": 0.03151592653543555,
+          "vitals_missing": 0.031060311228402256,
+          "troponin_t_first": 0.030906724307614965,
+          "rdw_max": 0.0308822375908495,
+          "dbp_mean": 0.03067446454451,
+          "hx_copd": 0.03037900293798003,
+          "mbp_min": 0.02935679303762978,
+          "troponin_t_min": 0.029330732896207603,
+          "hx_stroke": 0.027333987914650987,
+          "platelet_max": 0.027211900723874406,
+          "platelet_first": 0.027127988996294948,
+          "bun_min": 0.0268959614655543,
+          "platelet_min": 0.025482978175297703,
+          "hx_afib": 0.023157130220432295,
+          "inr_min": 0.021348874550276085,
+          "inr_first": 0.021250905659230115,
+          "anion_gap_min": 0.020848405111716765,
+          "inr_max": 0.02075103582949735,
+          "hx_prior_mi": 0.020560910906047947,
+          "hematocrit_max": 0.02054413798939642,
+          "sbp_min": 0.0198889606640414,
+          "sbp_mean": 0.01954533495245752,
+          "hemoglobin_max": 0.01916960874980698,
+          "hematocrit_min": 0.019082282702061217,
+          "wbc_min": 0.019055610429112947,
+          "wbc_max": 0.018651818905172503,
+          "hematocrit_first": 0.01829656349021448,
+          "age": 0.017921139678302573,
+          "hemoglobin_min": 0.0175384331106338,
+          "glucose_first": 0.017525214873761116,
+          "hemoglobin_first": 0.016970441067640455,
+          "glucose_max": 0.016861525267581647,
+          "omr_weight_last": 0.015380523802876722,
+          "anion_gap_max": 0.014488369247439863,
+          "wbc_first": 0.014199304136951757,
+          "troponin_t_missing": 0.013663428301827395,
+          "lactate_max": 0.012268304950660773,
+          "anion_gap_first": 0.0121824321903642,
+          "omr_bmi_last": 0.011875247200939543,
+          "glucose_min": 0.011303499173511422,
+          "gender_male": 0.010710362455221396,
+          "sodium_max": 0.010515078425319143,
+          "chloride_max": 0.010408966813976081,
+          "magnesium_min": 0.009860797036275225,
+          "potassium_max": 0.008980192701386423,
+          "potassium_first": 0.00874543819898427,
+          "potassium_min": 0.008475221199472801,
+          "chloride_min": 0.008127617737062644,
+          "magnesium_first": 0.007967668676038773,
+          "sodium_min": 0.007724898320640118,
+          "sodium_first": 0.007070020107324248,
+          "lactate_first": 0.006185800291916042,
+          "chloride_first": 0.005871737927426015,
+          "lactate_min": 0.005267597886996831,
+          "lactate_missing": 0.0029733204949289388,
+          "ntprobnp_min": 0.0020995534373475623,
+          "ntprobnp_first": 0.0020963576527792335,
+          "ntprobnp_max": 0.0020784910397717063,
+          "magnesium_max": 0.0016667388269365766,
+          "inr_missing": 0.0015140483502000433,
+          "ntprobnp_missing": 0.0009307655597471992,
+          "magnesium_missing": 0.0003299148400113382,
+          "omr_egfr_last": 0.00014844402682893183,
+          "chloride_missing": 0.0,
+          "creatinine_missing": 0.0,
+          "bun_missing": 0.0,
+          "sodium_missing": 0.0,
+          "potassium_missing": 0.0,
+          "bicarbonate_missing": 0.0,
+          "rdw_missing": 0.0,
+          "wbc_missing": 0.0,
+          "platelet_missing": 0.0,
+          "glucose_missing": 0.0,
+          "anion_gap_missing": 0.0,
+          "hemoglobin_missing": 0.0,
+          "hematocrit_missing": 0.0
+        },
+        "n_features_over_null": 85,
+        "share_over_null": 0.7456140350877193,
+        "features_over_null": [
+          "admission_location_group",
+          "n_prior_hf_adm",
+          "admission_type_group",
+          "days_since_last_discharge",
+          "n_prior_adm_365d",
+          "first_admission",
+          "hx_hypertension",
+          "hx_ckd",
+          "hx_diabetes",
+          "bilirubin_min",
+          "bilirubin_first",
+          "bilirubin_max",
+          "hx_cad",
+          "n_lab_tests_24h",
+          "came_from_ed"
+        ]
+      },
+      {
+        "period": "2017 - 2019",
+        "n": 7389,
+        "n_pos": 689,
+        "positive_rate": 0.09324671809446475,
+        "mean_predicted_cal": 0.08709976015763607,
+        "oe_ratio": 1.0705737642182218,
+        "share_features_major": 0.07017543859649122,
+        "share_features_moderate_plus": 0.16666666666666666,
+        "score_psi": 0.11100448481002309,
+        "status": "THEO DÕI",
+        "top_features": [
+          {
+            "feature": "admission_location_group",
+            "psi": 1.6464221548353373,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_hf_adm",
+            "psi": 0.6060815633253339,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "admission_type_group",
+            "psi": 0.44779968266131537,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "days_since_last_discharge",
+            "psi": 0.440889459116632,
+            "level": "LỚN",
+            "missing_rate_delta": 0.28531709172540076
+          },
+          {
+            "feature": "first_admission",
+            "psi": 0.43110711313101646,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "hx_hypertension",
+            "psi": 0.41367530712897227,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_adm_365d",
+            "psi": 0.28410811090689847,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "hx_cad",
+            "psi": 0.254400982040547,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          }
+        ],
+        "psi_all": {
+          "admission_location_group": 1.6464221548353373,
+          "n_prior_hf_adm": 0.6060815633253339,
+          "admission_type_group": 0.44779968266131537,
+          "days_since_last_discharge": 0.440889459116632,
+          "first_admission": 0.43110711313101646,
+          "hx_hypertension": 0.41367530712897227,
+          "n_prior_adm_365d": 0.28410811090689847,
+          "hx_cad": 0.254400982040547,
+          "hx_ckd": 0.23119979115292372,
+          "hx_diabetes": 0.21882521435342442,
+          "bicarbonate_max": 0.16853651497394465,
+          "n_lab_tests_24h": 0.16572969341330146,
+          "bilirubin_min": 0.15683598585086428,
+          "bilirubin_first": 0.15549990294781887,
+          "bilirubin_max": 0.15397883492606412,
+          "bicarbonate_first": 0.14355589105038757,
+          "bicarbonate_min": 0.13319436246429267,
+          "bilirubin_missing": 0.11406064974886257,
+          "omr_sbp_last": 0.11171418003284975,
+          "hx_stroke": 0.09347379665374914,
+          "hx_afib": 0.08895915061010527,
+          "omr_weight_last": 0.08813985017469818,
+          "hx_prior_mi": 0.08742523343750133,
+          "mbp_min": 0.08264077866788365,
+          "albumin_min": 0.07927073244603389,
+          "albumin_first": 0.0783872425971286,
+          "albumin_max": 0.07829689028344952,
+          "inr_first": 0.07723270741173416,
+          "creatinine_first": 0.07408223526333603,
+          "anion_gap_first": 0.07397638894172659,
+          "albumin_missing": 0.0729507205533619,
+          "dbp_mean": 0.07241583939834888,
+          "inr_max": 0.07185560154080865,
+          "rdw_first": 0.07182032805188442,
+          "inr_min": 0.07015916806560898,
+          "creatinine_max": 0.06831151000987197,
+          "rdw_max": 0.06825758135532928,
+          "rdw_min": 0.06394496505438378,
+          "creatinine_min": 0.06301883534109642,
+          "came_from_ed": 0.0616225308173544,
+          "hr_max": 0.05920097764448844,
+          "rr_max": 0.05917520384375621,
+          "temp_max_c": 0.05867437339324598,
+          "hemoglobin_min": 0.058081942083805384,
+          "hr_mean": 0.05658986938661355,
+          "spo2_min": 0.05550008299466081,
+          "in_icu_24h": 0.05341566505909151,
+          "rr_mean": 0.052903382758780565,
+          "vitals_missing": 0.05239070542389246,
+          "anion_gap_min": 0.05190126852160415,
+          "hemoglobin_first": 0.05106376208327838,
+          "hemoglobin_max": 0.05079372325126347,
+          "anion_gap_max": 0.04950965129770834,
+          "hx_copd": 0.04917147830070698,
+          "bun_first": 0.04804713446733518,
+          "bun_max": 0.047258199422034165,
+          "hematocrit_min": 0.04610775889161969,
+          "omr_bmi_last": 0.04543792438054453,
+          "sodium_max": 0.041950422116769304,
+          "hematocrit_first": 0.03981845940338531,
+          "hematocrit_max": 0.03971287642033023,
+          "sodium_first": 0.03928116769803076,
+          "sodium_min": 0.03817353088054675,
+          "bun_min": 0.03802642052518052,
+          "sbp_mean": 0.03680393346986195,
+          "sbp_min": 0.036342505105911756,
+          "wbc_min": 0.03391142616951771,
+          "wbc_max": 0.029603384618024794,
+          "troponin_t_max": 0.027975959089984494,
+          "troponin_t_first": 0.027392072511864048,
+          "troponin_t_min": 0.026230814643929134,
+          "age": 0.023916300696684007,
+          "platelet_first": 0.02390286195812428,
+          "wbc_first": 0.02347836613611587,
+          "magnesium_min": 0.023165472812591306,
+          "platelet_min": 0.02138774775525151,
+          "platelet_max": 0.020614481518951962,
+          "glucose_min": 0.019342353425442653,
+          "magnesium_first": 0.0192739913576033,
+          "glucose_max": 0.019064516220525178,
+          "glucose_first": 0.017752712479252523,
+          "lactate_max": 0.015479827734539412,
+          "potassium_min": 0.01415287888525929,
+          "potassium_max": 0.01265532675101224,
+          "potassium_first": 0.012055473884963848,
+          "chloride_max": 0.010401234627182565,
+          "gender_male": 0.01035020738820304,
+          "chloride_first": 0.00988822385735336,
+          "chloride_min": 0.00905257541292117,
+          "magnesium_max": 0.007780377057214896,
+          "troponin_t_missing": 0.0071583206358205006,
+          "lactate_first": 0.005996938100876363,
+          "magnesium_missing": 0.00363217951613724,
+          "lactate_min": 0.002089283997025669,
+          "ntprobnp_min": 0.0009620264954420108,
+          "ntprobnp_max": 0.0009364719341783284,
+          "ntprobnp_first": 0.000877693142693576,
+          "inr_missing": 0.0004570070427320467,
+          "lactate_missing": 0.000347824110127632,
+          "omr_egfr_last": 0.0003222067842612732,
+          "ntprobnp_missing": 1.1174620111862614e-05,
+          "chloride_missing": 0.0,
+          "creatinine_missing": 0.0,
+          "bun_missing": 0.0,
+          "sodium_missing": 0.0,
+          "potassium_missing": 0.0,
+          "bicarbonate_missing": 0.0,
+          "rdw_missing": 0.0,
+          "wbc_missing": 0.0,
+          "platelet_missing": 0.0,
+          "glucose_missing": 0.0,
+          "anion_gap_missing": 0.0,
+          "hemoglobin_missing": 0.0,
+          "hematocrit_missing": 0.0
+        },
+        "n_features_over_null": 90,
+        "share_over_null": 0.7894736842105263,
+        "features_over_null": [
+          "admission_location_group",
+          "n_prior_hf_adm",
+          "admission_type_group",
+          "days_since_last_discharge",
+          "first_admission",
+          "hx_hypertension",
+          "n_prior_adm_365d",
+          "hx_cad",
+          "hx_ckd",
+          "hx_diabetes",
+          "bicarbonate_max",
+          "n_lab_tests_24h",
+          "bilirubin_min",
+          "bilirubin_first",
+          "bilirubin_max"
+        ]
+      },
+      {
+        "period": "2020 - 2022",
+        "n": 4394,
+        "n_pos": 505,
+        "positive_rate": 0.11492944924897587,
+        "mean_predicted_cal": 0.09652274744090246,
+        "oe_ratio": 1.1906980716575977,
+        "share_features_major": 0.20175438596491227,
+        "share_features_moderate_plus": 0.32456140350877194,
+        "score_psi": 0.18601457946320116,
+        "status": "CẢNH BÁO",
+        "top_features": [
+          {
+            "feature": "admission_location_group",
+            "psi": 5.960698912635277,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_hf_adm",
+            "psi": 1.492924504132124,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "days_since_last_discharge",
+            "psi": 1.4097328848654516,
+            "level": "LỚN",
+            "missing_rate_delta": 0.48262840829883813
+          },
+          {
+            "feature": "omr_weight_last",
+            "psi": 1.2087246826302902,
+            "level": "LỚN",
+            "missing_rate_delta": 0.49327356493001995
+          },
+          {
+            "feature": "first_admission",
+            "psi": 1.1161451496783648,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "omr_bmi_last",
+            "psi": 0.9754325779728779,
+            "level": "LỚN",
+            "missing_rate_delta": 0.4266435303176615
+          },
+          {
+            "feature": "hx_hypertension",
+            "psi": 0.9712322531003412,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          },
+          {
+            "feature": "n_prior_adm_365d",
+            "psi": 0.6873802187685104,
+            "level": "LỚN",
+            "missing_rate_delta": 0.0
+          }
+        ],
+        "psi_all": {
+          "admission_location_group": 5.960698912635277,
+          "n_prior_hf_adm": 1.492924504132124,
+          "days_since_last_discharge": 1.4097328848654516,
+          "omr_weight_last": 1.2087246826302902,
+          "first_admission": 1.1161451496783648,
+          "omr_bmi_last": 0.9754325779728779,
+          "hx_hypertension": 0.9712322531003412,
+          "n_prior_adm_365d": 0.6873802187685104,
+          "hx_cad": 0.5849819281552183,
+          "hx_ckd": 0.5272731098972088,
+          "hx_diabetes": 0.5188670460700705,
+          "anion_gap_min": 0.44465892567732557,
+          "omr_sbp_last": 0.40394150748531077,
+          "anion_gap_first": 0.38117105472092166,
+          "anion_gap_max": 0.31205218841488236,
+          "admission_type_group": 0.29678426106607597,
+          "bicarbonate_max": 0.2944332595776136,
+          "bilirubin_max": 0.2752574134166045,
+          "hx_afib": 0.2744424683140968,
+          "bilirubin_min": 0.27407168437987195,
+          "bilirubin_first": 0.27298036307302803,
+          "bicarbonate_first": 0.26638299554827133,
+          "bicarbonate_min": 0.2605654388187072,
+          "hx_prior_mi": 0.2378397162203439,
+          "bilirubin_missing": 0.22703473356146586,
+          "hx_copd": 0.21721918144922522,
+          "inr_first": 0.20897619307248355,
+          "n_lab_tests_24h": 0.20775129372662415,
+          "inr_max": 0.2077479223554965,
+          "inr_min": 0.1937197454052214,
+          "hx_stroke": 0.16292249717044888,
+          "albumin_min": 0.15356262287597022,
+          "albumin_max": 0.15102146620663826,
+          "albumin_first": 0.15092675233243055,
+          "albumin_missing": 0.14573351072763904,
+          "mbp_min": 0.12834017602926664,
+          "dbp_mean": 0.10584145989308785,
+          "creatinine_first": 0.09551814595732265,
+          "rdw_first": 0.09048449698355378,
+          "rdw_max": 0.09029523995541312,
+          "creatinine_min": 0.08638593514988709,
+          "creatinine_max": 0.08580273648013712,
+          "rdw_min": 0.08190543082540865,
+          "hematocrit_min": 0.07492038209411063,
+          "bun_first": 0.0748861261709797,
+          "hematocrit_max": 0.07413080017927921,
+          "spo2_min": 0.07351683801289574,
+          "came_from_ed": 0.0732982854075779,
+          "hr_max": 0.07258387413744649,
+          "hr_mean": 0.07089301078760182,
+          "bun_max": 0.0706357652990143,
+          "rr_max": 0.06868254840458105,
+          "rr_mean": 0.06854554642803548,
+          "vitals_missing": 0.0677686557158933,
+          "in_icu_24h": 0.06694016120191866,
+          "hematocrit_first": 0.06691051653960038,
+          "temp_max_c": 0.06608351908765558,
+          "bun_min": 0.06571748117300928,
+          "hemoglobin_min": 0.06523335069234962,
+          "wbc_max": 0.05883769541762608,
+          "wbc_min": 0.05793546842256492,
+          "hemoglobin_max": 0.055100956294414354,
+          "troponin_t_first": 0.0506561588753982,
+          "hemoglobin_first": 0.05033594349710182,
+          "troponin_t_min": 0.048323250790936315,
+          "sbp_min": 0.046857740495214364,
+          "sbp_mean": 0.046832675428531846,
+          "wbc_first": 0.04639329931161421,
+          "troponin_t_max": 0.0433997879021962,
+          "magnesium_min": 0.03868623545568956,
+          "sodium_max": 0.031188141382563407,
+          "age": 0.02941824562032922,
+          "lactate_max": 0.02854015234902373,
+          "sodium_min": 0.027412005845106398,
+          "magnesium_first": 0.025430947163242925,
+          "potassium_min": 0.02208318102096654,
+          "gender_male": 0.020126666226755092,
+          "sodium_first": 0.0200325303415039,
+          "glucose_max": 0.019813063050866265,
+          "glucose_min": 0.018950660244351318,
+          "glucose_first": 0.01892793102406555,
+          "lactate_first": 0.016537530181416883,
+          "potassium_max": 0.015128088436544018,
+          "chloride_first": 0.014418438887147066,
+          "magnesium_max": 0.014064002972719305,
+          "potassium_first": 0.012628424767316092,
+          "chloride_min": 0.011638069203399576,
+          "platelet_min": 0.011179445189324018,
+          "lactate_min": 0.010669327395872279,
+          "chloride_max": 0.009700292002206864,
+          "magnesium_missing": 0.009353061134819304,
+          "platelet_first": 0.009015358264637327,
+          "platelet_max": 0.008087810334826905,
+          "troponin_t_missing": 0.003443450301776851,
+          "ntprobnp_min": 0.0026450096301713043,
+          "ntprobnp_first": 0.002594107737343234,
+          "ntprobnp_max": 0.0025363016650694174,
+          "lactate_missing": 0.0010274721412084026,
+          "ntprobnp_missing": 0.000988684489521779,
+          "inr_missing": 0.0004760323544374612,
+          "omr_egfr_last": 0.00014845427349567997,
+          "chloride_missing": 0.0,
+          "creatinine_missing": 0.0,
+          "bun_missing": 0.0,
+          "sodium_missing": 0.0,
+          "potassium_missing": 0.0,
+          "bicarbonate_missing": 0.0,
+          "rdw_missing": 0.0,
+          "wbc_missing": 0.0,
+          "platelet_missing": 0.0,
+          "glucose_missing": 0.0,
+          "anion_gap_missing": 0.0,
+          "hemoglobin_missing": 0.0,
+          "hematocrit_missing": 0.0
+        },
+        "n_features_over_null": 91,
+        "share_over_null": 0.7982456140350878,
+        "features_over_null": [
+          "admission_location_group",
+          "n_prior_hf_adm",
+          "days_since_last_discharge",
+          "omr_weight_last",
+          "first_admission",
+          "omr_bmi_last",
+          "hx_hypertension",
+          "n_prior_adm_365d",
+          "hx_cad",
+          "hx_ckd",
+          "hx_diabetes",
+          "anion_gap_min",
+          "omr_sbp_last",
+          "anion_gap_first",
+          "anion_gap_max"
+        ]
+      }
+    ],
+    "null_thresholds": {
+      "sample_size": 4394,
+      "n_boot": 50,
+      "quantile": 0.99,
+      "median_threshold": 0.008723208586913271
+    }
+  },
+  "coding_drift": {
+    "available": true,
+    "flag_rate_by_icd_version": {
+      "ICD10": {
+        "hx_ckd": 0.4194,
+        "hx_diabetes": 0.4264,
+        "hx_afib": 0.3819,
+        "hx_copd": 0.2198,
+        "hx_hypertension": 0.7138,
+        "hx_cad": 0.469,
+        "hx_prior_mi": 0.2848,
+        "hx_stroke": 0.0899
+      },
+      "ICD9": {
+        "hx_ckd": 0.3872,
+        "hx_diabetes": 0.3843,
+        "hx_afib": 0.3303,
+        "hx_copd": 0.1679,
+        "hx_hypertension": 0.6446,
+        "hx_cad": 0.4303,
+        "hx_prior_mi": 0.225,
+        "hx_stroke": 0.0691
+      },
+      "MIXED": {
+        "hx_ckd": 0.5,
+        "hx_diabetes": 0.5,
+        "hx_afib": 0.0,
+        "hx_copd": 0.0,
+        "hx_hypertension": 1.0,
+        "hx_cad": 0.5,
+        "hx_prior_mi": 0.5,
+        "hx_stroke": 0.5
+      }
+    },
+    "flag_rate_by_period": {
+      "2008 - 2010": {
+        "hx_ckd": 0.506,
+        "hx_diabetes": 0.5071,
+        "hx_afib": 0.4065,
+        "hx_copd": 0.2329,
+        "hx_hypertension": 0.7978,
+        "hx_cad": 0.5462,
+        "hx_prior_mi": 0.3047,
+        "hx_stroke": 0.1049
+      },
+      "2011 - 2013": {
+        "hx_ckd": 0.3836,
+        "hx_diabetes": 0.3819,
+        "hx_afib": 0.3826,
+        "hx_copd": 0.2055,
+        "hx_hypertension": 0.6964,
+        "hx_cad": 0.4444,
+        "hx_prior_mi": 0.2541,
+        "hx_stroke": 0.089
+      },
+      "2014 - 2016": {
+        "hx_ckd": 0.3253,
+        "hx_diabetes": 0.3332,
+        "hx_afib": 0.3331,
+        "hx_copd": 0.1637,
+        "hx_hypertension": 0.6096,
+        "hx_cad": 0.4039,
+        "hx_prior_mi": 0.2409,
+        "hx_stroke": 0.06
+      },
+      "2017 - 2019": {
+        "hx_ckd": 0.2742,
+        "hx_diabetes": 0.281,
+        "hx_afib": 0.2663,
+        "hx_copd": 0.1466,
+        "hx_hypertension": 0.498,
+        "hx_cad": 0.2999,
+        "hx_prior_mi": 0.1792,
+        "hx_stroke": 0.0317
+      },
+      "2020 - 2022": {
+        "hx_ckd": 0.1734,
+        "hx_diabetes": 0.1764,
+        "hx_afib": 0.1739,
+        "hx_copd": 0.0726,
+        "hx_hypertension": 0.3305,
+        "hx_cad": 0.1893,
+        "hx_prior_mi": 0.1127,
+        "hx_stroke": 0.0178
+      }
+    },
+    "icd_version_mix_by_period": {
+      "2008 - 2010": {
+        "ICD10": 0.3212,
+        "ICD9": 0.6788,
+        "MIXED": 0.0
+      },
+      "2011 - 2013": {
+        "ICD10": 0.4553,
+        "ICD9": 0.5446,
+        "MIXED": 0.0001
+      },
+      "2014 - 2016": {
+        "ICD10": 0.7313,
+        "ICD9": 0.2687,
+        "MIXED": 0.0
+      },
+      "2017 - 2019": {
+        "ICD10": 1.0,
+        "ICD9": 0.0,
+        "MIXED": 0.0
+      },
+      "2020 - 2022": {
+        "ICD10": 1.0,
+        "ICD9": 0.0,
+        "MIXED": 0.0
+      }
+    },
+    "largest_version_gaps": {
+      "hx_stroke": 0.4309,
+      "hx_afib": 0.3819,
+      "hx_hypertension": 0.35540000000000005,
+      "hx_prior_mi": 0.275,
+      "hx_copd": 0.2198,
+      "hx_diabetes": 0.11570000000000003,
+      "hx_ckd": 0.11280000000000001,
+      "hx_cad": 0.06969999999999998
+    },
+    "n_by_icd_version": {
+      "ICD10": 33683,
+      "ICD9": 29075,
+      "MIXED": 2
+    }
+  },
+  "temporal_validation": {
+    "train_periods": [
+      "2008 - 2010",
+      "2011 - 2013"
+    ],
+    "rows": [
+      {
+        "period": "2014 - 2016",
+        "n": 9555,
+        "n_pos": 736,
+        "positive_rate": 0.07702773417059132,
+        "roc_auc": 0.8201037039593368,
+        "pr_auc": 0.3072180986604698,
+        "pr_auc_lift": 3.9884088759521585,
+        "brier": 0.06160154283627604,
+        "ece": 0.0075167625566821645,
+        "oe_ratio": 1.0796460183819112,
+        "mean_predicted": 0.07134536029321392,
+        "oe_ratio_heldout_before": 1.0594876017374053,
+        "oe_ratio_heldout_after_recal": 0.9630337365057569,
+        "ece_heldout_before": 0.010953388310265665,
+        "ece_heldout_after_recal": 0.009797213526337695,
+        "recal_intercept": 0.12657619205602083
+      },
+      {
+        "period": "2017 - 2019",
+        "n": 7389,
+        "n_pos": 689,
+        "positive_rate": 0.09324671809446475,
+        "roc_auc": 0.8287838745315512,
+        "pr_auc": 0.38451327887830594,
+        "pr_auc_lift": 4.123611926896666,
+        "brier": 0.07050415854924323,
+        "ece": 0.015378768048659449,
+        "oe_ratio": 1.1825943919645396,
+        "mean_predicted": 0.07884928148489036,
+        "oe_ratio_heldout_before": 1.188106553560164,
+        "oe_ratio_heldout_after_recal": 1.0070647712380956,
+        "ece_heldout_before": 0.017002486458671265,
+        "ece_heldout_after_recal": 0.012882521787321535,
+        "recal_intercept": 0.22337982787229857
+      },
+      {
+        "period": "2020 - 2022",
+        "n": 4394,
+        "n_pos": 505,
+        "positive_rate": 0.11492944924897587,
+        "roc_auc": 0.82471046796117,
+        "pr_auc": 0.42768740049464865,
+        "pr_auc_lift": 3.7213038371752205,
+        "brier": 0.08399908738900355,
+        "ece": 0.03199340211903454,
+        "oe_ratio": 1.3583584701590696,
+        "mean_predicted": 0.08460907173900652,
+        "oe_ratio_heldout_before": 1.3897384749952606,
+        "oe_ratio_heldout_after_recal": 1.0572105742544848,
+        "ece_heldout_before": 0.0352246346477145,
+        "ece_heldout_after_recal": 0.023255798792689023,
+        "recal_intercept": 0.38681910776277817
+      }
+    ],
+    "train_cv_pr_auc": 0.3147355844760978
+  },
+  "explanation_drift": {
+    "reference": "2008 - 2010",
+    "top5_by_period": {
+      "2008 - 2010": [
+        "age",
+        "n_lab_tests_24h",
+        "in_icu_24h",
+        "rdw_min",
+        "wbc_min"
+      ],
+      "2011 - 2013": [
+        "age",
+        "admission_type_group",
+        "in_icu_24h",
+        "days_since_last_discharge",
+        "n_lab_tests_24h"
+      ],
+      "2014 - 2016": [
+        "age",
+        "vitals_missing",
+        "n_lab_tests_24h",
+        "chloride_max",
+        "omr_weight_last"
+      ],
+      "2017 - 2019": [
+        "age",
+        "n_lab_tests_24h",
+        "omr_sbp_last",
+        "bun_max",
+        "rdw_max"
+      ],
+      "2020 - 2022": [
+        "age",
+        "days_since_last_discharge",
+        "n_lab_tests_24h",
+        "admission_location_group",
+        "vitals_missing"
+      ]
+    },
+    "stability": [
+      {
+        "period": "2011 - 2013",
+        "spearman_vs_ref": 0.7996190273765112,
+        "jaccard_top20": 0.5384615384615384
+      },
+      {
+        "period": "2014 - 2016",
+        "spearman_vs_ref": 0.7732122397326628,
+        "jaccard_top20": 0.48148148148148145
+      },
+      {
+        "period": "2017 - 2019",
+        "spearman_vs_ref": 0.7049578626266879,
+        "jaccard_top20": 0.48148148148148145
+      },
+      {
+        "period": "2020 - 2022",
+        "spearman_vs_ref": 0.6428432732039395,
+        "jaccard_top20": 0.3793103448275862
+      }
+    ]
+  },
+  "review_dev": {
+    "n": 62760,
+    "flagged_share": 0.23851179094964947,
+    "flagged_n": 14969,
+    "deaths_captured_share": 0.7567693744164332,
+    "death_rate_in_queue": 0.21658093393012226,
+    "death_rate_not_flagged": 0.02180326839781549,
+    "quality_only_share": 0.0947100063734863,
+    "priority_counts": {
+      "0": 47791,
+      "1": 5474,
+      "2": 3551,
+      "3": 5944
+    },
+    "by_reason": {
+      "HIGH_RISK": {
+        "share": 0.08722115997450605,
+        "n": 5474,
+        "death_rate": 0.33631713554987214
+      },
+      "NEAR_THRESHOLD": {
+        "share": 0.03898980242192479,
+        "n": 2447,
+        "death_rate": 0.17572537801389457
+      },
+      "LOW_CONFIDENCE": {
+        "share": 0.1,
+        "n": 6276,
+        "death_rate": 0.4710006373486297
+      },
+      "MISSING_KEY_LAB": {
+        "share": 0.05063734862970044,
+        "n": 3178,
+        "death_rate": 0.04405286343612335
+      },
+      "HIGH_MISSINGNESS": {
+        "share": 0.049235181644359464,
+        "n": 3090,
+        "death_rate": 0.04271844660194175
+      },
+      "OUT_OF_RANGE": {
+        "share": 0.0,
+        "n": 0,
+        "death_rate": null
+      },
+      "OUT_OF_DISTRIBUTION": {
+        "share": 0.07249840662842574,
+        "n": 4550,
+        "death_rate": 0.1564835164835165
+      }
+    }
+  },
+  "confidence_validation_dev": {
+    "low_confidence": {
+      "n": 14013,
+      "share": 0.2232791586998088,
+      "positive_rate": 0.22586169985013915,
+      "brier": 0.1587850903265353,
+      "roc_auc": 0.7353161538210609,
+      "ece": 0.06452740069121786,
+      "abs_obs_minus_exp": 0.06281289830124304
+    },
+    "confident": {
+      "n": 48747,
+      "share": 0.7767208413001913,
+      "positive_rate": 0.02295525878515601,
+      "brier": 0.022904662116689317,
+      "roc_auc": 0.6741232018353741,
+      "ece": 0.016559924639461765,
+      "abs_obs_minus_exp": 0.016559924639461765
+    },
+    "brier_scaled_ratio_lowconf_vs_confident": 0.889244788591862,
+    "roc_auc_gap_confident_minus_lowconf": -0.06119295198568675
+  },
+  "risk_coverage_dev": [
+    {
+      "coverage": 1.0,
+      "n_auto": 62760,
+      "n_to_review": 0,
+      "brier": 0.053243929811153494,
+      "brier_skill": 0.16283926136672588,
+      "roc_auc": 0.8362692681217778,
+      "pr_auc": 0.3435804106169611,
+      "ece": 0.003949455869595725,
+      "positive_rate": 0.06826003824091778
+    },
+    {
+      "coverage": 0.95,
+      "n_auto": 59622,
+      "n_to_review": 3138,
+      "brier": 0.03427231797959433,
+      "brier_skill": 0.07049240775052612,
+      "roc_auc": 0.7560097651870188,
+      "pr_auc": 0.23314789061152597,
+      "ece": 0.01611761921233499,
+      "positive_rate": 0.038341551776189996
+    },
+    {
+      "coverage": 0.9,
+      "n_auto": 56484,
+      "n_to_review": 6276,
+      "brier": 0.023306707930015658,
+      "brier_skill": -0.01517516456298007,
+      "roc_auc": 0.6772006871310029,
+      "pr_auc": 0.12079971090888467,
+      "ece": 0.02034852542451889,
+      "positive_rate": 0.023511082784505345
+    },
+    {
+      "coverage": 0.85,
+      "n_auto": 53346,
+      "n_to_review": 9414,
+      "brier": 0.01723836222620426,
+      "brier_skill": -0.043869530807152834,
+      "roc_auc": 0.6297924788063461,
+      "pr_auc": 0.07681645562439127,
+      "ece": 0.020084831671959957,
+      "positive_rate": 0.016796010947399992
+    },
+    {
+      "coverage": 0.8,
+      "n_auto": 50208,
+      "n_to_review": 12552,
+      "brier": 0.013327359346620138,
+      "brier_skill": -0.05739995524533614,
+      "roc_auc": 0.6014485601313616,
+      "pr_auc": 0.051114258447154934,
+      "ece": 0.01923200486028762,
+      "positive_rate": 0.012766889738687061
+    },
+    {
+      "coverage": 0.7,
+      "n_auto": 43932,
+      "n_to_review": 18828,
+      "brier": 0.008514147466087892,
+      "brier_skill": -0.07727831315202027,
+      "roc_auc": 0.5562410759356746,
+      "pr_auc": 0.01696478774900048,
+      "ece": 0.017141748049615612,
+      "positive_rate": 0.007966857871255577
+    },
+    {
+      "coverage": 0.6,
+      "n_auto": 37656,
+      "n_to_review": 25104,
+      "brier": 0.005569614137264087,
+      "brier_skill": -0.0756466636607287,
+      "roc_auc": 0.5627168299247088,
+      "pr_auc": 0.012903137885676097,
+      "ece": 0.015380958050600427,
+      "positive_rate": 0.00520501380922031
+    },
+    {
+      "coverage": 0.5,
+      "n_auto": 31380,
+      "n_to_review": 31380,
+      "brier": 0.0035055161149795426,
+      "brier_skill": -0.09265639670663228,
+      "roc_auc": 0.5616136344284386,
+      "pr_auc": 0.009535192349535256,
+      "ece": 0.013950770210229585,
+      "positive_rate": 0.003218610579987253
+    }
+  ],
+  "review_rules_summary": {
+    "high_risk_threshold": 0.1853501796722412,
+    "near_threshold_lower": 0.1390126347541809,
+    "std_cutoff": 0.02717440208687683,
+    "std_quantile": 0.9,
+    "missing_fraction_cutoff": 0.44,
+    "key_labs": [
+      "creatinine",
+      "bun",
+      "sodium",
+      "hemoglobin",
+      "wbc"
+    ],
+    "ood_min_features": 3
+  },
+  "model_version": "p1-xgboost-20261203-e0853ac",
+  "bundle_dir": "/home/ubuntu/HeartGuard-AI/reports/stage5/20261203T122923Z/bundle_not_for_serving/p1-xgboost-20261203-e0853ac"
+}
