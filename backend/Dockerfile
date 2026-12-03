@@ -13,6 +13,9 @@ COPY requirements-api.txt .
 RUN pip install -r requirements-api.txt
 
 COPY trustworthy_ai/ trustworthy_ai/
+# trustworthy_ai dùng ml.common (SCHEMA, ngưỡng); chỉ chép phần nhẹ, không kéo Spark/Optuna
+COPY ml/__init__.py ml/__init__.py
+COPY ml/common/ ml/common/
 COPY backend/ backend/
 COPY contracts/ contracts/
 COPY configs/ configs/
