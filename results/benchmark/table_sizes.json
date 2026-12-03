@@ -1,0 +1,82 @@
+[
+  {
+    "table": "patients",
+    "module": "hosp",
+    "rows": 364627,
+    "bronze_gz_bytes": 2835586,
+    "silver_parquet_bytes": 2941062,
+    "count_seconds": 4.9
+  },
+  {
+    "table": "admissions",
+    "module": "hosp",
+    "rows": 546028,
+    "bronze_gz_bytes": 19928140,
+    "silver_parquet_bytes": 26212358,
+    "count_seconds": 1.0
+  },
+  {
+    "table": "diagnoses_icd",
+    "module": "hosp",
+    "rows": 6364488,
+    "bronze_gz_bytes": 33564802,
+    "silver_parquet_bytes": 83687377,
+    "count_seconds": 1.4
+  },
+  {
+    "table": "d_icd_diagnoses",
+    "module": "hosp",
+    "rows": 112107,
+    "bronze_gz_bytes": 876360,
+    "silver_parquet_bytes": 4109190,
+    "count_seconds": 0.7
+  },
+  {
+    "table": "d_labitems",
+    "module": "hosp",
+    "rows": 1650,
+    "bronze_gz_bytes": 13169,
+    "silver_parquet_bytes": 27633,
+    "count_seconds": 0.6
+  },
+  {
+    "table": "labevents",
+    "module": "hosp",
+    "rows": 158374764,
+    "bronze_gz_bytes": 2592909134,
+    "silver_parquet_bytes": 1038203707,
+    "count_seconds": 16.5
+  },
+  {
+    "table": "omr",
+    "module": "hosp",
+    "rows": 7753027,
+    "bronze_gz_bytes": 44069351,
+    "silver_parquet_bytes": 90245551,
+    "count_seconds": 1.9
+  },
+  {
+    "table": "icustays",
+    "module": "icu",
+    "rows": 94458,
+    "bronze_gz_bytes": 3342355,
+    "silver_parquet_bytes": 3933605,
+    "count_seconds": 0.8
+  },
+  {
+    "table": "d_items",
+    "module": "icu",
+    "rows": 4095,
+    "bronze_gz_bytes": 58741,
+    "silver_parquet_bytes": 86481,
+    "count_seconds": 0.5
+  },
+  {
+    "table": "chartevents",
+    "module": "icu",
+    "rows": 432997491,
+    "bronze_gz_bytes": 3502392765,
+    "silver_parquet_bytes": 2233236954,
+    "count_seconds": 20.5
+  }
+]

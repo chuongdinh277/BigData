@@ -1,0 +1,7 @@
+{
+  "engine": "pandas",
+  "source": "s3://hg-mimic-8057/bronze/mimiciv/3.1/hosp/labevents.csv.gz",
+  "returncode": -9,
+  "wall_seconds": 244.9,
+  "failure": "bị hệ điều hành dừng (hết bộ nhớ, mã -9/137)"
+}

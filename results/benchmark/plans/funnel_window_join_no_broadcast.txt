@@ -1,0 +1,66 @@
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- Project (10)
+   +- SortMergeJoin Inner (9)
+      :- Sort (4)
+      :  +- Exchange (3)
+      :     +- Filter (2)
+      :        +- Scan parquet  (1)
+      +- Sort (8)
+         +- Exchange (7)
+            +- Filter (6)
+               +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [8]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7]
+Batched: true
+Location: InMemoryFileIndex [s3a://hg-mimic-8057/silver/mimiciv/3.1/hosp/labevents]
+PushedFilters: [In(itemid, [50813,50862,50868,50882,50885,50902,50912,50931,50960,50963,50971,50983,51003,51006,51221,51222,51237,51265,51277,51301]), IsNotNull(charttime), IsNotNull(subject_id)]
+ReadSchema: struct<subject_id:bigint,hadm_id:bigint,itemid:int,charttime:timestamp,storetime:timestamp,value:string,valuenum:double,valueuom:string>
+
+(2) Filter
+Input [8]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7]
+Condition : ((itemid#2 INSET 50813, 50862, 50868, 50882, 50885, 50902, 50912, 50931, 50960, 50963, 50971, 50983, 51003, 51006, 51221, 51222, 51237, 51265, 51277, 51301 AND isnotnull(charttime#3)) AND isnotnull(subject_id#0L))
+
+(3) Exchange
+Input [8]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7]
+Arguments: hashpartitioning(subject_id#0L, 200), ENSURE_REQUIREMENTS, [plan_id=497]
+
+(4) Sort
+Input [8]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7]
+Arguments: [subject_id#0L ASC NULLS FIRST], false, 0
+
+(5) Scan parquet 
+Output [3]: [subject_id#25L, hadm_id#26L, admittime#27]
+Batched: true
+Location: InMemoryFileIndex [s3a://hg-mimic-8057/processed/cohort]
+PushedFilters: [IsNotNull(admittime), IsNotNull(subject_id)]
+ReadSchema: struct<subject_id:bigint,hadm_id:bigint,admittime:timestamp>
+
+(6) Filter
+Input [3]: [subject_id#25L, hadm_id#26L, admittime#27]
+Condition : (isnotnull(admittime#27) AND isnotnull(subject_id#25L))
+
+(7) Exchange
+Input [3]: [subject_id#25L, hadm_id#26L, admittime#27]
+Arguments: hashpartitioning(subject_id#25L, 200), ENSURE_REQUIREMENTS, [plan_id=498]
+
+(8) Sort
+Input [3]: [subject_id#25L, hadm_id#26L, admittime#27]
+Arguments: [subject_id#25L ASC NULLS FIRST], false, 0
+
+(9) SortMergeJoin
+Left keys [1]: [subject_id#0L]
+Right keys [1]: [subject_id#25L]
+Join type: Inner
+Join condition: ((charttime#3 >= admittime#27 + INTERVAL '-06' HOUR) AND (charttime#3 <= admittime#27 + INTERVAL '24' HOUR))
+
+(10) Project
+Output [10]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7, hadm_id#26L, admittime#27]
+Input [11]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7, subject_id#25L, hadm_id#26L, admittime#27]
+
+(11) AdaptiveSparkPlan
+Output [10]: [subject_id#0L, hadm_id#1L, itemid#2, charttime#3, storetime#4, value#5, valuenum#6, valueuom#7, hadm_id#26L, admittime#27]
+Arguments: isFinalPlan=false
+

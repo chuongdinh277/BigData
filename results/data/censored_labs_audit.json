@@ -1,0 +1,29 @@
+[
+  {
+    "lab": "inr",
+    "total": 1783315,
+    "censored_total": 51,
+    "censored_missing": 51,
+    "missing_before": 15964,
+    "missing_after": 15913,
+    "censored_pct": 0.0
+  },
+  {
+    "lab": "ntprobnp",
+    "total": 98206,
+    "censored_total": 0,
+    "censored_missing": 0,
+    "missing_before": 3080,
+    "missing_after": 3080,
+    "censored_pct": 0.0
+  },
+  {
+    "lab": "troponin_t",
+    "total": 459872,
+    "censored_total": 0,
+    "censored_missing": 0,
+    "missing_before": 268313,
+    "missing_after": 268313,
+    "censored_pct": 0.0
+  }
+]

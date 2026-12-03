@@ -1,0 +1,23 @@
+{
+  "steps": {
+    "labevents toàn bộ": 158374764,
+    "20 xét nghiệm dùng làm đặc trưng": 61937884,
+    "thuộc bệnh nhân cohort suy tim": 20272318,
+    "trong cửa sổ [−6h, +24h] của lượt nhập viện": 2588878
+  },
+  "seconds": 33.3,
+  "plans": {
+    "broadcast": {
+      "BroadcastHashJoin": true,
+      "SortMergeJoin": false,
+      "exchanges": 2,
+      "file": "results/benchmark/plans/funnel_window_join_broadcast.txt"
+    },
+    "no_broadcast": {
+      "BroadcastHashJoin": false,
+      "SortMergeJoin": true,
+      "exchanges": 4,
+      "file": "results/benchmark/plans/funnel_window_join_no_broadcast.txt"
+    }
+  }
+}

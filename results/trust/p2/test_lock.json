@@ -1,0 +1,11 @@
+{
+  "openings": [
+    {
+      "at": "20261203T094841Z",
+      "model_version": "p2-lightgbm-20261203-d1c1ebb",
+      "git_commit": "d1c1ebb",
+      "split_sha256": "77d81c8fb6c20f999cb5fe26154481e642a2f41608094557847ff7fbc383211c",
+      "forced": false
+    }
+  ]
+}

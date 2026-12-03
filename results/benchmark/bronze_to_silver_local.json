@@ -1,0 +1,82 @@
+[
+  {
+    "table": "patients",
+    "rows": 364627,
+    "seconds": 13.3,
+    "partitions": 2,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "admissions",
+    "rows": 546028,
+    "seconds": 14.8,
+    "partitions": 8,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "diagnoses_icd",
+    "rows": 6364488,
+    "seconds": 30.7,
+    "partitions": 16,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "d_icd_diagnoses",
+    "rows": 112107,
+    "seconds": 3.8,
+    "partitions": 2,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "d_labitems",
+    "rows": 1650,
+    "seconds": 2.8,
+    "partitions": 2,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "labevents",
+    "rows": 158374764,
+    "seconds": 561.9,
+    "partitions": null,
+    "records_per_file": 1000000,
+    "master": "local[*]"
+  },
+  {
+    "table": "omr",
+    "rows": 7753027,
+    "seconds": 35.4,
+    "partitions": 16,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "icustays",
+    "rows": 94458,
+    "seconds": 5.2,
+    "partitions": 4,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "d_items",
+    "rows": 4095,
+    "seconds": 2.9,
+    "partitions": 2,
+    "records_per_file": null,
+    "master": "local[*]"
+  },
+  {
+    "table": "chartevents",
+    "rows": 432997491,
+    "seconds": 1247.7,
+    "partitions": null,
+    "records_per_file": 2000000,
+    "master": "local[*]"
+  }
+]

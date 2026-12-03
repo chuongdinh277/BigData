@@ -1,0 +1,11 @@
+{
+  "openings": [
+    {
+      "at": "20261203T093119Z",
+      "model_version": "p1-xgboost-20261203-d1c1ebb",
+      "git_commit": "d1c1ebb",
+      "split_sha256": "584278c737fcbc884e88bb57ed1dc6f5f64fd0c211e645af16cd1e4532390ab5",
+      "forced": false
+    }
+  ]
+}
