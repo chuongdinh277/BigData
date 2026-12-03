@@ -153,6 +153,19 @@ batch_B() {
        --docs-dir results/trust/p1_c6
 }
 
+# C4 (phân tích độ nhạy P1'): xuất viện về hospice tính là tử vong → nhãn riêng → Gold riêng → đánh giá CV.
+# Cùng tập lượt nhập viện với P1 nên dùng lại split P1 đã khoá; KHÔNG mở test, KHÔNG đóng gói mô hình.
+batch_C4() {
+  step C4 labels_c4 1 python -m data_spark.labels --cohort "$B/processed/cohort" --out "$B/processed/labels_c4" \
+       --hospice-as-death --report results/data/labels_result_c4.md
+  step C4 gold_c4 1 python -m data_spark.features --version "$VERSION" --skip-verify \
+       --cohort "$B/processed/cohort" --labels "$B/processed/labels_c4/p1_hospice" --label-col label_mortality_hospice \
+       --out "$B/gold/p1/_c4_hospice_as_death" --report results/data/features_p1_c4.md "${FEAT_X[@]}"
+  step C4 trust_c4 0 env HG_TASK=p1 python -m ml.trust.run --gold "$B3/gold/p1/_c4_hospice_as_death/" \
+       --split "$B3/splits/p1/v1/split_manifest.json" --jobs "$JOBS" "${TRUST_X[@]}" --skip-extra --no-bundle \
+       --model "${MODEL_P1:-XGBoost}" --docs-dir results/trust/p1_c4
+}
+
 # Chỉ chạy lại 3 mô hình + bảng so sánh (khi Gold đã có, không cần chạy lại cả lượt B)
 batch_models() {
   local G1="$B3/gold/p1/$VERSION/" S1="$B3/splits/p1/v1/split_manifest.json"
@@ -212,6 +225,7 @@ case "${1:-}" in
   SAB) batch_S; batch_A; batch_B ;;
   SABC) batch_S; batch_A; batch_B; batch_C ;;
   MODELS) batch_models ;;
-  *) echo "Dùng: bash tools/run_batch.sh S|A|B|C|D|R|AB|SA|SAB|SABC|MODELS   (D: đặt MODEL_P1=LogisticRegression … nếu nhóm chọn mô hình khác mô hình tốt nhất theo CV)"; exit 1 ;;
+  C4) batch_C4 ;;
+  *) echo "Dùng: bash tools/run_batch.sh S|A|B|C|D|R|AB|SA|SAB|SABC|MODELS|C4  (D: đặt MODEL_P1=LogisticRegression … nếu nhóm chọn mô hình khác mô hình tốt nhất theo CV)"; exit 1 ;;
 esac
 finish "$FAILED"

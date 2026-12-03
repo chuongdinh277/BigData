@@ -86,7 +86,13 @@ def _label_columns(df: DataFrame, label: str) -> DataFrame:
     )
 
 
-def _build_p1(cohort: DataFrame, prediction_hours: int) -> tuple[DataFrame, dict]:
+def _build_p1(
+    cohort: DataFrame, prediction_hours: int, *, hospice_as_death: bool = False
+) -> tuple[DataFrame, dict]:
+    """Nhãn P1 (tử vong trong viện). hospice_as_death=True → P1' (phân tích độ nhạy C4):
+    xuất viện về hospice cũng tính là tử vong, cột nhãn `label_mortality_hospice`.
+    Điều kiện chọn ca (mốc +24h) giữ nguyên nên tập lượt nhập viện trùng P1 → dùng lại split P1."""
+    label = "label_mortality_hospice" if hospice_as_death else "label_mortality"
     _require_columns(
         cohort,
         {
@@ -110,22 +116,24 @@ def _build_p1(cohort: DataFrame, prediction_hours: int) -> tuple[DataFrame, dict
         F.col("deathtime").isNull() | (F.col("deathtime") > F.col("prediction_time"))
     )
     eligible_condition = valid_time & still_admitted & alive_at_prediction
-    base = base.withColumn("label_mortality", F.col("hospital_expire_flag").cast("int"))
+    location = F.upper(F.trim(F.coalesce(F.col("discharge_location"), F.lit(""))))
+    died = F.col("hospital_expire_flag") == 1
+    to_hospice = ~died & (location == "HOSPICE")
+    label_expr = (died | to_hospice) if hospice_as_death else died
+    base = base.withColumn(label, label_expr.cast("int"))
     summary, counts = _summary_and_counts(
         base,
-        "label_mortality",
+        label,
         eligible_condition,
         {
             "invalid_admission_or_discharge_time": ~valid_time,
             "discharged_by_prediction_time": valid_time & ~still_admitted,
             "died_by_prediction_time": valid_time & still_admitted & ~alive_at_prediction,
             "label_consistency_mismatch": eligible_condition
-            & (F.col("label_mortality") == 1)
+            & died
             & F.col("deathtime").isNull()
-            & (
-                F.upper(F.trim(F.coalesce(F.col("discharge_location"), F.lit(""))))
-                != "DIED"
-            ),
+            & (location != "DIED"),
+            "hospice_counted_as_death": eligible_condition & to_hospice,
         },
     )
     eligible = base.where(eligible_condition)
@@ -134,11 +142,13 @@ def _build_p1(cohort: DataFrame, prediction_hours: int) -> tuple[DataFrame, dict
         "excluded": {
             key: value
             for key, value in counts.items()
-            if key != "label_consistency_mismatch"
+            if key not in {"label_consistency_mismatch", "hospice_counted_as_death"}
         },
         "label_consistency_mismatch": counts["label_consistency_mismatch"],
     }
-    return _label_columns(eligible, "label_mortality"), stats
+    if hospice_as_death:
+        stats["hospice_counted_as_death"] = counts["hospice_counted_as_death"]
+    return _label_columns(eligible, label), stats
 
 
 def _attach_death_date(
@@ -313,8 +323,11 @@ def build_labels(
     prediction_hours: int = 24,
     p2_window_days: int = 30,
     p3_window_days: int = 90,
+    hospice_as_death: bool = False,
 ) -> tuple[dict[str, DataFrame], dict]:
-    """Tạo các bảng nhãn và thống kê số lượt bị loại theo từng lý do."""
+    """Tạo các bảng nhãn và thống kê số lượt bị loại theo từng lý do.
+
+    hospice_as_death=True: thêm bảng `p1_hospice` (P1', phân tích độ nhạy C4); P1/P2/P3 không đổi."""
     for name, value in (
         ("prediction_hours", prediction_hours),
         ("p2_window_days", p2_window_days),
@@ -335,12 +348,18 @@ def build_labels(
     p3, p3_stats = _build_p3(
         alive, patients, p3_window_days, discharge_exclusions
     )
-    return {"p1": p1, "p2": p2, "p3": p3}, {
+    tables = {"p1": p1, "p2": p2, "p3": p3}
+    report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "P1": p1_stats,
         "P2": p2_stats,
         "P3": p3_stats,
     }
+    if hospice_as_death:
+        tables["p1_hospice"], report["P1_hospice"] = _build_p1(
+            cohort, prediction_hours, hospice_as_death=True
+        )
+    return tables, report
 
 
 def load_or_build_cohort(
@@ -380,7 +399,9 @@ def write_report(report: dict, path: str | Path, threshold: int = 10) -> None:
         "| Nhãn | Số lượt nhập viện | Số bệnh nhân | Ca dương | Tỷ lệ dương |",
         "|---|---:|---:|---:|---:|",
     ]
-    for task in ("P1", "P2", "P3"):
+    for task in ("P1", "P2", "P3", "P1_hospice"):
+        if task not in report:
+            continue
         summary = report[task]["summary"]
         counts = [
             _display_count(summary[key], threshold)
@@ -406,6 +427,13 @@ def write_report(report: dict, path: str | Path, threshold: int = 10) -> None:
         f"{_display_count(report['P1']['label_consistency_mismatch'], threshold)} ca không khớp.",
         "",
     ]
+    if "P1_hospice" in report:
+        lines += [
+            "P1_hospice (P1', phân tích độ nhạy C4): xuất viện về hospice được tính là tử vong; "
+            f"{_display_count(report['P1_hospice']['hospice_counted_as_death'], threshold)} lượt "
+            "chuyển từ âm sang dương. Tập lượt nhập viện trùng P1.",
+            "",
+        ]
     report_path = Path(path)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines), encoding="utf-8")
@@ -445,6 +473,11 @@ def main() -> None:
         default=str(REPO_ROOT / "results/data/labels_result.md"),
         help="Báo cáo Markdown chỉ gồm thống kê tổng hợp",
     )
+    parser.add_argument(
+        "--hospice-as-death",
+        action="store_true",
+        help="Ghi thêm nhãn p1_hospice (P1': xuất viện về hospice tính là tử vong) cho phân tích độ nhạy C4",
+    )
     args = parser.parse_args()
     input_root = _resolve_input_root(args.root, args.fmt, cfg["paths"])
 
@@ -468,6 +501,7 @@ def main() -> None:
             prediction_hours=int(prediction["p1_index_hours"]),
             p2_window_days=int(prediction["p2_window_days"]),
             p3_window_days=int(prediction["p3_window_days"]),
+            hospice_as_death=args.hospice_as_death,
         )
         if args.synthetic:
             report["data_source"] = (

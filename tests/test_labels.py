@@ -60,6 +60,31 @@ def test_p1_uses_admission_plus_24h_and_excludes_early_discharge_or_death(spark)
     }
 
 
+def test_p1_hospice_as_death_adds_p1_hospice_without_changing_p1(spark):
+    admit = datetime(2150, 1, 2)
+    cohort_rows = [
+        (1, 111, admit, admit + timedelta(days=3), admit + timedelta(hours=36), 1, "DIED"),
+        (2, 112, admit, admit + timedelta(days=4), None, 0, "HOSPICE"),
+        (3, 113, admit, admit + timedelta(days=2), None, 0, "HOME"),
+        (4, 114, admit, admit + timedelta(hours=20), None, 0, "HOSPICE"),  # xuất viện trước mốc → loại
+    ]
+    cohort, admissions, patients = _tables(spark, cohort_rows)
+
+    tables, stats = build_labels(cohort, admissions, patients, hospice_as_death=True)
+    p1 = {r.hadm_id: r.label_mortality for r in tables["p1"].collect()}
+    p1h = {r.hadm_id: r.label_mortality_hospice for r in tables["p1_hospice"].collect()}
+
+    assert p1 == {111: 1, 112: 0, 113: 0}
+    assert p1h == {111: 1, 112: 1, 113: 0}
+    assert set(p1h) == set(p1)                      # cùng tập lượt nhập viện → dùng lại split P1
+    assert stats["P1_hospice"]["hospice_counted_as_death"] == 1
+    assert stats["P1_hospice"]["summary"]["positives"] == 2
+    assert "hospice_counted_as_death" not in stats["P1"]
+
+    tables_default, stats_default = build_labels(cohort, admissions, patients)
+    assert "p1_hospice" not in tables_default and "P1_hospice" not in stats_default
+
+
 def test_p2_includes_day_30_unplanned_readmission_and_excludes_censored_or_planned(spark):
     discharge = datetime(2150, 1, 10)
     cohort_rows = [

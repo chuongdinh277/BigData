@@ -237,7 +237,8 @@ def sensitivity_analyses(dev: pd.DataFrame, y, p_cal, pipe, X, folds, skip_extra
             add("C5", "Bỏ số lần xét nghiệm và mọi cờ _missing (mô hình có học hành vi bệnh viện không?)",
                 p=oof, note=f"bỏ {len(drop)} cột; xác suất chưa hiệu chỉnh nên chỉ so PR/ROC-AUC")
     rows.append({"code": "C4", "question": "Tính xuất viện về hospice là tử vong (P1')", "note":
-                 "cần nhãn mới ở data_spark.labels (--hospice-as-death), chạy lại Gold; chưa thực hiện trong lần này"})
+                 "Gold riêng với nhãn data_spark.labels --hospice-as-death (run_batch.sh C4); "
+                 "kết quả ở results/trust/p1_c4/"})
     rows.append({"code": "C6", "question": "Bỏ phép đo có storetime NULL", "note":
                  "chạy data_spark.features --drop-null-storetime → Gold riêng, rồi chạy lại ml.trust.run và so PR-AUC"})
     return rows
