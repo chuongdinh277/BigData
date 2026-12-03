@@ -8,6 +8,8 @@ Biến môi trường:
   HG_DRIVER_MEMORY  mặc định "8g"
   HG_HADOOP_AWS     phiên bản hadoop-aws khớp Hadoop của Spark (Spark 3.5.x → 3.3.4)
   HG_LOCAL          "1" để chạy hoàn toàn local, không S3
+  HG_DATA_ROOT      thư mục cục bộ thay cho s3a://<bucket> (máy cá nhân có dữ liệu thật); tự bật chế độ local
+  HG_SPARK_TMP      spark.local.dir (shuffle/spill) — đặt trên ổ còn nhiều chỗ trống
   HG_SPARK_CONF     cấu hình thêm "k1=v1,k2=v2" — dùng cho cụm standalone (spark.executor.memory,
                     spark.executor.cores, spark.cores.max) và thí nghiệm ablation
                     (spark.sql.adaptive.enabled=false, spark.sql.autoBroadcastJoinThreshold=-1)
@@ -30,7 +32,11 @@ def get_spark(app_name: str = "heartguard") -> SparkSession:
         .config("spark.sql.shuffle.partitions", os.getenv("HG_SHUFFLE_PARTITIONS", "200"))
         .config("spark.sql.adaptive.enabled", "true")
     )
-    if os.getenv("HG_LOCAL") != "1":
+    # Thư mục tạm của Spark (shuffle, spill): mặc định /tmp; máy cá nhân nên trỏ sang ổ còn trống nhiều.
+    if os.getenv("HG_SPARK_TMP"):
+        os.makedirs(os.environ["HG_SPARK_TMP"], exist_ok=True)
+        builder = builder.config("spark.local.dir", os.environ["HG_SPARK_TMP"])
+    if os.getenv("HG_LOCAL") != "1" and not os.getenv("HG_DATA_ROOT"):
         hadoop_aws = os.getenv("HG_HADOOP_AWS", "3.3.4")
         builder = (
             builder.config("spark.jars.packages", f"org.apache.hadoop:hadoop-aws:{hadoop_aws}")

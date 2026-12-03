@@ -148,6 +148,18 @@ make logs | make down
 
 API nạp gói mô hình **một lần** khi khởi động: `MODEL_SOURCE=s3` tải `model-artifacts/<task>/<version>/` bằng IAM Role rồi kiểm SHA256. Bài toán nào chưa có gói thì tự tắt; các bài khác vẫn chạy.
 
+### 5.4 Chạy trên máy cá nhân, không cần AWS
+
+Khi không có AWS, người có quyền PhysioNet chạy toàn bộ trên Windows + WSL Ubuntu, với dữ liệu ở thư mục cục bộ.
+Đặt `HG_DATA_ROOT`, mọi đường dẫn `s3://<bucket>/…` sẽ thành `$HG_DATA_ROOT/…`. Chạy theo lượt như trên EC2, thêm
+lượt `S` (Bronze → Silver, cohort, nhãn) ở đầu, và lượt A đối chiếu sha256 của cả 3 bản chia tập với bản đã khoá.
+Hướng dẫn đầy đủ: [`tools/local/README.md`](tools/local/README.md).
+
+```bash
+bash tools/local/smoke_test.sh          # thử cả chuỗi trên MIMIC giả (~15 phút)
+bash tools/run_batch.sh SABC            # chạy thật, qua đêm (trong tmux)
+```
+
 ## 6. Configuration
 
 | Nơi | Nội dung |

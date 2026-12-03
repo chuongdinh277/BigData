@@ -18,9 +18,40 @@ DEFAULT_BUCKET = "heartguard-mimic-group11"
 BUCKET = os.environ.get("HG_BUCKET", DEFAULT_BUCKET)
 
 
+# Chạy trên máy cá nhân, không AWS: HG_DATA_ROOT=/home/<user>/hg-data (thư mục có bronze/, silver/, processed/,
+# gold/, splits/, model-artifacts/ giống hệt cấu trúc bucket). Mọi đường dẫn s3(a)://<bucket>/... đổi sang thư mục này.
+DATA_ROOT = (os.environ.get("HG_DATA_ROOT") or "").rstrip("/") or None
+
+
+def data_root() -> str:
+    """Gốc dữ liệu đang dùng: thư mục cục bộ (HG_DATA_ROOT) hoặc s3://<bucket>."""
+    return DATA_ROOT or f"s3://{BUCKET}"
+
+
 def bucket_path(path: str) -> str:
-    """Đổi đường dẫn s3(a)://<bucket mặc định>/... sang bucket đang dùng (HG_BUCKET)."""
-    return path.replace(f"//{DEFAULT_BUCKET}/", f"//{BUCKET}/") if isinstance(path, str) else path
+    """Đổi đường dẫn s3(a)://<bucket mặc định>/... sang bucket đang dùng (HG_BUCKET) hoặc HG_DATA_ROOT."""
+    if not isinstance(path, str):
+        return path
+    for b in {DEFAULT_BUCKET, BUCKET}:
+        for pre in ("s3a://", "s3://"):
+            if DATA_ROOT and path.startswith(f"{pre}{b}/"):
+                return DATA_ROOT + path[len(f"{pre}{b}"):]
+    return path.replace(f"//{DEFAULT_BUCKET}/", f"//{BUCKET}/")
+
+
+def is_real_data(path) -> bool:
+    """Đường dẫn trỏ tới dữ liệu MIMIC thật: trên S3, hoặc nằm dưới HG_DATA_ROOT."""
+    if os.environ.get("HG_SMOKE") == "1":   # tools/local/smoke_test.sh: MIMIC giả đặt trong HG_DATA_ROOT
+        return False
+    p = str(path)
+    if p.startswith(("s3://", "s3a://")):
+        return True
+    if DATA_ROOT:
+        try:
+            return Path(p).resolve().is_relative_to(Path(DATA_ROOT).resolve())
+        except OSError:
+            return False
+    return False
 
 
 SEED = 42

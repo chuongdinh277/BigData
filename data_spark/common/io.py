@@ -57,10 +57,16 @@ DEFAULT_BUCKET = "heartguard-mimic-group11"
 
 
 def load_yaml(rel_path: str) -> dict:
-    """Đọc cấu hình; HG_BUCKET (nếu đặt) thay tên bucket mặc định — dùng khi chạy trên tài khoản AWS khác."""
+    """Đọc cấu hình; HG_BUCKET (nếu đặt) thay tên bucket mặc định — dùng khi chạy trên tài khoản AWS khác.
+    HG_DATA_ROOT (nếu đặt) thay cả tiền tố s3a://<bucket> bằng thư mục cục bộ — chạy trên máy cá nhân, không AWS."""
     text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    root = (os.environ.get("HG_DATA_ROOT") or "").rstrip("/")
     bucket = os.environ.get("HG_BUCKET")
-    if bucket and bucket != DEFAULT_BUCKET:
+    if root:
+        for b in {DEFAULT_BUCKET, bucket or DEFAULT_BUCKET}:
+            for pre in ("s3a://", "s3://"):
+                text = text.replace(f"{pre}{b}", root)
+    elif bucket and bucket != DEFAULT_BUCKET:
         text = text.replace(DEFAULT_BUCKET, bucket)
     return yaml.safe_load(text)
 

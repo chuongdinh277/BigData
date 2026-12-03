@@ -115,11 +115,25 @@ def main(argv=None):
     ap.add_argument("--out", default="data/splits/split_manifest.json",
                     help="Đường dẫn cục bộ (đã gitignore) hoặc s3://.../splits/p1/v1/split_manifest.json")
     ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--check-locked", action="store_true",
+                    help="So sha256 với bản đã khóa trong configs/splits.yaml; khác thì báo lỗi (chạy lại trên máy khác)")
+    ap.add_argument("--data-version", default=None,
+                    help="Nhãn phiên bản ghi vào manifest (mặc định lấy từ tên thư mục Gold). Split P1 được khóa ở "
+                         "Dataset V1 và dùng lại cho Gold v1_1 (cùng bệnh nhân) → tạo lại P1 phải truyền v1. "
+                         "sha256 chỉ băm danh sách bệnh nhân nên nhãn này không đổi mã băm.")
     a = ap.parse_args(argv)
     df = load_gold(a.gold)
-    m = make_split(df, seed=a.seed, data_version=dv(a.gold))
-    save_manifest(m, a.out)
-    print(json.dumps({"out": a.out, "sha256": m["sha256"], "summary": m["summary"]}, ensure_ascii=False, indent=2))
+    m = make_split(df, seed=a.seed, data_version=a.data_version or dv(a.gold))
+    print(json.dumps({"out": a.out, "sha256": m["sha256"], "summary": m["summary"]}, ensure_ascii=False, indent=2),
+          flush=True)
+    if a.check_locked:
+        from .config import TASK, locked_split_sha256
+        locked = locked_split_sha256(TASK)
+        if locked and locked != m["sha256"]:
+            raise SystemExit(f"[LỖI] Split {TASK.upper()} khác bản đã khóa: {m['sha256']} ≠ {locked} "
+                             "(Gold khác bản đã chạy trên EC2 — kiểm tra lại số dòng/ca dương trước khi đi tiếp)")
+        print(f"[OK] Split {TASK.upper()} trùng bản đã khóa" if locked else f"[CHÚ Ý] {TASK.upper()} chưa có sha256 khóa")
+    save_manifest(m, a.out)   # chỉ ghi khi đã qua kiểm tra (không để manifest sai nằm ở đường dẫn chuẩn)
 
 
 if __name__ == "__main__":

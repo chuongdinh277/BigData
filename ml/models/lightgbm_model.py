@@ -25,6 +25,7 @@ from sklearn.pipeline import Pipeline
 
 from ml.common.config import (
     bucket_path,
+    is_real_data,
     locked_split_sha256,
     GROUP_KEY,
     LABEL,
@@ -210,7 +211,7 @@ def execute(
     """Chạy 3 case LightGBM và ghi 3 dòng CSV atomically sau khi hoàn tất."""
     if trials < 1 or jobs < 1:
         raise ValueError("--trials và --jobs phải >= 1")
-    if synthetic_split and any(s.startswith(("s3://", "s3a://")) for s in (gold, split)):
+    if synthetic_split and any(is_real_data(s) for s in (gold, split)):
         raise ValueError("--synthetic-split chỉ được dùng với dữ liệu giả cục bộ")
 
     target = Path(out)

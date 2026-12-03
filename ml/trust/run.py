@@ -50,7 +50,8 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.model_selection import StratifiedGroupKFold
 
-from ml.common.config import BUCKET, GROUP_KEY, LABEL, REPO_ROOT, SEED, TASK, locked_split_sha256
+from ml.common.config import (DATA_ROOT, GROUP_KEY, LABEL, REPO_ROOT, SEED, TASK, data_root, is_real_data,
+                              locked_split_sha256)
 from ml.common.data import data_version as gold_version, feature_columns, load_gold
 from ml.common.runner import split_feature_types
 from ml.common.split import apply_split, load_manifest
@@ -73,11 +74,11 @@ from trustworthy_ai.subgroup import (RELEVANCE, add_subgroup_columns, fairness_g
 
 LOG = logging.getLogger("heartguard.stage5")
 # Bài toán chọn bằng HG_TASK (ml/common/config.py); mỗi bài có Gold, split, gói mô hình riêng.
-DEFAULT_GOLD = f"s3://{BUCKET}/gold/{TASK}/v1/"
-DEFAULT_SPLIT = f"s3://{BUCKET}/splits/{TASK}/v1/split_manifest.json"
+DEFAULT_GOLD = f"{data_root()}/gold/{TASK}/v1/"
+DEFAULT_SPLIT = f"{data_root()}/splits/{TASK}/v1/split_manifest.json"
 # Split đã khóa (D-013). P2/P3 khóa khi nhóm tạo split v1 và ghi sha256 vào decision_log.
 LOCKED_SPLIT_SHA256 = {t: locked_split_sha256(t) for t in ("p1", "p2", "p3")}  # configs/splits.yaml
-S3_ARTIFACTS = f"s3://{BUCKET}/model-artifacts/{TASK}"
+S3_ARTIFACTS = f"{data_root()}/model-artifacts/{TASK}"   # HG_DATA_ROOT: thư mục cục bộ
 TASK_NAMES = {"p1": "P1 — tử vong trong viện (mốc +24h)",
               "p2": "P2 — tái nhập viện 30 ngày (mốc xuất viện)",
               "p3": "P3 — tử vong 90 ngày sau xuất viện (mốc xuất viện)"}
@@ -328,9 +329,9 @@ def main(argv=None) -> int:
         a.n_boot, a.subgroup_boot, a.repeats, a.shap_sample = 100, 30, 1, 1500
     null_boot = 10 if a.quick else 50
 
-    real = str(a.gold).startswith(("s3://", "s3a://"))
+    real = is_real_data(a.gold)   # S3, hoặc thư mục HG_DATA_ROOT trên máy cá nhân
     if a.synthetic and real:
-        raise SystemExit("--synthetic không dùng với dữ liệu thật trên S3")
+        raise SystemExit("--synthetic không dùng với dữ liệu thật (S3 / HG_DATA_ROOT)")
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(a.out or REPO_ROOT / "reports/stage5" / run_id)
     docs_real = REPO_ROOT / "results" / "trust" / TASK
@@ -583,7 +584,7 @@ def main(argv=None) -> int:
     if a.upload:
         upload_bundle(bundle_dir, f"{S3_ARTIFACTS}/{version}/")
         R["bundle_s3"] = f"{S3_ARTIFACTS}/{version}/"
-        LOG.info("Đã tải gói mô hình lên %s", R["bundle_s3"])
+        LOG.info("Đã %s gói mô hình tới %s", "chép" if DATA_ROOT else "tải", R["bundle_s3"])
 
     if a.open_test:
         lock_path.parent.mkdir(parents=True, exist_ok=True)

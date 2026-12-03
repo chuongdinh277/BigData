@@ -82,6 +82,15 @@ def save_bundle(out_dir: str | Path, *, model, calibrator, fold_models, feature_
 
 
 def upload_bundle(local_dir: str | Path, s3_uri: str) -> None:
+    """Tải gói lên s3://...; đích là thư mục cục bộ (chạy không AWS, HG_DATA_ROOT) thì chép file."""
+    if not str(s3_uri).startswith(("s3://", "s3a://")):
+        import shutil
+        dest = Path(s3_uri)
+        dest.mkdir(parents=True, exist_ok=True)
+        for p in Path(local_dir).iterdir():
+            if p.is_file():
+                shutil.copy2(p, dest / p.name)
+        return
     import boto3
     bucket, _, prefix = s3_uri.replace("s3a://", "s3://")[len("s3://"):].partition("/")
     s3 = boto3.client("s3")

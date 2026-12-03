@@ -46,7 +46,8 @@ def resolve_paths(cfg: dict, version: str, sample_frac: float | None,
     p = cfg["paths"]
     processed = p.get("processed", "s3a://heartguard-mimic-group11/processed").rstrip("/")
     gold = p.get("gold", "s3a://heartguard-mimic-group11/gold").rstrip("/")
-    reports = p.get("reports", "s3a://heartguard-mimic-group11/reports").rstrip("/")
+    # data.yaml không có khoá "reports": đặt cạnh gold (cùng bucket hoặc cùng HG_DATA_ROOT)
+    reports = p.get("reports", gold.rsplit("/gold", 1)[0] + "/reports").rstrip("/")
     gold_p1 = out or (f"{gold}/p1/_sample_{sample_frac}" if sample_frac else f"{gold}/p1/{version}")
     return {
         "bronze": p["bronze"].rstrip("/"),

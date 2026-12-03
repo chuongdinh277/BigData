@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Đưa số liệu TỔNG HỢP từ EC2 lên GitHub để cả nhóm đọc (notebook, web, báo cáo).
+# Đưa số liệu TỔNG HỢP từ EC2 (hoặc máy cá nhân chạy với HG_DATA_ROOT) lên GitHub để cả nhóm đọc (notebook, web, báo cáo).
 #
 #   bash tools/publish_results.sh B        # sau lượt B (hoặc A / C / D)
 #
@@ -36,7 +36,8 @@ git add results/
 if git diff --cached --quiet; then echo "Không có thay đổi trong results/."; exit 0; fi
 git diff --cached --stat | tail -n 25
 commit="$(git rev-parse --short HEAD)"
+WHERE="EC2"; [ -n "${HG_DATA_ROOT:-}" ] && WHERE="máy cá nhân"
 git -c user.name="${GIT_AUTHOR_NAME:-heartguard-ec2}" -c user.email="${GIT_AUTHOR_EMAIL:-heartguard-ec2@users.noreply.github.com}" \
-    commit -q -m "Kết quả lượt $STAGE chạy trên EC2 (dữ liệu thật MIMIC-IV, số liệu tổng hợp) · mã $commit"
+    commit -q -m "Kết quả lượt $STAGE chạy trên $WHERE (dữ liệu thật MIMIC-IV, số liệu tổng hợp) · mã $commit"
 git push -q origin HEAD:main
 echo "Đã đẩy: $(git log --oneline -1)"

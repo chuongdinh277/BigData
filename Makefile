@@ -13,7 +13,8 @@ PY          ?= python
 TASK        ?= p1
 VERSION     ?= v1_1
 JOBS        ?= 8
-BUCKET      := s3://$(or $(HG_BUCKET),heartguard-mimic-group11)
+# HG_DATA_ROOT đặt (máy cá nhân, không AWS) thì mọi đường dẫn dữ liệu là thư mục cục bộ
+BUCKET      := $(if $(HG_DATA_ROOT),$(HG_DATA_ROOT),s3://$(or $(HG_BUCKET),heartguard-mimic-group11))
 GOLD        ?= $(BUCKET)/gold/$(TASK)/$(VERSION)/
 SPLIT       ?= $(BUCKET)/splits/$(TASK)/v1/split_manifest.json
 COMPOSE     := docker compose -f deploy/docker-compose.yml --env-file .env
@@ -83,6 +84,16 @@ trust:  ## Độ tin cậy + chọn mô hình (test CÒN ĐÓNG) → results/tru
 	$(PY) -m ml.trust.run --gold $(GOLD) --split $(SPLIT) --jobs $(JOBS)
 open-test:  ## Mở test MỘT lần + tải gói mô hình lên S3 (sau khi nhóm chốt)
 	$(PY) -m ml.trust.run --gold $(GOLD) --split $(SPLIT) --jobs $(JOBS) --open-test --upload
+
+# ---------------------------------------------------------------- chạy trên máy cá nhân (không AWS, xem tools/local/README.md)
+.PHONY: local-smoke local-run report-assets
+local-smoke:  ## Thử cả chuỗi S→A→B→C→D→R trên MIMIC giả trong bản sao repo (~15 phút, cần WSL + Java 17)
+	bash tools/local/smoke_test.sh
+local-run:  ## Chạy thật S→A→B→C với HG_DATA_ROOT (qua đêm, chạy trong tmux)
+	@test -n "$(HG_DATA_ROOT)" || (echo "Đặt HG_DATA_ROOT trước"; exit 1)
+	bash tools/run_batch.sh SABC
+report-assets:  ## Sinh lại bảng/hình báo cáo + số cho slide từ results/
+	$(PY) tools/build_report_assets.py
 
 # ---------------------------------------------------------------- ứng dụng
 .PHONY: demo-models api web up down logs

@@ -9,11 +9,17 @@ APP_DIR="${APP_DIR:-$HOME/HeartGuard-AI}"
 
 sudo apt-get update -y
 sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless git make curl ca-certificates \
-  software-properties-common tmux htop
+  software-properties-common tmux htop unzip libgomp1   # libgomp1: LightGBM/XGBoost cần OpenMP
 # Python 3.12 (Spark 3.5 hỗ trợ 3.8–3.12)
 if ! command -v python3.12 >/dev/null; then
   sudo add-apt-repository -y ppa:deadsnakes/ppa && sudo apt-get update -y
-  sudo apt-get install -y python3.12 python3.12-venv
+fi
+# Ubuntu 24.04 có sẵn python3.12 nhưng KHÔNG có gói venv → luôn cài
+sudo apt-get install -y python3.12 python3.12-venv
+# AWS CLI v2 (Ubuntu 24.04 bỏ gói apt awscli); run_batch.sh dùng `aws s3 sync`
+if ! command -v aws >/dev/null; then
+  curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -o /tmp/awscli.zip
+  unzip -q -o /tmp/awscli.zip -d /tmp && sudo /tmp/aws/install && rm -rf /tmp/aws /tmp/awscli.zip
 fi
 # Docker Engine + Compose plugin
 if ! command -v docker >/dev/null; then
