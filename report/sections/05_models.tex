@@ -41,13 +41,18 @@ ghi vào \texttt{test\_lock.json} (thời điểm, commit, mô hình); mở lạ
 này cũng được ghi lại. Cách làm này đảm bảo con số test phản ánh đúng hiệu năng trên dữ liệu chưa thấy.
 
 \subsection{Kết quả trên validation và kiểm định chéo}
-Bảng~\ref{tab:model_v11} là kết quả trên tập validation P1 của Dataset v1.1. Hai mô hình cây đã dò tham số đạt
-PR-AUC khoảng 0,32 và ROC-AUC 0,845, hơn hồi quy logistic (PR-AUC 0,302) và gấp khoảng 6,7 lần tỷ lệ nền 0,048.
-Trọng số lớp làm giảm PR-AUC và làm hỏng hiệu chuẩn (Brier tăng từ 0,039 lên 0,08--0,16), nên các bản tốt nhất đều
-không dùng trọng số. Bảng~\ref{tab:cv} và~\ref{tab:paired} cho kết quả kiểm định chéo 5 lần và so sánh ghép cặp trên
-cả ba bài toán; Bảng~\ref{tab:baselines} so với mốc lâm sàng trên cùng tập con bệnh nhân mà thang điểm tính được.
+Bảng~\ref{tab:model_comparison} là kết quả trên tập validation P1 của Dataset v1.1. Hai mô hình cây đã dò tham số đạt
+PR-AUC 0,322 (XGBoost) và 0,320 (LightGBM), ROC-AUC 0,846 và 0,846, hơn hồi quy logistic (PR-AUC 0,302; ROC-AUC 0,834) và
+gấp khoảng 6,7 lần tỷ lệ nền 0,048. Trọng số lớp làm giảm PR-AUC và làm hỏng hiệu chuẩn (Brier tăng từ 0,039 lên 0,08--0,16),
+nên các bản tốt nhất đều không dùng trọng số. Chênh lệch giữa hai mô hình cây trên một tập validation chỉ 0,002 --- nhỏ
+đến mức không thể kết luận --- nên nhóm dùng kiểm định chéo ghép cặp. Trên P1, XGBoost hơn LightGBM $+0{,}0079$ PR-AUC và hơn
+hồi quy logistic $+0{,}0137$, cả hai có CI 95\% không chứa 0. Trên P2, LightGBM và XGBoost ngang nhau
+($\Delta = -0{,}0002$, CI chứa 0) nên chọn mô hình có PR-AUC CV cao hơn; LightGBM hơn hồi quy logistic $+0{,}0068$ có ý nghĩa.
+Trên P3, XGBoost hơn LightGBM $+0{,}0069$ và hơn hồi quy logistic $+0{,}0198$. Mô hình cuối: XGBoost cho P1 và P3, LightGBM cho P2.
+Kết quả kiểm định chéo, so sánh ghép cặp và mốc lâm sàng ở Bảng~\ref{tab:cv}--\ref{tab:baselines}; kết quả cuối trên tập
+test --- mở đúng một lần --- ở Bảng~\ref{tab:test}: PR-AUC 0,344 (P1), 0,415 (P2), 0,353 (P3) và ROC-AUC 0,856, 0,681, 0,802.
 
-\input{tables/model_v11}
+\gen{model_comparison}
 \gen{cv}
 \gen{paired}
 \gen{baselines}

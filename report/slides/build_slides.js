@@ -30,7 +30,7 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 26;
+const TOTAL = 27;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -95,6 +95,10 @@ const chartBase = (title) => ({
   valGridLine: { color: "E5E7EB", size: 0.5 }, catGridLine: { style: "none" }, showValue: true, showLegend: false,
 });
 const S = (title) => { const s = pres.addSlide({ masterName: "FRAME" }); s.addText(title, { placeholder: "title" }); return s; };
+const MODELS = get("models") || [];
+const FUN = get("funnel") || {};
+const fmtInt = (x) => (x == null ? "—" : Number(x).toLocaleString("vi-VN"));
+const bigM = (x) => (x == null ? "—" : (x / 1e6).toFixed(x >= 1e8 ? 0 : 2).replace(".", ",") + " tr");
 const WAIT_B = "chờ lượt B", WAIT_D = "chờ lượt D", WAIT_C = "chờ lượt C";
 
 // ==================================================== 1. Bìa
@@ -147,13 +151,13 @@ takeaway(s, "Ba bài toán dùng chung cohort, pipeline, bản chia tập và l�
 s = S("MIMIC-IV: dữ liệu lớn thật, phải xử lý phân tán");
 numStat(s, 0.55, 1.15, 3.0, "546.028", "lượt nhập viện", "223.452 bệnh nhân");
 numStat(s, 3.6, 1.15, 3.0, "10 GB", "csv.gz nén", "22 bảng hosp + 9 bảng icu");
-numStat(s, 6.65, 1.15, 3.0, "2,39 tr", "phép đo xét nghiệm", "trong cửa sổ của P1");
-numStat(s, 9.7, 1.15, 3.0, "2,09 tr", "phép đo sinh hiệu ICU", "trong cửa sổ của P1");
+numStat(s, 6.65, 1.15, 3.0, bigM(FUN["labevents toàn bộ"]), "dòng labevents", "bảng lớn nhất cần lọc");
+numStat(s, 9.7, 1.15, 3.0, bigM(FUN["trong cửa sổ [−6h, +24h] của lượt nhập viện"]), "phép đo xét nghiệm", "trong cửa sổ của P1 (v1.1)");
 rect(s, 0.55, 3.25, 8.55, 0.62, K.ink); T(s, [{ text: "Huấn luyện 70%", options: { bold: true } }, { text: " · 21.200 bệnh nhân · 51.631 lượt" }], { x: 0.7, y: 3.25, w: 8.3, h: 0.62, color: K.white, valign: "middle", fontSize: 15 });
 rect(s, 9.12, 3.25, 1.8, 0.62, K.indigo); T(s, [{ text: "Kiểm định", options: { bold: true } }, { text: " · 11.129" }], { x: 9.15, y: 3.25, w: 1.75, h: 0.62, color: K.white, valign: "middle", fontSize: 13, align: "center" });
 rect(s, 10.94, 3.25, 1.81, 0.62, K.indigo); T(s, [{ text: "Kiểm tra", options: { bold: true } }, { text: " · 11.008" }], { x: 10.97, y: 3.25, w: 1.76, h: 0.62, color: K.white, valign: "middle", fontSize: 13, align: "center" });
 T(s, "Bản chia P1 theo bệnh nhân, seed 42, khoá sha256 trong configs/splits.yaml (P2, P3 cũng đã khoá). Không bệnh nhân nào nằm ở hai tập. Tập kiểm tra chỉ mở một lần.", { x: 0.55, y: 4.0, w: 12.2, h: 0.75, fontSize: 15 });
-T(s, "Hai bảng lớn nhất: chartevents 3,3 GB nén, labevents 2,4 GB nén — pandas không nạp toàn bộ được trên một máy 32 GB (đo ở lượt C).", { x: 0.55, y: 4.8, w: 12.2, h: 0.75, fontSize: 15 });
+T(s, "Hai bảng lớn nhất: chartevents 3,3 GB nén, labevents 2,4 GB nén. Thử nạp toàn bộ labevents bằng pandas trên cùng máy: bị hệ điều hành dừng vì hết bộ nhớ sau 245 giây (lượt C).", { x: 0.55, y: 4.8, w: 12.2, h: 0.75, fontSize: 15 });
 takeaway(s, "Mọi mô hình dùng chung dữ liệu, bản chia tập khoá sha256 và cùng một quy trình đánh giá.", 5.85);
 
 // ==================================================== 6. Pipeline
@@ -170,7 +174,7 @@ st.forEach(([h, b, c], i) => {
 T(s, "PySpark 3.5 trên EC2 m5.2xlarge (8 vCPU, 32 GB) · s3a · chạy local[n] hoặc cụm standalone", { x: 0.55, y: 3.0, w: 12.2, h: 0.35, fontSize: 12, color: K.indigo, align: "center", bold: true });
 block(s, 0.55, 3.65, 5.95, 2.4, "Tối ưu của Spark", "Lọc sớm 20 itemid ngay khi đọc labevents · broadcast bảng cohort nhỏ nên bảng xét nghiệm không phải shuffle · AQE gộp partition · schema khai báo sẵn (không suy luận kiểu trên csv.gz).");
 block(s, 6.8, 3.65, 5.95, 2.4, "Cổng chất lượng trước khi ghi Gold", "Khoá duy nhất, nhãn 0/1, không cột cấm, đúng hợp đồng, đúng mốc dự đoán, số dòng khớp cohort, và lineage: mọi giá trị đặc trưng phải truy được về phép đo nguồn hợp lệ.", K.teal, K.tealTint);
-takeaway(s, "Lượt chạy thật 29/11: Gold P1 trong 8,8 phút, P2 và P3 mỗi bài khoảng 4 phút — tất cả qua cổng chất lượng.", 6.35);
+takeaway(s, "Gold P1, P2, P3 trên dữ liệu thật đều qua cổng chất lượng; chạy lại trên tài khoản AWS mới cho cùng kết quả.", 6.35);
 
 // ==================================================== 7. Thế giới
 s = S("Thế giới đang giải bài toán này theo ba hướng");
@@ -239,32 +243,50 @@ takeaway(s, "Rò rỉ làm kết quả đẹp giả tạo — cổng tự độn
 
 // ==================================================== 13. Bảng mô hình v1.1
 s = S("L3 · Chín cấu hình mô hình trên dữ liệu thật");
-table(s, ["Mô hình", "Chiến lược", "PR-AUC", "ROC-AUC", "F1", "Brier"], [
-  [{ text: "LightGBM", bold: true }, "Optuna 50 lượt", { text: "0,3223", bold: true }, "0,8445", "0,3667", { text: "0,0386", bold: true }],
-  [{ text: "XGBoost", bold: true }, "Optuna 50 lượt", { text: "0,3202", bold: true }, "0,8456", "0,3652", "0,0387"],
-  [{ text: "Hồi quy logistic", bold: true }, "Optuna 50 lượt", "0,3019", "0,8344", "0,3446", "0,0394"],
-  ["Hồi quy logistic", "mặc định", "0,2990", "0,8334", "0,3438", "0,0396"],
-  ["Hồi quy logistic", "trọng số lớp", "0,2874", "0,8326", "0,3389", { text: "0,1578", color: K.red, bold: true }],
-  ["LightGBM", "mặc định", "0,2873", "0,8393", "0,3510", "0,0396"],
-  ["LightGBM", "trọng số lớp", "0,2712", "0,8346", "0,3339", { text: "0,1120", color: K.red, bold: true }],
-  ["XGBoost", "mặc định", "0,2478", "0,8015", "0,3201", "0,0423"],
-  ["XGBoost", "trọng số lớp", "0,2287", "0,7741", "0,2908", { text: "0,0791", color: K.red, bold: true }],
-  ["Dummy (tỷ lệ nền)", "—", "0,0483", "0,5000", "—", "—"],
-], { colW: [3.0, 2.4, 1.7, 1.7, 1.7, 1.7], leftCols: [1], highlight: [0, 1], rowH: 0.36, size: 14 });
-note(s, "Tập kiểm định P1, Dataset v1.1, chia theo bệnh nhân; lượt EC2 29/11/2026. Tập kiểm tra chưa mở.", 5.2);
-takeaway(s, "PR-AUC tốt nhất 0,322 = 6,7 lần tỷ lệ nền; ba mô hình đã dò tham số chỉ cách nhau 0,02.", 5.75);
+const strat = (c) => (/optuna/i.test(c) ? "Optuna 50 lượt" : /weighted|balanced/i.test(c) ? "trọng số lớp" : "mặc định");
+const nm = (m) => (m === "LogisticRegression" ? "Hồi quy logistic" : m);
+const PREV_VAL = 538 / 11129;
+const mrows = MODELS.map((m, i) => {
+  const hi = i < 3;
+  return [{ text: nm(m.model), bold: hi }, strat(m.case), { text: vn(m.pr, 4), bold: hi }, vn(m.roc, 4), vn(m.f1, 4),
+    { text: vn(m.brier, 4), bold: /weighted|balanced/i.test(m.case) || hi, color: /weighted|balanced/i.test(m.case) ? K.red : K.text }];
+});
+mrows.push(["Dummy (tỷ lệ nền)", "—", vn(PREV_VAL, 4), "0,5000", "—", "—"]);
+table(s, ["Mô hình", "Chiến lược", "PR-AUC", "ROC-AUC", "F1", "Brier"], mrows,
+  { colW: [3.0, 2.4, 1.7, 1.7, 1.7, 1.7], leftCols: [1], highlight: [0, 1, 2], rowH: 0.36, size: 14 });
+note(s, "Tập kiểm định P1, Dataset v1.1, chia theo bệnh nhân; chạy trên tài khoản AWS mới (3/12/2026). Đỏ: Brier tăng 2–4 lần khi dùng trọng số lớp.", 5.2);
+const best = MODELS[0];
+takeaway(s, best ? `PR-AUC kiểm định tốt nhất ${vn(best.pr)} = ${vn(best.pr / PREV_VAL, 1)} lần tỷ lệ nền; ba mô hình đã dò tham số chỉ cách nhau ${vn(best.pr - (MODELS[2] || best).pr, 2)}.` : "Số liệu mô hình: chờ kết quả.", 5.75);
+
+// ==================================================== 13b. Test mở một lần
+s = S("Tập kiểm tra mở đúng một lần: kết quả cuối của ba bài toán");
+const trow = (t, label) => {
+  const q = get(t);
+  const x = q && q.test;
+  if (!x) return [{ text: label, bold: true }, "—", "—", "—", "—", "—", "—"];
+  return [{ text: label, bold: true }, q.chosen, { text: `${vn(x.pr)} [${vn(x.pr_ci[0])}; ${vn(x.pr_ci[1])}]`, bold: true }, `${vn(x.roc)} [${vn(x.roc_ci[0])}; ${vn(x.roc_ci[1])}]`,
+    vn(x.brier, 4), vn(x.oe, 2), `${vn(x.pr / q.prevalence, 1)}×`];
+};
+table(s, ["Bài toán", "Mô hình chọn", "PR-AUC [CI 95%]", "ROC-AUC [CI 95%]", "Brier", "O/E", "Lift"],
+  [trow("p1", "P1 · Tử vong trong viện"), trow("p2", "P2 · Tái nhập viện 30 ngày"), trow("p3", "P3 · Tử vong 90 ngày")],
+  { colW: [3.2, 1.6, 2.5, 2.5, 0.9, 0.8, 0.7], leftCols: [1], rowH: 0.55, size: 14 });
+block(s, 0.55, 3.35, 5.95, 2.15, "Quy trình mở test", "Mô hình chốt theo luật đặt trước trước khi mở; mỗi bài mở đúng một lần (test_lock.json ghi thời điểm, commit, sha256 bản chia); gói mô hình tải lên S3 kèm SHA256SUMS.", K.indigo, K.tint);
+block(s, 6.8, 3.35, 5.95, 2.15, "Đọc kết quả", "O/E sát 1 ở cả ba bài: xác suất đúng mức trên dữ liệu chưa thấy. P2 khó nhất (ROC-AUC ≈ 0,68): tái nhập viện phụ thuộc nhiều yếu tố ngoài bệnh án.", K.teal, K.tealTint);
+takeaway(s, "Con số cuối được báo kèm khoảng tin cậy bootstrap theo bệnh nhân — và không chỉnh gì sau khi mở test.", 5.85);
 
 // ==================================================== 14. L3 kiểm định
-s = S("L3 · Hai mô hình cây cách nhau 0,002: chọn bằng thống kê");
-s.addChart(pres.charts.BAR, [{ name: "PR-AUC", labels: ["LightGBM", "XGBoost", "Hồi quy logistic", "Dummy"], values: [0.3223, 0.3202, 0.3019, 0.0483] }],
+s = S("L3 · Hai mô hình cây sát nhau: chọn bằng kiểm định, không bằng một con số");
+const top3 = MODELS.slice(0, 3);
+s.addChart(pres.charts.BAR, [{ name: "PR-AUC", labels: [...top3.map((m) => nm(m.model)), "Dummy"], values: [...top3.map((m) => m.pr), PREV_VAL] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.teal, K.teal, K.indigo, K.grey], ...chartBase("PR-AUC trên tập kiểm định P1 (v1.1)"), dataLabelFormatCode: "0.000", valAxisMinVal: 0, valAxisMaxVal: 0.4 });
 const p1 = get("p1") || {};
 const pairs = Object.entries(p1.paired || {});
-block(s, 7.1, 1.15, 5.65, 2.15, "Luật chọn đặt trước", "Bootstrap ghép cặp theo bệnh nhân trên dự đoán ngoài fold (CV 5 fold): mô hình phức tạp hơn chỉ được chọn khi CI 95% của ΔPR-AUC không chứa 0.");
-const pairText = pairs.length ? pairs.map(([m, v]) => `${p1.reference} − ${m}: ${vn(v.diff, 4)} [${vn(v.lo, 4)}; ${vn(v.hi, 4)}] ${v.sig ? "→ khác có ý nghĩa" : "→ không khác"}`).join("\n")
-  : `CV 5 fold và CI ghép cặp của ba bài: ${WAIT_B} (kết quả đã chạy trên EC2, chờ đưa lên GitHub).`;
-block(s, 7.1, 3.45, 5.65, 2.2, "Kết quả kiểm định chéo", (p1.cv_pr ? `P1: ${p1.chosen}, PR-AUC CV ${vn(p1.cv_pr)} ± ${vn(p1.cv_pr_sd)} (lift ${vn(p1.lift, 1)}×)\n` : "") + pairText, K.teal, K.tealTint, 13);
-takeaway(s, "Không chọn mô hình vì con số nhỉnh hơn: chênh lệch phải vượt được độ nhiễu của chính dữ liệu.", 5.95);
+block(s, 7.1, 1.15, 5.65, 1.95, "Luật chọn đặt trước", "Bootstrap ghép cặp theo bệnh nhân trên dự đoán ngoài fold (CV 5 fold): mô hình phức tạp hơn chỉ được chọn khi CI 95% của ΔPR-AUC không chứa 0.", K.indigo, K.tint, 14);
+const pairText = pairs.length ? pairs.map(([m, v]) => `${p1.reference} − ${nm(m)}: ${v.diff >= 0 ? "+" : ""}${vn(v.diff, 4)} [${vn(v.lo, 4)}; ${vn(v.hi, 4)}] ${v.sig ? "→ khác có ý nghĩa" : "→ không khác"}`).join("\n")
+  : `CV 5 fold và CI ghép cặp: ${WAIT_B}.`;
+const pp = (t) => { const q = get(t); return q ? `${t.toUpperCase()}: ${q.chosen}, PR-AUC CV ${vn(q.cv_pr)} ± ${vn(q.cv_pr_sd)} (lift ${vn(q.lift, 1)}×)` : ""; };
+block(s, 7.1, 3.25, 5.65, 2.4, "Kết quả kiểm định chéo (P1)", pp("p1") + "\n" + pairText + "\n" + [pp("p2"), pp("p3")].filter(Boolean).join("\n"), K.teal, K.tealTint, 12);
+takeaway(s, "Cách nhau 0,002 trên một tập kiểm định chưa đủ kết luận; CV ghép cặp mới cho biết chênh lệch có vượt độ nhiễu không.", 5.95);
 
 // ==================================================== 15. L4 hiệu chuẩn
 s = S("L4 · Trọng số lớp làm xác suất sai gấp 2–4 lần");
@@ -272,10 +294,14 @@ s.addChart(pres.charts.BAR, [
   { name: "Trọng số lớp", labels: ["Hồi quy logistic", "LightGBM", "XGBoost"], values: [0.1578, 0.1120, 0.0791] },
   { name: "Không trọng số (Optuna)", labels: ["Hồi quy logistic", "LightGBM", "XGBoost"], values: [0.0394, 0.0386, 0.0387] },
 ], { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", barGrouping: "clustered", chartColors: [K.red, K.teal], ...chartBase("Brier trên tập kiểm định P1 (thấp hơn là tốt hơn)"), showLegend: true, legendPos: "b", legendFontFace: FONT, legendFontSize: 12, dataLabelFormatCode: "0.000", valAxisMinVal: 0 });
-block(s, 7.1, 1.15, 5.65, 1.85, "Vì sao quan trọng", "Trọng số lớp đẩy mọi xác suất lên: \"nguy cơ 30%\" thực tế chỉ khoảng 10%. PR-AUC còn giảm (LightGBM 0,322 → 0,271).", K.red, K.redTint);
-const calTxt = p1.brier_raw ? `${p1.chosen}, phương pháp ${p1.cal_method}: Brier ${vn(p1.brier_raw, 4)} → ${vn(p1.brier_cal, 4)} · ECE ${vn(p1.ece_raw, 4)} → ${vn(p1.ece_cal, 4)} · slope ${vn(p1.slope_raw, 2)} → ${vn(p1.slope_cal, 2)} · O/E ${vn(p1.oe_dev, 2)}`
-  : `Chọn none / Platt / isotonic bằng cross-fit; O/E, slope, ECE của mô hình chọn: ${WAIT_B}.`;
-block(s, 7.1, 3.15, 5.65, 2.5, "Cách xử lý", "Không dùng trọng số; chọn phương pháp hiệu chuẩn bằng cross-fit trên dự đoán ngoài fold; ngưỡng đặt trên xác suất đã hiệu chuẩn (HIGH = tối đa F1, MEDIUM = bắt ≥ 80% ca dương).\n" + calTxt, K.teal, K.tealTint, 13);
+block(s, 7.1, 1.15, 5.65, 1.85, "Vì sao quan trọng", "Trọng số lớp đẩy mọi xác suất lên: \"nguy cơ 30%\" thực tế chỉ khoảng 10%. PR-AUC còn giảm (XGBoost 0,322 → 0,220).", K.red, K.redTint);
+const calTxt = p1.brier_raw ? (p1.cal_method === "none"
+  ? `P1 (${p1.chosen}): chưa cần hiệu chuẩn lại — O/E ${vn(p1.oe_dev, 2)} · slope ${vn(p1.slope_raw, 2)} · ECE ${vn(p1.ece_raw, 4)} · Brier ${vn(p1.brier_raw, 4)}`
+  : `P1 (${p1.chosen}), ${p1.cal_method}: Brier ${vn(p1.brier_raw, 4)} → ${vn(p1.brier_cal, 4)} · ECE ${vn(p1.ece_raw, 4)} → ${vn(p1.ece_cal, 4)} · slope ${vn(p1.slope_raw, 2)} → ${vn(p1.slope_cal, 2)}`)
+  : `O/E, slope, ECE: ${WAIT_B}.`;
+const calP3 = get("p3");
+const calTxt2 = calP3 && calP3.cal_method !== "none" ? `\nP3 (${calP3.chosen}), ${calP3.cal_method}: slope ${vn(calP3.slope_raw, 2)} → ${vn(calP3.slope_cal, 2)}, ECE ${vn(calP3.ece_raw, 4)} → ${vn(calP3.ece_cal, 4)}` : "";
+block(s, 7.1, 3.15, 5.65, 2.5, "Cách xử lý", "Không dùng trọng số; chọn phương pháp hiệu chuẩn bằng cross-fit trên dự đoán ngoài fold; ngưỡng đặt trên xác suất đã hiệu chuẩn (HIGH = tối đa F1, MEDIUM = bắt ≥ 80% ca dương).\n" + calTxt + calTxt2, K.teal, K.tealTint, 13);
 takeaway(s, "Tối ưu cho \"bắt nhiều ca\" làm hỏng con số mà bác sĩ đọc — hiệu chuẩn là bắt buộc.", 5.95);
 
 // ==================================================== 16. L5 SHAP
@@ -317,7 +343,7 @@ takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên
 s = S("L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
 s.addChart(pres.charts.LINE, [{ name: "Tỷ lệ tử vong P1 (%)", labels: ["2008–10", "2011–13", "2014–16", "2017–19", "2020–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 9, ...chartBase("Tỷ lệ tử vong P1 theo giai đoạn (%) · cỡ lô 34.553 → 5.117 lượt"), dataLabelFormatCode: "0.00", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
-block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max)}` : ""));
+block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)} — các lô gần như tách hẳn nhau, drift đa biến rất mạnh.` : ""));
 const ml = (p1.maint_last || []).map((m) => `${m.strategy}: O/E ${vn(m.oe_ratio, 2)}, PR-AUC ${vn(m.pr_auc)}`).join("\n");
 block(s, 7.1, 3.55, 5.65, 2.1, "Xử lý: 3 chiến lược bảo trì", "Huấn luyện 2008–2013, đánh giá các lô sau: giữ nguyên · hiệu chỉnh intercept · huấn luyện lại.\n" + (ml || `Kết quả từng lô: ${WAIT_B}`), K.teal, K.tealTint, 13);
 takeaway(s, "Mô hình huấn luyện một lần sẽ đánh giá thấp nguy cơ khi tỷ lệ tử vong tăng — phải giám sát và hiệu chỉnh lại.", 5.95);
@@ -344,7 +370,7 @@ s = S("Tám lớp, tám lỗi: AUC không thấy lỗi nào");
 table(s, ["Lớp", "Lỗi ẩn", "Đã xảy ra trên MIMIC-IV?", "Bằng chứng"], [
   ["L1 Dữ liệu", "Giá trị bị chặn đọc thành thiếu", { text: "Có", bold: true, color: K.red }, "31,2% troponin T, 99,9% eGFR"],
   ["L2 Rò rỉ", "Lineage lệch giữa hai bước", { text: "Có", bold: true, color: K.red }, "Cổng FAILED 29/11, Gold không được ghi"],
-  ["L3 So sánh", "Chênh lệch nhỏ giữa mô hình", { text: "Có", bold: true, color: K.red }, "LightGBM − XGBoost = 0,002 PR-AUC"],
+  ["L3 So sánh", "Chênh lệch nhỏ giữa mô hình", { text: "Có", bold: true, color: K.red }, (pairs[0] ? `${p1.reference} − ${pairs[0][0]}: ΔPR-AUC CV ${vn(pairs[0][1].diff, 4)}` : "XGBoost − LightGBM: 0,002 (validation)")],
   ["L4 Hiệu chuẩn", "Xác suất lệch mức", { text: "Có", bold: true, color: K.red }, "Brier ×2–4 khi dùng trọng số lớp"],
   ["L5 Giải thích", "Lý do sai / không ổn định", "Kiểm chứng", p1.shap_spearman != null ? `Spearman ${vn(p1.shap_spearman, 2)}, deletion ${vn(p1.deletion_k5, 1)}×` : WAIT_B],
   ["L6 Nhóm con", "Kém ở một nhóm", "Kiểm chứng", p1.gap_roc != null ? `ΔROC-AUC ${vn(p1.gap_roc)} (${p1.gap_attr})` : WAIT_B],
@@ -364,9 +390,11 @@ if (strong && Object.keys(strong).length) {
   s.addChart(pres.charts.BAR, [{ name: "Giây", labels: ["local[1]", "local[2]", "local[3]"], values: [77.1, 41.1, 29.3] }],
     { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.indigo], ...chartBase("Đo sơ bộ GĐ1: tổng hợp 20 xét nghiệm, mẫu 10% (giây)"), dataLabelFormatCode: "0.0" });
 }
-block(s, 7.1, 1.15, 5.65, 2.2, "Thiết kế lại benchmark", "Bản GĐ1 đo trên mẫu nhỏ nên chỉ thấy chi phí khởi động. Bản mới: strong scaling 1/2/4/8 core trên toàn cohort, weak scaling, ablation AQE/broadcast, pandas nạp toàn bộ labevents trên cùng máy; 3 lần lặp, lấy trung vị.");
-block(s, 7.1, 3.5, 5.65, 2.15, "Bằng chứng tối ưu", "Physical plan được lưu: BroadcastHashJoin khi bật broadcast, SortMergeJoin + Exchange khi tắt; event log Spark cho DAG và Stages." + (strong ? "" : `\nKết quả đầy đủ: ${WAIT_C}.`), K.teal, K.tealTint, 14);
-takeaway(s, strong ? "Spark xử lý toàn bộ cohort và mở rộng theo số core trên cùng phần cứng." : "GĐ1: 77,1 s → 29,3 s khi tăng 1 → 3 core (speedup 2,63×); số đầy đủ thay sau lượt C.", 5.95);
+const sc = get("strong"); const ab = get("ablation");
+const spd = sc && sc["1"] && sc["8"] ? sc["1"] / sc["8"] : null;
+block(s, 7.1, 1.15, 5.65, 2.35, "Kết quả đo thật (toàn cohort)", spd ? `Strong scaling: ${vn(sc["1"], 0)} s (1 core) → ${vn(sc["8"], 0)} s (8 core), speedup ${vn(spd, 2)}×, hiệu suất ${pctv(spd / 8, 0)}; phần tuần tự ≈ 18% (Amdahl). pandas nạp toàn bộ labevents: bị hệ điều hành dừng vì hết bộ nhớ sau 245 s.` : "Bản GĐ1 đo trên mẫu nhỏ nên chỉ thấy chi phí khởi động. Số đầy đủ: chờ lượt C.", K.indigo, K.tint, 14);
+block(s, 7.1, 3.65, 5.65, 2.0, "Bằng chứng tối ưu, nói thẳng", "Physical plan: BroadcastHashJoin khi bật broadcast, SortMergeJoin + Exchange khi tắt. Nhưng ablation (tắt AQE, tắt broadcast) không đổi thời gian: " + (ab ? `${vn(ab.full, 0)} / ${vn(ab.no_aqe, 0)} / ${vn(ab.no_auto_broadcast, 0)} s` : "chờ lượt C") + " — job này bị chặn bởi đọc S3, không phải join.", K.teal, K.tealTint, 13);
+takeaway(s, strong ? "Spark mở rộng theo số core (đo trên một máy, nên chung đĩa và mạng S3) còn pandas không nạp nổi bảng lớn." : "GĐ1: 77,1 s → 29,3 s khi tăng 1 → 3 core; số đầy đủ thay sau lượt C.", 5.95);
 
 // ==================================================== 22. Ứng dụng
 s = S("Ứng dụng web: một API, hai cổng");
@@ -393,7 +421,7 @@ takeaway(s, "HeartGuard không thắng bằng một con số AUC — mà ở ch�
 // ==================================================== 24. Hơn / kém
 s = S("HeartGuard hơn ở đâu, kém ở đâu");
 block(s, 0.55, 1.15, 5.95, 4.3, "Hơn ở đâu", [
-  "PR-AUC 0,322 trên P1, gấp 6,7 lần tỷ lệ nền (tập kiểm định, v1.1).",
+  (p1.test ? `Test P1: PR-AUC ${vn(p1.test.pr)} [${vn(p1.test.pr_ci[0])}; ${vn(p1.test.pr_ci[1])}], ROC-AUC ${vn(p1.test.roc)}, O/E ${vn(p1.test.oe, 2)} — gấp ${vn(p1.test.pr / p1.prevalence, 1)} lần tỷ lệ nền.` : "PR-AUC kiểm định 0,322 trên P1, gấp 6,7 lần tỷ lệ nền."),
   "Phát hiện và sửa lỗi dữ liệu mà chỉ số không thấy (31,2% troponin).",
   "Đủ 8 lớp kiểm chứng, chạy tự động bằng cổng chất lượng.",
   "Pipeline Spark trên toàn MIMIC-IV, tái lập: seed, sha256, manifest.",

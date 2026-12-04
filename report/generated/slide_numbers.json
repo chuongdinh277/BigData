@@ -1,0 +1,578 @@
+{
+ "demo": false,
+ "p1": {
+  "chosen": "XGBoost",
+  "prevalence": 0.04858189929891651,
+  "cv_pr": 0.30912932172958585,
+  "cv_pr_sd": 0.01555223144141529,
+  "cv_roc": 0.8422701578048667,
+  "lift": 6.36305550401732,
+  "reference": "XGBoost",
+  "paired": {
+   "LightGBM": {
+    "diff": 0.00785135414018967,
+    "lo": 0.0037862935455925395,
+    "hi": 0.011701877120432061,
+    "sig": true
+   },
+   "LogisticRegression": {
+    "diff": 0.013679241557199295,
+    "lo": 0.0048066040883743485,
+    "hi": 0.022165722399555443,
+    "sig": true
+   }
+  },
+  "cal_method": "none",
+  "brier_raw": 0.03924814124236573,
+  "brier_cal": 0.03924814124236573,
+  "ece_raw": 0.00280433720528613,
+  "ece_cal": 0.00280433720528613,
+  "slope_raw": 1.0200771470196108,
+  "slope_cal": 1.0200771470196108,
+  "oe_dev": 1.0201579931102414,
+  "shap_add": 7.996712097835257e-06,
+  "shap_spearman": 0.973698667446439,
+  "shap_jaccard": 0.7101449275362318,
+  "deletion_k5": 6.064030217546993,
+  "plausible": 35,
+  "plausible_n": 41,
+  "top_features": [
+   "age",
+   "n_lab_tests_24h",
+   "vitals_missing",
+   "in_icu_24h",
+   "wbc_min"
+  ],
+  "gap_attr": "giai_doan",
+  "gap_roc": 0.11038472805390087,
+  "gap_group": "2020 - 2022",
+  "worst": {
+   "attribute": "bao_hiem_x_icu",
+   "group": "Other × Không ICU",
+   "n": 529,
+   "n_pos": 46,
+   "why_worst": "|log O/E| lớn nhất trong các nhóm có ≥ 100 lượt và ≥ 20 ca dương",
+   "causes": {
+    "positive_rate_group": 0.08695652173913043,
+    "positive_rate_overall": 0.04858189929891651,
+    "mean_predicted_group": 0.05882189137837365,
+    "missing_fraction_group": 0.37701323251417773,
+    "missing_fraction_overall": 0.28156724028043345,
+    "roc_auc_group": 0.9683589882077595
+   },
+   "before": {
+    "oe_ratio": 1.4783020352028446,
+    "ece": 0.04379552581839595,
+    "calibration_slope": 1.4733030674974128,
+    "brier": 0.04371169071098259
+   },
+   "after_group_recalibration": {
+    "oe_ratio": 0.9987641092277872,
+    "ece": 0.03659513943168447,
+    "calibration_slope": 1.4510622031139515,
+    "brier": 0.03778826942046968
+   },
+   "note": "Hiệu chỉnh theo nhóm chỉ sửa được lệch mức nguy cơ trung bình; nếu ROC-AUC của nhóm thấp thì vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."
+  },
+  "domain_auc_max": 0.9891884274010013,
+  "oe_by_period": [
+   [
+    "2008 - 2010",
+    0.9567333139600857
+   ],
+   [
+    "2011 - 2013",
+    1.0719353818142785
+   ],
+   [
+    "2014 - 2016",
+    0.9987704799305439
+   ],
+   [
+    "2017 - 2019",
+    1.062609472384245
+   ],
+   [
+    "2020 - 2022",
+    1.1380445260462249
+   ]
+  ],
+  "maint_last": [
+   {
+    "period": "2020 - 2022",
+    "strategy": "static",
+    "n": 4394,
+    "n_pos": 347,
+    "positive_rate": 0.0789713245334547,
+    "pr_auc": 0.3483557878483562,
+    "roc_auc": 0.8327298336762066,
+    "brier": 0.06131949144486615,
+    "oe_ratio": 1.2637994011760132,
+    "ece": 0.018112117173389685,
+    "recal_intercept": null
+   },
+   {
+    "period": "2020 - 2022",
+    "strategy": "recalibrate",
+    "n": 4394,
+    "n_pos": 347,
+    "positive_rate": 0.0789713245334547,
+    "pr_auc": 0.3483557878483562,
+    "roc_auc": 0.8327298336762066,
+    "brier": 0.06105507540902916,
+    "oe_ratio": 1.1588013932346994,
+    "ece": 0.012752377947058097,
+    "recal_intercept": 0.1133002073826755
+   },
+   {
+    "period": "2020 - 2022",
+    "strategy": "retrain",
+    "n": 4394,
+    "n_pos": 347,
+    "positive_rate": 0.0789713245334547,
+    "pr_auc": 0.37387295712617763,
+    "roc_auc": 0.8326945850236663,
+    "brier": 0.059847852536788544,
+    "oe_ratio": 1.1961707949710505,
+    "ece": 0.015366032553679227,
+    "recal_intercept": null
+   }
+  ],
+  "flag_share": 0.21676226896112175,
+  "deaths_captured": 0.7933748770088553,
+  "rate_in_queue": 0.17781534842693325,
+  "rate_not_flagged": 0.012816339816095696,
+  "brier_lowconf": 0.13489278229756796,
+  "brier_conf": 0.01353625979338318,
+  "test": {
+   "pr": 0.3437836527471766,
+   "pr_ci": [
+    0.3035230955316824,
+    0.38831018784231935
+   ],
+   "roc": 0.8555252179285038,
+   "roc_ci": [
+    0.8400114096591557,
+    0.8707659866173891
+   ],
+   "brier": 0.03822438276791918,
+   "oe": 1.00621044641676
+  }
+ },
+ "p2": {
+  "chosen": "LightGBM",
+  "prevalence": 0.2446687840290381,
+  "cv_pr": 0.4260989409039265,
+  "cv_pr_sd": 0.007882285894095876,
+  "cv_roc": 0.6802599385858669,
+  "lift": 1.7415337334302348,
+  "reference": "LightGBM",
+  "paired": {
+   "XGBoost": {
+    "diff": -0.00015838402467821533,
+    "lo": -0.001595243102819198,
+    "hi": 0.001368443999532129,
+    "sig": false
+   },
+   "LogisticRegression": {
+    "diff": 0.006840710517151016,
+    "lo": 0.003286767807082733,
+    "hi": 0.010660370492409916,
+    "sig": true
+   }
+  },
+  "cal_method": "none",
+  "brier_raw": 0.1689128907118986,
+  "brier_cal": 0.1689128907118986,
+  "ece_raw": 0.004515115020107888,
+  "ece_cal": 0.004515115020107888,
+  "slope_raw": 1.0223504586499983,
+  "slope_cal": 1.0223504586499983,
+  "oe_dev": 1.0040861512235362,
+  "shap_add": 9.769962616701378e-15,
+  "shap_spearman": 0.9406962159880206,
+  "shap_jaccard": 0.8701298701298702,
+  "deletion_k5": 11.58448015061658,
+  "plausible": 40,
+  "plausible_n": 53,
+  "top_features": [
+   "n_prior_adm_365d",
+   "days_since_last_discharge",
+   "n_prior_hf_adm",
+   "los_days",
+   "bun_max"
+  ],
+  "gap_attr": "noi_xuat_vien",
+  "gap_roc": 0.3321309503164831,
+  "gap_group": "OTHER",
+  "worst": {
+   "attribute": "chung_toc",
+   "group": "UNKNOWN",
+   "n": 1932,
+   "n_pos": 147,
+   "why_worst": "|log O/E| lớn nhất trong các nhóm có ≥ 100 lượt và ≥ 20 ca dương",
+   "causes": {
+    "positive_rate_group": 0.07608695652173914,
+    "positive_rate_overall": 0.2446687840290381,
+    "mean_predicted_group": 0.18355099993707158,
+    "missing_fraction_group": 0.2640372670807454,
+    "missing_fraction_overall": 0.2601678765880218,
+    "roc_auc_group": 0.6231826063758836
+   },
+   "before": {
+    "oe_ratio": 0.4145276056672244,
+    "ece": 0.10746404341533244,
+    "calibration_slope": 1.0479006878206873,
+    "brier": 0.08154609774458275
+   },
+   "after_group_recalibration": {
+    "oe_ratio": 0.9997514117029769,
+    "ece": 0.01336502106365077,
+    "calibration_slope": 0.9987528174811898,
+    "brier": 0.06918033111175206
+   },
+   "note": "Hiệu chỉnh theo nhóm chỉ sửa được lệch mức nguy cơ trung bình; nếu ROC-AUC của nhóm thấp thì vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."
+  },
+  "domain_auc_max": 0.9897513398608607,
+  "oe_by_period": [
+   [
+    "2008 - 2010",
+    1.058952855812586
+   ],
+   [
+    "2011 - 2013",
+    0.9766699205067265
+   ],
+   [
+    "2014 - 2016",
+    0.9219292955556335
+   ],
+   [
+    "2017 - 2019",
+    0.9580818661662703
+   ],
+   [
+    "2020 - 2022",
+    0.8507129207130288
+   ]
+  ],
+  "maint_last": [
+   {
+    "period": "2020 - 2022",
+    "strategy": "static",
+    "n": 3881,
+    "n_pos": 661,
+    "positive_rate": 0.1703169286266426,
+    "pr_auc": 0.2650777962628569,
+    "roc_auc": 0.6283341633700116,
+    "brier": 0.13990229416575478,
+    "oe_ratio": 0.7622724315911121,
+    "ece": 0.05386814714671631,
+    "recal_intercept": null
+   },
+   {
+    "period": "2020 - 2022",
+    "strategy": "recalibrate",
+    "n": 3881,
+    "n_pos": 661,
+    "positive_rate": 0.1703169286266426,
+    "pr_auc": 0.2650777962628569,
+    "roc_auc": 0.6283341633700116,
+    "brier": 0.13734306932374957,
+    "oe_ratio": 0.8772876972875852,
+    "ece": 0.02795305003865559,
+    "recal_intercept": -0.18633067646287618
+   },
+   {
+    "period": "2020 - 2022",
+    "strategy": "retrain",
+    "n": 3881,
+    "n_pos": 661,
+    "positive_rate": 0.1703169286266426,
+    "pr_auc": 0.2733646226044434,
+    "roc_auc": 0.6351331034288347,
+    "brier": 0.13765633159657345,
+    "oe_ratio": 0.8184921493114293,
+    "ece": 0.039271505460521716,
+    "recal_intercept": null
+   }
+  ],
+  "flag_share": 0.7210753176043557,
+  "deaths_captured": 0.8505861315318896,
+  "rate_in_queue": 0.288613227263534,
+  "rate_not_flagged": 0.13106373090106316,
+  "brier_lowconf": 0.18547754719268944,
+  "brier_conf": 0.15773100572527282,
+  "test": {
+   "pr": 0.4149470763285341,
+   "pr_ci": [
+    0.38493614947026783,
+    0.44449151670735765
+   ],
+   "roc": 0.6808819509734755,
+   "roc_ci": [
+    0.6667510659558396,
+    0.6945573307343161
+   ],
+   "brier": 0.1708988433396184,
+   "oe": 1.0246060193440927
+  }
+ },
+ "p3": {
+  "chosen": "XGBoost",
+  "prevalence": 0.10048056603478234,
+  "cv_pr": 0.34405051205873005,
+  "cv_pr_sd": 0.00932492606892001,
+  "cv_roc": 0.803430207654746,
+  "lift": 3.424050297842008,
+  "reference": "XGBoost",
+  "paired": {
+   "LightGBM": {
+    "diff": 0.006939851304027744,
+    "lo": 0.0042205083492897946,
+    "hi": 0.00999627755272674,
+    "sig": true
+   },
+   "LogisticRegression": {
+    "diff": 0.019823895469747277,
+    "lo": 0.011386870069385208,
+    "hi": 0.027539557973331796,
+    "sig": true
+   }
+  },
+  "cal_method": "platt",
+  "brier_raw": 0.07748689804420875,
+  "brier_cal": 0.07749350998797268,
+  "ece_raw": 0.003354131852464696,
+  "ece_cal": 0.003235737118217516,
+  "slope_raw": 1.0379556065649,
+  "slope_cal": 0.999228478159812,
+  "oe_dev": 0.9997871732320794,
+  "shap_add": 7.395452092495702e-06,
+  "shap_spearman": 0.9757057041302163,
+  "shap_jaccard": 0.8196875588179937,
+  "deletion_k5": 7.085689372355908,
+  "plausible": 43,
+  "plausible_n": 53,
+  "top_features": [
+   "age",
+   "discharge_location_group",
+   "rdw_max",
+   "n_diagnoses",
+   "albumin_min"
+  ],
+  "gap_attr": "bao_hiem_x_icu",
+  "gap_roc": 0.15810510285174484,
+  "gap_group": "Medicaid × Có ICU",
+  "worst": {
+   "attribute": "chung_toc",
+   "group": "HISPANIC",
+   "n": 3016,
+   "n_pos": 168,
+   "why_worst": "|log O/E| lớn nhất trong các nhóm có ≥ 100 lượt và ≥ 20 ca dương",
+   "causes": {
+    "positive_rate_group": 0.05570291777188329,
+    "positive_rate_overall": 0.10048056603478234,
+    "mean_predicted_group": 0.06910314268744411,
+    "missing_fraction_group": 0.256816976127321,
+    "missing_fraction_overall": 0.2597060250770941,
+    "roc_auc_group": 0.8010634028892456
+   },
+   "before": {
+    "oe_ratio": 0.8060837120509773,
+    "ece": 0.013668624992490446,
+    "calibration_slope": 1.0087430193072604,
+    "brier": 0.04718802138697898
+   },
+   "after_group_recalibration": {
+    "oe_ratio": 1.0044321069523028,
+    "ece": 0.007874391937041769,
+    "calibration_slope": 1.0003232006352667,
+    "brier": 0.04691867806744946
+   },
+   "note": "Hiệu chỉnh theo nhóm chỉ sửa được lệch mức nguy cơ trung bình; nếu ROC-AUC của nhóm thấp thì vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."
+  },
+  "domain_auc_max": 0.9898235560020091,
+  "oe_by_period": [
+   [
+    "2008 - 2010",
+    1.002581647275353
+   ],
+   [
+    "2011 - 2013",
+    1.0300253164130442
+   ],
+   [
+    "2014 - 2016",
+    0.9651183259248259
+   ],
+   [
+    "2017 - 2019",
+    0.93311487822688
+   ],
+   [
+    "2020 - 2022",
+    1.0961440108174652
+   ]
+  ],
+  "maint_last": [
+   {
+    "period": "2020 - 2022",
+    "strategy": "static",
+    "n": 3982,
+    "n_pos": 456,
+    "positive_rate": 0.11451531893520844,
+    "pr_auc": 0.38651934491565776,
+    "roc_auc": 0.8007147406235384,
+    "brier": 0.08969822023796926,
+    "oe_ratio": 1.056668044613985,
+    "ece": 0.040142023126952836,
+    "recal_intercept": null
+   },
+   {
+    "period": "2020 - 2022",
+    "strategy": "recalibrate",
+    "n": 3982,
+    "n_pos": 456,
+    "positive_rate": 0.11451531893520844,
+    "pr_auc": 0.38651934491565776,
+    "roc_auc": 0.8007147406235384,
+    "brier": 0.08909827402010431,
+    "oe_ratio": 1.1329297685379005,
+    "ece": 0.04048859850597224,
+    "recal_intercept": -0.11827173586083851
+   },
+   {
+    "period": "2020 - 2022",
+    "strategy": "retrain",
+    "n": 3982,
+    "n_pos": 456,
+    "positive_rate": 0.11451531893520844,
+    "pr_auc": 0.3937985487567802,
+    "roc_auc": 0.8042806694131813,
+    "brier": 0.08732621924514873,
+    "oe_ratio": 1.1177466072227096,
+    "ece": 0.0366627550651348,
+    "recal_intercept": null
+   }
+  ],
+  "flag_share": 0.3195842399386378,
+  "deaths_captured": 0.75229786571117,
+  "rate_in_queue": 0.2365301724137931,
+  "rate_not_flagged": 0.0365794740837877,
+  "brier_lowconf": 0.18073067081607846,
+  "brier_conf": 0.04267122879845481,
+  "test": {
+   "pr": 0.3528169790923246,
+   "pr_ci": [
+    0.31966166688520764,
+    0.3867257227889628
+   ],
+   "roc": 0.8016514227642275,
+   "roc_ci": [
+    0.7834336427074533,
+    0.8170685174824556
+   ],
+   "brier": 0.0777330659864228,
+   "oe": 1.000811249761121
+  }
+ },
+ "models": [
+  {
+   "model": "XGBoost",
+   "case": "S1_xgb_optuna",
+   "pr": 0.3222,
+   "roc": 0.84642,
+   "f1": 0.36163,
+   "brier": 0.03864
+  },
+  {
+   "model": "LightGBM",
+   "case": "S1_lgbm_optuna",
+   "pr": 0.31988,
+   "roc": 0.84559,
+   "f1": 0.36639,
+   "brier": 0.03867
+  },
+  {
+   "model": "LogisticRegression",
+   "case": "S2_lr_optuna50",
+   "pr": 0.3019,
+   "roc": 0.83441,
+   "f1": 0.34456,
+   "brier": 0.03945
+  },
+  {
+   "model": "LogisticRegression",
+   "case": "S0_lr_default",
+   "pr": 0.299,
+   "roc": 0.83335,
+   "f1": 0.34377,
+   "brier": 0.03959
+  },
+  {
+   "model": "LogisticRegression",
+   "case": "S1_lr_balanced",
+   "pr": 0.2874,
+   "roc": 0.83263,
+   "f1": 0.33841,
+   "brier": 0.15775
+  },
+  {
+   "model": "LightGBM",
+   "case": "S1_lgbm_default",
+   "pr": 0.28735,
+   "roc": 0.83931,
+   "f1": 0.35105,
+   "brier": 0.03957
+  },
+  {
+   "model": "LightGBM",
+   "case": "S1_lgbm_weighted",
+   "pr": 0.27121,
+   "roc": 0.83463,
+   "f1": 0.33387,
+   "brier": 0.11199
+  },
+  {
+   "model": "XGBoost",
+   "case": "S1_xgb_default",
+   "pr": 0.22946,
+   "roc": 0.80341,
+   "f1": 0.30317,
+   "brier": 0.04325
+  },
+  {
+   "model": "XGBoost",
+   "case": "S1_xgb_weighted",
+   "pr": 0.21964,
+   "roc": 0.76927,
+   "f1": 0.27911,
+   "brier": 0.07914
+  }
+ ],
+ "strong": {
+  "1": 678.7,
+  "2": 391.3,
+  "4": 250.2,
+  "8": 193.4
+ },
+ "ablation": {
+  "full": 194.6,
+  "no_aqe": 194.0,
+  "no_auto_broadcast": 194.1
+ },
+ "funnel": {
+  "labevents toàn bộ": 158374764,
+  "20 xét nghiệm dùng làm đặc trưng": 61937884,
+  "thuộc bệnh nhân cohort suy tim": 20272318,
+  "trong cửa sổ [−6h, +24h] của lượt nhập viện": 2588878
+ },
+ "pandas": {
+  "engine": "pandas",
+  "source": "s3://hg-mimic-8057/bronze/mimiciv/3.1/hosp/labevents.csv.gz",
+  "returncode": -9,
+  "wall_seconds": 244.9,
+  "failure": "bị hệ điều hành dừng (hết bộ nhớ, mã -9/137)"
+ }
+}

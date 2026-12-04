@@ -396,11 +396,23 @@ def slide_numbers(src: Path, demo: bool) -> None:
                             "roc_ci": tm["ci95"]["roc_auc"], "brier": tm["metrics"]["brier"], "oe": tm["metrics"].get("oe_ratio")},
         }
     b = ROOT / "results/benchmark"
+    # 9 cấu hình mô hình trên validation P1 (Dataset v1.1) từ results/models/*.csv
+    models = []
+    for name in ("logistic", "xgboost_v1_1", "lightgbm_v1_1"):
+        f = ROOT / "results/models" / f"{name}.csv"
+        if f.exists():
+            for r in csv.DictReader(f.open(encoding="utf-8")):
+                if r["data_version"] == "v1_1":
+                    models.append({"model": r["model"], "case": r["case_id"], "pr": float(r["pr_auc"]), "roc": float(r["roc_auc"]),
+                                   "f1": float(r["f1"]), "brier": float(r["brier"])})
+    out["models"] = sorted(models, key=lambda m: -m["pr"])
     if (b / "scaling.csv").exists():
         import pandas as pd
         s = pd.read_csv(b / "scaling.csv")
         st = s[(s["mode"] == "strong") & s["ok"]].groupby("cores")["seconds"].median()
         out["strong"] = {int(k): float(v) for k, v in st.items()}
+        ab = s[(s["mode"] == "ablation") & s["ok"]].groupby("label")["seconds"].median()
+        out["ablation"] = {k: float(v) for k, v in ab.items()}
     out["funnel"] = (load(b / "funnel.json") or {}).get("steps")
     out["pandas"] = load(b / "pandas_full_load.json")
     (GEN / "slide_numbers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

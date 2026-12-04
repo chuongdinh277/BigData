@@ -1,0 +1,17 @@
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Bootstrap ghép cặp theo bệnh nhân: $\Delta$PR-AUC = mô hình CV tốt nhất $-$ mô hình so sánh}\label{tab:paired}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllrl}
+\toprule
+Bài & Tốt nhất & So với & $\Delta$PR-AUC & CI 95\% & Ý nghĩa \\
+\midrule
+P1 & XGBoost & LightGBM & +0.0079 & [+0.0038, +0.0117] & có \\
+P1 & XGBoost & LogisticRegression & +0.0137 & [+0.0048, +0.0222] & có \\
+P2 & LightGBM & XGBoost & -0.0002 & [-0.0016, +0.0014] & không \\
+P2 & LightGBM & LogisticRegression & +0.0068 & [+0.0033, +0.0107] & có \\
+P3 & XGBoost & LightGBM & +0.0069 & [+0.0042, +0.0100] & có \\
+P3 & XGBoost & LogisticRegression & +0.0198 & [+0.0114, +0.0275] & có \\
+\bottomrule
+\end{tabular}
+\end{table*}

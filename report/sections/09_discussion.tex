@@ -16,6 +16,16 @@ lỗi nghiêm trọng hơn mất vài phần nghìn PR-AUC.
 \textbf{Drift là có thật.} Tỷ lệ tử vong P1 tăng gấp đôi trong 12 năm và hệ mã đổi năm 2015. Một mô hình huấn luyện một
 lần rồi dùng mãi sẽ lệch mức nguy cơ; hiệu chỉnh lại intercept là biện pháp rẻ và hiệu quả cho drift tỷ lệ nền.
 
+\subsection{Những phát hiện không như kỳ vọng}
+Nhóm báo cáo thẳng các kết quả không đẹp, vì chúng là một phần của độ tin cậy. (1) \textbf{Ablation Spark không có tác dụng đo được}:
+tắt AQE hoặc tắt broadcast không làm job đặc trưng P1 chậm đi (194,6 s so với 194,0 và 194,1 s). Physical plan đúng như thiết kế
+(\texttt{BroadcastHashJoin} khi bật, \texttt{SortMergeJoin} và \texttt{Exchange} khi tắt), nhưng thời gian bị chi phối bởi đọc
+Parquet từ S3, không phải bởi join --- nên không thể nói tối ưu này đã tăng tốc. (2) \textbf{Drift đa biến rất mạnh}: AUC của bộ phân loại
+miền giữa lô 2008--2010 và các lô sau lên tới 0,99 ở cả ba bài toán, nghĩa là các lô gần như tách hẳn nhau; ngưỡng PSI từng đặc trưng
+một mình đã đủ báo động. (3) \textbf{Hàng đợi review của P2 quá lớn}: 72\% lượt bị gắn cờ, không khả thi cho người xem; ngưỡng ``gần ngưỡng
+HIGH'' cần chọn lại theo năng lực xem của người duyệt. (4) \textbf{Strong scaling bị chặn ở 3,5 lần với 8 core}
+(hiệu suất 44\%, phần tuần tự ước tính 18\%), vì các core cùng một máy dùng chung đĩa và đường truyền S3.
+
 \subsection{Giới hạn}
 \begin{itemize}
 \item Dữ liệu một trung tâm (BIDMC, Boston), chưa kiểm định ngoài; kết quả có thể không chuyển sang bệnh viện Việt Nam.

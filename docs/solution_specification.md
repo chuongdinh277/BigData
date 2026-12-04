@@ -70,7 +70,7 @@ xác thực người dùng theo từng cá nhân (prototype chỉ có khoá qu�
 | N3 | **Đánh giá trung thực** | CV 5 fold theo bệnh nhân trên train+validation; tập test 15% **mở đúng một lần** (`test_lock.json`) |
 | N4 | **Quyền riêng tư** | Dữ liệu chỉ trên S3 riêng tư (Block Public Access, SSE-S3); repo không chứa dòng bệnh nhân; ô < 10 ca che; script đưa kết quả lên GitHub quét cột định danh |
 | N5 | **Khả năng mở rộng** | Spark: đọc theo schema cố định, Parquet phân vùng, broadcast join bảng nhỏ, AQE; benchmark strong/weak scaling |
-| N6 | **Vận hành tiết kiệm** | Chạy theo lượt (A/B/C/D) có tự tắt EC2; ước tính < 15 USD cho toàn bộ thí nghiệm |
+| N6 | **Vận hành tiết kiệm** | Chạy theo lượt (A/B/C/D) có tự tắt EC2; chi phí được kiểm soát bằng tự tắt máy khi xong |
 | N7 | **Truy vết dự đoán** | Mỗi dự đoán lưu phiên bản mô hình, thời điểm, đầu vào; gói mô hình kiểm SHA256 khi nạp |
 | N8 | **Độ trễ API** | Dự đoán + SHAP một ca < 1 s trên CPU (mô hình nạp một lần khi khởi động) |
 
@@ -337,17 +337,31 @@ ngoài; khoá quản trị cho cổng quản trị; không đưa dữ liệu th�
 3. **Họp chốt mô hình** theo luật đặt trước (mục 5.2), ghi quyết định.
 4. **Cổng D (test):** mở test một lần, báo cáo chỉ số + CI 95% bootstrap theo bệnh nhân; không chỉnh gì sau khi mở.
 
-### 8.3 Kết quả đã có (validation P1, Dataset v1.1, 29/11/2026)
+### 8.3 Kết quả đã có (dữ liệu thật, Dataset v1.1, chạy 3/12/2026)
+
+**Validation P1** (chưa mở test) — 9 cấu hình ở `results/models/comparison.md`; ba mô hình đã dò tham số:
 
 | Mô hình (Optuna 50 lượt) | PR-AUC | ROC-AUC | F1 | Brier |
 |---|---|---|---|---|
-| LightGBM | 0.3223 | 0.8445 | 0.3667 | 0.0386 |
-| XGBoost | 0.3202 | 0.8456 | 0.3652 | 0.0387 |
+| XGBoost | 0.3222 | 0.8464 | 0.3616 | 0.0386 |
+| LightGBM | 0.3199 | 0.8456 | 0.3664 | 0.0387 |
 | Logistic Regression | 0.3019 | 0.8344 | 0.3446 | 0.0394 |
 | Dummy (tỷ lệ nền) | 0.0483 | 0.5000 | — | — |
 
-PR-AUC tốt nhất ≈ **6.7 lần** tỷ lệ nền. Hai mô hình cây gần như ngang nhau; quyết định cuối dựa trên CV 5 fold,
-bootstrap ghép cặp và hiệu chuẩn (`results/trust/p1/`), sau đó mới mở test.
+Trọng số lớp làm Brier tăng 2–4 lần (0,079–0,158) và PR-AUC giảm (XGBoost 0,322 → 0,220).
+
+**Tập test, mở đúng một lần** (`results/trust/<task>/test_lock.json`):
+
+| Bài | Mô hình chọn | PR-AUC [CI 95%] | ROC-AUC [CI 95%] | Brier | O/E |
+|---|---|---|---|---|---|
+| P1 | XGBoost | 0.344 [0.304, 0.388] | 0.856 [0.840, 0.871] | 0.0382 | 1.01 |
+| P2 | LightGBM | 0.415 [0.385, 0.444] | 0.681 [0.667, 0.695] | 0.1709 | 1.02 |
+| P3 | XGBoost | 0.353 [0.320, 0.387] | 0.802 [0.783, 0.817] | 0.0777 | 1.00 |
+
+Kiểm định chéo ghép cặp (PR-AUC): P1 XGBoost − LightGBM = +0,0079 (CI không chứa 0); P2 LightGBM − XGBoost = −0,0002 (CI chứa 0);
+P3 XGBoost − LightGBM = +0,0069. **Benchmark** (toàn cohort P1): 679 s (1 core) → 193 s (8 core), speedup 3,5×, hiệu suất 44%;
+pandas nạp toàn bộ `labevents` bị hệ điều hành dừng vì hết bộ nhớ sau 245 s; ablation AQE/broadcast không đổi thời gian
+(194,6 / 194,0 / 194,1 s) — xem mục 4 của báo cáo.
 
 ### 8.4 Giới hạn đã biết
 

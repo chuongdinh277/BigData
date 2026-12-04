@@ -9,8 +9,7 @@ logistic, XGBoost, LightGBM với mốc sàn và thang điểm lâm sàng GWTG-H
 gồm hiệu chuẩn xác suất, giải thích SHAP cho từng bệnh nhân có kiểm chứng, độ bền khi thiếu dữ liệu, nhất quán giữa
 13 nhóm bệnh nhân, giám sát drift dữ liệu và drift mô hình theo thời gian, và quy trình xem xét thủ công có nhật ký
 kiểm toán; (iv) ứng dụng web hai cổng (người dùng và quản trị) trên FastAPI, PostgreSQL và React. Toàn bộ đánh giá
-dùng kiểm định chéo 5 lần theo bệnh nhân, bootstrap ghép cặp, và tập test chỉ mở một lần. Trên tập validation của P1
-(Dataset v1.1), mô hình cây tăng cường đạt PR-AUC 0,32 (gấp khoảng 6,7 lần tỷ lệ nền) và ROC-AUC 0,845. Thông điệp chính
+dùng kiểm định chéo 5 lần theo bệnh nhân, bootstrap ghép cặp, và tập test chỉ mở một lần. Trên tập kiểm tra của P1, mở đúng một lần, XGBoost đạt PR-AUC 0,344 (CI 95\% 0,304--0,388, khoảng 7 lần tỷ lệ nền), ROC-AUC 0,856 và O/E 1,01; hai bài còn lại đạt ROC-AUC 0,681 (P2) và 0,802 (P3) với O/E trong khoảng 1,00--1,02. Thông điệp chính
 của dự án: một chỉ số phân biệt cao không đủ để tin dùng --- hệ thống được tổ chức thành tám lớp kiểm chứng, mỗi lớp bắt
 một lỗi ẩn mà AUC không thấy, và năm trong tám lỗi đó đã thật sự xảy ra trên MIMIC-IV. Ví dụ, việc đọc đúng
 các giá trị bị chặn của máy xét nghiệm (ví dụ troponin ``$<$0,01'') khôi phục 31,2\% phép đo troponin T bị coi nhầm

@@ -85,8 +85,6 @@ trung vị, cùng bộ nhớ driver cố định. Kết quả ở Bảng~\ref{ta
 \subsection{Vận hành và chi phí trên AWS}
 Để kiểm soát chi phí, mọi tính toán chạy theo \emph{lượt} trên một EC2 m5.2xlarge bật khi cần và tự tắt khi xong
 (\texttt{SHUTDOWN=1}); dữ liệu nằm trên S3 nên tắt máy không mất gì. Mỗi lượt chạy trong \texttt{tmux} để không chết khi
-mất kết nối SSH, ghi log từng bước và đồng bộ log lên S3. Lượt A (Gold ba bài toán và chia tập) mất khoảng 18 phút,
-lượt B (ba mô hình, kiểm định chéo và toàn bộ phân tích độ tin cậy của ba bài toán, cùng phân tích C6) khoảng 1,5 giờ
-trên dữ liệu thật. Với giá theo giờ của m5.2xlarge và vài chục GB trên S3, toàn bộ thí nghiệm tốn dưới 15 USD.
+mất kết nối SSH, ghi log từng bước và đồng bộ log lên S3. Lượt A tạo Gold ba bài toán và chia tập; lượt B huấn luyện ba mô hình và chạy toàn bộ phân tích độ tin cậy của ba bài toán cùng phân tích C6; lượt C đo benchmark; lượt D mở test một lần. Thí nghiệm được chạy lại hoàn toàn trên một tài khoản AWS mới sau sự cố khoá tài khoản và cho cùng kết quả (cùng seed, cùng mã sha256 của bản chia tập). Chi phí được kiểm soát bằng cách tự tắt máy khi xong.
 Chỉ một thành viên (người vận hành) chạy trên dữ liệu thật; các thành viên khác phát triển và kiểm thử trên dữ liệu giả
 có cùng lược đồ (\texttt{tools/make\_synthetic\_gold.py}), nhờ đó dữ liệu thật không bị sao chép ra máy cá nhân.

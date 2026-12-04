@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Mốc sàn và thang điểm lâm sàng so với mô hình trên cùng tập con (dev, ngoài fold)}\label{tab:baselines}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Bài & Mốc & Phủ & ROC & PR & ROC mô hình & PR mô hình \\
+\midrule
+P1 & Dummy (tỷ lệ nền) & 100.0\% & 0.500 & 0.049 & -- & -- \\
+P1 & GWTG-HF (đầy đủ, chỉ ca có sinh hiệu) & 18.4\% & 0.656 & 0.189 & 0.776 & 0.365 \\
+P1 & GWTG-HF (rút gọn, không sinh hiệu) & 92.3\% & 0.629 & 0.071 & 0.836 & 0.276 \\
+P2 & Dummy (tỷ lệ nền) & 100.0\% & 0.500 & 0.245 & -- & -- \\
+P2 & HOSPITAL (5/7 biến) & 88.5\% & 0.643 & 0.365 & 0.680 & 0.431 \\
+P2 & LACE (xấp xỉ) & 100.0\% & 0.607 & 0.320 & 0.680 & 0.426 \\
+P3 & Dummy (tỷ lệ nền) & 100.0\% & 0.500 & 0.100 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

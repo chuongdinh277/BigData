@@ -6,14 +6,11 @@ Phần này tổng hợp kết quả theo bảy mục tiêu của đề. Mọi b
 \subsection{Pipeline (mục tiêu 1)}
 Pipeline đã chạy trên toàn bộ MIMIC-IV v3.1 thật. Gold P1 Dataset v1.1 có 73.768 dòng, 3.588 ca dương (4,86\%) và
 124 cột (114 đặc trưng), qua toàn bộ kiểm tra chất lượng và lineage; Gold P2, P3 và bản chia tập của chúng được tạo
-trong cùng lượt và khoá sha256. Cửa sổ $[-6\text{h}, +24\text{h}]$ của P1 chứa 2.388.844 phép đo xét nghiệm và
-2.089.983 phép đo sinh hiệu. Kết quả benchmark ở Bảng~\ref{tab:funnel}, \ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
+trong cùng lượt và khoá sha256. Cửa sổ $[-6\text{h}, +24\text{h}]$ của P1 chứa 2.588.878 phép đo xét nghiệm (Dataset v1.1; bản v1 chỉ có
+2.388.844 vì bỏ các giá trị bị chặn), được lọc từ 158.374.764 dòng \texttt{labevents}. Kết quả benchmark ở Bảng~\ref{tab:funnel}, \ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
 
 \subsection{Mô hình và chỉ số (mục tiêu 2, 3)}
-Trên validation P1, LightGBM và XGBoost đã dò tham số gần như ngang nhau (PR-AUC 0,322 và 0,320; ROC-AUC 0,845 và
-0,846) và hơn hồi quy logistic (0,302 / 0,834). Kết quả kiểm định chéo, so sánh ghép cặp và mốc lâm sàng ở
-Bảng~\ref{tab:cv}--\ref{tab:baselines}; mô hình cuối của từng bài toán được chọn theo luật đặt trước tại buổi họp nhóm.
-Kết quả test --- mở một lần sau buổi họp --- ở Bảng~\ref{tab:test}.
+Trên validation P1, XGBoost và LightGBM đã dò tham số gần như ngang nhau (PR-AUC 0,322 và 0,320; ROC-AUC 0,846 và 0,846) và hơn hồi quy logistic (0,302 / 0,834). Kết quả kiểm định chéo, so sánh ghép cặp và mốc lâm sàng ở Bảng~\ref{tab:cv}--\ref{tab:baselines}; mô hình cuối của từng bài toán được chọn theo luật đặt trước (XGBoost cho P1 và P3, LightGBM cho P2). Kết quả test --- mở đúng một lần --- ở Bảng~\ref{tab:test}.
 
 \gen{test}
 
@@ -25,8 +22,9 @@ quá trình làm dự án trên MIMIC-IV, và mỗi lỗi bị một lớp kiể
 vẫn đạt AUC tốt vì học rằng ``thiếu troponin'' là một tín hiệu.
 \item \textbf{L2}: ở lượt chạy 29/11, bước lineage chưa đọc eGFR ``$>$60'' như bước tạo đặc trưng; kiểm tra báo
 \texttt{uncovered\_feature\_values} $>$ 0 và Gold không được ghi cho tới khi sửa.
-\item \textbf{L3}: hai mô hình cây tốt nhất cách nhau 0,002 PR-AUC (Bảng~\ref{tab:model_v11}) --- nhỏ hơn nhiều so với độ
-dao động giữa các fold, nên không thể chọn chỉ bằng con số.
+\item \textbf{L3}: trên validation hai mô hình cây tốt nhất cách nhau 0,002 PR-AUC (Bảng~\ref{tab:model_comparison}) --- nhỏ hơn
+độ dao động giữa các fold ($\pm$0,016). Chỉ kiểm định chéo ghép cặp mới cho biết: trên P1, $\Delta$PR-AUC(XGBoost$-$LightGBM) $=+0{,}0079$
+với CI không chứa 0; trên P2 hai mô hình ngang nhau ($\Delta=-0{,}0002$, CI chứa 0).
 \item \textbf{L4}: dùng trọng số lớp làm Brier tăng 2--4 lần (0,039 $\rightarrow$ 0,079--0,158) và PR-AUC còn giảm
 (Bảng~\ref{tab:brier_weight}).
 \item \textbf{L7}: tỷ lệ tử vong P1 tăng từ 3,79\% (2008--2010) lên 8,01\% (2020--2022); hệ mã đổi từ ICD-9 sang ICD-10 năm 2015.
@@ -43,8 +41,8 @@ mục~\ref{sec:trust}.
 Mô hình & trọng số & không & trọng số & không \\
 \midrule
 Hồi quy logistic & 0,1578 & 0,0394 & 0,2874 & 0,3019 \\
-LightGBM & 0,1120 & 0,0386 & 0,2712 & 0,3223 \\
-XGBoost & 0,0791 & 0,0387 & 0,2287 & 0,3202 \\
+LightGBM & 0,1120 & 0,0387 & 0,2712 & 0,3199 \\
+XGBoost & 0,0791 & 0,0386 & 0,2196 & 0,3222 \\
 \bottomrule
 \end{tabular}
 \par\vspace{2pt}{\footnotesize ``Không'' = bản dò tham số bằng Optuna, không dùng trọng số lớp.}
@@ -58,7 +56,7 @@ Lớp & Lỗi ẩn & Đã xảy ra? & Bằng chứng \\
 \midrule
 L1 Dữ liệu & Giá trị bị chặn đọc thành thiếu & \textbf{Có} & 31,2\% troponin T, 99,9\% eGFR (Bảng~\ref{tab:v11_fixes}) \\
 L2 Rò rỉ & Lineage lệch giữa hai bước & \textbf{Có} & Cổng FAILED 29/11, Gold không được ghi \\
-L3 So sánh & Chênh lệch nhỏ giữa mô hình & \textbf{Có} & LightGBM $-$ XGBoost = 0,002 PR-AUC (Bảng~\ref{tab:paired}) \\
+L3 So sánh & Chênh lệch nhỏ giữa mô hình & \textbf{Có} & XGBoost $-$ LightGBM: $\Delta$PR-AUC CV $+0{,}0079$ (Bảng~\ref{tab:paired}) \\
 L4 Hiệu chuẩn & Xác suất lệch mức & \textbf{Có} & Brier $\times$2--4 khi dùng trọng số lớp (Bảng~\ref{tab:brier_weight}) \\
 L5 Giải thích & Lý do sai, không ổn định & Kiểm chứng & Bảng~\ref{tab:shap_checks} \\
 L6 Nhóm con & Kém ở một nhóm & Kiểm chứng & Bảng~\ref{tab:subgroup_gaps}, \ref{tab:worst_group} \\

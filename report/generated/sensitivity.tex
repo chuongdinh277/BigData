@@ -1,0 +1,29 @@
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Phân tích độ nhạy theo giới hạn của dữ liệu (C0--C6)}\label{tab:sensitivity}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllrrrr}
+\toprule
+Bài & Mã & Câu hỏi & n & PR-AUC & Lift & O/E \\
+\midrule
+P1 & C0 & \parbox[t]{0.42\textwidth}{Toàn bộ tập phát triển (mốc so sánh)} & 62,760 & 0.307 & 6.33 & 1.02 \\
+P1 & C2 & \parbox[t]{0.42\textwidth}{Chỉ ca đã có chẩn đoán suy tim từ lần nhập viện trước (suy tim đã biết lúc vào viện)} & 37,885 & 0.284 & 7.22 & 0.99 \\
+P1 & C3 & \parbox[t]{0.42\textwidth}{Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân (các dòng độc lập)} & 25,743 & 0.328 & 5.35 & 1.04 \\
+P1 & C5 & \parbox[t]{0.42\textwidth}{Bỏ số lần xét nghiệm và mọi cờ \_missing (mô hình có học hành vi bệnh viện không?)} & 62,760 & 0.297 & 6.11 & 1.02 \\
+P1 & C4 & \parbox[t]{0.42\textwidth}{Tính xuất viện về hospice là tử vong (P1')} & -- & -- & -- & -- \\
+P1 & C6 & \parbox[t]{0.42\textwidth}{Bỏ phép đo có storetime NULL} & -- & -- & -- & -- \\
+P2 & C0 & \parbox[t]{0.42\textwidth}{Toàn bộ tập phát triển (mốc so sánh)} & 61,712 & 0.426 & 1.74 & 1.00 \\
+P2 & C2 & \parbox[t]{0.42\textwidth}{Chỉ ca đã có chẩn đoán suy tim từ lần nhập viện trước (suy tim đã biết lúc vào viện)} & 38,122 & 0.469 & 1.64 & 1.01 \\
+P2 & C3 & \parbox[t]{0.42\textwidth}{Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân (các dòng độc lập)} & 23,689 & 0.279 & 1.55 & 0.99 \\
+P2 & C5 & \parbox[t]{0.42\textwidth}{Bỏ số lần xét nghiệm và mọi cờ \_missing (mô hình có học hành vi bệnh viện không?)} & 61,712 & 0.426 & 1.74 & 1.00 \\
+P2 & C4 & \parbox[t]{0.42\textwidth}{Tính xuất viện về hospice là tử vong (P1')} & -- & -- & -- & -- \\
+P2 & C6 & \parbox[t]{0.42\textwidth}{Bỏ phép đo có storetime NULL} & -- & -- & -- & -- \\
+P3 & C0 & \parbox[t]{0.42\textwidth}{Toàn bộ tập phát triển (mốc so sánh)} & 63,883 & 0.343 & 3.41 & 1.00 \\
+P3 & C2 & \parbox[t]{0.42\textwidth}{Chỉ ca đã có chẩn đoán suy tim từ lần nhập viện trước (suy tim đã biết lúc vào viện)} & 39,364 & 0.350 & 3.30 & 1.00 \\
+P3 & C3 & \parbox[t]{0.42\textwidth}{Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân (các dòng độc lập)} & 24,526 & 0.329 & 3.60 & 0.99 \\
+P3 & C5 & \parbox[t]{0.42\textwidth}{Bỏ số lần xét nghiệm và mọi cờ \_missing (mô hình có học hành vi bệnh viện không?)} & 63,883 & 0.342 & 3.41 & 1.01 \\
+P3 & C4 & \parbox[t]{0.42\textwidth}{Tính xuất viện về hospice là tử vong (P1')} & -- & -- & -- & -- \\
+P3 & C6 & \parbox[t]{0.42\textwidth}{Bỏ phép đo có storetime NULL} & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
