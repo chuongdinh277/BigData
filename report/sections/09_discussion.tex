@@ -22,8 +22,9 @@ tắt AQE hoặc tắt broadcast không làm job đặc trưng P1 chậm đi (19
 (\texttt{BroadcastHashJoin} khi bật, \texttt{SortMergeJoin} và \texttt{Exchange} khi tắt), nhưng thời gian bị chi phối bởi đọc
 Parquet từ S3, không phải bởi join --- nên không thể nói tối ưu này đã tăng tốc. (2) \textbf{Drift đa biến rất mạnh}: AUC của bộ phân loại
 miền giữa lô 2008--2010 và các lô sau lên tới 0,99 ở cả ba bài toán, nghĩa là các lô gần như tách hẳn nhau; ngưỡng PSI từng đặc trưng
-một mình đã đủ báo động. (3) \textbf{Hàng đợi review của P2 quá lớn}: 72\% lượt bị gắn cờ, không khả thi cho người xem; ngưỡng ``gần ngưỡng
-HIGH'' cần chọn lại theo năng lực xem của người duyệt. (4) \textbf{Strong scaling bị chặn ở 3,5 lần với 8 core}
+một mình đã đủ báo động. (3) \textbf{Hàng đợi review của P2 quá lớn}: ngưỡng tối đa F1 của P2 (0,225) gần bằng tỷ lệ nền nên 45\% lượt bị gắn ``nguy cơ cao''
+và 72\% vào hàng đợi --- không khả thi cho người xem. Đây là bài học về cách chọn ngưỡng: với bài có tỷ lệ nền cao và khả năng phân
+biệt vừa phải, F1 đẩy ngưỡng xuống thấp; ngưỡng phải đặt theo năng lực xem (Bảng~\ref{tab:capacity}). (4) \textbf{Strong scaling bị chặn ở 3,5 lần với 8 core}
 (hiệu suất 44\%, phần tuần tự ước tính 18\%), vì các core cùng một máy dùng chung đĩa và đường truyền S3.
 
 \subsection{Giới hạn}

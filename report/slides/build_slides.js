@@ -30,7 +30,7 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 27;
+const TOTAL = 28;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -99,6 +99,11 @@ const MODELS = get("models") || [];
 const FUN = get("funnel") || {};
 const fmtInt = (x) => (x == null ? "—" : Number(x).toLocaleString("vi-VN"));
 const bigM = (x) => (x == null ? "—" : (x / 1e6).toFixed(x >= 1e8 ? 0 : 2).replace(".", ",") + " tr");
+const AX = { gioi_tinh: "giới", nhom_tuoi: "nhóm tuổi", giai_doan: "giai đoạn", icu_24h: "nằm ICU 24 giờ", suy_tim_chinh: "suy tim chính/phụ",
+  phien_ban_icd: "phiên bản ICD", loai_nhap_vien: "loại nhập viện", co_ntprobnp: "có NT-proBNP", muc_thieu_du_lieu: "mức thiếu dữ liệu",
+  chung_toc: "chủng tộc", bao_hiem: "bảo hiểm", gioi_x_tuoi: "giới × tuổi", bao_hiem_x_icu: "bảo hiểm × ICU", noi_xuat_vien: "nơi xuất viện" };
+const ax = (a) => AX[a] || String(a || "").replace(/_/g, " ");
+const STRAT = { static: "Giữ nguyên", recalibrate: "Hiệu chỉnh intercept", retrain: "Huấn luyện lại" };
 const WAIT_B = "chờ lượt B", WAIT_D = "chờ lượt D", WAIT_C = "chờ lượt C";
 
 // ==================================================== 1. Bìa
@@ -274,6 +279,19 @@ block(s, 0.55, 3.35, 5.95, 2.15, "Quy trình mở test", "Mô hình chốt theo 
 block(s, 6.8, 3.35, 5.95, 2.15, "Đọc kết quả", "O/E sát 1 ở cả ba bài: xác suất đúng mức trên dữ liệu chưa thấy. P2 khó nhất (ROC-AUC ≈ 0,68): tái nhập viện phụ thuộc nhiều yếu tố ngoài bệnh án.", K.teal, K.tealTint);
 takeaway(s, "Con số cuối được báo kèm khoảng tin cậy bootstrap theo bệnh nhân — và không chỉnh gì sau khi mở test.", 5.85);
 
+// ==================================================== 13c. So với thang điểm lâm sàng
+s = S("Mô hình hơn thang điểm bác sĩ đang dùng — trên cùng nhóm bệnh nhân");
+const bl = [...((get("p1") || {}).baselines || []).map((b) => ["P1", b]), ...((get("p2") || {}).baselines || []).map((b) => ["P2", b])];
+const bname = (n) => n.replace("(đầy đủ, chỉ ca có sinh hiệu)", "đầy đủ (có sinh hiệu)").replace("(rút gọn, không sinh hiệu)", "rút gọn");
+table(s, ["Bài", "Thang điểm", "Phủ", "ROC-AUC thang điểm", "ROC-AUC mô hình", "PR-AUC thang điểm", "PR-AUC mô hình"],
+  bl.map(([t, b]) => [{ text: t, bold: true }, bname(b.name), pctv(b.coverage, 0), vn(b.roc), { text: vn(b.model_roc), bold: true, color: K.teal },
+    vn(b.pr), { text: vn(b.model_pr), bold: true, color: K.teal }]),
+  { colW: [0.7, 3.4, 0.9, 1.8, 1.8, 1.8, 1.8], leftCols: [1], rowH: 0.45, size: 14 });
+block(s, 0.55, 3.55, 5.95, 1.95, "So sánh công bằng", "Thang điểm chỉ tính được khi đủ biến; mô hình được đánh giá trên đúng tập con đó, bằng dự đoán ngoài fold. GWTG-HF bản đầy đủ chỉ tính được ở 18% lượt (có sinh hiệu ICU).", K.indigo, K.tint, 14);
+block(s, 6.8, 3.55, 5.95, 1.95, "Đọc kết quả", "P1: PR-AUC gần gấp đôi GWTG-HF (0,365 so với 0,189). P2: hơn HOSPITAL và LACE nhưng khoảng cách nhỏ — tái nhập viện khó dự đoán từ bệnh án.", K.teal, K.tealTint, 14);
+note(s, "Bảng điểm đối chiếu bài gốc (Peterson 2010, Donzé 2013, van Walraven 2010); HOSPITAL 5/7 biến, LACE xấp xỉ. P3 không có thang điểm chuẩn tương ứng.", 5.6);
+takeaway(s, "Mô hình \"phù hợp\" phải hơn công cụ bác sĩ đang dùng, không chỉ hơn đoán bừa.", 6.05);
+
 // ==================================================== 14. L3 kiểm định
 s = S("L3 · Hai mô hình cây sát nhau: chọn bằng kiểm định, không bằng một con số");
 const top3 = MODELS.slice(0, 3);
@@ -306,7 +324,7 @@ takeaway(s, "Tối ưu cho \"bắt nhiều ca\" làm hỏng con số mà bác s�
 
 // ==================================================== 16. L5 SHAP
 s = S("L5 · Giải thích từng ca, và kiểm chứng chính lời giải thích");
-const sh = [["Đúng về toán", "nền + ΣSHAP = logit(p)", p1.shap_add != null ? `sai số ${Number(p1.shap_add).toExponential(0)}` : WAIT_B],
+const sh = [["Đúng về toán", "nền + ΣSHAP = logit(p)", p1.shap_add != null ? `sai số < 10⁻⁵` : WAIT_B],
   ["Ổn định", "Spearman giữa 5 mô hình fold", p1.shap_spearman != null ? `${vn(p1.shap_spearman, 2)} · Jaccard ${vn(p1.shap_jaccard, 2)}` : WAIT_B],
   ["Trung thực", "che 5 yếu tố SHAP / che ngẫu nhiên", p1.deletion_k5 != null ? `${vn(p1.deletion_k5, 1)}×` : WAIT_B],
   ["Hợp lý lâm sàng", "chiều tác động khớp y văn", p1.plausible_n ? `${p1.plausible}/${p1.plausible_n} đúng chiều` : WAIT_B]];
@@ -335,7 +353,7 @@ resultCard(s, 7.1, 1.15, 5.65, "CHÊNH LỆCH LỚN NHẤT (P1)", [
   [or(p1.gap_roc != null ? vn(p1.gap_roc) : null, "—"), "ΔROC-AUC giữa nhóm", K.orange],
   [w1 ? vn(w1.before.oe_ratio, 2) : "—", "O/E nhóm kém nhất", K.red],
   [w1 ? vn(w1.after_group_recalibration.oe_ratio, 2) : "—", "sau hiệu chuẩn lại", K.green]],
-  w1 ? `${w1.attribute} = ${w1.group} (n ${w1.n})` : `Số liệu nhóm con: ${WAIT_B}`, K.orange);
+  w1 ? `Kém nhất: ${ax(w1.attribute)} = ${w1.group}, n = ${fmtInt(w1.n)}` : `Số liệu nhóm con: ${WAIT_B}`, K.orange);
 block(s, 7.1, 3.65, 5.65, 1.65, "Cách đọc", "Mỗi nhóm có ROC-AUC, PR-AUC + lift, O/E, độ nhạy, FPR kèm CI bootstrap. Hiệu chuẩn lại theo nhóm sửa được lệch mức, không sửa được phân biệt kém.", K.indigo, K.tint, 13);
 takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên một nhóm — phải đo từng nhóm, kèm khoảng tin cậy.", 5.75);
 
@@ -344,7 +362,7 @@ s = S("L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
 s.addChart(pres.charts.LINE, [{ name: "Tỷ lệ tử vong P1 (%)", labels: ["2008–10", "2011–13", "2014–16", "2017–19", "2020–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 9, ...chartBase("Tỷ lệ tử vong P1 theo giai đoạn (%) · cỡ lô 34.553 → 5.117 lượt"), dataLabelFormatCode: "0.00", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
 block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)} — các lô gần như tách hẳn nhau, drift đa biến rất mạnh.` : ""));
-const ml = (p1.maint_last || []).map((m) => `${m.strategy}: O/E ${vn(m.oe_ratio, 2)}, PR-AUC ${vn(m.pr_auc)}`).join("\n");
+const ml = (p1.maint_last || []).map((m) => `${STRAT[m.strategy] || m.strategy}: O/E ${vn(m.oe_ratio, 2)}, PR-AUC ${vn(m.pr_auc)}`).join("\n");
 block(s, 7.1, 3.55, 5.65, 2.1, "Xử lý: 3 chiến lược bảo trì", "Huấn luyện 2008–2013, đánh giá các lô sau: giữ nguyên · hiệu chỉnh intercept · huấn luyện lại.\n" + (ml || `Kết quả từng lô: ${WAIT_B}`), K.teal, K.tealTint, 13);
 takeaway(s, "Mô hình huấn luyện một lần sẽ đánh giá thấp nguy cơ khi tỷ lệ tử vong tăng — phải giám sát và hiệu chỉnh lại.", 5.95);
 
@@ -362,8 +380,11 @@ resultCard(s, 7.1, 1.15, 5.65, "HÀNG ĐỢI REVIEW (P1, NGOÀI FOLD)", [
   [p1.deaths_captured != null ? pctv(p1.deaths_captured, 0) : "—", "ca tử vong nằm trong hàng đợi", K.green],
   [p1.brier_lowconf != null ? vn(p1.brier_lowconf / p1.brier_conf, 1) + "×" : "—", "Brier tin cậy thấp / còn lại", K.orange]],
   p1.flag_share != null ? "Luật bắt đúng ca khó" : `Số liệu: ${WAIT_B}`, K.teal);
-block(s, 7.1, 3.65, 5.65, 1.65, "Vòng đời có kiểm toán", "PENDING → IN_REVIEW → REVIEWED / ESCALATED; sai thứ tự bị từ chối (409); đóng ca phải ghi quyết định; mỗi bước ghi nhật ký. Hệ thống không tự đóng ca.", K.indigo, K.tint, 13);
-takeaway(s, "Định nghĩa \"độ tin cậy thấp\" bằng phân vị của dữ liệu thật — và chứng minh nó bắt đúng ca mô hình hay sai.", 5.75);
+const q2 = get("p2") || {}; const c2 = (q2.capacity || {})["0.1"];
+block(s, 7.1, 3.65, 5.65, 1.65, "Phát hiện ở P2: ngưỡng F1 không dùng được", q2.high_flag_rate != null
+  ? `Ngưỡng tối đa F1 (${vn(q2.high_threshold)}) sát tỷ lệ nền nên cảnh báo ${pctv(q2.high_flag_rate, 0)} lượt. Đặt theo năng lực: xem 10% lượt nguy cơ cao nhất bắt ${c2 ? pctv(c2[0], 0) : "—"} ca tái nhập, PPV ${c2 ? pctv(c2[1], 0) : "—"}.`
+  : "Vòng đời PENDING → IN_REVIEW → REVIEWED / ESCALATED, có nhật ký kiểm toán.", K.orange, K.orangeTint, 13);
+takeaway(s, "Hàng đợi phải vừa sức người xem: chọn ngưỡng theo năng lực, và chứng minh luật bắt đúng ca mô hình hay sai.", 5.75);
 
 // ==================================================== 20. Tổng hợp lỗi
 s = S("Tám lớp, tám lỗi: AUC không thấy lỗi nào");
@@ -373,7 +394,7 @@ table(s, ["Lớp", "Lỗi ẩn", "Đã xảy ra trên MIMIC-IV?", "Bằng chứn
   ["L3 So sánh", "Chênh lệch nhỏ giữa mô hình", { text: "Có", bold: true, color: K.red }, (pairs[0] ? `${p1.reference} − ${pairs[0][0]}: ΔPR-AUC CV ${vn(pairs[0][1].diff, 4)}` : "XGBoost − LightGBM: 0,002 (validation)")],
   ["L4 Hiệu chuẩn", "Xác suất lệch mức", { text: "Có", bold: true, color: K.red }, "Brier ×2–4 khi dùng trọng số lớp"],
   ["L5 Giải thích", "Lý do sai / không ổn định", "Kiểm chứng", p1.shap_spearman != null ? `Spearman ${vn(p1.shap_spearman, 2)}, deletion ${vn(p1.deletion_k5, 1)}×` : WAIT_B],
-  ["L6 Nhóm con", "Kém ở một nhóm", "Kiểm chứng", p1.gap_roc != null ? `ΔROC-AUC ${vn(p1.gap_roc)} (${p1.gap_attr})` : WAIT_B],
+  ["L6 Nhóm con", "Kém ở một nhóm", "Kiểm chứng", p1.gap_roc != null ? `ΔROC-AUC ${vn(p1.gap_roc)} (trục ${ax(p1.gap_attr)})` : WAIT_B],
   ["L7 Drift", "Tỷ lệ bệnh trôi", { text: "Có", bold: true, color: K.red }, "Tử vong 3,79% → 8,01%; ICD-9 → ICD-10"],
   ["L8 Review", "Tự tin sai ở ca khó", "Kiểm chứng", p1.deaths_captured != null ? `${pctv(p1.deaths_captured, 0)} ca tử vong trong hàng đợi` : WAIT_B],
 ], { colW: [1.9, 3.7, 2.5, 4.1], leftCols: [1, 2, 3], rowH: 0.47, size: 14 });

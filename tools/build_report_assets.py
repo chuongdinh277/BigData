@@ -24,6 +24,8 @@ DEMO_NOTE = ""
 
 def esc(s) -> str:
     s = str(s)
+    if s == "LogisticRegression":
+        s = "Hồi quy logistic"
     for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"),
                  ("$", r"\$"), ("×", r"$\times$"), ("≥", r"$\geq$"), ("≤", r"$\leq$"), ("→", r"$\rightarrow$"),
                  ("−", "-"), ("<", r"$<$"), (">", r"$>$")):
@@ -31,19 +33,29 @@ def esc(s) -> str:
     return s
 
 
+def vn(txt: str) -> str:
+    """Kiểu số tiếng Việt: dấu phẩy thập phân, dấu chấm ngăn nghìn (12.345,67)."""
+    return txt.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
 def f(v, d=3) -> str:
     if v is None or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))):
         return "--"
     if isinstance(v, (int,)) and not isinstance(v, bool):
-        return f"{v:,}"
+        return vn(f"{v:,}")
     try:
-        return f"{float(v):.{d}f}"
+        return vn(f"{float(v):.{d}f}")
     except (TypeError, ValueError):
         return esc(v)
 
 
+def ci_(lo, hi, d=3) -> str:
+    """Khoảng tin cậy; dấu chấm phẩy vì dấu phẩy đã là dấu thập phân."""
+    return f"[{f(lo, d)}; {f(hi, d)}]"
+
+
 def pct(v, d=1) -> str:
-    return "--" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{100 * float(v):.{d}f}\\%"
+    return "--" if v is None or (isinstance(v, float) and math.isnan(v)) else vn(f"{100 * float(v):.{d}f}") + "\\%"
 
 
 def table(name: str, caption: str, head: list[str], rows: list[list[str]], wide: bool = False, align: str | None = None,
@@ -139,7 +151,8 @@ def trust_tables(src: Path) -> None:
                  "shap_top_p3": "Đặc trưng SHAP lớn nhất (P3)", "robustness": "Che ngẫu nhiên thông tin",
                  "sensitivity": "Phân tích độ nhạy C0--C6", "subgroup_gaps": "Chênh lệch giữa nhóm",
                  "worst_group": "Nhóm hiệu chuẩn kém nhất", "subgroup_p1": "Hiệu năng P1 theo nhóm", "drift": "Drift theo lô",
-                 "drift_features": "Đặc trưng trôi nhiều nhất", "maintenance": "Ba chiến lược bảo trì", "review": "Hàng đợi review"}
+                 "drift_features": "Đặc trưng trôi nhiều nhất", "maintenance": "Ba chiến lược bảo trì", "review": "Hàng đợi review",
+                 "capacity": "Ngưỡng theo năng lực xem"}
         for n, c in names.items():
             pending(n, c, r"results/trust/<task>/results.json (lượt B, đã chạy trên EC2)")
         pending("test", "Kết quả trên tập test", "lượt D (mở test một lần sau buổi họp chốt mô hình)")
@@ -151,7 +164,7 @@ def trust_tables(src: Path) -> None:
         for m, c in sorted(r["cv"].items(), key=lambda kv: -kv[1]["pr_auc_mean"]):
             mark = r"\textbf{" + esc(m) + "}" if m == r["chosen_model"] else esc(m)
             rows.append([t.upper(), mark, f"{f(c['pr_auc_mean'])} $\\pm$ {f(c['pr_auc_sd'])}",
-                         f"{c['pr_auc_mean'] / prev:.1f}$\\times$", f"{f(c['roc_auc_mean'])} $\\pm$ {f(c['roc_auc_sd'])}",
+                         vn(f"{c['pr_auc_mean'] / prev:.1f}") + "$\\times$", f"{f(c['roc_auc_mean'])} $\\pm$ {f(c['roc_auc_sd'])}",
                          f(c["brier_mean"], 4)])
     table("cv", "CV 5 fold theo bệnh nhân trên train+validation (mô hình được chọn in đậm)",
           ["Bài", "Mô hình", "PR-AUC", "Lift", "ROC-AUC", "Brier"], rows, wide=True, align="llrrrr")
@@ -160,8 +173,8 @@ def trust_tables(src: Path) -> None:
         mc = r.get("model_comparison") or {}
         for m, v in (mc.get("vs") or {}).items():
             d = v["pr_auc"]
-            rows.append([t.upper(), esc(mc["reference"]), esc(m), f"{d['diff']:+.4f}",
-                         f"[{d['ci95'][0]:+.4f}, {d['ci95'][1]:+.4f}]", "có" if d["significant"] else "không"])
+            rows.append([t.upper(), esc(mc["reference"]), esc(m), vn(f"{d['diff']:+.4f}"),
+                         "[" + vn(f"{d['ci95'][0]:+.4f}") + "; " + vn(f"{d['ci95'][1]:+.4f}") + "]", "có" if d["significant"] else "không"])
     table("paired", "Bootstrap ghép cặp theo bệnh nhân: $\\Delta$PR-AUC = mô hình CV tốt nhất $-$ mô hình so sánh",
           ["Bài", "Tốt nhất", "So với", "$\\Delta$PR-AUC", "CI 95\\%", "Ý nghĩa"], rows, wide=True, align="llllrl")
     rows = []
@@ -196,7 +209,7 @@ def trust_tables(src: Path) -> None:
         s = r["shap"]
         k5 = next((d for d in s["deletion_curve"] if d["k"] == 5), {})
         ok = sum(1 for p in s.get("plausibility", []) if p.get("verdict") == "đúng chiều")
-        rows.append([t.upper(), esc(s["method"]), f"{s['additivity_max_error']:.1e}", f(s["fold_stability"]["spearman_mean"], 2),
+        rows.append([t.upper(), esc(s["method"]), vn(f"{s['additivity_max_error']:.1e}"), f(s["fold_stability"]["spearman_mean"], 2),
                      f(s["fold_stability"]["jaccard_top20_mean"], 2), f(k5.get("ratio_shap_vs_random"), 1),
                      f"{ok}/{len(s.get('plausibility', []))}"])
     table("shap_checks", "Kiểm chứng giải thích SHAP", ["Bài", "Phương pháp", "Sai số cộng", "Spearman fold", "Jaccard top-20",
@@ -210,7 +223,7 @@ def trust_tables(src: Path) -> None:
     for t, r in have.items():
         for x in r["robustness_dev"]:
             if abs(x["rate"] - 0.5) < 1e-9:
-                rows.append([t.upper(), esc(x["scenario"]), f(x["pr_auc"]), f"{x['pr_auc_drop_pct']:.1f}\\%", f(x["oe_ratio"], 2)])
+                rows.append([t.upper(), esc(x["scenario"]), f(x["pr_auc"]), vn(f"{x['pr_auc_drop_pct']:.1f}") + "\\%", f(x["oe_ratio"], 2)])
     table("robustness", "Che ngẫu nhiên 50\\% thông tin theo nhóm (dev, ngoài fold)", ["Bài", "Nhóm bị che", "PR-AUC", "Giảm", "O/E"], rows)
     rows = []
     for t, r in have.items():
@@ -245,7 +258,7 @@ def trust_tables(src: Path) -> None:
         rows = []
         for x in sg:
             ci = x.get("roc_auc_ci")
-            roc = f"{f(x.get('roc_auc'))} [{f(ci[0])}, {f(ci[1])}]" if ci else f(x.get("roc_auc"))
+            roc = f"{f(x.get('roc_auc'))} {ci_(ci[0], ci[1])}" if ci else f(x.get("roc_auc"))
             rows.append([esc(x["attribute"]), esc(x["group"]), f(x["n"]), f(x.get("n_pos")) if x.get("n_pos") is not None else "$<$10",
                          roc, f(x.get("pr_auc_lift"), 1), f(x.get("oe_ratio"), 2), pct(x.get("recall")), pct(x.get("fpr"))])
         table("subgroup_p1", r"Hiệu năng P1 theo từng nhóm bệnh nhân (CI 95\% bootstrap theo bệnh nhân)",
@@ -286,6 +299,18 @@ def trust_tables(src: Path) -> None:
     table("review", "Hàng đợi xem xét thủ công trên dev (ngoài fold)",
           ["Bài", "\\% gắn cờ", "\\% ca dương bắt", "Tỷ lệ dương trong hàng", "ngoài hàng", "Brier tin cậy thấp", "Brier còn lại"],
           rows, wide=True)
+    # năng lực review: xem top x% ca nguy cơ cao nhất bắt được bao nhiêu ca dương
+    rows = []
+    for t, r in have.items():
+        cap = {round(c["review_share"], 2): c for c in r.get("capacity_dev") or []}
+        th = r["thresholds"]["at_high"]
+        row = [t.upper(), pct(th["flag_rate"], 0), pct(th["recall"], 0)]
+        for k in (0.05, 0.1, 0.2):
+            c = cap.get(k)
+            row += [pct(c["positives_captured_share"], 0) if c else "--", pct(c["positive_rate_in_queue"], 0) if c else "--"]
+        rows.append(row)
+    table("capacity", "Ngưỡng tối đa F1 so với ngưỡng theo năng lực xem (dev, ngoài fold): \\% ca dương bắt được và PPV",
+          ["Bài", "Cảnh báo F1", "Bắt (F1)", "Bắt top 5\\%", "PPV", "Bắt top 10\\%", "PPV", "Bắt top 20\\%", "PPV"], rows, wide=True)
     # test
     rows = []
     for t, r in have.items():
@@ -295,8 +320,8 @@ def trust_tables(src: Path) -> None:
         for m, v in te["models"].items():
             mm, ci = v["metrics"], v["ci95"]
             name = r"\textbf{" + esc(m) + "}" if m == r["chosen_model"] else esc(m)
-            rows.append([t.upper(), name, f"{f(mm['pr_auc'])} [{f(ci['pr_auc'][0])}, {f(ci['pr_auc'][1])}]",
-                         f"{f(mm['roc_auc'])} [{f(ci['roc_auc'][0])}, {f(ci['roc_auc'][1])}]", f(mm["f1"]), f(mm["brier"], 4),
+            rows.append([t.upper(), name, f"{f(mm['pr_auc'])} {ci_(ci['pr_auc'][0], ci['pr_auc'][1])}",
+                         f"{f(mm['roc_auc'])} {ci_(ci['roc_auc'][0], ci['roc_auc'][1])}", f(mm["f1"]), f(mm["brier"], 4),
                          f(mm.get("oe_ratio"), 2)])
     if rows:
         table("test", "Kết quả trên tập test (mở một lần) kèm CI 95\\% bootstrap theo bệnh nhân",
@@ -316,11 +341,11 @@ def bench_tables() -> None:
     b = ROOT / "results/benchmark"
     sizes = load(b / "table_sizes.json")
     if sizes:
-        gb = lambda x: f"{x / 1e9:.2f}" if x else "--"  # noqa: E731
+        gb = lambda x: vn(f"{x / 1e9:.2f}") if x else "--"  # noqa: E731
         table("table_sizes", "Quy mô các bảng MIMIC-IV v3.1 dùng trong pipeline",
               ["Bảng", "Mô-đun", "Số dòng", "Bronze (GB, nén)", "Silver (GB, Parquet)"],
               [[esc(r["table"]), esc(r["module"]), f(r["rows"]), gb(r.get("bronze_gz_bytes")), gb(r.get("silver_parquet_bytes"))]
-               for r in sorted(sizes, key=lambda r: -(r["rows"] or 0))], align="llrrr")
+               for r in sorted(sizes, key=lambda r: -(r["rows"] or 0))], align="llrrr", wide=True)
     else:
         pending("table_sizes", "Quy mô các bảng MIMIC-IV", r"results/benchmark/table\_sizes.json (lượt A)")
     fun = load(b / "funnel.json")
@@ -392,6 +417,12 @@ def slide_numbers(src: Path, demo: bool) -> None:
             "flag_share": rv["flagged_share"], "deaths_captured": rv["deaths_captured_share"],
             "rate_in_queue": rv["death_rate_in_queue"], "rate_not_flagged": rv["death_rate_not_flagged"],
             "brier_lowconf": (cvd.get("low_confidence") or {}).get("brier"), "brier_conf": (cvd.get("confident") or {}).get("brier"),
+            "baselines": [{"name": x["baseline"], "coverage": x.get("coverage"), "roc": x.get("roc_auc"), "pr": x.get("pr_auc"),
+                           "model_roc": x.get("model_roc_auc_same_subset"), "model_pr": x.get("model_pr_auc_same_subset")}
+                          for x in (r.get("baselines_dev") or []) if x.get("model_pr_auc_same_subset") is not None],
+            "capacity": {str(round(c["review_share"], 2)): [c["positives_captured_share"], c["positive_rate_in_queue"]]
+                         for c in (r.get("capacity_dev") or [])},
+            "high_flag_rate": r["thresholds"]["at_high"]["flag_rate"], "high_threshold": r["thresholds"]["medium_high"],
             "test": tm and {"pr": tm["metrics"]["pr_auc"], "pr_ci": tm["ci95"]["pr_auc"], "roc": tm["metrics"]["roc_auc"],
                             "roc_ci": tm["ci95"]["roc_auc"], "brier": tm["metrics"]["brier"], "oe": tm["metrics"].get("oe_ratio")},
         }

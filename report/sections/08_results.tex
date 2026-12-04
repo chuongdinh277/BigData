@@ -50,7 +50,7 @@ XGBoost & 0,0791 & 0,0386 & 0,2196 & 0,3222 \\
 
 \begin{table*}[!t]\centering\footnotesize
 \caption{Tám lớp, tám lỗi: lỗi nào đã xảy ra thật trên MIMIC-IV và bằng chứng}\label{tab:layer_results}
-\begin{tabular}{p{0.11\textwidth}p{0.27\textwidth}p{0.14\textwidth}p{0.4\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}}
 \toprule
 Lớp & Lỗi ẩn & Đã xảy ra? & Bằng chứng \\
 \midrule
@@ -67,14 +67,39 @@ L8 Review & Tự tin sai ở ca khó & Kiểm chứng & Bảng~\ref{tab:review} 
 \end{table*}
 
 \subsection{Độ tin cậy (mục tiêu 3--7)}
-Hiệu chuẩn (Bảng~\ref{tab:calibration}) đưa O/E về gần 1 và slope về gần 1. Giải thích SHAP qua cả bốn kiểm chứng
-(Bảng~\ref{tab:shap_checks}). Độ bền khi thiếu dữ liệu, nhóm con, drift và review ở Bảng~\ref{tab:robustness},
-\ref{tab:subgroup_gaps}, \ref{tab:drift}, \ref{tab:maintenance}, \ref{tab:review}. Bảng~\ref{tab:trace} truy vết từng
-mục tiêu của đề tới thành phần và bằng chứng.
+\textbf{So với thang điểm lâm sàng} (Bảng~\ref{tab:baselines}, cùng tập con bệnh nhân mà thang điểm tính được). P1: trên 18\%
+lượt có đủ sinh hiệu, GWTG-HF đầy đủ đạt ROC-AUC 0,656 và PR-AUC 0,189, mô hình đạt 0,776 và 0,365; trên 92\% lượt tính được bản
+rút gọn, GWTG-HF đạt 0,629 và 0,071 so với 0,836 và 0,276. P2: HOSPITAL (5/7 biến) đạt ROC-AUC 0,643, PR-AUC 0,365; LACE đạt 0,607,
+0,320; mô hình trên cùng tập con đạt 0,680 và 0,426--0,431. Như vậy mô hình hơn thang điểm đang dùng ở cả hai bài, nhưng với P2
+khoảng cách nhỏ --- đúng với y văn rằng tái nhập viện khó dự đoán từ bệnh án.
+
+\textbf{Hiệu chuẩn} (Bảng~\ref{tab:calibration}). Khi không dùng trọng số lớp, P1 và P2 đã hiệu chuẩn tốt ngay (O/E 1,02 và 1,00;
+slope 1,02) nên phương pháp được chọn bằng cross-fit là ``không hiệu chỉnh''; P3 chọn Platt, đưa slope từ 1,04 về 1,00. Trên tập test,
+O/E là 1,01, 1,02 và 1,00.
+
+\textbf{Giải thích} (Bảng~\ref{tab:shap_checks}). Sai số tính cộng dưới $10^{-5}$ ở cả ba bài; tương quan thứ hạng tầm quan trọng
+giữa 5 mô hình fold 0,97 (P1), 0,94 (P2), 0,98 (P3); che 5 yếu tố SHAP lớn nhất làm dự đoán thay đổi gấp 6,1, 11,6 và 7,1 lần so
+với che ngẫu nhiên; chiều tác động khớp y văn ở 35/41, 40/53 và 43/53 đặc trưng được kiểm.
+
+\textbf{Nhóm bệnh nhân} (Bảng~\ref{tab:subgroup_gaps}, \ref{tab:worst_group}). Chênh lệch ROC-AUC lớn nhất của P1 nằm ở trục giai
+đoạn (0,110, lô 2020--2022 thấp nhất). Nhóm hiệu chuẩn kém nhất của P1 là bảo hiểm ``Other'' không nằm ICU (O/E 1,48: mô hình đánh
+giá thấp nguy cơ); hiệu chuẩn lại riêng cho nhóm đưa O/E về 1,00.
+
+\textbf{Drift} (Bảng~\ref{tab:drift}, \ref{tab:maintenance}). Bộ phân loại miền phân biệt lô 2008--2010 với các lô sau với AUC tới
+0,99 ở cả ba bài. Với P1 ở lô 2020--2022, giữ nguyên mô hình cho O/E 1,26; hiệu chỉnh lại intercept còn 1,16; huấn luyện lại 1,20
+và PR-AUC tăng từ 0,348 lên 0,374.
+
+\textbf{Xem xét thủ công} (Bảng~\ref{tab:review}, \ref{tab:capacity}). Với P1, hàng đợi gồm 22\% lượt nhưng chứa 79\% số ca tử vong;
+nhóm bị gắn cờ ``tin cậy thấp'' có Brier gấp 10 lần nhóm còn lại --- luật bắt đúng ca mô hình hay sai. Với P2, ngưỡng tối đa F1
+(0,225, sát tỷ lệ nền 0,245) cảnh báo tới 45\% lượt và hàng đợi lên 72\%, không khả thi. Bảng~\ref{tab:capacity} cho thấy cách chọn
+đúng: đặt ngưỡng theo năng lực xem của người duyệt. Xem 10\% lượt nguy cơ cao nhất của P2 bắt 22\% ca tái nhập với PPV 53\%; xem 20\%
+bắt 37\% với PPV 45\%. Ngưỡng vận hành cho P2 vì vậy nên chọn theo năng lực (trên tập phát triển), không theo F1.
+
+Bảng~\ref{tab:trace} truy vết từng mục tiêu của đề tới thành phần và bằng chứng.
 
 \begin{table*}[!t]\centering\footnotesize
 \caption{Truy vết bảy mục tiêu của đề tới thành phần hệ thống và bằng chứng}\label{tab:trace}
-\begin{tabular}{p{0.24\textwidth}p{0.33\textwidth}p{0.35\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
 \toprule
 Mục tiêu & Thành phần & Bằng chứng \\
 \midrule

@@ -31,15 +31,15 @@ Bảng~\ref{tab:subgroup_p1} liệt kê đầy đủ từng nhóm của P1.
 \section{Cấu hình và giao diện lập trình}
 \begin{table}[!t]\centering\footnotesize
 \caption{Các tệp cấu hình chính}\label{tab:config}
-\begin{tabular}{p{0.34\columnwidth}p{0.58\columnwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\columnwidth}>{\raggedright\arraybackslash}p{0.54\columnwidth}}
 \toprule
 Tệp & Nội dung \\
 \midrule
-\texttt{configs/data.yaml} & Đường dẫn S3 từng lớp, mốc dự đoán, cửa sổ xét nghiệm, ngưỡng che ô nhỏ \\
-\texttt{configs/hf\_codes.yaml} & Mã ICD-9/10 xác định suy tim và 8 bệnh nền \\
-\texttt{configs/feature\_items.yaml} & itemid, đơn vị, khoảng sinh lý của 20 xét nghiệm và 7 sinh hiệu \\
-\texttt{configs/splits.yaml} & Manifest và sha256 bản chia tập đã khoá của 3 bài toán \\
-\texttt{contracts/gold\_schema\_*.json} & Cột cho phép, cột cấm, nhãn, cột chỉ dùng phân nhóm \\
+\url{configs/data.yaml} & Đường dẫn S3 từng lớp, mốc dự đoán, cửa sổ xét nghiệm, ngưỡng che ô nhỏ \\
+\url{configs/hf_codes.yaml} & Mã ICD-9/10 xác định suy tim và 8 bệnh nền \\
+\url{configs/feature_items.yaml} & itemid, đơn vị, khoảng sinh lý của 20 xét nghiệm và 7 sinh hiệu \\
+\url{configs/splits.yaml} & Manifest và sha256 bản chia tập đã khoá của 3 bài toán \\
+\url{contracts/gold_schema_*.json} & Cột cho phép, cột cấm, nhãn, cột chỉ dùng phân nhóm \\
 \texttt{.env} & Spark (master, bộ nhớ, partition, event log), bucket, mật khẩu CSDL, khoá quản trị, phiên bản mô hình \\
 \bottomrule
 \end{tabular}
@@ -47,7 +47,7 @@ Tệp & Nội dung \\
 
 \begin{table}[!t]\centering\footnotesize
 \caption{Các endpoint chính của API (\texttt{/api/v1})}\label{tab:api}
-\begin{tabular}{p{0.42\columnwidth}p{0.5\columnwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\columnwidth}>{\raggedright\arraybackslash}p{0.46\columnwidth}}
 \toprule
 Endpoint & Chức năng \\
 \midrule
@@ -68,7 +68,7 @@ Trên EC2 có quyền đọc bucket (hoặc tài khoản khác với biến \tex
 \begin{enumerate}
 \item \texttt{bash deploy/ec2/bootstrap.sh} --- cài Java 17, Python 3.12, Docker và môi trường.
 \item \texttt{make silver} --- Bronze $\rightarrow$ Silver (một lần).
-\item \texttt{bash tools/run\_batch.sh A} --- Gold P1/P2/P3 v1.1, kiểm tra chất lượng, chia tập; ghi sha256 vào \texttt{configs/splits.yaml}.
+\item \texttt{bash tools/run\_batch.sh A} --- Gold P1/P2/P3 v1.1, kiểm tra chất lượng, chia tập; ghi sha256 vào \url{configs/splits.yaml}.
 \item \texttt{bash tools/run\_batch.sh B} --- mô hình, kiểm định chéo, toàn bộ phân tích độ tin cậy, phân tích C6.
 \item \texttt{bash tools/run\_batch.sh C} --- benchmark (strong/weak scaling, ablation, pandas, phễu, physical plan).
 \item Họp nhóm chốt mô hình theo luật đặt trước; \texttt{bash tools/run\_batch.sh D} --- mở test một lần, tải gói lên S3.

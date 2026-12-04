@@ -7,6 +7,31 @@ Hệ thống dự đoán nguy cơ **đáng tin cậy** cho bệnh nhân suy tim 
 
 Môn Big Data (INT3229) · Subject 4 · Nhóm 11: Đinh Văn Quốc Chưởng (trưởng nhóm), Tôn Thiện Khoẻ, Đặng Thái Hà, Bùi Anh Chiến, Đoàn Thái Hùng.
 
+## Sản phẩm nộp
+
+| Sản phẩm (theo đề) | Ở đâu |
+|---|---|
+| Solution specification (8 mục) | [`docs/solution_specification.md`](docs/solution_specification.md) · quyết định chọn mô hình: [`docs/model_selection_decision.md`](docs/model_selection_decision.md) |
+| Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, API, web hai cổng); kết quả thật trong `results/` |
+| `README.md` (build, deployment, configuration, operation, usage) | File này, mục 4–8 |
+| Báo cáo LaTeX ≥ 20 trang, tiếng Việt, IEEE hai cột | [`report/`](report/) — `main.tex` + `sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch `cd report && latexmk -xelatex main.tex` (23 trang) |
+| Slide PPTX ~30 phút | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (28 slide, có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
+
+## Kết quả chính (dữ liệu thật MIMIC-IV v3.1, Dataset v1.1)
+
+Tập test 15% theo bệnh nhân, **mở đúng một lần** sau khi chốt mô hình theo luật đặt trước (`results/trust/<task>/test_lock.json`):
+
+| Bài | Mô hình | PR-AUC [CI 95%] | ROC-AUC [CI 95%] | Brier | O/E |
+|---|---|---|---|---|---|
+| P1 tử vong trong viện | XGBoost | 0.344 [0.304, 0.388] | 0.856 [0.840, 0.871] | 0.038 | 1.01 |
+| P2 tái nhập viện 30 ngày | LightGBM | 0.415 [0.385, 0.444] | 0.681 [0.667, 0.695] | 0.171 | 1.02 |
+| P3 tử vong 90 ngày | XGBoost | 0.353 [0.320, 0.387] | 0.802 [0.783, 0.817] | 0.078 | 1.00 |
+
+- **Hơn thang điểm lâm sàng** trên cùng tập con: P1 PR-AUC 0.365 so với GWTG-HF 0.189; P2 0.431 so với HOSPITAL 0.365.
+- **Tám lớp kiểm chứng**, mỗi lớp bắt một lỗi ẩn mà AUC không thấy; năm lỗi đã xảy ra thật trong dự án: giá trị xét nghiệm bị chặn đọc thành thiếu (31,2% troponin T), lineage lệch bị cổng chất lượng chặn, chênh lệch mô hình nhỏ hơn độ nhiễu, trọng số lớp làm Brier tăng 2–4 lần, tỷ lệ tử vong trôi 3,79% → 8,01%.
+- **Big Data**: lọc 158.374.764 dòng `labevents` còn 2.588.878 phép đo trong cửa sổ P1; strong scaling 679 s → 193 s (1 → 8 core); pandas nạp toàn bộ `labevents` bị hết bộ nhớ.
+- Cổng kiểm tra `tools/check_results.py` A–D đều ĐẠT khi chạy trên EC2; chạy lại trên kho mã, cổng B báo "test đã mở" là đúng vì lượt D chạy sau lượt B.
+
 ---
 
 ## 1. Bài toán
