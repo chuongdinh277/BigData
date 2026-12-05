@@ -1,0 +1,130 @@
+% HeartGuard AI — Báo cáo chi tiết cấu trúc và mọi khía cạnh của dự án (khổ A4, một cột, theo mẫu báo cáo của trường).
+% Biên dịch:  cd report/chitiet && xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[13pt,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{TeX Gyre Cursor}[Scale=0.92]
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\setstretch{1.35}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{3pt}
+\usepackage{graphicx}
+\usepackage{array,longtable,booktabs,multirow,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=1pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\usepackage{dirtree}
+\usepackage{float}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\usepackage{caption}
+\captionsetup{labelsep=colon,font=normalsize,skip=4pt}
+\captionsetup[table]{position=top}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---- tiêu đề theo mẫu: "3  DỮ LIỆU VÀ ..." in hoa, mỗi chương sang trang mới
+\newcommand{\sectionbreak}{\clearpage}
+\titleformat{\section}{\normalfont\fontsize{20}{24}\bfseries}{\thesection}{0.6em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{30pt}{18pt}
+\titleformat{\subsection}{\normalfont\Large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\large\bfseries}{\thesubsubsection}{0.6em}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\numberwithin{equation}{section}
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH SÁCH HÌNH VẼ}
+\renewcommand{\listtablename}{DANH SÁCH BẢNG}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\cfttoctitlefont}{\fontsize{20}{24}\bfseries}
+\renewcommand{\cftloftitlefont}{\fontsize{20}{24}\bfseries}
+\renewcommand{\cftlottitlefont}{\fontsize{20}{24}\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecnumwidth}{2.2em}
+\setlength{\cftsubsecnumwidth}{3em}
+\setlength{\cftsubsubsecnumwidth}{3.8em}
+\setlength{\cftfignumwidth}{3em}
+\setlength{\cfttabnumwidth}{3em}
+
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% \code{...}: chữ đơn cách, ngắt dòng được sau / _ . - | ; giữ khoảng trắng bằng cách xử lý từng từ
+\urlstyle{tt}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-\do\|}
+\makeatletter
+\def\hg@end{\hg@end}
+\DeclareRobustCommand{\code}[1]{\hg@code#1 \hg@end}
+\def\hg@code#1 #2\hg@end{\nolinkurl{#1}\if\relax\detokenize{#2}\relax\else\ \hg@code#2\hg@end\fi}
+\makeatother
+\pdfstringdefDisableCommands{\def\code#1{\detokenize{#1}}}
+\newcommand{\nb}[1]{\textbf{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.18}
+\definecolor{hgblue}{HTML}{1F3A68}
+\definecolor{hggray}{HTML}{EEEEEE}
+\definecolor{hgdone}{HTML}{1E7B4B}
+\definecolor{hgwait}{HTML}{B5651D}
+\newcommand{\xong}{\textcolor{hgdone}{\textbf{Xong}}}
+\newcommand{\cho}{\textcolor{hgwait}{\textbf{Chờ chạy}}}
+
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=left, font=\scriptsize, inner sep=4pt, text width=#1},
+  box/.default=3.2cm,
+  hd/.style={font=\scriptsize\bfseries},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+}
+
+\begin{document}
+\pagenumbering{gobble}
+\input{cover}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{3}
+{\setstretch{1.2}\tableofcontents}
+\clearpage
+{\setstretch{1.2}\listoffigures}
+\clearpage
+{\setstretch{1.2}\listoftables}
+
+\input{ch1_gioithieu}
+\clearpage
+\input{ch2_nentang}
+\clearpage
+\input{ch3_dulieu}
+\clearpage
+\input{ch4_cautruc}
+\clearpage
+\input{ch5_mohinh_tincay}
+\clearpage
+\input{ch6_caidat_ketqua}
+\clearpage
+\input{ch7_ketluan}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+\nocite{*}
+\bibliographystyle{unsrt}
+\bibliography{../refs}
+
+\end{document}

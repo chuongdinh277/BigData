@@ -1,0 +1,183 @@
+\section{Kết luận, vấn đề tồn tại và kế hoạch hoàn thiện}\label{sec:conclusion}
+
+\subsection{Kết quả đạt được}
+\begin{itemize}
+\item \nb{Pipeline phân tán hoàn chỉnh} trên toàn bộ MIMIC-IV v3.1 thật: Bronze--Silver--Gold cho ba bài toán, có kiểm
+tra lineage từng giá trị và cổng FAILED chặn ghi Gold. Cùng một mã chạy được trên EC2, trên tài khoản AWS khác (đổi
+\code{HG_BUCKET}) và trên máy cá nhân. Đã đo trên 433 triệu dòng \code{chartevents} và 158 triệu dòng \code{labevents}.
+\item \nb{Dữ liệu đúng hơn:} phát hiện và sửa lỗi đọc giá trị bị chặn, khôi phục 31,2\% phép đo troponin T và làm cột
+eGFR từ gần như rỗng thành dùng được.
+\item \nb{Quy trình đánh giá trung thực:} chia tập theo bệnh nhân khoá sha256, CV 5 fold theo bệnh nhân, bootstrap ghép
+cặp, luật chọn đặt trước, so sánh với thang điểm lâm sàng, tập test chỉ mở một lần cho mỗi bài.
+\item \nb{Mô hình và kết quả test:} P1 PR-AUC 0,344 và ROC-AUC 0,856 (gấp khoảng 7 lần tỷ lệ nền, hơn rõ thang điểm
+GWTG-HF); P2 PR-AUC 0,415, ROC-AUC 0,681; P3 PR-AUC 0,353, ROC-AUC 0,802; O/E cả ba bài từ 1,00 đến 1,02.
+\item \nb{Lớp độ tin cậy dùng chung} cho đánh giá và ứng dụng, tổ chức thành tám lớp kiểm chứng; năm lỗi ẩn đã xảy ra
+thật và đều bị bắt bởi đúng lớp, không phải bởi AUC.
+\item \nb{Ứng dụng web hai cổng} với thẻ tin cậy, hàng đợi review có vòng đời và nhật ký kiểm toán; bộ kiểm thử và CI.
+\end{itemize}
+
+\subsection{Hạn chế và nguyên nhân}
+\begin{itemize}
+\item \nb{Một trung tâm:} dữ liệu từ BIDMC (Boston), chưa kiểm định ngoài; kết quả có thể không chuyển sang bệnh viện
+Việt Nam.
+\item \nb{Cohort chọn bằng mã ICD gán lúc xuất viện:} có thể mang thông tin tương lai; phân tích C2 kiểm tra ảnh hưởng
+(PR-AUC 0,284 khi chỉ lấy ca đã biết suy tim từ trước).
+\item \nb{Kết cục chưa đầy đủ:} P2 chỉ thấy tái nhập tại cùng bệnh viện; \code{dod} ngoài viện phụ thuộc hồ sơ tử vong
+của tiểu bang. P2 khó hơn hẳn (ROC-AUC 0,68) vì tái nhập phụ thuộc yếu tố xã hội không có trong bệnh án.
+\item \nb{Sinh hiệu chỉ có ở ICU} (77\% thiếu); một số phép đo thiếu \code{storetime} (C6 cho thấy bỏ chúng không đổi kết quả).
+\item \nb{Drift mạnh:} dữ liệu 2020--2022 khác hẳn giai đoạn đầu (AUC miền 0,99), một phần do COVID-19; mô hình cần hiệu
+chỉnh lại định kỳ. \code{anchor_year_group} chỉ là khoảng 3 năm gắn theo bệnh nhân, không phải năm thật.
+\item \nb{Thang điểm lâm sàng là bản xấp xỉ} do thiếu một số biến; SHAP mô tả mô hình, không phải quan hệ nhân quả.
+\item \nb{Người duyệt ca} trong thử nghiệm là thành viên nhóm, chưa phải bác sĩ; khoá quản trị là kiểm soát truy cập tối
+thiểu, chưa phải xác thực theo từng người dùng.
+\item \nb{Scaling trên một máy:} benchmark đo theo số core, không theo số máy; ablation AQE/broadcast không cho khác biệt.
+\end{itemize}
+
+\subsection{Các vấn đề còn tồn tại}
+\begin{enumerate}
+\item \nb{Ngưỡng F1 của P2 không dùng được.} Ngưỡng tối đa F1 (0,225) làm hàng đợi review lên 72\% lượt. Vì test đã mở, nhóm
+không chọn lại mà khuyến nghị đặt ngưỡng theo năng lực của khoa (xem 10\% lượt nguy cơ cao nhất bắt 22\% ca tái nhập, PPV 53\%).
+\item \nb{Ứng dụng web chưa được kiểm chứng trực tiếp trên EC2 với gói thật:} đã chạy với gói demo và đóng gói Docker,
+nhưng chưa chụp lại bằng chứng chạy với \code{MODEL_SOURCE=s3}.
+\item \nb{Chênh lệch nhỏ giữa hai mô hình cây:} ở P2 hai cây ngang nhau về thống kê; lựa chọn LightGBM dựa trên luật phụ
+(Brier rồi thời gian huấn luyện), không phải khác biệt về năng lực.
+\item \nb{Nhóm con nhỏ có CI rộng:} nhiều nhóm giao nhau chỉ vài trăm lượt; nhóm chủng tộc UNKNOWN phản ánh cách ghi nhận hơn là sinh học.
+\item \nb{Phụ thuộc hạ tầng AWS:} đã từng bị gián đoạn một tài khoản; giải pháp là \code{HG_BUCKET} và chế độ chạy máy cá nhân,
+nhưng vẫn cần một người có quyền PhysioNet giữ dữ liệu.
+\end{enumerate}
+
+\subsection{Kế hoạch hoàn thiện}
+
+\begin{longtable}{|c|L{4.6cm}|L{2.2cm}|L{4.8cm}|}
+\caption{Việc còn lại trước buổi bảo vệ}\label{tab:plan}\\\hline
+\textbf{\#} & \textbf{Việc} & \textbf{Ai làm} & \textbf{Kết quả cần đạt} \\\hline\endfirsthead
+\hline\textbf{\#} & \textbf{Việc} & \textbf{Ai làm} & \textbf{Kết quả cần đạt} \\\hline\endhead
+\multicolumn{4}{|l|}{\textit{Nhóm 1: Sản phẩm}} \\\hline
+1 & Chạy ứng dụng với gói thật (\code{MODEL_SOURCE=s3}) trên EC2, chụp màn hình & Chiến & Thẻ tin cậy dùng mô hình thật; ảnh chụp cho slide dự phòng \\\hline
+2 & Đưa ngưỡng theo năng lực (xem 10\% lượt) thành tuỳ chọn hiển thị cho P2 & Hà, Chiến & Trang Review hiển thị bảng năng lực, ngưỡng đổi được \\\hline
+\multicolumn{4}{|l|}{\textit{Nhóm 2: Báo cáo và slide}} \\\hline
+3 & Rà lại báo cáo, slide, README theo kết quả thật, biên dịch lại & Chưởng & Không còn ô chờ, không còn lỗi biên dịch \\\hline
+4 & Hoàn thiện báo cáo chi tiết này, đưa vào kho mã & Chưởng & Báo cáo trong \code{report/chitiet/}, PDF cập nhật \\\hline
+\multicolumn{4}{|l|}{\textit{Nhóm 3: Thuyết trình}} \\\hline
+5 & Mỗi người học phần của mình (Mục~\ref{sec:study}) và luyện 5 phút & Từng người & Trả lời được các câu hỏi hay gặp mà không nhìn tài liệu \\\hline
+6 & Tập cả bài 30 phút và hỏi chéo & Cả nhóm, Chưởng dẫn & Đúng giờ; mỗi người hỏi 3 câu về phần của người khác \\\hline
+\end{longtable}
+
+\subsection{Hướng phát triển}
+Kiểm định ngoài trên dữ liệu bệnh viện khác (eICU, dữ liệu Việt Nam); giám sát drift theo luồng thay vì theo lô và
+hiệu chỉnh intercept theo lịch; đánh giá với bác sĩ thật về tính hữu ích của thẻ tin cậy và hàng đợi review; mở rộng
+đặc trưng từ ghi chú lâm sàng (MIMIC-IV-Note) cho P2; chạy Spark trên cụm nhiều máy (EMR) để đo scaling theo máy; và xác
+thực người dùng theo vai trò.
+
+\subsection{Bài học kinh nghiệm}
+\begin{itemize}
+\item \nb{Chất lượng dữ liệu quyết định độ tin cậy.} Lỗi đọc giá trị bị chặn không chỉ số hiệu năng nào phát hiện được;
+chỉ việc nhìn tỷ lệ thiếu bằng con mắt lâm sàng mới tìm ra. Kiểm tra dữ liệu phải là cổng bắt buộc, không phải bước
+tuỳ chọn.
+\item \nb{Hiệu chuẩn quan trọng ngang khả năng phân biệt.} Với hệ thống hiển thị con số cho bác sĩ, xác suất lệch mức là
+lỗi nghiêm trọng hơn mất vài phần nghìn PR-AUC: trọng số lớp làm Brier tăng 2--4 lần.
+\item \nb{Mô hình phức tạp phải chứng minh giá trị} bằng luật đặt trước và bootstrap ghép cặp; chênh 0,002 trên validation
+nhỏ hơn độ dao động giữa các fold.
+\item \nb{Ngưỡng tối ưu F1 chưa chắc dùng được:} ở P2 nó làm hàng đợi 72\% lượt; ngưỡng phải đặt theo năng lực người xem.
+\item \nb{Drift là có thật:} tỷ lệ tử vong P1 tăng gấp đôi trong 12 năm (3,79\% $\rightarrow$ 8,01\%).
+\item \nb{Kết quả không như kỳ vọng vẫn phải báo:} ablation AQE/broadcast không khác biệt và pandas hết bộ nhớ đều được ghi đúng như đo.
+\item \nb{Tách tầng bằng tệp và hợp đồng} cho phép năm người làm song song trên dữ liệu giả mà không ai cần dữ liệu thật,
+và giúp dự án sống sót khi mất quyền truy cập một tài khoản AWS.
+\end{itemize}
+
+\subsection{Hướng dẫn nghiên cứu để thuyết trình theo từng vai}\label{sec:study}
+Mọi thành viên cần nắm \nb{tổng quan} (Chương~1, 2, Bảng~\ref{tab:contracts} và \ref{tab:propagate}, Chương~6) và nắm
+\nb{sâu phần của mình}. Dưới đây là danh sách cụ thể cho từng người: đọc gì, mở tệp nào, thuộc số nào, và những câu hỏi
+giảng viên hay hỏi.
+
+\subsubsection{Chưởng --- Lead Data Engineer, trưởng nhóm}
+\begin{itemize}
+\item \nb{Đọc kỹ:} Chương~3 (toàn bộ), Chương~4, Mục ``Cổng chất lượng'' và ``Chạy theo lượt'' của Chương~6.
+\item \nb{Mở tệp:} \code{data_spark/features.py}, \code{quality.py}, \code{pipeline_runner.py}, \code{contracts/gold_schema_p1.json}, \code{ml/common/split.py}, \code{tools/run_batch.sh}, \code{tools/check_results.py}.
+\item \nb{Thuộc số:} Gold P1 73.768 dòng, 3.588 ca dương (4,86\%), 124 cột; P2 72.666 (24,49\%); P3 75.285 (10,06\%); chia 70/15/15 theo bệnh nhân; troponin T mất 31,2\% do giá trị bị chặn; \code{uncovered_feature_values} phải bằng 0.
+\item \nb{Câu hỏi hay gặp:} làm sao chắc không rò rỉ (storetime $\le$ mốc, hợp đồng cột cấm, lineage từng giá trị); vì sao chia theo bệnh nhân; hai đường mã độc lập trong lineage để làm gì; chạy lại trên tài khoản khác thế nào (\code{HG_BUCKET}).
+\item \nb{Tự kiểm:} \code{pytest tests/test_leakage.py tests/test_quality.py tests/test_features.py}.
+\end{itemize}
+
+\subsubsection{Khoẻ --- AI Engineer}
+\begin{itemize}
+\item \nb{Đọc kỹ:} Chương~5 (chọn mô hình, giải thích), Mục ``Kết quả chọn mô hình'' và ``Kết quả trên tập test'' của Chương~6.
+\item \nb{Mở tệp:} \code{ml/models/xgboost_model.py}, \code{lightgbm_model.py}, \code{logistic.py}, \code{ml/trust/run.py}, \code{trustworthy_ai/explain.py}, \code{trustworthy_ai/bundle.py}, \code{docs/model_selection_decision.md}.
+\item \nb{Thuộc số:} validation P1 XGBoost 0,3222, LightGBM 0,3199, hồi quy logistic 0,3019; CV P1 0,309 $\pm$ 0,016; $\Delta$ XGBoost $-$ LightGBM $+0{,}0079$ [$+0{,}0038$; $+0{,}0117$]; test P1 0,344 [0,304; 0,388]; SHAP: Spearman 0,97, deletion 6,1$\times$, 35/41 đúng chiều; F1 test P1 0,380, P2 0,457, P3 0,385 (Bảng~\ref{tab:f1}).
+\item \nb{Câu hỏi hay gặp:} vì sao không dùng mạng sâu; vì sao không chọn theo điểm validation; vì sao test cao hơn CV (CI test chứa 0,309); F1 bao nhiêu và vì sao không chọn mô hình theo F1 (F1 phụ thuộc ngưỡng); vì sao top SHAP có ``cờ thiếu sinh hiệu'' (mã hoá việc không nằm ICU); SHAP có phải nhân quả không (không).
+\item \nb{Tự kiểm:} \code{pytest tests/test_xgboost.py tests/test_lightgbm.py}; đọc \code{results/models/comparison.md}.
+\end{itemize}
+
+\subsubsection{Hà --- Clinical Data Scientist}
+\begin{itemize}
+\item \nb{Đọc kỹ:} Chương~3 (cohort, ba bài toán, nhãn), Chương~5 (hiệu chuẩn, review), Mục ``So với thang điểm lâm sàng'' của Chương~6.
+\item \nb{Mở tệp:} \code{configs/hf_codes.yaml}, \code{data_spark/cohort.py}, \code{labels.py}, \code{ml/baselines.py}, \code{trustworthy_ai/calibration.py}, \code{review.py}, \code{backend/app/routers/reviews.py}.
+\item \nb{Thuộc số:} loại 6.977 lượt ra viện sớm ở P1; P2 loại 4.005 tử vong trong viện, 2.321 chuyển viện/tự về/hospice, 1.754 mất trong 30 ngày; P1 hơn GWTG-HF (PR-AUC 0,365 so với 0,189); hàng đợi P1 21,7\% lượt bắt 79,3\% ca tử vong trên dev, trên test 21,9\% lượt bắt 64,4\% (Bảng~\ref{tab:reviewtest}); Brier chuẩn hoá của cờ tin cậy thấp 0,85--0,99; ngưỡng F1 của P2 làm hàng đợi 72\%; C4: dương 4,86\% $\rightarrow$ 6,81\%.
+\item \nb{Câu hỏi hay gặp:} vì sao loại ca tử vong khỏi P2; vì sao không cân bằng lớp (Brier tăng 2--4 lần); 7 lý do đẩy ca vào hàng đợi là gì; trên test hàng đợi bắt bao nhiêu (64,4\%, không phải 79,3\%); cờ tin cậy thấp có thật sự bắt ca mô hình yếu không (chưa chứng minh, Mục~\ref{sec:results}); tại sao hệ thống không tự đóng ca; ``30\%'' nghĩa là gì khi O/E $=$ 1.
+\item \nb{Tự kiểm:} \code{pytest tests/test_labels.py tests/test_clinical_scores.py}; đọc \code{results/data/labels_result.md}.
+\end{itemize}
+
+\subsubsection{Chiến --- MLOps và Trustworthy AI Engineer}
+\begin{itemize}
+\item \nb{Đọc kỹ:} Chương~4 (API, web, gói mô hình), Chương~5 (độ bền, nhóm con, drift), Mục ``Giải thích, nhóm con, drift và độ nhạy'' của Chương~6.
+\item \nb{Mở tệp:} \code{trustworthy_ai/drift.py}, \code{subgroup.py}, \code{robustness.py}, \code{backend/app/main.py}, \code{routers/predict.py}, \code{registry.py}, \code{frontend/src/pages/}, \code{deploy/docker-compose.yml}.
+\item \nb{Thuộc số:} AUC bộ phân loại miền 0,99; O/E P1 theo năm 0,96 $\rightarrow$ 1,07 $\rightarrow$ 1,00 $\rightarrow$ 1,06 $\rightarrow$ 1,14; bảo trì giai đoạn cuối: giữ nguyên O/E 1,26, hiệu chỉnh 1,16, huấn luyện lại PR-AUC 0,374; nhóm kém nhất P1 (bảo hiểm Other $\times$ không ICU, 529 lượt) O/E 1,48 $\rightarrow$ 1,00; C5 0,307 $\rightarrow$ 0,297; dữ liệu thiếu: P1 mất 11\% PR-AUC khi thiếu một nhóm xét nghiệm, che ngẫu nhiên mọi thứ mất 47,6\%, O/E lên 1,2--1,9 (Bảng~\ref{tab:robust}); drift mô hình O/E P2 0,76 ở 2020--2022 (Bảng~\ref{tab:driftboth}).
+\item \nb{Câu hỏi hay gặp:} domain AUC 0,99 có nghĩa mô hình hỏng không (không: PR-AUC vẫn 0,348, chỉ lệch mức); vì sao ngưỡng PSI lấy từ bootstrap; hiệu chỉnh riêng nhóm sửa được gì và không sửa được gì; API trả gì, vì sao là ``thẻ tin cậy'' (Bảng~\ref{tab:card}); thiếu 30\% xét nghiệm thì sao; drift dữ liệu khác drift mô hình thế nào (Bảng~\ref{tab:driftkinds}); khác gì các hệ thống có sẵn (Mục~\ref{sec:compare}).
+\item \nb{Tự kiểm:} \code{pytest tests/test_trustworthy.py tests/test_api.py}; chạy \code{make demo}, \code{make api}, \code{make web}.
+\end{itemize}
+
+\subsubsection{Hùng --- Data Engineer (nạp dữ liệu và hiệu năng)}
+\begin{itemize}
+\item \nb{Đọc kỹ:} Chương~2 (Spark, S3, EC2), Mục ``Kết quả pipeline dữ liệu'' của Chương~6 (benchmark, phễu, pandas).
+\item \nb{Mở tệp:} \code{data_spark/bronze_to_silver.py}, \code{data_spark/scaling.py}, \code{results/benchmark/scaling.md}, \code{funnel.json}, \code{pandas_full_load.json}, \code{plans/}.
+\item \nb{Thuộc số:} \code{chartevents} 433 triệu dòng (3,50 $\rightarrow$ 2,23 GB), \code{labevents} 158 triệu (2,59 $\rightarrow$ 1,04 GB); phễu 158,4 $\rightarrow$ 61,9 $\rightarrow$ 20,3 $\rightarrow$ 2,59 triệu; strong scaling 679 $\rightarrow$ 391 $\rightarrow$ 250 $\rightarrow$ 193 giây (1/2/4/8 core), speedup 3,51$\times$, hiệu suất 44\%; Amdahl $\approx$ 18\% tuần tự; ablation 194,6/194,0/194,1 giây; pandas hết bộ nhớ sau 245 giây.
+\item \nb{Câu hỏi hay gặp:} vì sao speedup không tuyến tính; vì sao ablation không khác biệt (bảng nhỏ đã tự broadcast); vì sao không chạy cụm nhiều máy (ngân sách một EC2); lợi ích của Parquet.
+\item \nb{Tự kiểm:} đọc hai tệp trong \code{results/benchmark/plans/} và chỉ ra khác biệt (hoặc không có) giữa broadcast và không broadcast.
+\end{itemize}
+
+\subsection{Hướng dẫn đọc mã cho thành viên}
+
+\subsubsection{Thứ tự đọc đề nghị}
+\begin{enumerate}
+\item \code{README.md} và \code{Makefile} (\code{make help}): toàn cảnh và mọi lệnh.
+\item \code{configs/} và \code{contracts/}: hiểu dữ liệu được định nghĩa thế nào trước khi đọc mã xử lý.
+\item \code{data_spark/pipeline_runner.py} $\rightarrow$ \code{cohort.py} $\rightarrow$ \code{labels.py} $\rightarrow$
+\code{features.py} $\rightarrow$ \code{quality.py}.
+\item \code{ml/common/split.py}, \code{ml/common/runner.py}, một mô hình trong \code{ml/models/}.
+\item \code{ml/trust/run.py} cùng các mô-đun \code{trustworthy_ai/} theo thứ tự chín bước.
+\item \code{trustworthy_ai/bundle.py} $\rightarrow$ \code{backend/app/registry.py} $\rightarrow$
+\code{routers/predict.py} $\rightarrow$ \code{frontend/src/pages/Predict.tsx}.
+\item \code{tools/run_batch.sh} và \code{tools/check_results.py}: cách mọi thứ chạy trên dữ liệu thật.
+\end{enumerate}
+Song song, chạy \code{make demo} và \code{make web} để thấy toàn hệ thống trên dữ liệu giả, và đọc các notebook theo
+thứ tự 01--09.
+
+\subsubsection{Muốn thay đổi gì thì sửa ở đâu}
+
+\begin{longtable}{|L{5.2cm}|L{7.6cm}|}
+\caption{Tra cứu nhanh: thay đổi hành vi nào thì sửa tệp nào}\label{tab:howto}\\\hline
+\textbf{Muốn} & \textbf{Sửa ở đâu} \\\hline\endfirsthead
+\hline\textbf{Muốn} & \textbf{Sửa ở đâu} \\\hline\endhead
+Thêm một xét nghiệm hoặc sinh hiệu & \code{configs/feature_items.yaml}; thêm cột vào \code{contracts/gold_schema_*.json}; tên hiển thị trong \code{trustworthy_ai/labels.py}; chạy lại lượt A \\\hline
+Đổi định nghĩa suy tim, bệnh nền & \code{configs/hf_codes.yaml} \\\hline
+Đổi mốc dự đoán, cửa sổ xét nghiệm & \code{configs/data.yaml} (\code{prediction:}) \\\hline
+Chặn thêm một cột có thông tin tương lai & Danh sách cột cấm trong \code{contracts/gold_schema_*.json} \\\hline
+Thêm một mô hình & Tệp mới trong \code{ml/models/} theo khung \code{ml/common/runner.py}; thêm vào ứng viên của \code{ml/trust/run.py} \\\hline
+Đổi ngưỡng cảnh báo, luật review & \code{trustworthy_ai/calibration.py}, \code{review.py}; giá trị cuối nằm trong \code{thresholds.json}, \code{review_rules.json} của gói \\\hline
+Thêm một trục nhóm bệnh nhân & \code{trustworthy_ai/subgroup.py} \\\hline
+Đổi ngưỡng cổng chất lượng & \code{tools/check_results.py} \\\hline
+Chạy trên tài khoản AWS khác & Đặt \code{HG_BUCKET}, \code{MODEL_S3_PREFIX}; sửa tên bucket trong IAM policy \\\hline
+Chạy không cần AWS & Đặt \code{HG_DATA_ROOT}; làm theo \code{tools/local/README.md} \\\hline
+Thêm endpoint hoặc trang web & \code{backend/app/routers/}, \code{contracts/api_contract.md}; \code{frontend/src/pages/} và tuyến trong \code{App.tsx} \\\hline
+Thêm bảng, hình vào báo cáo & \code{tools/build_report_assets.py} rồi biên dịch \code{report/} \\\hline
+\end{longtable}
+
+\subsubsection{Quy tắc bắt buộc khi làm việc với dữ liệu thật}
+\begin{enumerate}
+\item Chỉ người có quyền PhysioNet được chạy và giữ dữ liệu MIMIC-IV; không sao chép ra máy khác, không đồng bộ lên
+dịch vụ lưu trữ cá nhân.
+\item Không dán dữ liệu thật, kể cả vài dòng, vào công cụ AI trực tuyến.
+\item Chỉ commit số liệu tổng hợp; ô dưới 10 ca phải được che; \code{publish_results.sh} quét định danh trước khi đẩy.
+\item Không mở tập test ngoài lượt D; mọi lần mở đều bị ghi lại.
+\item Không sửa Bronze; mọi thay đổi dữ liệu đi qua mã và được kiểm tra bởi cổng chất lượng.
+\end{enumerate}
