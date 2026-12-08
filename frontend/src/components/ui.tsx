@@ -85,12 +85,34 @@ export function confidenceOf(r: PredictResult): { level: "CAO" | "VỪA" | "TH�
   return { level: "CAO", color: "var(--low)", reasons };
 }
 
+/** Gói mô hình demo (dữ liệu giả, tools/make_demo_bundles.py) — khớp backend/app/registry.is_demo_version. */
+export const isDemoVersion = (v: string | null | undefined) => !!v && v.startsWith("synthetic-");
+
+export function DemoPill() {
+  return <span className="pill MEDIUM" title="Gói mô hình huấn luyện trên dữ liệu giả">DEMO</span>;
+}
+
+/** Cảnh báo khi web đang phục vụ gói demo: số trên thẻ dự đoán không phải kết quả thật. */
+export function DemoNotice({ tasks }: { tasks?: string[] }) {
+  return (
+    <div className="demo-note">
+      <strong>Đang chạy gói mô hình DEMO</strong>{tasks && tasks.length ? ` (${tasks.join(", ")})` : ""}: huấn luyện trên dữ liệu
+      giả để chạy thử không cần AWS. Xác suất, ngưỡng HIGH và giải thích trên thẻ dự đoán <strong>không phải số thật</strong>.
+      Chỉ số đánh giá (PR-AUC, CI, O/E…) lấy từ <code>results/</code> của lượt chạy trên MIMIC-IV thật.
+      Gói thật: đặt <code>MODEL_SOURCE=s3</code> rồi <code>make up</code>.
+    </div>
+  );
+}
+
 /** Thẻ tin cậy: gom đủ các trụ "đáng tin cậy" của đề cho MỘT dự đoán. */
 export function TrustCard({ r, onOpenReview }: { r: PredictResult; onOpenReview?: (id: number) => void }) {
   const conf = confidenceOf(r);
   const p = r.calibrated_probability;
   const iq = r.input_quality;
+  const demo = isDemoVersion(r.model_version);
   return (
+    <>
+    {demo && <DemoNotice />}
     <div className="card trust">
       <div className={`risk ${r.risk_level}`}>
         <div className="lvl">{r.task_name}</div>
@@ -145,11 +167,12 @@ export function TrustCard({ r, onOpenReview }: { r: PredictResult; onOpenReview?
           )}
           <span className="spacer" />
           <small style={{ color: "var(--muted)" }}>
-            Mô hình <code>{r.model_version}</code>
+            Mô hình <code>{r.model_version}</code> {demo && <DemoPill />}
           </small>
         </div>
       </div>
     </div>
+    </>
   );
 }
 

@@ -13,6 +13,8 @@ export interface TaskInfo {
   enabled: boolean;
   model_version: string | null;
   thresholds: { low_medium: number; medium_high: number } | null;
+  /** Gói mô hình huấn luyện trên dữ liệu GIẢ: xác suất, ngưỡng và giải thích không phải số thật. */
+  demo?: boolean;
   error?: string | null;
 }
 

@@ -46,6 +46,16 @@ def test_health_and_tasks(client):
     assert h["status"] == "ok" and "p1" in h["models_loaded"]
     t = {x["task"]: x for x in client.get("/api/v1/tasks").json()}
     assert t["p1"]["enabled"] and not t["p2"]["enabled"]
+    # Gói của test là gói demo (dữ liệu giả) → API phải báo rõ để giao diện gắn nhãn DEMO
+    assert t["p1"]["demo"] is True and t["p2"]["demo"] is False
+    assert h["demo_models"] == ["p1"]
+
+
+def test_is_demo_version():
+    from backend.app.registry import is_demo_version
+    assert is_demo_version("synthetic-p1-logisticregression-20261206-f1b9339")
+    assert not is_demo_version("p1-xgboost-20261203-1e0cc7c")
+    assert not is_demo_version(None) and not is_demo_version("")
 
 
 def test_schema_has_labels(client):

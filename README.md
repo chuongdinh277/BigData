@@ -213,11 +213,12 @@ Toàn bộ thao tác đi qua `make` (`make help` để xem danh sách). Thứ t�
 | 8 | Họp nhóm chốt mô hình (ghi decision log) | Theo luật đặt trước: tree không hơn LR có ý nghĩa thì chọn LR | — |
 | 9 | `make open-test TASK=p1` | Mở test **một lần**, tải gói lên S3 | `results/trust/<task>/test_lock.json`, `s3://…/model-artifacts/` |
 | 10 | `make up` | Triển khai ứng dụng | http://<ip>:8080 |
-| 11 | `deploy/ec2/ec2.sh stop` | Tắt máy, kiểm tra EBS/Elastic IP | — |
+| 11 | `make verify-deploy` | Kiểm chứng web chạy **đúng gói thật** của lượt D (không phải gói demo, MODEL_SOURCE=s3, phiên bản và ngưỡng khớp `results/`), thử dự đoán, drift, review | `results/deploy_check/<thời điểm>/summary.md` |
+| 12 | `deploy/ec2/ec2.sh stop` | Tắt máy, kiểm tra EBS/Elastic IP | — |
 
 Nguyên tắc vận hành:
 - **Tập test chỉ mở một lần**. Lần mở được ghi vào `test_lock.json`; mở lại phải dùng `--force-reopen-test` và việc này cũng được ghi lại.
-- Gold chỉ được ghi khi kiểm tra chất lượng và rò rỉ **PASSED**.
+- Gold chỉ được ghi khi kiểm tra chất lượng và rò rỉ **PASSED**. P2/P3 kiểm tra trước khi ghi; P1 ghi bản tạm `gold/p1/<version>_staging`, chỉ được chuyển thành `gold/p1/<version>` khi PASSED (bản FAILED nằm lại ở chỗ tạm, Gold cũ không bị đụng).
 - Chỉ người vận hành (Chưởng) chạy trên EC2, theo lượt: `bash tools/run_batch.sh A|B|C|D|MODELS` (log từng bước trong `reports/runs/<RUN_ID>/`, `SHUTDOWN=1` để tự tắt máy). Chạy trong `tmux`.
 - Sau mỗi lượt: `bash tools/publish_results.sh <lượt>` chạy cổng kiểm tra, quét cột định danh bệnh nhân, rồi đẩy `results/` (chỉ số liệu tổng hợp) lên GitHub cho cả nhóm.
 - Muốn cập nhật mô hình đang phục vụ: đặt `MODEL_VERSION_Px` trong `.env` rồi `make up`.

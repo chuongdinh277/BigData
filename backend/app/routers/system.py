@@ -13,7 +13,7 @@ from trustworthy_ai import DISCLAIMER
 
 from ..config import TASK_INFO, settings
 from ..db import Prediction, get_session
-from ..registry import registry
+from ..registry import is_demo_version, registry
 from .predict import _clean
 from ..schemas import PredictionOut, Task
 
@@ -40,7 +40,8 @@ REPORT_KEYS = {
 @router.get("/health", tags=["hệ thống"])
 def health():
     return {"status": "ok", "models_loaded": {t: m.model_version for t, m in registry.models.items()},
-            "model_errors": registry.errors, "disclaimer": DISCLAIMER}
+            "demo_models": sorted(t for t, m in registry.models.items() if is_demo_version(m.model_version)),
+            "model_source": settings.model_source, "model_errors": registry.errors, "disclaimer": DISCLAIMER}
 
 
 @router.get("/tasks", tags=["hệ thống"])
@@ -50,6 +51,7 @@ def tasks():
         m = registry.get(t)
         out.append({"task": t, **TASK_INFO[t], "enabled": m is not None and t in settings.tasks,
                     "model_version": m.model_version if m else None, "thresholds": m.thresholds if m else None,
+                    "demo": bool(m) and is_demo_version(m.model_version),
                     "error": registry.errors.get(t)})
     return out
 

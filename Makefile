@@ -96,7 +96,7 @@ report-assets:  ## Sinh lại bảng/hình báo cáo + số cho slide từ resul
 	$(PY) tools/build_report_assets.py
 
 # ---------------------------------------------------------------- ứng dụng
-.PHONY: demo-models api web up down logs
+.PHONY: demo-models api web up verify-deploy down logs
 demo-models:  ## Tạo gói mô hình DEMO cho P1/P2/P3 từ dữ liệu giả
 	$(PY) tools/make_demo_bundles.py
 api:  ## Chạy API ở chế độ phát triển (http://localhost:8000/docs)
@@ -107,6 +107,8 @@ demo: demo-models  ## Dữ liệu giả → gói mô hình → API (chạy `make
 	$(MAKE) api
 up:  ## Docker Compose: db + api + web (http://<ip>:8080)
 	$(COMPOSE) up -d --build
+verify-deploy:  ## Kiểm chứng web đang chạy đúng gói thật của lượt D → results/deploy_check/ (URL=http://<ip>:8080)
+	$(PY) tools/verify_deploy.py --url $(or $(URL),http://localhost:8080)
 down:  ## Dừng ứng dụng
 	$(COMPOSE) down
 logs:  ## Xem log ứng dụng
