@@ -1,4 +1,4 @@
-"""Kết nối CSDL ứng dụng (PostgreSQL) và 3 bảng: dự đoán, hàng đợi review, nhật ký review.
+"""Kết nối CSDL ứng dụng (PostgreSQL) và 4 bảng: dự đoán, hàng đợi review, nhật ký review, kết cục thật.
 
 Chỉ lưu ca demo/giả lập đã khử định danh. KHÔNG lưu dữ liệu MIMIC thật (DUA PhysioNet).
 """
@@ -35,6 +35,7 @@ class Prediction(Base):
     result_json: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     review: Mapped["Review | None"] = relationship(back_populates="prediction", uselist=False)
+    outcome: Mapped["PredictionOutcome | None"] = relationship(back_populates="prediction", uselist=False)
 
 
 class Review(Base):
@@ -65,6 +66,22 @@ class ReviewAudit(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     review: Mapped[Review] = relationship(back_populates="events")
+
+
+class PredictionOutcome(Base):
+    """Kết cục THẬT của một dự đoán, ghi khi biết (P1: lúc ra viện; P2: sau 30 ngày; P3: sau 90 ngày).
+
+    Bảng riêng (không thêm cột vào `predictions`) để CSDL đã có chỉ cần create_all, và để tách rõ
+    "mô hình nói gì lúc dự đoán" với "điều gì đã xảy ra sau đó". Dùng cho giám sát drift mô hình.
+    """
+    __tablename__ = "prediction_outcomes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    prediction_id: Mapped[int] = mapped_column(ForeignKey("predictions.id"), unique=True, index=True)
+    label: Mapped[int] = mapped_column(Integer)
+    recorded_by: Mapped[str] = mapped_column(String(64))
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    prediction: Mapped[Prediction] = relationship(back_populates="outcome")
 
 
 _kw = {"connect_args": {"check_same_thread": False}} if settings.database_url.startswith("sqlite") else {"pool_pre_ping": True}

@@ -214,7 +214,8 @@ Toàn bộ thao tác đi qua `make` (`make help` để xem danh sách). Thứ t�
 | 9 | `make open-test TASK=p1` | Mở test **một lần**, tải gói lên S3 | `results/trust/<task>/test_lock.json`, `s3://…/model-artifacts/` |
 | 10 | `make up` | Triển khai ứng dụng | http://<ip>:8080 |
 | 11 | `make verify-deploy` | Kiểm chứng web chạy **đúng gói thật** của lượt D (không phải gói demo, MODEL_SOURCE=s3, phiên bản và ngưỡng khớp `results/`), thử dự đoán, drift, review | `results/deploy_check/<thời điểm>/summary.md` |
-| 12 | `deploy/ec2/ec2.sh stop` | Tắt máy, kiểm tra EBS/Elastic IP | — |
+| 12 | Ghi kết cục thật khi biết (trang Lịch sử hoặc `POST /outcomes`), xem **Giám sát drift** | Drift dữ liệu đo ngay trên dự đoán đã phục vụ; drift mô hình đo khi có kết cục | `GET /monitoring/{task}` |
+| 13 | `deploy/ec2/ec2.sh stop` | Tắt máy, kiểm tra EBS/Elastic IP | — |
 
 Nguyên tắc vận hành:
 - **Tập test chỉ mở một lần**. Lần mở được ghi vào `test_lock.json`; mở lại phải dùng `--force-reopen-test` và việc này cũng được ghi lại.
@@ -252,6 +253,8 @@ make web                               # http://localhost:5173
 | `POST /explain/{task}` · `POST /validate/{task}` | Chỉ giải thích · chỉ kiểm tra đầu vào |
 | `GET /reviews` · `GET/PATCH /reviews/{id}` 🔒 | Hàng đợi; chuyển `PENDING → IN_REVIEW → REVIEWED/ESCALATED` (sai thứ tự trả 409), mỗi bước ghi nhật ký |
 | `POST /drift/{task}` | Kiểm tra drift của một lô ca mới so với tham chiếu trong gói mô hình (không cần nhãn) |
+| `PUT /predictions/{id}/outcome` · `POST /outcomes` 🔒 | Ghi kết cục thật (1 = có biến cố) cho một dự đoán / theo lô; ghi lại sẽ sửa bản cũ |
+| `GET /monitoring/{task}?mode=batch\|day&size=200` 🔒 | Giám sát sau triển khai trên các dự đoán của phiên bản đang phục vụ, theo cửa sổ: drift dữ liệu (PSI từng đặc trưng + PSI điểm, ngưỡng null theo cỡ mẫu) và drift mô hình (O/E + kiểm định z, ROC-AUC, PR-AUC, ECE so với mức nền dev trong gói) |
 | `GET /reports/{task}/{kind}` | Báo cáo đánh giá: `metrics`, `baselines`, `calibration`, `explain`, `robustness`, `subgroup`, `drift`, `review` |
 | `GET /admin/{whoami,data,models,system,audit}` 🔒 | Cổng quản trị: số liệu pipeline, danh mục mô hình, khối lượng, nhật ký kiểm toán |
 
@@ -259,6 +262,12 @@ make web                               # http://localhost:5173
 curl -s localhost:8000/api/v1/cases/p1 | jq '.[2]' > case.json
 curl -s -X POST localhost:8000/api/v1/predict/p1 -H 'Content-Type: application/json' -d @case.json | jq '{calibrated_probability, risk_level, review}'
 ```
+
+**Giám sát drift sau triển khai** (cổng quản trị → Giám sát drift):
+
+- *Drift dữ liệu* không cần nhãn: mỗi cửa sổ (mặc định 200 dự đoán liên tiếp, hoặc theo ngày) so với phân phối tham chiếu trong gói mô hình. Ngưỡng 0,10/0,25 không tính đến cỡ mẫu, nên mỗi đặc trưng còn có **ngưỡng null hai mẫu** (phân vị 99% PSI khi rút cửa sổ và tập tham chiếu từ cùng một phân phối); chỉ tính là lệch khi vượt cả hai. Nhờ vậy lô 200 ca không bị báo động giả do nhiễu.
+- *Drift mô hình* cần kết cục thật, đến muộn (P1 lúc ra viện, P2 sau 30 ngày, P3 sau 90 ngày). Khi đủ 30 ca có nhãn: O/E kèm kiểm định z (|z| > 2 theo dõi, > 3 cảnh báo); khi đủ 10 ca dương: ROC-AUC giảm > 0,05 / 0,10, PR-AUC dưới 75% / 50% mức nền dev OOF.
+- Xem thử trên máy cá nhân (gói demo, CSDL demo): `make simulate-drift` gửi 6 lô × 200 ca giả, lệch từ lô 4 (creatinine tăng, NT-proBNP mất dần, tỷ lệ tử vong thật tăng), lô cuối chưa có nhãn. Kết quả mong đợi: lô 1–3 ỔN ĐỊNH; lô 4–5 drift mô hình CẢNH BÁO; lô 5–6 drift dữ liệu CẢNH BÁO; lô 6 chỉ đo được drift dữ liệu. Script từ chối chạy khi gói đang phục vụ là gói thật.
 
 **Notebook học từng phần** (`jupyter lab notebooks/`): `01` dữ liệu–cohort–nhãn · `02` đặc trưng–chất lượng · `03` mô hình–so sánh · `04` hiệu chuẩn–review · `05` SHAP · `06` thiếu dữ liệu–nhóm phụ · `07` drift · `08` benchmark Big Data · `09` hệ thống–API. Mặc định đọc kết quả demo; trên EC2 đặt `REAL = True`.
 

@@ -1,4 +1,4 @@
-"""Kiểm thử API: hợp đồng response, mã lỗi, vòng đời review + nhật ký, drift theo lô.
+"""Kiểm thử API: hợp đồng response, mã lỗi, vòng đời review + nhật ký, drift theo lô, kết cục + giám sát.
 
 Dùng gói mô hình DEMO huấn luyện trên dữ liệu giả (tạo trong fixture) và SQLite tạm thời.
 """
@@ -113,10 +113,42 @@ def test_admin_portal_requires_token_when_set(client, monkeypatch):
     from backend.app import auth
     assert client.get("/api/v1/admin/whoami").json()["auth_enabled"] is False   # dev: không khoá
     monkeypatch.setattr(auth, "settings", replace(auth.settings, admin_token="khoa-test"))
-    for path in ("/api/v1/admin/system", "/api/v1/admin/audit", "/api/v1/reviews", "/api/v1/reviews/stats"):
+    for path in ("/api/v1/admin/system", "/api/v1/admin/audit", "/api/v1/reviews", "/api/v1/reviews/stats",
+                 "/api/v1/monitoring/p1"):
         assert client.get(path).status_code == 401
         assert client.get(path, headers={"X-Admin-Token": "sai"}).status_code == 401
         assert client.get(path, headers={"X-Admin-Token": "khoa-test"}).status_code == 200
     assert client.get("/api/v1/tasks").status_code == 200        # cổng người dùng vẫn mở
     assert client.get("/api/v1/admin/models", headers={"X-Admin-Token": "khoa-test"}).status_code == 200
     assert client.get("/api/v1/admin/data", headers={"X-Admin-Token": "khoa-test"}).status_code == 200
+
+
+def test_outcomes_and_monitoring(client):
+    ids = []
+    for k, c in enumerate(_case(client) * 12):
+        r = client.post("/api/v1/predict/p1", json={"case_id": f"mon-{k}", "features": c["features"],
+                                                     "options": {"explain": False}})
+        ids.append(r.json()["prediction_id"])
+    # một ca: ghi rồi sửa → vẫn một bản ghi; ca không tồn tại → 404; nhãn ngoài 0/1 → 422
+    assert client.put(f"/api/v1/predictions/{ids[0]}/outcome", json={"label": 1, "recorded_by": "ha"}).json()["created"]
+    assert not client.put(f"/api/v1/predictions/{ids[0]}/outcome", json={"label": 0, "recorded_by": "ha"}).json()["created"]
+    assert client.put("/api/v1/predictions/999999/outcome", json={"label": 1, "recorded_by": "ha"}).status_code == 404
+    assert client.put(f"/api/v1/predictions/{ids[0]}/outcome", json={"label": 2, "recorded_by": "ha"}).status_code == 422
+    assert client.get(f"/api/v1/predictions/{ids[0]}").json()["outcome"]["label"] == 0
+    # theo lô: mọi ca trừ lô cuối có nhãn (nhãn đến muộn)
+    items = [{"prediction_id": i, "label": int(k % 4 == 0)} for k, i in enumerate(ids[:-10])]
+    r = client.post("/api/v1/outcomes", json={"recorded_by": "ha", "items": items + [{"prediction_id": 999999, "label": 1}]})
+    assert r.json()["created"] == len(items) - 1 and r.json()["updated"] == 1 and r.json()["not_found"] == [999999]
+    hist = {p["id"]: p for p in client.get("/api/v1/predictions?task=p1&limit=500").json()}
+    assert hist[ids[-1]]["outcome"] is None and hist[ids[1]]["outcome"] in (0, 1)
+
+    m = client.get("/api/v1/monitoring/p1?size=30").json()
+    assert m["n_predictions"] >= len(ids) and m["n_labeled"] >= len(items)
+    assert m["baseline"] and m["baseline"]["roc_auc"] is not None
+    w = m["windows"][-1]
+    for k in ("window", "n", "data", "model", "status", "label_coverage"):
+        assert k in w
+    assert w["data"]["status"] in ("ỔN ĐỊNH", "THEO DÕI", "CẢNH BÁO", "CHƯA ĐỦ MẪU")
+    assert m["status"] in ("ỔN ĐỊNH", "THEO DÕI", "CẢNH BÁO", "CHƯA ĐỦ MẪU", "CHƯA ĐỦ NHÃN")
+    assert client.get("/api/v1/monitoring/p1?mode=day").status_code == 200
+    assert client.get("/api/v1/monitoring/p1?size=5").status_code == 422

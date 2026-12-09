@@ -16,7 +16,7 @@ from trustworthy_ai import DISCLAIMER
 from .config import settings
 from .db import init_db
 from .registry import registry
-from .routers import admin, predict, reviews, system
+from .routers import admin, monitoring, predict, reviews, system
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -38,3 +38,4 @@ app.include_router(system.router, prefix=API)
 app.include_router(predict.router, prefix=API)
 app.include_router(reviews.router, prefix=API)
 app.include_router(admin.router, prefix=API)
+app.include_router(monitoring.router, prefix=API)
