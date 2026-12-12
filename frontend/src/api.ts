@@ -13,6 +13,8 @@ export interface TaskInfo {
   enabled: boolean;
   model_version: string | null;
   thresholds: { low_medium: number; medium_high: number } | null;
+  /** Gói mô hình huấn luyện trên dữ liệu GIẢ: xác suất, ngưỡng và giải thích không phải số thật. */
+  demo?: boolean;
   error?: string | null;
 }
 
@@ -110,6 +112,8 @@ export interface PredictionRow {
   risk_level: RiskLevel;
   review_flag: boolean;
   created_at: string;
+  /** Kết cục thật đã ghi (1 = có biến cố, 0 = không), null nếu chưa biết. */
+  outcome?: 0 | 1 | null;
 }
 
 export class ApiError extends Error {
@@ -186,6 +190,14 @@ export const api = {
   figure: (t: Task, name: string) => `/api/v1/reports/${t}/figures/${name}`,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drift: (t: Task, records: Record<string, FeatureValue>[]) => post<Record<string, any>>(`/drift/${t}`, { records }),
+  // Giám sát sau triển khai (cổng quản trị): kết cục thật + drift dữ liệu/mô hình theo cửa sổ
+  setOutcome: (id: number, label: 0 | 1, recorded_by: string, note?: string) =>
+    call<{ prediction_id: number; label: number; created: boolean }>(`/predictions/${id}/outcome`, {
+      method: "PUT",
+      body: JSON.stringify({ label, recorded_by, note }),
+    }),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  monitoring: (t: Task, size = 200, mode: "batch" | "day" = "batch") => call<Record<string, any>>(`/monitoring/${t}?size=${size}&mode=${mode}`),
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

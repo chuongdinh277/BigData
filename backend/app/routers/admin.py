@@ -31,7 +31,8 @@ def _json(p: Path):
 @router.get("/whoami")
 def whoami(role: str = Depends(require_admin)):
     """Cổng quản trị gọi khi đăng nhập để kiểm tra khoá."""
-    return {"role": role, "auth_enabled": bool(settings.admin_token)}
+    from ..auth import auth_enabled
+    return {"role": role, "auth_enabled": auth_enabled()}
 
 
 @router.get("/data")

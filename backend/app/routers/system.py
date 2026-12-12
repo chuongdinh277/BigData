@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 from trustworthy_ai import DISCLAIMER
 
 from ..config import TASK_INFO, settings
-from ..db import Prediction, get_session
-from ..registry import registry
+from ..db import Prediction, PredictionOutcome, get_session
+from ..registry import is_demo_version, registry
 from .predict import _clean
 from ..schemas import PredictionOut, Task
 
@@ -40,7 +40,8 @@ REPORT_KEYS = {
 @router.get("/health", tags=["hệ thống"])
 def health():
     return {"status": "ok", "models_loaded": {t: m.model_version for t, m in registry.models.items()},
-            "model_errors": registry.errors, "disclaimer": DISCLAIMER}
+            "demo_models": sorted(t for t, m in registry.models.items() if is_demo_version(m.model_version)),
+            "model_source": settings.model_source, "model_errors": registry.errors, "disclaimer": DISCLAIMER}
 
 
 @router.get("/tasks", tags=["hệ thống"])
@@ -50,6 +51,7 @@ def tasks():
         m = registry.get(t)
         out.append({"task": t, **TASK_INFO[t], "enabled": m is not None and t in settings.tasks,
                     "model_version": m.model_version if m else None, "thresholds": m.thresholds if m else None,
+                    "demo": bool(m) and is_demo_version(m.model_version),
                     "error": registry.errors.get(t)})
     return out
 
@@ -60,10 +62,14 @@ def predictions(task: str | None = None, limit: int = Query(50, le=500), offset:
     q = select(Prediction)
     if task:
         q = q.where(Prediction.task == task)
-    q = q.order_by(Prediction.created_at.desc()).limit(limit).offset(offset)
+    q = q.order_by(Prediction.created_at.desc(), Prediction.id.desc()).limit(limit).offset(offset)
+    rows = list(db.scalars(q))
+    labels = dict(db.execute(select(PredictionOutcome.prediction_id, PredictionOutcome.label)
+                             .where(PredictionOutcome.prediction_id.in_([p.id for p in rows]))).all()) if rows else {}
     return [PredictionOut(id=p.id, case_id=p.case_id, task=p.task, model_version=p.model_version,
                           calibrated_probability=p.calibrated_probability, risk_level=p.risk_level,
-                          review_flag=bool(p.review_flag), created_at=p.created_at) for p in db.scalars(q)]
+                          review_flag=bool(p.review_flag), created_at=p.created_at, outcome=labels.get(p.id))
+            for p in rows]
 
 
 @router.get("/predictions/{prediction_id}", tags=["lịch sử"])
@@ -72,7 +78,9 @@ def prediction_detail(prediction_id: int, db: Session = Depends(get_session)):
     if p is None:
         raise HTTPException(404, "Không có dự đoán này")
     return {"id": p.id, "case_id": p.case_id, "task": p.task, "features": p.features_json, "result": p.result_json,
-            "review_id": p.review.id if p.review else None, "created_at": p.created_at}
+            "review_id": p.review.id if p.review else None, "created_at": p.created_at,
+            "outcome": ({"label": p.outcome.label, "recorded_by": p.outcome.recorded_by, "note": p.outcome.note,
+                         "recorded_at": p.outcome.recorded_at} if p.outcome else None)}
 
 
 def _results_dir(task: str):

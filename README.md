@@ -213,12 +213,15 @@ Toàn bộ thao tác đi qua `make` (`make help` để xem danh sách). Thứ t�
 | 8 | Họp nhóm chốt mô hình (ghi decision log) | Theo luật đặt trước: tree không hơn LR có ý nghĩa thì chọn LR | — |
 | 9 | `make open-test TASK=p1` | Mở test **một lần**, tải gói lên S3 | `results/trust/<task>/test_lock.json`, `s3://…/model-artifacts/` |
 | 10 | `make up` | Triển khai ứng dụng | http://<ip>:8080 |
-| 11 | `deploy/ec2/ec2.sh stop` | Tắt máy, kiểm tra EBS/Elastic IP | — |
+| 11 | `make verify-deploy` | Kiểm chứng web chạy **đúng gói thật** của lượt D (không phải gói demo, MODEL_SOURCE=s3, phiên bản và ngưỡng khớp `results/`), thử dự đoán, drift, review | `results/deploy_check/<thời điểm>/summary.md` |
+| 12 | Ghi kết cục thật khi biết (trang Lịch sử hoặc `POST /outcomes`), xem **Giám sát drift** | Drift dữ liệu đo ngay trên dự đoán đã phục vụ; drift mô hình đo khi có kết cục | `GET /monitoring/{task}` |
+| 13 | `deploy/ec2/ec2.sh stop` | Tắt máy, kiểm tra EBS/Elastic IP | — |
 
 Nguyên tắc vận hành:
 - **Tập test chỉ mở một lần**. Lần mở được ghi vào `test_lock.json`; mở lại phải dùng `--force-reopen-test` và việc này cũng được ghi lại.
-- Gold chỉ được ghi khi kiểm tra chất lượng và rò rỉ **PASSED**.
+- Gold chỉ được ghi khi kiểm tra chất lượng và rò rỉ **PASSED**. P2/P3 kiểm tra trước khi ghi; P1 ghi bản tạm `gold/p1/<version>_staging`, chỉ được chuyển thành `gold/p1/<version>` khi PASSED (bản FAILED nằm lại ở chỗ tạm, Gold cũ không bị đụng).
 - Chỉ người vận hành (Chưởng) chạy trên EC2, theo lượt: `bash tools/run_batch.sh A|B|C|D|MODELS` (log từng bước trong `reports/runs/<RUN_ID>/`, `SHUTDOWN=1` để tự tắt máy). Chạy trong `tmux`.
+- **Lượt V2 (bản vá sau đánh giá nội bộ):** `bash tools/run_batch.sh V2` đo lại weak scaling trên dữ liệu đầu vào đã lấy mẫu và ablation tắt broadcast thật, chạy lại đánh giá độ tin cậy 3 bài (giải thích đặc trưng ngược chiều, ràng buộc đơn điệu, MNAR/top-5 SHAP, so sánh cách xử lý thiếu, Holm/BH cho nhóm phụ, drift do cách ghi dữ liệu, conformal, hàng đợi theo năng lực), rồi mở test **bổ sung** với `--addendum`. Mô hình lấy từ `test_lock.json` của lần mở đầu; PR-AUC test phải tái tạo đúng số cũ (lệch ≤ 0,005, `check_results --stage D` kiểm tra), và lần mở được ghi vào khoá là `addendum`. Sau đó tự sinh lại bảng báo cáo (lượt R).
 - Sau mỗi lượt: `bash tools/publish_results.sh <lượt>` chạy cổng kiểm tra, quét cột định danh bệnh nhân, rồi đẩy `results/` (chỉ số liệu tổng hợp) lên GitHub cho cả nhóm.
 - Muốn cập nhật mô hình đang phục vụ: đặt `MODEL_VERSION_Px` trong `.env` rồi `make up`.
 
@@ -239,7 +242,7 @@ make web                               # http://localhost:5173
 | `/app` · Người dùng | Nhân viên y tế | Dự đoán (thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, SHAP, độ tin cậy) · Giải thích · Kiểm tra đầu vào · Lịch sử |
 | `/admin` · Quản trị 🔒 | Nhóm vận hành, người duyệt ca | Tổng quan · Hàng đợi review · Dữ liệu & pipeline · Danh mục mô hình · Đánh giá (chỉ số, so sánh ghép cặp, hiệu chuẩn, thiếu dữ liệu, nhóm con, review) · Drift · Nhật ký kiểm toán · Hệ thống |
 
-🔒 = cần header `X-Admin-Token` bằng `ADMIN_TOKEN` trong `.env` (cổng quản trị hỏi khoá khi vào). Để trống `ADMIN_TOKEN` chỉ khi chạy trên máy cá nhân; giao diện sẽ cảnh báo. Đây là kiểm soát truy cập tối thiểu cho nguyên mẫu, chưa phải đăng nhập theo từng người.
+🔒 = cần header `X-Admin-Token` bằng `ADMIN_TOKEN` trong `.env` (cổng quản trị hỏi khoá khi vào). Để trống `ADMIN_TOKEN` chỉ khi chạy trên máy cá nhân; giao diện sẽ cảnh báo. Đặt thêm `REVIEWER_TOKENS=ten:khoa,...` để mỗi người duyệt có khoá riêng: nhật ký review ghi tên đã xác thực (khoá chung thì tên được đánh dấu `[tự khai]`), và bảng `review_audit` bị trigger CSDL chặn sửa/xóa. Đây vẫn là kiểm soát truy cập tối thiểu cho nguyên mẫu, chưa phải đăng nhập SSO.
 
 **API chính** (`/api/v1`, đầy đủ ở `/docs`):
 
@@ -251,6 +254,8 @@ make web                               # http://localhost:5173
 | `POST /explain/{task}` · `POST /validate/{task}` | Chỉ giải thích · chỉ kiểm tra đầu vào |
 | `GET /reviews` · `GET/PATCH /reviews/{id}` 🔒 | Hàng đợi; chuyển `PENDING → IN_REVIEW → REVIEWED/ESCALATED` (sai thứ tự trả 409), mỗi bước ghi nhật ký |
 | `POST /drift/{task}` | Kiểm tra drift của một lô ca mới so với tham chiếu trong gói mô hình (không cần nhãn) |
+| `PUT /predictions/{id}/outcome` · `POST /outcomes` 🔒 | Ghi kết cục thật (1 = có biến cố) cho một dự đoán / theo lô; ghi lại sẽ sửa bản cũ |
+| `GET /monitoring/{task}?mode=batch\|day&size=200` 🔒 | Giám sát sau triển khai trên các dự đoán của phiên bản đang phục vụ, theo cửa sổ: drift dữ liệu (PSI từng đặc trưng + PSI điểm, ngưỡng null theo cỡ mẫu) và drift mô hình (O/E + kiểm định z, ROC-AUC, PR-AUC, ECE so với mức nền dev trong gói) |
 | `GET /reports/{task}/{kind}` | Báo cáo đánh giá: `metrics`, `baselines`, `calibration`, `explain`, `robustness`, `subgroup`, `drift`, `review` |
 | `GET /admin/{whoami,data,models,system,audit}` 🔒 | Cổng quản trị: số liệu pipeline, danh mục mô hình, khối lượng, nhật ký kiểm toán |
 
@@ -258,6 +263,12 @@ make web                               # http://localhost:5173
 curl -s localhost:8000/api/v1/cases/p1 | jq '.[2]' > case.json
 curl -s -X POST localhost:8000/api/v1/predict/p1 -H 'Content-Type: application/json' -d @case.json | jq '{calibrated_probability, risk_level, review}'
 ```
+
+**Giám sát drift sau triển khai** (cổng quản trị → Giám sát drift):
+
+- *Drift dữ liệu* không cần nhãn: mỗi cửa sổ (mặc định 200 dự đoán liên tiếp, hoặc theo ngày) so với phân phối tham chiếu trong gói mô hình. Ngưỡng 0,10/0,25 không tính đến cỡ mẫu, nên mỗi đặc trưng còn có **ngưỡng null hai mẫu** (phân vị 99% PSI khi rút cửa sổ và tập tham chiếu từ cùng một phân phối); chỉ tính là lệch khi vượt cả hai. Nhờ vậy lô 200 ca không bị báo động giả do nhiễu.
+- *Drift mô hình* cần kết cục thật, đến muộn (P1 lúc ra viện, P2 sau 30 ngày, P3 sau 90 ngày). Khi đủ 30 ca có nhãn: O/E kèm kiểm định z (|z| > 2 theo dõi, > 3 cảnh báo); khi đủ 10 ca dương: ROC-AUC giảm > 0,05 / 0,10, PR-AUC dưới 75% / 50% mức nền dev OOF.
+- Xem thử trên máy cá nhân (gói demo, CSDL demo): `make simulate-drift` gửi 6 lô × 200 ca giả, lệch từ lô 4 (creatinine tăng, NT-proBNP mất dần, tỷ lệ tử vong thật tăng), lô cuối chưa có nhãn. Kết quả mong đợi: lô 1–3 ỔN ĐỊNH; lô 4–5 drift mô hình CẢNH BÁO; lô 5–6 drift dữ liệu CẢNH BÁO; lô 6 chỉ đo được drift dữ liệu. Script từ chối chạy khi gói đang phục vụ là gói thật.
 
 **Notebook học từng phần** (`jupyter lab notebooks/`): `01` dữ liệu–cohort–nhãn · `02` đặc trưng–chất lượng · `03` mô hình–so sánh · `04` hiệu chuẩn–review · `05` SHAP · `06` thiếu dữ liệu–nhóm phụ · `07` drift · `08` benchmark Big Data · `09` hệ thống–API. Mặc định đọc kết quả demo; trên EC2 đặt `REAL = True`.
 

@@ -241,3 +241,92 @@ def maintenance_strategies(pipe, X: pd.DataFrame, y, period, calibrator_factory,
                          "brier": d["brier"], "oe_ratio": c["oe_ratio"], "ece": c["ece"],
                          "recal_intercept": a if name == "recalibrate" else None})
     return {"available": True, "train_periods": periods[:n_train_periods], "rows": rows}
+
+
+# ----------------------------------------------------------------------------------------------
+# Drift THẬT hay drift do CÁCH GHI DỮ LIỆU? (cửa sổ tiền sử không giới hạn, đổi hệ mã)
+# ----------------------------------------------------------------------------------------------
+# Đặc trưng tiền sử đếm trên TOÀN BỘ quá khứ có trong cơ sở dữ liệu: bệnh nhân ở lô sau có cửa sổ nhìn lại dài hơn
+# (dữ liệu bắt đầu từ 2008), nên số lần nhập viện trước tăng dần một cách máy móc dù bệnh nhân không đổi.
+HISTORY_UNBOUNDED = ["n_prior_hf_adm", "days_since_last_discharge", "first_admission", "n_prior_all"]
+HISTORY_BOUNDED = ["n_prior_adm_365d"]              # cửa sổ cố định 365 ngày: ít bị ảnh hưởng hơn
+CODING_FEATURES = ["admission_location_group", "admission_type_group"]   # danh mục hành chính có thể đổi mã
+
+
+def feature_groups(columns) -> dict[str, list[str]]:
+    cols = list(columns)
+    hx = [c for c in cols if c.startswith("hx_")]
+    return {"tien_su_khong_gioi_han": [c for c in HISTORY_UNBOUNDED if c in cols],
+            "ma_hoa_hanh_chinh_va_icd": [c for c in CODING_FEATURES if c in cols] + hx}
+
+
+def drift_attribution(X_ref: pd.DataFrame, X_cur: pd.DataFrame, n_max: int = 20000, seed: int = 42) -> dict:
+    """AUC bộ phân loại miền khi bỏ dần các nhóm đặc trưng nghi do cách ghi dữ liệu.
+
+    AUC giảm mạnh khi bỏ nhóm G → phần lớn "drift" đến từ G. AUC còn lại sau khi bỏ cả hai nhóm là drift của
+    bệnh nhân/xét nghiệm/sinh hiệu, phần đáng lo cho mô hình."""
+    groups = feature_groups(X_ref.columns)
+    out = {"full": domain_classifier(X_ref, X_cur, n_max=n_max, seed=seed)["auc"]}
+    drop1 = groups["tien_su_khong_gioi_han"]
+    drop2 = drop1 + groups["ma_hoa_hanh_chinh_va_icd"]
+    if drop1:
+        keep = [c for c in X_ref.columns if c not in drop1]
+        out["without_unbounded_history"] = domain_classifier(X_ref[keep], X_cur[keep], n_max=n_max, seed=seed)["auc"]
+    if drop2:
+        keep = [c for c in X_ref.columns if c not in drop2]
+        out["without_history_and_coding"] = domain_classifier(X_ref[keep], X_cur[keep], n_max=n_max, seed=seed)["auc"]
+    out["dropped"] = {"tien_su_khong_gioi_han": drop1, "ma_hoa_hanh_chinh_va_icd": groups["ma_hoa_hanh_chinh_va_icd"]}
+    return out
+
+
+def history_window_check(X: pd.DataFrame, period) -> dict:
+    """Bằng chứng cho giả thuyết cửa sổ nhìn lại: theo từng lô, so đặc trưng tiền sử KHÔNG giới hạn với đặc trưng có
+    cửa sổ cố định 365 ngày. Nếu chỉ nhóm không giới hạn tăng đều theo thời gian còn nhóm 365 ngày gần như đứng yên,
+    thì drift chủ yếu do độ dài quá khứ quan sát được, không phải do bệnh nhân thay đổi."""
+    period = np.asarray(period).astype(str)
+    rows = []
+    for per in period_order(period):
+        m = period == per
+        r = {"period": per, "n": int(m.sum())}
+        for c in HISTORY_UNBOUNDED + HISTORY_BOUNDED:
+            if c in X:
+                v = pd.to_numeric(X.loc[m, c], errors="coerce")
+                r[f"{c}_mean"] = float(v.mean()) if v.notna().any() else None
+                if c == "days_since_last_discharge":
+                    r[f"{c}_median"] = float(v.median()) if v.notna().any() else None
+                    r[f"{c}_observed_share"] = float(v.notna().mean())
+        rows.append(r)
+    df = pd.DataFrame(rows)
+
+    def rel_change(col):
+        if col not in df or df[col].isna().all() or len(df) < 2:
+            return None
+        a, b = df[col].iloc[0], df[col].iloc[-1]
+        return float((b - a) / a) if a not in (0, None) and not pd.isna(a) else None
+
+    summary = {c: rel_change(f"{c}_mean") for c in HISTORY_UNBOUNDED + HISTORY_BOUNDED if f"{c}_mean" in df}
+    unb = [v for k, v in summary.items() if k in HISTORY_UNBOUNDED and k != "first_admission" and v is not None]
+    bnd = [v for k, v in summary.items() if k in HISTORY_BOUNDED and v is not None]
+    verdict = None
+    if unb and bnd:
+        verdict = ("phù hợp giả thuyết cửa sổ nhìn lại (tiền sử không giới hạn tăng nhiều hơn hẳn cửa sổ 365 ngày)"
+                   if np.mean(np.abs(unb)) > 2 * np.mean(np.abs(bnd)) else
+                   "không ủng hộ giả thuyết cửa sổ nhìn lại (hai nhóm thay đổi tương đương): drift tiền sử là thật")
+    return {"by_period": rows, "relative_change_first_to_last": summary, "verdict": verdict}
+
+
+def category_shift(X_ref: pd.DataFrame, X_cur: pd.DataFrame, col: str, top: int = 8) -> dict:
+    """Tỷ trọng từng giá trị của một biến phân loại ở lô tham chiếu và lô hiện tại. Giá trị xuất hiện/biến mất
+    hoàn toàn là dấu hiệu ĐỔI CÁCH MÃ HÓA (PSI rất lớn) chứ không phải bệnh nhân thay đổi."""
+    if col not in X_ref or col not in X_cur:
+        return {"available": False}
+    a = X_ref[col].astype(str).value_counts(normalize=True)
+    b = X_cur[col].astype(str).value_counts(normalize=True)
+    t = pd.concat([a.rename("ref"), b.rename("cur")], axis=1).fillna(0.0)
+    t["delta"] = t["cur"] - t["ref"]
+    t = t.reindex(t["delta"].abs().sort_values(ascending=False).index)
+    return {"available": True, "feature": col,
+            "new_categories": [str(i) for i in t.index[(t["ref"] < 0.001) & (t["cur"] >= 0.01)]],
+            "vanished_categories": [str(i) for i in t.index[(t["ref"] >= 0.01) & (t["cur"] < 0.001)]],
+            "largest_changes": [{"category": str(i), "ref": float(r.ref), "cur": float(r.cur)}
+                                for i, r in t.head(top).iterrows()]}

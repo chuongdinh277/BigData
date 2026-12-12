@@ -1,0 +1,91 @@
+\section{Kiến thức nền tảng}\label{sec:background}
+
+Chương này giới thiệu ngắn gọn các kỹ thuật và công cụ có sẵn mà dự án sử dụng. Với mỗi kỹ thuật, báo cáo nêu nó làm
+gì và \emph{vì sao được chọn}; các công thức do dự án xây dựng hoặc áp dụng cụ thể được trình bày ở Chương~3 và~5.
+
+\subsection{Apache Spark và kiến trúc Bronze--Silver--Gold}
+Apache Spark là hệ thống xử lý dữ liệu phân tán: một job được chia thành nhiều \emph{partition}, mỗi partition xử lý
+song song trên một core. Spark tối ưu truy vấn qua bộ tối ưu Catalyst và có \emph{Adaptive Query Execution} (AQE) điều
+chỉnh kế hoạch trong lúc chạy. Định dạng \nb{Parquet} lưu theo cột, cho phép đọc đúng cột cần dùng và bỏ qua các khối
+dữ liệu không thoả điều kiện lọc.
+
+Kiến trúc \emph{medallion} (Bronze--Silver--Gold) tổ chức dữ liệu thành ba lớp: Bronze là bản gốc không sửa, Silver là
+dữ liệu đã làm sạch và ép kiểu, Gold là bảng sẵn sàng cho bài toán.
+
+\textbf{Lý do lựa chọn.} \code{labevents} và \code{chartevents} có hàng trăm triệu dòng; pandas trên một máy không nạp
+nổi. Spark tách lưu trữ (S3) khỏi tính toán (EC2), nên tắt máy không mất dữ liệu và có thể mở rộng sang cụm nhiều máy
+mà không đổi mã. Kiến trúc ba lớp giúp chạy lại một lớp mà không phải đọc lại từ đầu.
+
+\subsection{Amazon S3, EC2 và IAM}
+\nb{S3} là kho lưu trữ đối tượng; mỗi bucket chứa các ``đường dẫn'' như \code{bronze/}, \code{gold/}. \nb{EC2} là máy
+ảo tính theo giờ. \nb{IAM Role} gán quyền cho máy ảo mà không cần lưu khoá truy cập trên máy. Spark đọc/ghi S3 qua
+connector \code{s3a} của thư viện \code{hadoop-aws}.
+
+\textbf{Lý do lựa chọn.} Thoả thuận sử dụng dữ liệu (DUA) của PhysioNet yêu cầu dữ liệu nằm ở nơi riêng tư, chỉ người
+được cấp quyền truy cập. Bucket riêng tư có mã hoá cùng IAM Role theo quyền tối thiểu (Bronze chỉ đọc) đáp ứng yêu cầu
+này, đồng thời chi phí thấp vì máy chỉ bật khi chạy.
+
+\subsection{Hồi quy logistic và cây tăng cường gradient}
+\nb{Hồi quy logistic} mô hình hoá $\mathrm{logit}\,P(y=1) = \beta_0 + \beta^\top x$: dễ giải thích, ổn định, và trên dữ
+liệu lâm sàng thường khó bị vượt có ý nghĩa. \nb{Cây tăng cường gradient} (XGBoost, LightGBM) xây lần lượt nhiều cây
+quyết định, mỗi cây sửa sai số của các cây trước; xử lý tự nhiên quan hệ phi tuyến, tương tác và giá trị thiếu.
+
+\textbf{Lý do lựa chọn.} Dữ liệu Gold là dữ liệu bảng cỡ vừa (khoảng 73 nghìn dòng, 114--146 cột) với nhiều giá trị
+thiếu có ý nghĩa. Trên loại dữ liệu này cây tăng cường là chuẩn mạnh nhất hiện nay, còn hồi quy logistic là mốc bắt
+buộc. Mạng nơ-ron sâu không được chọn vì dữ liệu dạng bảng, cỡ mẫu vừa và yêu cầu giải thích từng ca. Tham số được dò
+bằng \nb{Optuna} (thuật toán TPE, 50 lượt).
+
+\subsection{Thang điểm lâm sàng}
+\nb{GWTG-HF} dự đoán tử vong trong viện ở bệnh nhân suy tim từ tuổi, huyết áp tâm thu, BUN, nhịp tim, natri, COPD và
+chủng tộc. \nb{HOSPITAL} và \nb{LACE} dự đoán tái nhập viện. Dự án dùng các thang điểm này làm mốc so sánh: một mô hình
+học máy chỉ có giá trị khi vượt được công cụ bác sĩ đang dùng. Vì Gold không có đủ mọi biến, các thang điểm được cài
+đặt ở dạng \emph{xấp xỉ} và ghi rõ biến nào thiếu (\code{ml/baselines.py}).
+
+\subsection{Chỉ số đánh giá và kiểm định thống kê}
+\begin{itemize}
+\item \nb{PR-AUC} (average precision) là diện tích dưới đường precision--recall; mức ngẫu nhiên bằng tỷ lệ dương. Vì P1
+chỉ có 4,86\% ca dương, PR-AUC là chỉ số chính, kèm \emph{lift} = PR-AUC / tỷ lệ dương.
+\item \nb{ROC-AUC} đo khả năng xếp hạng ca dương trên ca âm; có thể cao dù mô hình ít hữu ích ở lớp hiếm.
+\item \nb{Brier, ECE, O/E, calibration slope} đo hiệu chuẩn: xác suất ``30\%'' có thật sự nghĩa là 30\% không.
+\item \nb{Bootstrap ghép cặp theo bệnh nhân} ước lượng khoảng tin cậy 95\% cho chênh lệch giữa hai mô hình trên cùng mẫu.
+\item \nb{Decision Curve Analysis} đo lợi ích lâm sàng (net benefit) so với ``cảnh báo tất cả'' và ``không cảnh báo ai''.
+\end{itemize}
+
+\subsection{Hiệu chuẩn xác suất}
+Ba phương pháp được so sánh: không hiệu chuẩn, \nb{Platt} (hồi quy logistic trên logit của mô hình) và \nb{isotonic}
+(hàm đơn điệu từng khúc). Hiệu chuẩn không đổi thứ tự xếp hạng nên không đổi ROC-AUC, nhưng làm con số xác suất hiển
+thị cho bác sĩ đúng mức.
+
+\subsection{Giải thích bằng SHAP}
+SHAP phân rã một dự đoán thành tổng đóng góp của từng đặc trưng: $\mathrm{logit}(p) = \phi_0 + \sum_j \phi_j$. TreeSHAP
+tính chính xác cho mô hình cây; LinearSHAP cho hồi quy logistic. Vì giải thích sai còn nguy hiểm hơn không giải thích,
+dự án kiểm chứng SHAP bằng bốn tính chất (Chương~5).
+
+\subsection{Drift và phát hiện dịch chuyển}
+\nb{PSI} (Population Stability Index) so phân phối một đặc trưng giữa lô tham chiếu và lô hiện tại. \nb{Bộ phân loại
+miền} học phân biệt hai lô; AUC gần 0,5 nghĩa là không phân biệt được, tức không drift. Drift có ba dạng: drift dữ
+liệu (phân phối đầu vào đổi), drift nhãn (tỷ lệ bệnh đổi) và drift quan hệ (mối liên hệ giữa đầu vào và nhãn đổi).
+
+\subsection{Dự đoán có chọn lọc và xem xét thủ công}
+\emph{Selective prediction} cho phép mô hình ``từ chối'' các ca không chắc và chuyển cho người. Đường
+\nb{risk--coverage} cho biết nếu chuyển x\% ca bất định nhất cho người thì sai số trên phần máy tự xử lý giảm bao nhiêu.
+Đây là nền tảng cho hàng đợi review của dự án.
+
+\subsection{Công cụ và nền tảng triển khai}
+
+\begin{table}[H]\centering\small
+\caption{Công cụ và phiên bản chính}\label{tab:tools}
+\begin{tabular}{|L{3.6cm}|L{4.2cm}|L{4.4cm}|}
+\hline
+\textbf{Tầng} & \textbf{Công cụ} & \textbf{Vai trò} \\\hline
+Dữ liệu phân tán & PySpark 3.5, hadoop-aws 3.3.4, Java 17 & Bronze $\rightarrow$ Gold, benchmark \\\hline
+Lưu trữ, tính toán & Amazon S3, EC2 m5.2xlarge & Bucket riêng tư; 8 vCPU, 32 GB \\\hline
+Học máy & scikit-learn, XGBoost, LightGBM, Optuna & Huấn luyện, dò tham số \\\hline
+Độ tin cậy & SHAP, NumPy, pandas, matplotlib & Giải thích, phân tích, hình \\\hline
+Backend & FastAPI, SQLAlchemy, PostgreSQL 16 & API phục vụ mô hình, hàng đợi review \\\hline
+Frontend & React, TypeScript, Vite, nginx & Hai cổng người dùng và quản trị \\\hline
+Vận hành & Docker Compose, tmux, Makefile & Triển khai, chạy theo lượt \\\hline
+Chất lượng mã & pytest, ruff, GitHub Actions & 115 test, kiểm tra tự động mỗi lần đẩy code \\\hline
+Báo cáo & XeLaTeX, Jupyter & Báo cáo, 9 notebook minh hoạ \\\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,263 @@
+\section{Giới thiệu}\label{sec:intro}
+
+\subsection{Đặt vấn đề}
+
+\subsubsection{Bối cảnh và thực trạng}
+Suy tim (heart failure, HF) ảnh hưởng tới hơn 60 triệu người trên thế giới và là nguyên nhân nhập viện hàng đầu ở người
+trên 65 tuổi. Một lần nhập viện vì suy tim thường kéo theo ba nguy cơ nối tiếp nhau: tử vong ngay trong viện, tái nhập
+viện trong 30 ngày, và tử vong trong vài tháng sau khi ra viện. Nếu ước lượng được các nguy cơ này sớm, bác sĩ có thể
+theo dõi sát hơn, lập kế hoạch xuất viện và hẹn tái khám phù hợp.
+
+Bệnh án điện tử (EHR) chứa nhiều tín hiệu cho các dự đoán này: xét nghiệm, sinh hiệu, chẩn đoán, tiền sử nhập viện.
+Bộ dữ liệu được dùng trong dự án là \nb{MIMIC-IV v3.1}, gồm 546.028 lượt nhập viện của 223.452 bệnh nhân. Hai bảng lớn
+nhất là \code{labevents} (khoảng 158 triệu dòng, 2,4 GB nén) và \code{chartevents} (khoảng 433 triệu dòng, 3,3 GB nén).
+Với quy mô này, việc nạp toàn bộ bằng pandas trên một máy là không khả thi, nên dự án phải dùng xử lý phân tán.
+
+\subsubsection{Các vấn đề tồn đọng}
+Khi xây dựng một mô hình dự đoán từ EHR, có hai nhóm vấn đề mà một chỉ số như ROC-AUC không phát hiện được:
+\begin{itemize}
+\item \nb{Vấn đề dữ liệu:} dữ liệu bị đọc sai (ví dụ kết quả xét nghiệm dạng ``$<$0,01'' bị coi là thiếu), hoặc đặc
+trưng vô tình dùng thông tin có sau thời điểm dự đoán (rò rỉ tương lai). Mô hình vẫn đạt AUC cao, thậm chí cao hơn,
+nhưng học sai.
+\item \nb{Vấn đề độ tin cậy:} mô hình có thể cho xác suất lệch mức, dựa vào lý do vô nghĩa về lâm sàng, kém hẳn ở một
+nhóm bệnh nhân, suy giảm khi dữ liệu trôi theo thời gian, hoặc tự tin sai ở những ca thiếu thông tin.
+\end{itemize}
+Hai nhóm vấn đề này là lý do nhiều mô hình y tế đạt điểm cao trong bài báo nhưng không được dùng trong thực tế.
+
+\subsubsection{Giải pháp đề xuất và mục tiêu}
+Đề tài 4 của môn Dữ liệu lớn yêu cầu xây dựng một hệ thống \emph{Trustworthy Heart Failure Risk Intelligence}. Nhóm
+đề xuất \nb{HeartGuard AI}, với ý tưởng cốt lõi: \emph{độ tin cậy là thuộc tính của cả hệ thống, không chỉ của mô hình}.
+Từ cách đọc một giá trị xét nghiệm, cách chia tập, cách chọn mô hình, tới cách hiển thị một con số cho bác sĩ, mỗi
+khâu đều có một cơ chế kiểm chứng riêng.
+
+\subsubsection{Mô tả giải pháp của HeartGuard AI}
+Hệ thống gồm bốn tầng, mỗi tầng tương ứng với một nhóm thư mục trong mã nguồn (chi tiết ở Chương~\ref{sec:structure}):
+\begin{enumerate}
+\item \nb{Pipeline dữ liệu phân tán} (\code{data_spark/}): Apache Spark trên Amazon S3 theo kiến trúc
+Bronze--Silver--Gold, có kiểm tra chất lượng và kiểm tra \emph{lineage} chống rò rỉ cho từng giá trị đặc trưng.
+\item \nb{Ba bài toán dự đoán} (\code{ml/}): P1 tử vong trong viện ở giờ 24, P2 tái nhập viện 30 ngày, P3 tử vong 90
+ngày sau xuất viện; so sánh hồi quy logistic, XGBoost, LightGBM với mốc sàn và thang điểm lâm sàng.
+\item \nb{Lớp độ tin cậy} (\code{trustworthy_ai/}): hiệu chuẩn, giải thích SHAP có kiểm chứng, độ bền khi thiếu dữ
+liệu, nhất quán giữa 13 trục nhóm bệnh nhân, giám sát drift, và quy trình xem xét thủ công có nhật ký kiểm toán.
+\item \nb{Ứng dụng web hai cổng} (\code{backend/}, \code{frontend/}): FastAPI + PostgreSQL + React, có ``thẻ tin cậy''
+cho từng dự đoán và hàng đợi review.
+\end{enumerate}
+Bao quanh bốn tầng là khung \nb{tám lớp kiểm chứng} (L1--L8), mỗi lớp bắt một lỗi ẩn mà AUC không thấy. Đây là trục
+xuyên suốt của toàn bộ báo cáo, slide và mã nguồn.
+
+\subsection{Bảy mục tiêu của đề bài và câu hỏi của dự án}
+Đề bài đặt ra bảy mục tiêu. Bảng~\ref{tab:goals} ánh xạ từng mục tiêu tới thư mục mã nguồn chịu trách nhiệm, để người
+đọc biết cần mở file nào khi muốn hiểu một mục tiêu.
+
+\begin{table}[H]\centering\small
+\caption{Bảy mục tiêu của đề bài và nơi giải quyết trong mã nguồn}\label{tab:goals}
+\begin{tabular}{|c|L{5.2cm}|L{6.8cm}|}
+\hline
+\textbf{\#} & \textbf{Mục tiêu} & \textbf{Thành phần chính} \\\hline
+1 & Pipeline tạo đặc trưng phân tán & \code{data_spark/} (Bronze--Silver--Gold, quality, lineage, scaling) \\\hline
+2 & Mô hình nền phù hợp & \code{ml/models/}, \code{ml/baselines.py} \\\hline
+3 & ROC-AUC, PR-AUC, F1, hiệu chuẩn & \code{trustworthy_ai/evaluation.py}, \code{calibration.py} \\\hline
+4 & Giải thích từng bệnh nhân & \code{trustworthy_ai/explain.py}, \code{POST /explain}, thẻ tin cậy \\\hline
+5 & Drift dữ liệu và drift mô hình & \code{trustworthy_ai/drift.py}, \code{POST /drift/{task}} \\\hline
+6 & Nhất quán giữa nhóm bệnh nhân & \code{trustworthy_ai/subgroup.py} \\\hline
+7 & Xem xét thủ công & \code{trustworthy_ai/review.py}, \code{backend/app/routers/reviews.py} \\\hline
+\end{tabular}
+\end{table}
+
+Từ bảy mục tiêu, nhóm đặt ra một câu hỏi trung tâm có thể kiểm chứng: \emph{những lỗi nào mà ROC-AUC không phát hiện
+được đã thật sự xảy ra khi làm việc với MIMIC-IV, và lớp kiểm chứng nào đã bắt được chúng?} Câu hỏi được tách thành
+tám giả thuyết, mỗi giả thuyết ứng với một lớp:
+\begin{itemize}
+\item \nb{L1 -- Dữ liệu:} có giá trị xét nghiệm bị đọc thành ``thiếu''.
+\item \nb{L2 -- Rò rỉ:} có đặc trưng dùng thông tin có sau mốc dự đoán.
+\item \nb{L3 -- So sánh:} chênh lệch giữa các mô hình nhỏ hơn độ dao động ngẫu nhiên.
+\item \nb{L4 -- Hiệu chuẩn:} xác suất dự đoán lệch mức so với tỷ lệ thật.
+\item \nb{L5 -- Giải thích:} mô hình đúng vì lý do sai, hoặc giải thích không ổn định.
+\item \nb{L6 -- Nhóm con:} mô hình tốt trung bình nhưng kém ở một nhóm bệnh nhân.
+\item \nb{L7 -- Drift:} dữ liệu và tỷ lệ bệnh trôi theo thời gian.
+\item \nb{L8 -- Review:} mô hình tự tin sai ở ca thiếu dữ liệu hoặc ngoài phân phối.
+\end{itemize}
+Kết quả ở Chương~\ref{sec:results}: năm trong tám lỗi (L1, L2, L3, L4, L7) đã thật sự xảy ra, và mỗi lỗi bị bắt bởi lớp
+tương ứng chứ không phải bởi AUC.
+
+\subsection{Trọng tâm nghiên cứu và phần ăn điểm}\label{sec:core}
+Phần này trả lời thẳng câu hỏi: \emph{cả nhóm đang nghiên cứu cái gì, và đâu là phần quyết định điểm}. Đề bài chấm một hệ
+thống \emph{đáng tin cậy}, không chấm riêng độ chính xác. Vì vậy trọng tâm của nhóm không phải ``mô hình đạt AUC bao nhiêu''
+mà là \nb{chứng minh bằng số thật rằng mỗi khâu của hệ thống được kiểm chứng, và chỉ ra những lỗi mà AUC không thấy}.
+
+\textbf{Vấn đề nghiên cứu.} Một mô hình tiên lượng suy tim có thể đạt AUC đẹp mà vẫn sai theo bốn cách: dữ liệu bị đọc
+sai, đặc trưng rò rỉ thông tin tương lai, xác suất lệch mức, hoặc kém ở một nhóm bệnh nhân. Chưa có cách nào trong đề bài
+cho biết lỗi nào đã xảy ra thật. Đóng góp của nhóm là \nb{một khung tám lớp kiểm chứng, áp dụng thật trên MIMIC-IV, và
+bằng chứng đo được cho từng lớp}.
+
+\begin{table}[H]\centering\small
+\caption{Ba trụ cột ăn điểm và bằng chứng cần thuộc}\label{tab:core}
+\begin{tabular}{|L{2.9cm}|L{5.3cm}|L{4.2cm}|L{1.6cm}|}
+\hline
+\textbf{Trụ cột} & \textbf{Điều nhóm chứng minh được} & \textbf{Con số then chốt} & \textbf{Mục tiêu đề bài} \\\hline
+1. Tám lớp kiểm chứng, năm lỗi có thật
+& Mỗi lớp bắt một lỗi ẩn; năm lỗi (L1, L2, L3, L4, L7) đã xảy ra thật và bị đúng lớp đó bắt, AUC không báo
+& Nhãn bị chặn ($<$0,01, $>$60) $\rightarrow$ Dataset v1.1; \code{charttime} $\rightarrow$ \code{storetime}; drift: bộ phân loại miền AUC 0,99, O/E 1,26
+& 3, 5, 6 \\\hline
+2. Mô hình chọn có kỷ luật, test mở một lần
+& Chọn bằng CV theo bệnh nhân, bootstrap ghép cặp, luật đặt trước; test chỉ mở một lần, kèm khoảng tin cậy
+& P1 PR-AUC 0,344 [0,304; 0,388], ROC 0,856, O/E 1,01; P2 ROC 0,681; P3 ROC 0,802
+& 2, 3, 4 \\\hline
+3. Từ mô hình đến quyết định của bác sĩ
+& Hiệu chuẩn, ngưỡng theo năng lực review, hàng đợi có nhật ký, thẻ tin cậy trên web
+& Hàng đợi P1: 21,7\% ca bắt 79,3\% ca tử vong (dev; test 64,4\%); ngưỡng F1 của P2 kéo hàng đợi lên 72\%
+& 4, 7 \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Phần hỗ trợ (cần có nhưng không phải điểm nhấn).} Pipeline Spark và benchmark chứng minh tiêu chí \emph{dữ liệu
+lớn}: scaling 679 $\rightarrow$ 193 giây trên 1 đến 8 core (nhanh 3,51$\times$), pandas hết bộ nhớ ở giây 245. Đây là
+điều kiện bắt buộc của một môn Dữ liệu lớn và là nền cho trụ cột 1, nhưng \emph{không} là đóng góp nghiên cứu.
+
+\textbf{Vì sao ba trụ cột này ăn điểm.} (1) Đề bài hỏi trực tiếp về dữ liệu thiếu, drift, nhóm con và review: đó là bảy
+mục tiêu, và nhóm trả lời từng cái bằng lớp riêng có số đo. (2) Phần lớn bài làm dừng ở ``so sánh AUC''; nhóm chỉ ra vì sao
+phép so sánh đó chưa đủ và làm lại cho đúng. (3) Kết quả trung thực: nhóm báo cả chỗ kém (P2 chỉ ROC 0,681, drift làm O/E
+lệch) thay vì chỉ báo số đẹp.
+
+\textbf{Mỗi trụ cột do ai bảo vệ.} Trụ cột 1: Chưởng (L1, L2), Khoẻ (L3, L5), Chiến (L6, L7), Hà (L4). Trụ cột 2: Khoẻ.
+Trụ cột 3: Hà và Chiến. Pipeline và benchmark: Hùng và Chưởng. Cả nhóm phải kể được câu chuyện của năm lỗi thật
+(Bảng~\ref{tab:propagate}); đây là câu hỏi hội đồng hay hỏi nhất. Phân tích đầy đủ ở Mục~\ref{sec:roles} và Chương~\ref{sec:results}.
+
+\textbf{Đề bài yêu cầu gì, nhóm làm hơn ở đâu.} Bảng~\ref{tab:req} đối chiếu từng yêu cầu của đề với bằng chứng đo được và
+phần nhóm làm vượt yêu cầu. Khi bị hỏi ``mục tiêu X làm đến đâu'', trả lời theo đúng dòng tương ứng.
+
+\begin{longtable}{|L{3.0cm}|L{5.3cm}|L{5.9cm}|}
+\caption{Yêu cầu của đề, bằng chứng và phần vượt yêu cầu}\label{tab:req}\\\hline
+\textbf{Yêu cầu của đề} & \textbf{Bằng chứng (số thật)} & \textbf{Vượt yêu cầu ở đâu} \\\hline\endfirsthead
+\hline\textbf{Yêu cầu của đề} & \textbf{Bằng chứng (số thật)} & \textbf{Vượt yêu cầu ở đâu} \\\hline\endhead
+1. Pipeline đặc trưng phân tán & Spark trên S3, 433 triệu dòng \code{chartevents}, 158 triệu dòng \code{labevents}; scaling 679 $\rightarrow$ 193 giây & Cổng chất lượng và lineage từng giá trị; pandas hết bộ nhớ là bằng chứng định lượng phải dùng Spark; chạy lại được trên tài khoản AWS khác \\\hline
+2. Mô hình nền và so sánh & LR, XGBoost, LightGBM $\times$ 3 chiến lược; CV 5 fold theo bệnh nhân & Bootstrap ghép cặp, luật chọn đặt trước, test mở một lần; so với GWTG-HF, HOSPITAL, LACE (P1: 0,365 so với 0,189) \\\hline
+3. ROC-AUC, PR-AUC, F1, hiệu chuẩn & Test P1: PR-AUC 0,344, ROC-AUC 0,856, F1 0,380, O/E 1,01 (Bảng~\ref{tab:test}, \ref{tab:f1}) & CI 95\% theo bệnh nhân; ECE, độ dốc hiệu chuẩn, decision curve; chứng minh trọng số lớp làm Brier tăng 2--4 lần \\\hline
+4. Giải thích từng bệnh nhân & TreeSHAP qua \code{POST /explain}, thẻ tin cậy (Bảng~\ref{tab:card}) & Kiểm chứng chính lời giải thích: sai số cộng $<10^{-5}$, Spearman 0,97, deletion 6,1$\times$, 35/41 đúng chiều y văn \\\hline
+Độ nhạy với dữ liệu thiếu (mô tả đề) & 5 kịch bản che; P1 mất 11\% PR-AUC khi thiếu một nhóm xét nghiệm (Bảng~\ref{tab:robust}) & Chỉ ra thứ hỏng trước là hiệu chuẩn (O/E 1,2--1,9) và nối sang cờ review \\\hline
+5. Drift dữ liệu và drift mô hình & AUC miền 0,99; O/E P1 1,26 ở 2020--2022 (Bảng~\ref{tab:driftboth}) & Ngưỡng PSI từ bootstrap; drift mã ICD; so 3 chiến lược bảo trì; API kiểm drift lô mới \\\hline
+6. Nhất quán giữa nhóm bệnh nhân & 13 trục, có giao nhau, kèm CI (Bảng~\ref{tab:l567}) & Tìm nhóm kém nhất, giải thích nguyên nhân, thử hiệu chuẩn riêng nhóm \\\hline
+7. Xem xét thủ công & 7 lý do gắn cờ; hàng đợi P1 trên test 21,9\% lượt bắt 64,4\% ca tử vong (Bảng~\ref{tab:reviewtest}) & Vòng đời có nhật ký kiểm toán (sai thứ tự trả 409); ngưỡng theo năng lực khoa \\\hline
+\end{longtable}
+
+\textbf{Năm sản phẩm bàn giao.} Đề yêu cầu năm sản phẩm; Bảng~\ref{tab:deliv} cho biết mỗi sản phẩm nằm ở đâu và ai trả
+lời khi bị hỏi.
+
+\begin{table}[H]\centering\small
+\caption{Năm sản phẩm bàn giao theo đề}\label{tab:deliv}
+\begin{tabular}{|L{2.6cm}|L{4.6cm}|L{4.9cm}|L{2.2cm}|}
+\hline
+\textbf{Sản phẩm} & \textbf{Tệp} & \textbf{Quy mô} & \textbf{Ai trả lời} \\\hline
+Đặc tả giải pháp & \code{docs/solution_specification.md}, \code{docs/model_selection_decision.md} & 8 mục: vấn đề, yêu cầu, kiến trúc, luồng dữ liệu, thuật toán, giao diện, triển khai, kế hoạch đánh giá & Chưởng \\\hline
+Nguyên mẫu & \code{data_spark/}, \code{ml/}, \code{trustworthy_ai/}, \code{backend/}, \code{frontend/}, \code{deploy/} & Pipeline Spark, 3 mô hình, lớp tin cậy, API, web hai cổng, Docker & Chiến, Khoẻ \\\hline
+\code{README.md} & Gốc kho mã & Build, deployment, configuration, operation, usage & Chiến, Chưởng \\\hline
+Báo cáo LaTeX & \code{report/main.tex}, \code{report/sections/} & IEEE hai cột (\code{IEEEtran}), tiếng Việt, 23 trang; bảng và hình sinh tự động từ \code{results/} & Chưởng \\\hline
+Slide PPTX & \code{report/HeartGuard_AI_Nhom11.pptx} & 28 slide, khoảng 30 phút (Bảng~\ref{tab:present}) & Cả nhóm \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cấu trúc bài báo cáo}
+Bài báo cáo gồm 7 chương. Khác với báo cáo nộp môn học (dạng bài báo IEEE hai cột trong \code{report/main.tex}), tài
+liệu này viết cho \emph{thành viên nhóm}: mục tiêu là để mọi người hiểu sâu cấu trúc dự án, biết mỗi file làm gì, dữ
+liệu chạy qua đâu và vì sao từng quyết định được đưa ra.
+
+\textbf{Chương 1: Giới thiệu.} Bối cảnh, vấn đề, giải pháp, bảy mục tiêu, tám giả thuyết kiểm chứng, và \nb{phân công
+năm vai theo nghề cùng sáu hợp đồng giao nhận giữa các vai} (Mục~\ref{sec:roles}).
+
+\textbf{Chương 2: Kiến thức nền tảng.} Các kỹ thuật và công cụ có sẵn được dùng, cùng lý do lựa chọn.
+
+\textbf{Chương 3: Dữ liệu và phân tích bài toán.} MIMIC-IV, cohort suy tim, ba bài toán, đặc trưng, giá trị bị chặn,
+chia tập và phân tích dữ liệu thiếu.
+
+\textbf{Chương 4: Kiến trúc và cấu trúc mã nguồn.} Phần trọng tâm của tài liệu: cây thư mục, vai trò từng gói và từng
+file, luồng dữ liệu giữa các mô-đun, cấu hình, hợp đồng dữ liệu, gói mô hình, API và giao diện.
+
+\textbf{Chương 5: Mô hình và lớp độ tin cậy.} Quy trình chọn mô hình, các chỉ số và tám lớp kiểm chứng.
+
+\textbf{Chương 6: Cài đặt, vận hành và kết quả.} Hạ tầng AWS, chạy theo lượt, cổng chất lượng, kiểm thử, tiến trình
+dự án và toàn bộ kết quả thật (pipeline, benchmark, mô hình, test, tám lớp).
+
+\textbf{Chương 7: Kết luận, vấn đề tồn tại và kế hoạch hoàn thiện.} Tổng kết, hạn chế, các việc còn lại, \nb{hướng dẫn
+nghiên cứu để thuyết trình cho từng vai} (đọc gì, mở tệp nào, thuộc số nào, câu hỏi hay gặp) và hướng dẫn đọc mã.
+
+\subsection{Phân công nhóm theo nghề}\label{sec:roles}
+Nhóm chia việc theo \nb{nghề trong một đội dữ liệu thật}, không chia theo thư mục: mỗi người sở hữu trọn một mảng, từ mã
+nguồn tới số liệu tới phần trình bày. Lý do là giảng viên có thể hỏi bất kỳ ai về bất kỳ phần nào, nên người sở hữu một
+mảng phải giải thích được \emph{làm gì, làm như thế nào, vì sao, và con số thật là bao nhiêu}.
+
+\begin{table}[H]\centering\small
+\caption{Năm vai trong nhóm}\label{tab:roles}
+\begin{tabular}{|L{2.4cm}|L{2.6cm}|L{4.8cm}|L{1.2cm}|L{2.4cm}|}
+\hline
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Sở hữu} & \textbf{Lớp} & \textbf{Đọc kỹ trong báo cáo} \\\hline
+Đinh Văn Quốc Chưởng (trưởng nhóm) & Lead Data Engineer & Kiến trúc, hợp đồng dữ liệu, Silver $\rightarrow$ Gold, cổng chất lượng và lineage, chia tập, vận hành AWS, ghép báo cáo và slide & L1, L2 & Ch.~3 (quy trình, đặc trưng, giá trị bị chặn, lineage, chia tập), Ch.~4, Ch.~6 \\\hline
+Tôn Thiện Khoẻ & AI Engineer & Ba họ mô hình, Optuna, CV theo bệnh nhân, bootstrap ghép cặp, luật chọn, mở test một lần, đóng gói, SHAP & L3, L5 & Ch.~5 (chọn mô hình, giải thích), Ch.~6 (kết quả mô hình) \\\hline
+Đặng Thái Hà & Clinical Data Scientist & Cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình review, phân tích C4 & L4, L8 & Ch.~3 (cohort, ba bài toán), Ch.~5 (hiệu chuẩn, review) \\\hline
+Bùi Anh Chiến & MLOps và Trustworthy AI Engineer & Nhóm con, drift, phân tích C2/C3/C5/C6, API, PostgreSQL, web hai cổng, Docker & L6, L7 & Ch.~4 (API, web), Ch.~5 (độ bền, nhóm con, drift) \\\hline
+Đoàn Thái Hùng & Data Engineer (nạp dữ liệu và hiệu năng) & Bronze lên S3, Bronze $\rightarrow$ Silver, quy mô bảng, phễu, benchmark scaling, so với pandas & nền cho L1, L2 & Ch.~2 (Spark, S3), Ch.~6 (pipeline, benchmark) \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Vì sao chia như vậy.} Chưởng giữ đầu nguồn (Silver, Gold) và phần ghép cuối, hai chỗ mà một lỗi sẽ lan ra toàn dự
+án, nên phần việc nhiều nhất. Khoẻ và Hà tách ``mô hình dự đoán tốt đến đâu'' khỏi ``dự đoán có nghĩa gì với bác sĩ'' để
+mỗi bên kiểm tra bên kia. Chiến nhìn mô hình từ bên ngoài (nhóm nào kém, năm nào lệch) và biến tất cả thành sản phẩm.
+Hùng nhận phần gọn và rõ đầu ra nhất nhưng là nền mà mọi phần khác đọc vào, đồng thời là bằng chứng cho tiêu chí Big Data.
+
+\subsubsection{Các phần móc nối với nhau qua sáu hợp đồng}
+Năm phần không chạy độc lập: phần sau đọc đúng đầu ra của phần trước qua một hợp đồng cố định, có kiểm tra tự động ngay
+tại chỗ giao nhận (Bảng~\ref{tab:contracts}). Muốn hiểu cả dự án chỉ cần nắm sáu hợp đồng này.
+
+\begin{table}[H]\centering\small
+\caption{Sáu hợp đồng giao nhận giữa các vai}\label{tab:contracts}
+\begin{tabular}{|c|L{4.6cm}|L{1.5cm}|L{1.9cm}|L{4.0cm}|}
+\hline
+\textbf{\#} & \textbf{Hợp đồng (tệp)} & \textbf{Giao} & \textbf{Nhận} & \textbf{Bảo đảm điều gì} \\\hline
+1 & Silver Parquet trên S3 (\code{configs/data.yaml}) & Hùng & Chưởng & Đủ 10 bảng, schema cố định, kiểu thời gian chuẩn \\\hline
+2 & Gold P1/P2/P3 và \code{contracts/gold_schema_*.json} & Chưởng (nhãn cùng Hà) & Khoẻ, Hà, Chiến & Chỉ cột được phép, không cột tương lai, cổng chất lượng qua \\\hline
+3 & Bản chia tập và sha256 (\code{configs/splits.yaml}) & Chưởng & Khoẻ, Hà, Chiến & Một bệnh nhân không nằm ở hai tập; ai chạy cũng ra cùng bản chia \\\hline
+4 & Dự đoán ngoài fold (\code{results/trust/*/results.json}) & Khoẻ & Hà, Chiến & Mỗi lượt có đúng một dự đoán từ mô hình chưa thấy nó \\\hline
+5 & Gói mô hình và \code{SHA256SUMS} & Khoẻ (ngưỡng, luật review của Hà) & Chiến (API) & API nạp đúng mô hình, đúng ngưỡng; sai checksum thì không chạy \\\hline
+6 & \code{results/} và \code{report/generated/} & Cả nhóm & Báo cáo, slide & Mọi con số trong báo cáo sinh tự động từ kết quả thật \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Chuỗi phụ thuộc.} Hùng: Bronze $\rightarrow$ Silver. Chưởng và Hà: cohort, nhãn, đặc trưng $\rightarrow$ Gold $\rightarrow$
+cổng chất lượng $\rightarrow$ chia tập (lượt A). Khoẻ: ba mô hình $\times$ ba chiến lược $\rightarrow$ CV $\rightarrow$ dự đoán
+ngoài fold $\rightarrow$ chọn mô hình (lượt B). Hà và Chiến song song trên cùng dự đoán ngoài fold: hiệu chuẩn, ngưỡng, review
+(Hà); drift, nhóm con, độ nhạy (Chiến); Hùng chạy benchmark (lượt C). Cả nhóm họp chốt mô hình, Khoẻ mở test một lần và đóng
+gói (lượt D). Chiến nạp gói vào API và web; Chưởng kiểm cổng, xuất số liệu, dựng báo cáo và slide.
+
+\textbf{Lỗi lan truyền ra sao.} Năm lỗi đã xảy ra thật cho thấy vì sao mỗi hợp đồng đều có kiểm tra riêng
+(Bảng~\ref{tab:propagate}).
+
+\begin{table}[H]\centering\small
+\caption{Lỗi phát sinh ở một vai và lớp nào bắt được}\label{tab:propagate}
+\begin{tabular}{|L{3.8cm}|L{2.2cm}|L{3.6cm}|L{4.0cm}|}
+\hline
+\textbf{Lỗi gốc} & \textbf{Phát sinh ở} & \textbf{Hậu quả nếu không bắt} & \textbf{Bị bắt bởi} \\\hline
+Lấy xét nghiệm theo \code{charttime} thay vì \code{storetime} & Chưởng (đặc trưng) & Dùng kết quả chưa có lúc dự đoán, điểm ảo & L2: kiểm tra rò rỉ thời gian, \code{tests/test_leakage.py} \\\hline
+``$<$0,01'', ``$>$60'' bị bỏ thành rỗng & Chưởng (đặc trưng) & Mất thông tin ở ca nặng nhất & L1: tỷ lệ thiếu bất thường $\rightarrow$ Dataset v1.1 \\\hline
+Chọn mô hình theo điểm validation đã dùng để dò tham số & Khoẻ (mô hình) & Chọn theo nhiễu & L3: CV, bootstrap ghép cặp, luật đặt trước \\\hline
+Ngưỡng F1 của P2 sát tỷ lệ nền & Hà (ngưỡng) & Hàng đợi 72\% lượt, không ai xem nổi & L8: bảng năng lực review \\\hline
+Dữ liệu 2020--2022 khác hẳn giai đoạn đầu & Chiến (drift) & Đánh giá thấp nguy cơ (O/E 1,26) & L7: bộ phân loại miền, ba chiến lược bảo trì \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Bài học:} một lỗi ở đầu nguồn đi qua mọi phần sau mà không ai thấy nếu chỉ nhìn AUC. Vì vậy mỗi hợp đồng có kiểm
+tra tự động ngay tại chỗ giao nhận, không đợi đến cuối.
+
+\subsubsection{Phân bổ thời lượng thuyết trình (30 phút, 28 slide)}
+\begin{table}[H]\centering\small
+\caption{Ai trình bày phần nào}\label{tab:present}
+\begin{tabular}{|L{2.4cm}|L{1.2cm}|L{8.0cm}|L{2.4cm}|}
+\hline
+\textbf{Người trình bày} & \textbf{Phút} & \textbf{Nội dung} & \textbf{Slide} \\\hline
+Chưởng & 9 & Mở đầu, vấn đề, ba bài toán, pipeline, khoảng trống, tám lớp, L1, L2, tổng hợp lỗi, kết luận & 1--4, 6--12, 22, 27--28 \\\hline
+Hùng & 4 & Quy mô dữ liệu, phễu, benchmark scaling, so với pandas & 5, 23 \\\hline
+Khoẻ & 6 & Chín cấu hình, kết quả test, L3 kiểm định, L5 giải thích SHAP & 13, 14, 16, 18 \\\hline
+Hà & 5 & So với thang điểm lâm sàng, L4 hiệu chuẩn, L8 review & 15, 17, 21 \\\hline
+Chiến & 6 & L6 nhóm con, L7 drift, ứng dụng hai cổng, so với thế giới, hơn và kém & 19, 20, 24--26 \\\hline
+\end{tabular}
+\end{table}
+Chưởng nhiều thời lượng hơn vì mở và đóng bài; Hùng ít hơn vì phần của Hùng gọn, nhưng phải trả lời được mọi câu hỏi về
+nền dữ liệu. Số slide theo bố cục 28 slide hiện tại (\code{report/HeartGuard_AI_Nhom11.pptx}); chỉnh lại nếu nhóm đổi thứ tự.

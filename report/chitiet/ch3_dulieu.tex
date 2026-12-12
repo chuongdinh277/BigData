@@ -1,0 +1,248 @@
+\section{Dữ liệu và phân tích bài toán}\label{sec:data}
+
+\subsection{Phát biểu hình thức bài toán}
+Mỗi mẫu $i$ là \emph{một lượt nhập viện} (\code{hadm_id}) của một bệnh nhân (\code{subject_id}) thuộc cohort suy tim.
+Các ký hiệu dùng trong báo cáo được định nghĩa ở Bảng~\ref{tab:notation}.
+
+\begin{table}[H]\centering\small
+\caption{Ký hiệu sử dụng trong báo cáo}\label{tab:notation}
+\begin{tabular}{|L{2.4cm}|L{10cm}|}
+\hline
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} \\\hline
+$t^{\text{vào}}_i$, $t^{\text{ra}}_i$ & \code{admittime}, \code{dischtime} của lượt nhập viện $i$ \\\hline
+$t^{\text{dd}}_i$ & mốc dự đoán: $t^{\text{vào}}_i + 24$h (P1) hoặc $t^{\text{ra}}_i$ (P2, P3) \\\hline
+$x_i \in \mathbb{R}^{d}$ & vector đặc trưng, $d = 114$ (P1) hoặc $146$ (P2, P3), có giá trị thiếu \\\hline
+$y_i \in \{0,1\}$ & nhãn của bài toán \\\hline
+$g_i$ & mã bệnh nhân, dùng để chia tập và bootstrap theo bệnh nhân \\\hline
+$p_i$ & xác suất dự đoán đã hiệu chuẩn \\\hline
+$\bar y$ & tỷ lệ dương của tập đang xét \\\hline
+\end{tabular}
+\end{table}
+
+Mục tiêu là học hàm $f_\theta$ ước lượng xác suất kết cục chỉ từ thông tin \emph{đã có trong hệ thống} trước mốc dự đoán:
+\begin{equation}
+p_i = f_\theta(x_i) \approx P\big(y_i = 1 \mid \text{dữ liệu có } \mathtt{storetime} \le t^{\text{dd}}_i\big).
+\label{eq:task}
+\end{equation}
+Điều kiện $\mathtt{storetime} \le t^{\text{dd}}$ (thời điểm kết quả được \emph{lưu vào hệ thống}, không phải thời
+điểm lấy mẫu) là ràng buộc chống rò rỉ quan trọng nhất của toàn dự án.
+
+\subsection{Nguồn dữ liệu}
+\nb{MIMIC-IV v3.1} là cơ sở dữ liệu EHR đã khử định danh của Beth Israel Deaconess Medical Center (Boston, Hoa Kỳ), gồm
+hơn 500 nghìn lượt nhập viện từ 2008 đến 2022. Dữ liệu gồm 22 bảng mô-đun \code{hosp} và 9 bảng mô-đun \code{icu},
+khoảng 10 GB nén (csv.gz). Dự án dùng 11 bảng: \code{patients}, \code{admissions}, \code{diagnoses_icd},
+\code{d_icd_diagnoses}, \code{labevents}, \code{d_labitems}, \code{omr}, \code{transfers} (hosp) và \code{icustays},
+\code{chartevents}, \code{d_items} (icu).
+
+\textbf{Đặc điểm cần lưu ý.} Năm trong MIMIC-IV đã bị dịch chuyển để khử định danh; mỗi bệnh nhân có
+\code{anchor_year_group} là một khoảng 3 năm thật (2008--2010 đến 2020--2022), được dùng làm trục thời gian cho phân
+tích drift. Theo DUA, dữ liệu chỉ nằm trong bucket S3 riêng tư; kho mã chỉ chứa số liệu tổng hợp, ô có ít hơn 10 ca
+bị che (\code{privacy.small_cell_threshold: 10} trong \code{configs/data.yaml}).
+
+\subsection{Quy trình xây dựng bộ dữ liệu}
+Quy trình gồm năm lớp trên S3 (Hình~\ref{fig:datapipe}). Mỗi lớp do một mô-đun trong \code{data_spark/} tạo ra và có
+thể chạy lại độc lập.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.5cm]
+\node[box=3.3cm] (b) {\textbf{Bronze} \code{bronze/mimiciv/3.1}\\csv.gz gốc, 10 GB\\IAM: chỉ đọc};
+\node[box=3.3cm, right=of b] (s) {\textbf{Silver} \code{silver/}\\Parquet, schema khai báo\\\code{bronze_to_silver.py}};
+\node[box=3.3cm, right=of s] (p) {\textbf{Processed}\\cohort, nhãn P1/P2/P3\\\code{cohort.py}, \code{labels.py}};
+\node[box=3.3cm, below=of p] (g) {\textbf{Gold} \code{gold/p1|p2|p3/v1_1}\\1 dòng / lượt nhập viện\\\code{features*.py}};
+\node[box=3.3cm, left=of g, fill=hggray] (q) {\textbf{Cổng chất lượng}\\\code{quality*.py}: lineage,\\cột cấm, nhãn, số dòng\\FAILED $\Rightarrow$ không ghi Gold};
+\node[box=3.3cm, left=of q] (sp) {\textbf{Splits} \code{splits/}\\chia theo bệnh nhân\\sha256 khoá trong\\\code{configs/splits.yaml}};
+\draw[arr] (b) -- (s); \draw[arr] (s) -- (p); \draw[arr] (p) -- (g);
+\draw[arr] (g) -- (q); \draw[arr] (q) -- (sp);
+\node[box=11.2cm, below=0.6cm of q.south, anchor=north, xshift=0cm] (m) {\textbf{Sau Gold:} \code{ml/} huấn luyện và chọn mô hình
+$\rightarrow$ \code{trustworthy_ai/} đánh giá độ tin cậy $\rightarrow$ \code{model-artifacts/<task>/<version>/}
+$\rightarrow$ FastAPI $\rightarrow$ React};
+\draw[arr] (sp.south) -- (sp.south |- m.north);
+\end{tikzpicture}
+\caption{Các lớp dữ liệu trên S3 và mô-đun tạo ra từng lớp}\label{fig:datapipe}
+\end{figure}
+
+\textbf{Vì sao Silver đọc theo schema khai báo.} Nếu để Spark tự suy luận kiểu trên csv.gz, Spark phải đọc toàn bộ tệp
+hai lần (một lần để đoán kiểu, một lần để đọc) và có thể đoán sai. Schema của từng bảng được khai báo sẵn trong
+\code{data_spark/common/io.py}.
+
+\subsection{Chọn cohort suy tim}
+Một lượt nhập viện thuộc cohort khi có ít nhất một mã chẩn đoán suy tim ở \emph{bất kỳ vị trí nào} (\code{seq_num}),
+bệnh nhân từ 18 tuổi, và thời gian nhập/xuất viện hợp lệ. Danh sách mã nằm trong \code{configs/hf_codes.yaml}: ICD-9
+428.x, 402.x1, 404.x1/x3; ICD-10 I50.x, I11.0, I13.0, I13.2, I09.81. Tệp này cũng định nghĩa 8 bệnh nền (CKD, đái tháo
+đường, rung nhĩ, COPD, tăng huyết áp, bệnh mạch vành, nhồi máu cũ, đột quỵ) ở cả hai hệ mã.
+
+\begin{table}[H]\centering\small
+\caption{Phễu chọn cohort suy tim từ MIMIC-IV v3.1}\label{tab:funnel}
+\begin{tabular}{|c|L{5.6cm}|R{2.2cm}|R{2.6cm}|}
+\hline
+\textbf{Bước} & \textbf{Điều kiện} & \textbf{Bệnh nhân} & \textbf{Lượt nhập viện} \\\hline
+S0 & Toàn bộ \code{admissions} & 223.452 & 546.028 \\\hline
+S1 & Có mã suy tim ở mọi \code{seq_num} & 31.428 & 80.767 \\\hline
+S2 & \code{admittime}/\code{dischtime} hợp lệ & 31.423 & 80.746 \\\hline
+S3 & Tuổi $\ge$ 18 & 31.423 & 80.746 \\\hline
+\end{tabular}
+\end{table}
+
+Trong 80.746 lượt của cohort, 15.105 lượt có suy tim là chẩn đoán chính và 65.641 lượt là chẩn đoán phụ; 4.005 lượt tử
+vong trong viện.
+
+\textbf{Lý do lấy mã ở mọi vị trí.} Nhiều bệnh nhân suy tim nhập viện vì một bệnh khác (nhiễm trùng, suy thận) nhưng
+suy tim vẫn ảnh hưởng mạnh tới tiên lượng. Chỉ lấy chẩn đoán chính sẽ bỏ mất 81\% cohort.
+
+\subsection{Ba bài toán dự đoán}
+Mỗi bài toán được đặc tả theo khung PICOTS (quần thể, mốc dự đoán, kết cục, thời gian, bối cảnh sử dụng). Bảng~\ref{tab:tasks}
+tóm tắt; mã nằm trong \code{data_spark/labels.py}.
+
+\begin{table}[H]\centering\small
+\caption{Ba bài toán dự đoán (số liệu thật, Dataset v1)}\label{tab:tasks}
+\begin{tabular}{|L{1.0cm}|L{3.2cm}|L{2.2cm}|R{1.7cm}|R{1.6cm}|L{3.0cm}|}
+\hline
+\textbf{Bài} & \textbf{Kết cục} & \textbf{Mốc dự đoán} & \textbf{Lượt} & \textbf{Dương} & \textbf{Loại khỏi quần thể} \\\hline
+P1 & Tử vong trong viện & \code{admittime}+24h & 73.768 & 4,86\% & ra viện (6.977) hoặc tử vong trước giờ 24 \\\hline
+P2 & Tái nhập ngoài kế hoạch trong 30 ngày & \code{dischtime} & 72.666 & 24,49\% & tử vong trong viện; chuyển viện, tự về, hospice (2.321); tử vong trong 30 ngày không tái nhập (1.754) \\\hline
+P3 & Tử vong trong 90 ngày sau xuất viện & \code{dischtime} & 75.285 & 10,06\% & tử vong trong viện; chuyển hospice (1.456) \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích lý do của từng quy tắc loại trừ.}
+\begin{itemize}
+\item \nb{P1 loại ca đã ra viện hoặc tử vong trước giờ 24.} Với những ca này dự đoán ở giờ 24 không còn ý nghĩa. Hệ quả
+cần ghi nhận: 417 ca tử vong (10,4\% số ca tử vong của cohort) nằm ngoài phạm vi P1.
+\item \nb{P2 loại ca tử vong trong 30 ngày mà không tái nhập.} Với họ, ``không tái nhập'' không có nghĩa là kết cục tốt;
+giữ lại sẽ dạy mô hình rằng bệnh nặng nhất là ``an toàn''.
+\item \nb{P3 dùng cả \code{deathtime} và \code{dod}.} \code{dod} lấy từ hồ sơ tử vong của tiểu bang nên bắt được ca tử
+vong ngoài viện.
+\end{itemize}
+Kiểm tra chéo nhãn giữa ba nguồn (\code{hospital_expire_flag}, \code{deathtime}, \code{dod}) cho 0 ca mâu thuẫn.
+
+\subsection{Đặc trưng và cửa sổ thời gian}
+Đặc trưng P1 (114 cột) gồm bốn nhóm (Bảng~\ref{tab:featgroups}). Mỗi xét nghiệm và sinh hiệu được khai báo trong
+\code{configs/feature_items.yaml} với \code{itemid} của MIMIC-IV, đơn vị chủ đạo và khoảng sinh lý hợp lệ; giá trị ngoài
+khoảng bị loại và được đếm trong báo cáo chất lượng.
+
+\begin{table}[H]\centering\small
+\caption{Bốn nhóm đặc trưng của Gold P1}\label{tab:featgroups}
+\begin{tabular}{|L{3.6cm}|c|L{8.0cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Số cột} & \textbf{Nội dung} \\\hline
+Nhân khẩu, nhập viện & 6 & tuổi, giới, loại nhập viện, nơi nhập viện, đến từ cấp cứu, nằm ICU trong 24 giờ \\\hline
+Tiền sử & 16 & số lần nhập viện 365 ngày, số lần nhập vì suy tim, số ngày từ lần ra viện trước, 8 cờ bệnh nền \emph{chỉ} lấy từ lượt trước, chỉ số ngoại trú OMR \\\hline
+Xét nghiệm máu & 81 & 20 xét nghiệm, mỗi xét nghiệm có giá trị đầu, nhỏ nhất, lớn nhất, cuối và cờ thiếu \\\hline
+Sinh hiệu ICU & 11 & 7 sinh hiệu (nhịp tim, huyết áp tâm thu/tâm trương/trung bình, nhịp thở, nhiệt độ, SpO2) \\\hline
+\end{tabular}
+\end{table}
+
+20 xét nghiệm gồm: NT-proBNP, creatinine, BUN, natri, kali, clo, bicarbonate, anion gap, glucose, hemoglobin,
+hematocrit, bạch cầu, tiểu cầu, RDW, troponin T, lactate, albumin, magie, bilirubin toàn phần, INR. Xét nghiệm của P1
+được lấy trong cửa sổ
+\begin{equation}
+t^{\text{vào}}_i - 6\text{h} \;\le\; t_{\text{đo}} \;\le\; t^{\text{dd}}_i, \qquad \mathtt{storetime} \le t^{\text{dd}}_i .
+\label{eq:labwindow}
+\end{equation}
+Cận dưới lùi 6 giờ để giữ các xét nghiệm làm ở khoa cấp cứu ngay trước khi nhập viện. Đặc trưng P2/P3 (146 cột) thêm
+xét nghiệm 48 giờ cuối trước xuất viện, thời gian nằm viện, có nằm ICU trong lượt, và các chẩn đoán của lượt
+(\code{data_spark/features_discharge.py}).
+
+\textbf{Sinh hiệu chỉ có ở ICU.} Chỉ 16.939/73.768 lượt P1 nằm ICU trong 24 giờ đầu, nên 77,4\% lượt thiếu sinh hiệu.
+Cờ thiếu sinh hiệu vì vậy thực chất mã hoá ``không nằm ICU''; điều này được ghi rõ khi diễn giải SHAP.
+
+Trong cửa sổ của P1 có 2.388.844 phép đo xét nghiệm và 2.089.983 phép đo sinh hiệu được tổng hợp thành Gold.
+
+\subsection{Giá trị bị chặn của máy xét nghiệm (Dataset v1.1)}
+Khi phân tích tỷ lệ thiếu, nhóm nhận thấy troponin T thiếu 66\% và eGFR ngoại trú thiếu 99,9\%, bất thường với hai chỉ
+số làm rất thường quy ở bệnh nhân suy tim. Nguyên nhân: khi giá trị nằm ngoài khoảng đo, máy trả kết quả dạng chuỗi
+(``$<$0,01'', ``$>$60''); cột số \code{valuenum} khi đó rỗng nên pipeline coi là thiếu. Dataset v1.1 đọc các chuỗi
+này thành số (giới hạn của khoảng đo) kèm cờ \code{censored}, đồng thời cập nhật bước lineage để chấp nhận nguồn này.
+
+\begin{table}[H]\centering\small
+\caption{Các lỗi đọc dữ liệu được sửa ở Dataset v1.1}\label{tab:censored}
+\begin{tabular}{|L{6.2cm}|R{2.2cm}|R{2.0cm}|R{1.6cm}|}
+\hline
+\textbf{Lỗi} & \textbf{Phép đo bị ảnh hưởng} & \textbf{Tổng phép đo} & \textbf{Tỷ lệ} \\\hline
+Troponin T dạng ``$<$0,01'' bị coi là thiếu & 24.073 & 77.209 & 31,2\% \\\hline
+INR dạng chữ bị bỏ & 1.373 & 97.040 & 1,4\% \\\hline
+NT-proBNP dạng chữ bị bỏ & 550 & 24.039 & 2,3\% \\\hline
+eGFR ngoại trú ``$>$60'' bị bỏ & \multicolumn{3}{c|}{cột gần như rỗng (99,9\%) $\rightarrow$ dùng được} \\\hline
+\end{tabular}
+\end{table}
+
+Mã kiểm chứng nằm ở \code{tools/count_censored_labs.py} (chạy trong lượt A) và \code{tests/test_censored.py}. Đây là
+minh chứng rõ nhất cho lớp L1: mô hình vẫn đạt AUC tốt với lỗi này vì nó học rằng ``thiếu troponin'' là một tín hiệu,
+nên không chỉ số hiệu năng nào phát hiện ra.
+
+\subsection{Kiểm tra lineage chống rò rỉ}
+Trước khi ghi Gold, \code{data_spark/quality.py} kiểm tra: \code{hadm_id} duy nhất; nhãn không rỗng và chỉ gồm 0/1;
+không có cột bị cấm theo hợp đồng \code{contracts/gold_schema_*.json} (ví dụ \code{dischtime}, \code{deathtime},
+\code{hospital_expire_flag} với P1); đủ cột theo hợp đồng; \code{prediction_time} đúng bằng \code{admittime}+24h; số
+dòng Gold khớp số ca tính lại từ cohort.
+
+Quan trọng nhất là \nb{kiểm tra lineage}. Với mỗi đặc trưng $j$ và mỗi giá trị khác rỗng $x_{ij}$, phải tìm được ít
+nhất một phép đo nguồn $e$ thoả cửa sổ hợp lệ:
+\begin{equation}
+\mathrm{uncovered} = \#\big\{(i,j) : x_{ij} \ne \varnothing,\ \nexists\, e \in \text{nguồn}(j) \text{ với } t_e \in W_i,\ \mathtt{storetime}_e \le t^{\text{dd}}_i \big\} = 0 .
+\label{eq:lineage}
+\end{equation}
+Các hàm \code{_lineage_labs}, \code{_lineage_vitals}, \code{_lineage_omr}, \code{_lineage_history},
+\code{_lineage_icu} xây lại nguồn cho từng nhóm đặc trưng, độc lập với mã tạo đặc trưng. Vì hai đường mã độc lập, nếu
+bước tạo đặc trưng vô tình dùng một phép đo ngoài cửa sổ, lineage sẽ không tìm thấy nguồn hợp lệ và báo FAILED.
+Kiểm tra này đã bắt được một lỗi thật ở lượt chạy 29/11 (Chương~\ref{sec:results}).
+
+\subsection{Chia tập dữ liệu}
+Dữ liệu được chia \emph{theo bệnh nhân} 70/15/15 (train/validation/test), seed 42 (\code{ml/common/split.py}). Mọi lượt
+nhập viện của một bệnh nhân nằm cùng một tập, tránh việc mô hình ``nhớ'' bệnh nhân. Bản chia được ghi thành manifest trên
+S3 (chứa \code{subject_id}, không commit) và mã sha256 của manifest được khoá trong \code{configs/splits.yaml}; mọi
+script huấn luyện kiểm tra mã này trước khi chạy.
+
+\begin{table}[H]\centering\small
+\caption{Bản chia tập P1 đã khoá (sha256 \code{584278c7...0ab5})}\label{tab:split}
+\begin{tabular}{|L{3cm}|R{2.4cm}|R{2.6cm}|R{2.4cm}|R{2.0cm}|}
+\hline
+\textbf{Tập} & \textbf{Bệnh nhân} & \textbf{Lượt nhập viện} & \textbf{Ca dương} & \textbf{Tỷ lệ} \\\hline
+Huấn luyện & 21.200 & 51.631 & 2.511 & 4,86\% \\\hline
+Kiểm định & 4.543 & 11.129 & 538 & 4,83\% \\\hline
+Kiểm tra (mở một lần) & 4.544 & 11.008 & 539 & 4,90\% \\\hline
+\textbf{Tổng} & \textbf{30.287} & \textbf{73.768} & \textbf{3.588} & \textbf{4,86\%} \\\hline
+\end{tabular}
+\end{table}
+
+Bản chia của P2 và P3 được khoá sau lượt chạy EC2 ngày 29/11/2026 (sha256 \code{77d81c8f...} và \code{4acc53d1...}).
+
+\subsection{Lô thời gian}
+Tỷ lệ tử vong P1 tăng đều theo giai đoạn, trong khi cỡ lô giảm (Bảng~\ref{tab:years}). Đây là một nguồn \emph{drift
+nhãn} thật mà lớp L7 phải phát hiện và xử lý.
+
+\begin{table}[H]\centering\small
+\caption{Tỷ lệ tử vong P1 theo \code{anchor_year_group}}\label{tab:years}
+\begin{tabular}{|L{3.2cm}|R{2.6cm}|R{2.4cm}|R{2.2cm}|}
+\hline
+\textbf{Giai đoạn} & \textbf{Lượt nhập viện} & \textbf{Ca tử vong} & \textbf{Tỷ lệ} \\\hline
+2008--2010 & 34.553 & 1.310 & 3,79\% \\\hline
+2011--2013 & 14.062 & 683 & 4,86\% \\\hline
+2014--2016 & 11.267 & 619 & 5,49\% \\\hline
+2017--2019 & 8.769 & 566 & 6,45\% \\\hline
+2020--2022 & 5.117 & 410 & 8,01\% \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích mức thiếu của dữ liệu}
+
+\begin{table}[H]\centering\small
+\caption{Tỷ lệ thiếu của một số đặc trưng tiêu biểu (P1, Dataset v1)}\label{tab:missing}
+\begin{tabular}{|L{4.4cm}|R{1.8cm}||L{4.0cm}|R{1.8cm}|}
+\hline
+\textbf{Đặc trưng} & \textbf{Thiếu} & \textbf{Đặc trưng} & \textbf{Thiếu} \\\hline
+Xét nghiệm cơ bản & 3,5--4,6\% & NT-proBNP & 68,9\% \\\hline
+Magie & 11,1\% & Troponin T (trước v1.1) & 66,1\% \\\hline
+INR & 21,9\% & Albumin & 61,8\% \\\hline
+Số ngày từ lần ra viện trước & 25,2\% & Lactate & 56,3\% \\\hline
+Huyết áp ngoại trú (OMR) & 41,1\% & Sinh hiệu ICU & 77,4\% \\\hline
+Cân nặng / BMI ngoại trú & 46,1\% / 51,5\% & eGFR ngoại trú (trước v1.1) & 99,9\% \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Nhận xét.} Thứ nhất, mức thiếu khác nhau rất lớn: xét nghiệm cơ bản gần như đủ, trong khi dấu ấn sinh học tim
+thiếu trên 60\%. Thứ hai, dữ liệu thiếu ở bệnh viện \emph{mang thông tin}: bác sĩ không chỉ định lactate cho bệnh nhân
+ổn định, nên ``không có lactate'' tự nó là một tín hiệu. Đây là lý do dự án giữ cờ thiếu làm đặc trưng, dùng mô hình cây
+xử lý thiếu tự nhiên, và thêm phân tích C5 (bỏ mọi cờ thiếu) để kiểm tra mô hình có đang học ``hành vi bệnh viện'' thay
+vì sinh lý bệnh hay không. Thứ ba, hai tỷ lệ thiếu bất thường (troponin T, eGFR) là dấu hiệu của lỗi đọc dữ liệu chứ
+không phải thiếu thật, và đã được sửa ở v1.1.

@@ -1,0 +1,366 @@
+\section{Kiến trúc và cấu trúc mã nguồn}\label{sec:structure}
+
+Chương này là phần trọng tâm của tài liệu. Mục tiêu: sau khi đọc, mỗi thành viên biết dự án có những thư mục nào, mỗi
+file làm gì, dữ liệu chạy qua các mô-đun theo thứ tự nào, và cần sửa file nào khi muốn thay đổi một hành vi.
+
+\subsection{Kiến trúc tổng thể}
+Hệ thống gồm bốn tầng nối tiếp (Hình~\ref{fig:arch}). Ranh giới giữa các tầng là \emph{tệp trên S3}: tầng sau chỉ đọc
+kết quả tầng trước, không gọi hàm của nhau. Nhờ vậy mỗi tầng chạy lại được độc lập, và người phát triển một tầng có thể
+làm việc trên dữ liệu giả của tầng trước mà không cần dữ liệu thật.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.35cm]
+\node[box=2.6cm, fill=hggray] (src) {\textbf{PhysioNet}\\MIMIC-IV 3.1\\(\code{aws s3 sync}\\một lần)};
+\node[box=3.1cm, right=of src] (t1) {\textbf{Tầng 1 -- Dữ liệu}\\\code{data_spark/}\\Spark trên EC2\\Bronze$\rightarrow$Silver$\rightarrow$Gold};
+\node[box=3.1cm, right=of t1] (t2) {\textbf{Tầng 2 -- Mô hình}\\\code{ml/}\\split, LR, XGBoost,\\LightGBM, mốc lâm sàng};
+\node[box=3.1cm, below=0.9cm of t2] (t3) {\textbf{Tầng 3 -- Độ tin cậy}\\\code{trustworthy_ai/}\\\code{ml/trust/run.py}\\gói mô hình + SHA256};
+\node[box=3.1cm, left=of t3] (t4) {\textbf{Tầng 4 -- Ứng dụng}\\\code{backend/} FastAPI\\\code{frontend/} React\\PostgreSQL};
+\node[box=2.6cm, left=of t4, fill=hggray] (user) {\textbf{Người dùng}\\Cổng \code{/app}\\Cổng \code{/admin}};
+\draw[arr] (src) -- (t1); \draw[arr] (t1) -- node[above,font=\tiny]{Gold} (t2);
+\draw[arr] (t2) -- node[right,font=\tiny]{tham số tốt nhất} (t3);
+\draw[arr] (t3) -- node[above,font=\tiny]{gói} (t4); \draw[arr] (t4) -- (user);
+\node[draw, dashed, rounded corners, fit=(t1)(t2)(t3), inner sep=6pt, label={[font=\scriptsize]above:Chạy theo lượt trên EC2 (\code{tools/run_batch.sh})}] {};
+\end{tikzpicture}
+\caption{Bốn tầng của HeartGuard AI và ranh giới giữa chúng}\label{fig:arch}
+\end{figure}
+
+\subsection{Cây thư mục}
+Hình~\ref{fig:tree} là cây thư mục của kho mã (bỏ các tệp sinh tự động). Kho có 177 tệp được quản lý bởi Git và khoảng
+17.700 dòng mã nguồn; Bảng~\ref{tab:loc} cho quy mô từng gói.
+
+\begin{figure}[H]
+\small\setstretch{1.0}
+\dirtree{%
+.1 HeartGuard-AI/.
+.2 configs/\DTcomment{cấu hình dữ liệu dùng chung: đường dẫn, mã ICD, itemid, bản chia đã khoá}.
+.2 contracts/\DTcomment{hợp đồng: cột Gold cho phép/cấm, hợp đồng API}.
+.2 data\_spark/\DTcomment{Tầng 1: pipeline Spark}.
+.3 common/\DTcomment{session.py (SparkSession, S3A), io.py (schema, đường dẫn)}.
+.3 bronze\_to\_silver.py, cohort.py, labels.py.
+.3 features.py, features\_discharge.py\DTcomment{đặc trưng P1; P2/P3}.
+.3 quality.py, quality\_discharge.py\DTcomment{kiểm tra chất lượng + lineage}.
+.3 pipeline\_runner.py\DTcomment{ghép các bước thành Dataset}.
+.3 scaling.py, benchmark.py, stage1\_feasibility.py.
+.2 ml/\DTcomment{Tầng 2: học máy}.
+.3 common/\DTcomment{config, data, split, metrics, runner, results}.
+.3 models/\DTcomment{logistic, xgboost\_model, lightgbm\_model, random\_forest}.
+.3 baselines.py, compare.py\DTcomment{thang điểm lâm sàng; bảng so sánh}.
+.3 trust/\DTcomment{run.py (GĐ5), report.py}.
+.2 trustworthy\_ai/\DTcomment{Tầng 3: thư viện độ tin cậy dùng chung}.
+.2 backend/\DTcomment{Tầng 4: FastAPI}.
+.3 app/\DTcomment{main, config, auth, db, registry, schemas, demo\_cases}.
+.4 routers/\DTcomment{predict, reviews, system, admin}.
+.2 frontend/\DTcomment{Tầng 4: React + TypeScript}.
+.3 src/\DTcomment{App.tsx, api.ts, components/, pages/, pages/admin/}.
+.2 deploy/\DTcomment{docker-compose.yml, ec2/, spark/, aws/iam-policy.json}.
+.2 tools/\DTcomment{chạy theo lượt, cổng kiểm tra, dữ liệu giả, sinh báo cáo}.
+.3 local/\DTcomment{chạy trên máy cá nhân với WSL, không cần AWS}.
+.2 tests/\DTcomment{18 tệp, 115 test pytest}.
+.2 notebooks/\DTcomment{9 notebook học theo từng phần}.
+.2 results/\DTcomment{số liệu TỔNG HỢP được commit (ô < 10 ca đã che)}.
+.2 report/\DTcomment{báo cáo LaTeX, slide, script sinh bảng}.
+.2 docs/\DTcomment{đặc tả giải pháp}.
+.2 sample\_data/, data/demo/\DTcomment{dữ liệu GIẢ để chạy thử}.
+.2 Makefile, requirements*.txt, .env.example, ruff.toml, .github/workflows/ci.yml.
+}
+\caption{Cây thư mục của kho mã HeartGuard AI}\label{fig:tree}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Quy mô mã nguồn theo gói (không tính tệp sinh tự động)}\label{tab:loc}
+\begin{tabular}{|L{3.4cm}|R{1.4cm}|R{1.8cm}|L{6.0cm}|}
+\hline
+\textbf{Gói} & \textbf{Tệp} & \textbf{Dòng} & \textbf{Ngôn ngữ, vai trò} \\\hline
+\code{data_spark/} & 15 & 4.580 & PySpark: Bronze $\rightarrow$ Gold, kiểm tra, benchmark \\\hline
+\code{ml/} & 18 & 2.850 & Python: chia tập, mô hình, đánh giá GĐ5 \\\hline
+\code{trustworthy_ai/} & 11 & 1.583 & Python: thư viện độ tin cậy dùng chung \\\hline
+\code{backend/} & 15 & 867 & FastAPI, SQLAlchemy \\\hline
+\code{frontend/src/} & 20 & 2.105 & React, TypeScript \\\hline
+\code{tools/} & 12 & 1.956 & Python, Bash: vận hành, dữ liệu giả, báo cáo \\\hline
+\code{tests/} & 18 & 2.448 & pytest: 115 hàm test \\\hline
+\code{configs/}, \code{contracts/} & 8 & 1.048 & YAML, JSON \\\hline
+\code{deploy/} & 6 & 223 & Docker Compose, Bash, IAM JSON \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tầng 1: gói \code{data_spark/}}
+Gói này biến dữ liệu thô của MIMIC-IV thành bảng Gold một dòng mỗi lượt nhập viện. Mọi mô-đun đều chạy được bằng
+\code{python -m data_spark.<tên>} và đọc đường dẫn từ \code{configs/data.yaml}, không ghi cứng trong mã.
+
+\begin{longtable}{|L{4.6cm}|R{1.1cm}|L{7.6cm}|}
+\caption{Các tệp của gói \code{data_spark/}}\label{tab:dataspark}\\\hline
+\textbf{Tệp} & \textbf{Dòng} & \textbf{Vai trò} \\\hline\endfirsthead
+\hline\textbf{Tệp} & \textbf{Dòng} & \textbf{Vai trò} \\\hline\endhead
+\code{common/session.py} & 57 & Tạo SparkSession dùng chung: S3A bằng IAM Role trên EC2, \code{HG_LOCAL=1} để chạy không cần hadoop-aws; số partition, bộ nhớ driver, chế độ cụm đọc từ biến môi trường \\\hline
+\code{common/io.py} & 119 & Đọc \code{configs/data.yaml}; thay bucket bằng \code{HG_BUCKET} hoặc thư mục \code{HG_DATA_ROOT}; schema khai báo sẵn cho từng bảng MIMIC \\\hline
+\code{bronze_to_silver.py} & 66 & Đọc csv.gz theo schema, ép kiểu thời gian và số, ghi Parquet; bảng lớn dùng \code{maxRecordsPerFile} thay vì repartition \\\hline
+\code{stage1_feasibility.py} & 372 & Giai đoạn 1: khảo sát khả thi cohort, nhãn, đặc trưng; chỉ xuất số liệu tổng hợp đã che ô nhỏ \\\hline
+\code{cohort.py} & 160 & Chọn cohort suy tim theo \code{hf_codes.yaml}, tuổi, thời gian hợp lệ; ghi phễu S0--S3 \\\hline
+\code{labels.py} & 492 & Nhãn P1/P2/P3 với các quy tắc loại trừ; kiểm tra chéo ba nguồn tử vong \\\hline
+\code{features.py} & 1.102 & Đặc trưng P1: cửa sổ $[-6\text{h}, +24\text{h}]$, \code{storetime} $\le$ mốc, đọc giá trị bị chặn, đơn vị, khoảng sinh lý; tuỳ chọn \code{--drop-null-storetime} cho phân tích C6 \\\hline
+\code{features_discharge.py} & 222 & Đặc trưng P2/P3 tại mốc xuất viện: xét nghiệm 48 giờ cuối, thời gian nằm viện, chẩn đoán của lượt \\\hline
+\code{quality.py} & 712 & Kiểm tra chất lượng và lineage của P1 (Mục 3.8): hồ sơ bảng, mốc dự đoán, cột cấm, đơn vị, \code{uncovered_feature_values}; che ô nhỏ khi xuất báo cáo \\\hline
+\code{quality_discharge.py} & 88 & Kiểm tra tương ứng cho P2/P3 \\\hline
+\code{pipeline_runner.py} & 415 & Ghép \code{cohort} $\rightarrow$ \code{labels} $\rightarrow$ \code{features} $\rightarrow$ \code{validate}; đối chiếu số dòng và số ca dương đã kiểm chứng; ghi \code{_manifest.json}; FAILED thì không ghi Gold \\\hline
+\code{scaling.py} & 289 & Benchmark mới: quy mô bảng, phễu labevents, pandas nạp toàn bộ, strong/weak scaling, ablation AQE/broadcast, báo cáo \\\hline
+\code{benchmark.py} & 486 & Benchmark GĐ1 Spark so với pandas trên mẫu 1--10\% (giữ lại để đối chiếu) \\\hline
+\end{longtable}
+
+\textbf{Thứ tự gọi.} \code{pipeline_runner.py} là điểm vào duy nhất cho một bài toán. Lệnh
+\code{make etl TASK=p1} gọi \code{pipeline_runner --task p1 --steps cohort labels features validate}. Bước
+\code{features} gọi \code{features.py} (P1) hoặc \code{features_discharge.py} (P2, P3); bước \code{validate} gọi
+\code{quality.py} hoặc \code{quality_discharge.py}. Chỉ khi \code{validate} trả về PASSED thì bảng mới được ghi vào
+\code{gold/<task>/<version>/}.
+
+\textbf{Ba kỹ thuật tối ưu Spark.} (1) \emph{Lọc sớm}: chỉ giữ 20 \code{itemid} cần dùng ngay khi đọc
+\code{labevents}, cho phép Parquet bỏ qua các khối không liên quan. (2) \emph{Broadcast join}: bảng cohort (vài chục
+nghìn dòng) được gửi tới mọi executor, nên bảng xét nghiệm lớn không phải trộn (shuffle) qua mạng. (3) \emph{AQE}: gộp
+partition nhỏ sau shuffle và xử lý lệch dữ liệu. Physical plan được lưu làm bằng chứng
+(\code{BroadcastHashJoin} khi bật broadcast, \code{SortMergeJoin} kèm \code{Exchange} khi tắt).
+
+\subsection{Tầng 2: gói \code{ml/}}
+
+\begin{longtable}{|L{4.6cm}|R{1.1cm}|L{7.6cm}|}
+\caption{Các tệp của gói \code{ml/}}\label{tab:ml}\\\hline
+\textbf{Tệp} & \textbf{Dòng} & \textbf{Vai trò} \\\hline\endfirsthead
+\hline\textbf{Tệp} & \textbf{Dòng} & \textbf{Vai trò} \\\hline\endhead
+\code{common/config.py} & 83 & Bucket (\code{HG_BUCKET}), bài toán (\code{HG_TASK}), cột nhãn; đổi đường dẫn \code{s3://} sang bucket đang dùng hoặc \code{HG_DATA_ROOT} \\\hline
+\code{common/data.py} & 39 & Đọc Gold (csv giả hoặc Parquet thật), xác định cột đặc trưng theo hợp đồng \\\hline
+\code{common/split.py} & 136 & Chia 70/15/15 theo bệnh nhân, phân tầng theo nhãn; ghi manifest và sha256; \code{load_manifest} từ chối bản chia không khớp \code{configs/splits.yaml} \\\hline
+\code{common/runner.py} & 89 & Khung chạy một cấu hình: fit trên train $\rightarrow$ chọn ngưỡng và đánh giá trên validation $\rightarrow$ ghi kết quả; mọi tiền xử lý nằm trong pipeline sklearn \\\hline
+\code{common/metrics.py} & 26 & Chỉ số bắt buộc của nhóm; ngưỡng F1 chọn trên validation, không bao giờ trên test \\\hline
+\code{common/results.py} & 26 & Ghi một dòng kết quả theo cột chung (\code{case_id}, \code{member}, \code{strategy}, \code{params}, \code{data_version}, \code{split_seed}, \ldots) \\\hline
+\code{models/logistic.py} & 126 & Hồi quy logistic L1/L2: mặc định, trọng số lớp, Optuna \\\hline
+\code{models/xgboost_model.py} & 429 & XGBoost (\code{hist}) với ba chiến lược \\\hline
+\code{models/lightgbm_model.py} & 381 & LightGBM; không gian Optuna ràng buộc \code{num_leaves} $\le 2^{\mathtt{max\_depth}}$ \\\hline
+\code{models/random_forest.py} & 89 & Random Forest, giữ để tái lập kết quả GĐ4 \\\hline
+\code{baselines.py} & 109 & Dummy, GWTG-HF (đầy đủ và rút gọn), HOSPITAL rút gọn, LACE xấp xỉ \\\hline
+\code{compare.py} & 103 & Gộp \code{results/models/*.csv}, kiểm tra cùng \code{data_version} và \code{split_seed}, sinh bảng so sánh \\\hline
+\code{trust/run.py} & 607 & Điểm vào của GĐ5: CV, hiệu chuẩn, SHAP, thiếu dữ liệu, nhóm con, drift, review, phân tích C0--C6, mở test một lần, đóng gói \\\hline
+\code{trust/report.py} & 599 & Sinh báo cáo Markdown và hình từ kết quả tổng hợp; che ô nhỏ \\\hline
+\end{longtable}
+
+\textbf{Quy ước thí nghiệm chung.} Mọi mô hình ghi kết quả vào cùng một định dạng CSV (\code{results/models/}), có
+trường \code{member} để biết ai chạy, \code{data_version} và \code{split_seed} để \code{compare.py} từ chối gộp các kết
+quả không cùng dữ liệu. Đây là cách nhóm năm người làm song song mà kết quả vẫn so sánh được.
+
+\textbf{Chín bước của \code{ml/trust/run.py}.} Mọi bước trước bước 8 chỉ dùng tập phát triển (train + validation):
+\begin{enumerate}
+\item CV 5 fold theo bệnh nhân cho ba ứng viên với tham số Optuna tốt nhất của GĐ4; chọn theo PR-AUC.
+\item Hiệu chuẩn (none/Platt/isotonic) chọn bằng cross-fit; chọn ngưỡng trên xác suất đã hiệu chuẩn.
+\item SHAP toàn cục và độ ổn định giữa các fold; giải thích các ca mẫu.
+\item Độ bền khi thiếu dữ liệu.
+\item Nhóm bệnh nhân với CI bootstrap; phân tích nhóm kém nhất.
+\item Drift theo lô và ba chiến lược bảo trì.
+\item Luật xem xét thủ công và khối lượng hàng đợi.
+\item (chỉ khi \code{--open-test}) đánh giá test \emph{một lần}, CI bootstrap 1.000 lần; ghi \code{test_lock.json}.
+\item Đóng gói mô hình cuối, tuỳ chọn tải lên S3 (\code{--upload}).
+\end{enumerate}
+
+\subsection{Tầng 3: thư viện \code{trustworthy_ai/}}
+Lớp độ tin cậy được viết thành thư viện riêng để \emph{dùng chung} cho đánh giá offline (\code{ml/trust/run.py}) và cho
+API phục vụ. Nhờ vậy xác suất, ngưỡng, giải thích và cờ review mà người dùng thấy trên web giống hệt những gì đã được
+đánh giá trong báo cáo.
+
+\begin{longtable}{|L{3.2cm}|R{1.1cm}|L{6.2cm}|L{2.4cm}|}
+\caption{Các mô-đun của \code{trustworthy_ai/} và lớp kiểm chứng tương ứng}\label{tab:trustlib}\\\hline
+\textbf{Mô-đun} & \textbf{Dòng} & \textbf{Vai trò} & \textbf{Lớp} \\\hline\endfirsthead
+\hline\textbf{Mô-đun} & \textbf{Dòng} & \textbf{Vai trò} & \textbf{Lớp} \\\hline\endhead
+\code{evaluation.py} & 174 & ROC/PR-AUC, F1, độ nhạy, PPV, Brier, ECE, slope, O/E; CI bootstrap theo bệnh nhân bằng trọng số multinomial & L3, L4 \\\hline
+\code{calibration.py} & 100 & Platt, isotonic, chọn bằng cross-fit & L4 \\\hline
+\code{utility.py} & 71 & Decision Curve Analysis, bảng điểm cắt, NNE, đường năng lực review & L4, L8 \\\hline
+\code{explain.py} & 253 & TreeSHAP/LinearSHAP, gộp theo khái niệm, kiểm tra tính cộng, ổn định, deletion curve, chiều tác động & L5 \\\hline
+\code{labels.py} & 50 & Tên tiếng Việt và đơn vị cho đặc trưng, dùng khi hiển thị giải thích & L5 \\\hline
+\code{robustness.py} & 96 & Che từng nhóm thông tin ở mức 10--90\%, đo suy giảm PR-AUC và O/E & L8 \\\hline
+\code{subgroup.py} & 178 & 13 trục nhóm bệnh nhân, chỉ số và CI từng nhóm, chênh lệch & L6 \\\hline
+\code{drift.py} & 243 & PSI với ngưỡng null bootstrap, bộ phân loại miền, drift nhãn và mã ICD, ba chiến lược bảo trì & L7 \\\hline
+\code{review.py} & 178 & Bảy lý do gắn cờ, mức ưu tiên, risk--coverage & L8 \\\hline
+\code{bundle.py} & 224 & Ghi và nạp gói mô hình, kiểm SHA256, hàm dự đoán một ca dùng cho API & -- \\\hline
+\end{longtable}
+
+\subsection{Gói mô hình}
+Gói mô hình là \emph{hợp đồng} giữa Tầng 3 và Tầng 4. Mỗi gói là một thư mục bất biến, đặt tên theo bài toán, mô hình,
+ngày và commit, ví dụ \code{p1-xgboost-20261202-ab12cd3}. Gói được lưu ở \code{artifacts/models/<task>/<version>/}
+(không commit) và đồng bộ lên \code{s3://<bucket>/model-artifacts/<task>/<version>/}.
+
+\begin{table}[H]\centering\small
+\caption{Nội dung một gói mô hình (\code{trustworthy_ai/bundle.py})}\label{tab:bundle}
+\begin{tabular}{|L{4.6cm}|L{8.2cm}|}
+\hline
+\textbf{Tệp} & \textbf{Nội dung} \\\hline
+\code{model.joblib} & Pipeline sklearn (tiền xử lý + mô hình) fit trên train + validation \\\hline
+\code{calibrator.joblib} & Bộ hiệu chuẩn học từ dự đoán ngoài fold \\\hline
+\code{fold_models.joblib} & 5 mô hình fold, dùng đo độ bất đồng cho cờ \code{LOW_CONFIDENCE} \\\hline
+\code{explainer_background.joblib} & Nền giải thích (chỉ hồi quy logistic) \\\hline
+\code{feature_schema.json} & Tên, kiểu, đơn vị, khoảng hợp lệ của từng trường đầu vào \\\hline
+\code{thresholds.json} & Ngưỡng LOW/MEDIUM/HIGH \\\hline
+\code{review_rules.json} & Luật gắn cờ xem xét thủ công (ngưỡng phân vị từ dev) \\\hline
+\code{drift_reference.json} & Biên bin và tỷ lệ của phân phối tham chiếu (chỉ số liệu tổng hợp) \\\hline
+\code{metrics.json}, \code{model_card.md} & Chỉ số CV/test; mô tả mô hình và giới hạn \\\hline
+\code{SHA256SUMS} & Mã băm để API kiểm toàn vẹn khi nạp \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tầng 4: \code{backend/} và \code{frontend/}}
+
+\subsubsection{Backend FastAPI}
+Backend nạp gói mô hình \emph{một lần} khi khởi động (\code{registry.py}) và không bao giờ huấn luyện. Nguồn gói chọn
+bằng \code{MODEL_SOURCE}: \code{local} đọc \code{MODEL_DIR/<task>/<version>/}, \code{s3} tải từ \code{MODEL_S3_PREFIX}
+rồi kiểm SHA256. Bài toán nào chưa có gói thì tự tắt (\code{GET /tasks} báo \code{enabled: false}) mà không ảnh hưởng
+các bài khác.
+
+\begin{table}[H]\centering\small
+\caption{Các tệp của \code{backend/app/}}\label{tab:backend}
+\begin{tabular}{|L{3.7cm}|L{9.1cm}|}
+\hline
+\textbf{Tệp} & \textbf{Vai trò} \\\hline
+\code{main.py} & Tạo ứng dụng FastAPI, gắn các router dưới \code{/api/v1}, CORS \\\hline
+\code{config.py} & Đọc biến môi trường: nguồn mô hình, phiên bản, CSDL, khoá quản trị \\\hline
+\code{registry.py} & Nạp gói mô hình một lần, kiểm SHA256, bật/tắt từng bài toán \\\hline
+\code{db.py} & Kết nối PostgreSQL (SQLite khi phát triển) và 3 bảng: dự đoán, hàng đợi review, nhật ký review \\\hline
+\code{auth.py} & Khoá cổng quản trị bằng header \code{X-Admin-Token} \\\hline
+\code{schemas.py} & Lược đồ Pydantic cho request/response \\\hline
+\code{demo_cases.py} & Ca demo dựng tay (không lấy từ MIMIC): thấp, trung bình, cao, thiếu nhiều dữ liệu \\\hline
+\code{routers/predict.py} & \code{/schema}, \code{/cases}, \code{/validate}, \code{/explain}, \code{/predict} \\\hline
+\code{routers/reviews.py} & Hàng đợi review: danh sách, thống kê, chi tiết, chuyển trạng thái \\\hline
+\code{routers/system.py} & \code{/health}, \code{/tasks}, lịch sử dự đoán, báo cáo, hình, \code{/drift} \\\hline
+\code{routers/admin.py} & \code{/admin/whoami}, \code{/data}, \code{/models}, \code{/system}, \code{/audit} \\\hline
+\end{tabular}
+\end{table}
+
+\begin{longtable}{|L{5.6cm}|L{7.2cm}|}
+\caption{Các endpoint của API (\code{/api/v1})}\label{tab:api}\\\hline
+\textbf{Endpoint} & \textbf{Chức năng} \\\hline\endfirsthead
+\hline\textbf{Endpoint} & \textbf{Chức năng} \\\hline\endhead
+\code{GET /health}, \code{GET /tasks} & Sức khoẻ; bài toán đang bật, phiên bản, ngưỡng \\\hline
+\code{GET /schema/{task}} & Trường đầu vào có nhãn tiếng Việt, đơn vị, khoảng hợp lệ \\\hline
+\code{GET /cases/{task}} & Ca demo \\\hline
+\code{POST /validate/{task}} & Chỉ kiểm tra đầu vào: trường thiếu, ngoài khoảng \\\hline
+\code{POST /explain/{task}} & Chỉ giải thích SHAP \\\hline
+\code{POST /predict/{task}} & Thẻ tin cậy đầy đủ; tự tạo ca trong hàng đợi nếu bị gắn cờ \\\hline
+\code{GET /predictions}, \code{/predictions/{id}} & Lịch sử dự đoán \\\hline
+\code{GET /reports/{task}/{kind}} & Bảng đánh giá; \code{/figures/{name}} cho hình \\\hline
+\code{POST /drift/{task}} & Drift của một lô ca mới so với tham chiếu trong gói, không cần nhãn \\\hline
+\code{GET /reviews}, \code{/reviews/stats}, \code{/reviews/{id}} & Hàng đợi review (cần khoá) \\\hline
+\code{PATCH /reviews/{id}} & Chuyển trạng thái; sai thứ tự trả HTTP 409 \\\hline
+\code{GET /admin/*} & Cổng quản trị (cần khoá): \code{whoami}, \code{data}, \code{models}, \code{system}, \code{audit} \\\hline
+\end{longtable}
+
+\textbf{Một yêu cầu \code{POST /predict/p1} đi qua đâu.} (1) \code{routers/predict.py} nhận JSON và kiểm tra theo
+\code{feature_schema.json}; (2) \code{registry.py} lấy gói P1 đã nạp; (3) \code{bundle.py} tính xác suất thô, áp bộ
+hiệu chuẩn, tính độ lệch giữa 5 mô hình fold; (4) \code{explain.py} tính 5 yếu tố SHAP lớn nhất; (5) \code{review.py}
+xét bảy lý do gắn cờ; (6) \code{db.py} lưu dự đoán kèm phiên bản mô hình và, nếu bị gắn cờ, tạo một ca PENDING trong
+hàng đợi; (7) trả về thẻ tin cậy.
+
+\subsubsection{Frontend React}
+Giao diện có hai cổng, khai báo tuyến trong \code{frontend/src/App.tsx}; \code{api.ts} là lớp gọi API duy nhất.
+
+\begin{table}[H]\centering\small
+\caption{Các trang của giao diện}\label{tab:frontend}
+\begin{tabular}{|L{3.4cm}|L{3.4cm}|L{6.0cm}|}
+\hline
+\textbf{Tuyến} & \textbf{Trang} & \textbf{Nội dung} \\\hline
+\code{/} & \code{Landing.tsx} & Trang giới thiệu, chọn cổng \\\hline
+\multicolumn{3}{|l|}{\textit{Cổng người dùng} \code{/app} (nhân viên y tế)} \\\hline
+\code{/app/predict} & \code{Predict.tsx} & Nhập ca hoặc chọn ca demo, nhận thẻ tin cậy \\\hline
+\code{/app/explain} & \code{Explain.tsx} & Biểu đồ thác SHAP, lưu ý khi đọc giải thích \\\hline
+\code{/app/input-check} & \code{InputCheck.tsx} & Kiểm tra đầu vào trước khi dự đoán \\\hline
+\code{/app/history} & \code{History.tsx} & Lịch sử dự đoán \\\hline
+\multicolumn{3}{|l|}{\textit{Cổng quản trị} \code{/admin} (cần \code{ADMIN_TOKEN}, bọc bởi \code{AdminGate})} \\\hline
+\code{/admin} & \code{Dashboard.tsx} & Tổng quan ba bài toán \\\hline
+\code{/admin/reviews} & \code{ReviewQueue.tsx} & Hàng đợi review, vòng đời ca \\\hline
+\code{/admin/data} & \code{DataPipeline.tsx} & Phễu cohort, nhãn, manifest, benchmark \\\hline
+\code{/admin/models} & \code{Models.tsx} & Danh mục gói mô hình \\\hline
+\code{/admin/evaluation} & \code{Evaluation.tsx} & Chỉ số, hiệu chuẩn, nhóm con, review \\\hline
+\code{/admin/drift} & \code{Drift.tsx} & Drift theo giai đoạn, kiểm tra một lô mới \\\hline
+\code{/admin/audit}, \code{/admin/system} & \code{AuditLog.tsx}, \code{SystemPage.tsx} & Nhật ký kiểm toán; trạng thái hệ thống \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cấu hình, hợp đồng và biến môi trường}
+Mọi tham số dữ liệu nằm trong \code{configs/}, mọi ràng buộc giữa các tầng nằm trong \code{contracts/}. Không script
+nào ghi cứng đường dẫn hay danh sách cột.
+
+\begin{table}[H]\centering\small
+\caption{Tệp cấu hình và hợp đồng}\label{tab:configs}
+\begin{tabular}{|L{5.6cm}|L{7.4cm}|}
+\hline
+\textbf{Tệp} & \textbf{Nội dung} \\\hline
+\code{configs/data.yaml} & Bucket, đường dẫn từng lớp, 11 bảng dùng, mốc dự đoán (24h, 30 ngày, 90 ngày), cửa sổ xét nghiệm 6h, tuổi tối thiểu, ngưỡng che ô nhỏ (10) \\\hline
+\code{configs/hf_codes.yaml} & Mã ICD-9/10 xác định suy tim và 8 bệnh nền \\\hline
+\code{configs/feature_items.yaml} & itemid, đơn vị, khoảng sinh lý của 20 xét nghiệm, 7 sinh hiệu và các chỉ số OMR \\\hline
+\code{configs/splits.yaml} & Manifest, sha256, tỷ lệ, seed và số đếm của bản chia đã khoá cho P1/P2/P3 \\\hline
+\code{contracts/gold_schema_p*.json} & Cột cho phép, cột bị cấm (thông tin tương lai), cột nhãn, cột chỉ dùng phân nhóm (chủng tộc, bảo hiểm) \\\hline
+\code{contracts/api_contract.md} & Hợp đồng request/response giữa frontend và backend \\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Các biến môi trường quan trọng (\code{.env}, không commit)}\label{tab:env}
+\begin{tabular}{|L{4.2cm}|L{8.6cm}|}
+\hline
+\textbf{Biến} & \textbf{Ý nghĩa} \\\hline
+\code{HG_BUCKET} & Đổi tên bucket khi chạy trên tài khoản AWS khác (tên bucket là duy nhất toàn cầu) \\\hline
+\code{HG_DATA_ROOT} & Chạy trên máy cá nhân: mọi \code{s3://<bucket>/...} thành \code{$HG_DATA_ROOT/...} \\\hline
+\code{HG_LOCAL} & Chạy Spark không cần hadoop-aws, dùng dữ liệu giả \\\hline
+\code{HG_SPARK_MASTER}, \code{HG_DRIVER_MEMORY}, \code{HG_SHUFFLE_PARTITIONS}, \code{HG_SPARK_CONF} & Cấu hình Spark: \code{local[*]} hoặc cụm \code{spark://...:7077}, bộ nhớ, partition \\\hline
+\code{HG_TASK} & Bài toán đang chạy: \code{p1}, \code{p2}, \code{p3} \\\hline
+\code{MODEL_SOURCE}, \code{MODEL_S3_PREFIX}, \code{MODEL_VERSION_P1..P3} & Nguồn và phiên bản gói mô hình cho API \\\hline
+\code{POSTGRES_PASSWORD}, \code{ADMIN_TOKEN} & Mật khẩu CSDL; khoá cổng quản trị \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Một bucket, ba chế độ chạy.} Nhờ \code{HG_BUCKET} và \code{HG_DATA_ROOT}, cùng một mã chạy được ở ba nơi:
+EC2 với bucket gốc, EC2 trên tài khoản AWS khác (đặt \code{HG_BUCKET}), và máy cá nhân trong WSL (đặt
+\code{HG_DATA_ROOT}, xem \code{tools/local/README.md}). Logic thay đường dẫn nằm ở \code{data_spark/common/io.py},
+\code{ml/common/config.py}, \code{Makefile} và \code{tools/run_batch.sh}, và được kiểm thử trong
+\code{tests/test_local_mode.py}.
+
+\subsection{Công cụ vận hành \code{tools/} và triển khai \code{deploy/}}
+
+\begin{longtable}{|L{5.9cm}|L{7.1cm}|}
+\caption{Các script vận hành}\label{tab:tools2}\\\hline
+\textbf{Tệp} & \textbf{Vai trò} \\\hline\endfirsthead
+\hline\textbf{Tệp} & \textbf{Vai trò} \\\hline\endhead
+\code{tools/run_batch.sh} & Chạy theo lượt S/A/B/C/D/R; log từng bước; bước tạo dữ liệu lỗi thì dừng cả lượt; \code{SHUTDOWN=1} tự tắt máy \\\hline
+\code{tools/check_results.py} & Cổng chất lượng sau mỗi lượt (Bảng~\ref{tab:gates}) \\\hline
+\code{tools/publish_results.sh} & Quét cột định danh bệnh nhân rồi đưa số liệu tổng hợp lên GitHub \\\hline
+\code{tools/check_s3.py} & Liệt kê bucket, chỉ đọc metadata và manifest tóm tắt \\\hline
+\code{tools/count_censored_labs.py} & Đếm giá trị bị chặn của máy xét nghiệm (lượt A) \\\hline
+\code{tools/make_synthetic_mimic.py} & MIMIC-IV \emph{giả} cùng tên bảng, cùng cột, để phát triển không cần quyền PhysioNet \\\hline
+\code{tools/make_synthetic_gold.py} & Gold giả có cùng lược đồ \\\hline
+\code{tools/make_quality_fixture.py},\newline \code{tools/verify_quality_demo.py} & Dữ liệu giả có gài lỗi, chứng minh cổng chất lượng bắt được (chạy trong CI) \\\hline
+\code{tools/make_demo_bundles.py} & Gói mô hình demo cho P1/P2/P3 từ dữ liệu giả \\\hline
+\code{tools/build_report_assets.py} & Sinh bảng LaTeX, hình và số cho slide từ \code{results/} \\\hline
+\code{tools/build_notebooks.py} & Sinh 9 notebook học theo từng phần \\\hline
+\code{tools/local/} & \code{setup_wsl.ps1}, \code{bootstrap_wsl.sh}, \code{download_mimic.sh}, \code{smoke_test.sh}: chạy toàn bộ trên Windows + WSL \\\hline
+\code{deploy/ec2/bootstrap.sh}, \code{ec2.sh} & Cài Java 17, Python 3.12, Docker trên EC2 mới; bật/tắt máy \\\hline
+\code{deploy/spark/cluster.sh} & Dựng cụm Spark standalone (master, worker cùng VPC) \\\hline
+\code{deploy/aws/iam-policy.json} & Quyền tối thiểu: Bronze chỉ đọc, các lớp sau đọc/ghi \\\hline
+\code{deploy/docker-compose.yml} & Ba dịch vụ: \code{db} (PostgreSQL 16, không mở cổng), \code{api}, \code{web} (nginx) \\\hline
+\end{longtable}
+
+\subsection{Kiểm thử và notebook}
+Bộ kiểm thử gồm 18 tệp với 115 hàm test (Bảng~\ref{tab:tests}). Phần Spark chạy trên dữ liệu MIMIC giả, cần Java 17.
+
+\begin{table}[H]\centering\small
+\caption{Nhóm kiểm thử chính}\label{tab:tests}
+\begin{tabular}{|L{5.0cm}|L{7.8cm}|}
+\hline
+\textbf{Tệp} & \textbf{Kiểm tra gì} \\\hline
+\code{test_features.py}, \code{test_features_discharge.py} & Đặc trưng P1, P2/P3: cửa sổ, đơn vị, khoảng sinh lý \\\hline
+\code{test_leakage.py}, \code{test_quality.py} & Dữ liệu có \emph{gài lỗi rò rỉ} bị lineage bắt; kiểm tra chất lượng \\\hline
+\code{test_labels.py}, \code{test_pipeline_runner.py} & Quy tắc nhãn và loại trừ; chuỗi đầu--cuối \\\hline
+\code{test_censored.py}, \code{test_count_censored_labs.py} & Đọc ``$<$0,01'', ``$>$60'' \\\hline
+\code{test_clinical_scores.py} & Bảng điểm GWTG-HF, HOSPITAL, LACE từng mức điểm \\\hline
+\code{test_xgboost.py}, \code{test_lightgbm.py}, \code{test_experiments_common.py} & Mô hình và khung thí nghiệm \\\hline
+\code{test_trustworthy.py}, \code{test_trust_extra.py}, \code{test_examples_worst_group.py} & Các hàm độ tin cậy \\\hline
+\code{test_api.py}, \code{test_contracts.py} & Hợp đồng response, mã lỗi, vòng đời review, phân quyền \\\hline
+\code{test_local_mode.py} & Thay đường dẫn theo \code{HG_BUCKET}, \code{HG_DATA_ROOT} \\\hline
+\end{tabular}
+\end{table}
+
+Chín notebook trong \code{notebooks/} đi theo đúng thứ tự của dự án: (01) dữ liệu, cohort, nhãn; (02) đặc trưng và chất
+lượng; (03) so sánh mô hình; (04) hiệu chuẩn và review; (05) giải thích SHAP; (06) thiếu dữ liệu và nhóm con; (07) drift
+và bảo trì; (08) benchmark Big Data; (09) hệ thống API. Mỗi notebook nêu phần đó trả lời câu chữ nào của đề, chạy trên
+dữ liệu giả, và kết thúc bằng câu hỏi tự kiểm tra trước buổi bảo vệ.

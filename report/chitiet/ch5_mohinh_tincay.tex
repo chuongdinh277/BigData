@@ -1,0 +1,176 @@
+\section{Mô hình và lớp độ tin cậy}\label{sec:trust}
+
+\subsection{Tám lớp kiểm chứng}
+Toàn bộ hệ thống được tổ chức quanh tám lớp kiểm chứng (Bảng~\ref{tab:layers}). Ba lớp đầu đứng \emph{trước} mô hình
+(dữ liệu và cách đánh giá); năm lớp sau đứng \emph{quanh} mô hình (con số, lý do, nhóm, thời gian, con người). Mỗi lớp
+được viết như một giả thuyết về một lỗi ẩn, được đo trên dữ liệu thật và chạy tự động qua cổng chất lượng ở mỗi lượt.
+
+\begin{longtable}{|L{1.6cm}|L{2.8cm}|L{1.3cm}|L{4.2cm}|L{3.9cm}|}
+\caption{Tám lớp kiểm chứng: lỗi ẩn, AUC có thấy không, cách kiểm chứng và nơi cài đặt}\label{tab:layers}\\\hline
+\textbf{Lớp} & \textbf{Lỗi ẩn} & \textbf{AUC thấy?} & \textbf{Cách kiểm chứng} & \textbf{Mã nguồn} \\\hline\endfirsthead
+\hline\textbf{Lớp} & \textbf{Lỗi ẩn} & \textbf{AUC thấy?} & \textbf{Cách kiểm chứng} & \textbf{Mã nguồn} \\\hline\endhead
+L1 Dữ liệu & Giá trị xét nghiệm bị đọc thành ``thiếu'' & Không & Rà tỷ lệ thiếu bằng hiểu biết lâm sàng; đọc giá trị bị chặn & \code{features.py}, \code{count_censored_labs.py} \\\hline
+L2 Rò rỉ & Đặc trưng dùng thông tin tương lai & Thấy ``quá tốt'' & \code{storetime} $\le$ mốc; cột cấm; lineage từng giá trị; ROC-AUC $>$ 0,95 bị chặn & \code{quality.py}, \code{contracts/} \\\hline
+L3 So sánh & Chọn mô hình vì con số nhỉnh hơn ngẫu nhiên & Không & CV 5 fold theo bệnh nhân; bootstrap ghép cặp; luật chọn đặt trước; test mở một lần & \code{trust/run.py}, \code{evaluation.py} \\\hline
+L4 Hiệu chuẩn & Xác suất lệch mức & Không & Brier, O/E, slope, ECE; chọn none/Platt/isotonic bằng cross-fit & \code{calibration.py} \\\hline
+L5 Giải thích & Đúng vì lý do sai & Không & SHAP: tính cộng, ổn định, deletion curve, hợp lý lâm sàng & \code{explain.py} \\\hline
+L6 Nhóm con & Tốt trung bình, kém ở một nhóm & Không & 13 trục kể cả giao nhau, CI bootstrap, nhóm kém nhất & \code{subgroup.py} \\\hline
+L7 Drift & Dữ liệu, tỷ lệ bệnh trôi theo năm & Không & PSI + ngưỡng null; bộ phân loại miền; drift ICD; 3 chiến lược bảo trì & \code{drift.py} \\\hline
+L8 Review & Tự tin sai ở ca thiếu dữ liệu, ngoài phân phối & Không & 7 lý do gắn cờ; risk--coverage; hàng đợi có kiểm toán & \code{review.py}, \code{robustness.py} \\\hline
+\end{longtable}
+
+\subsection{Lựa chọn và so sánh mô hình (L3)}
+
+\subsubsection{Ứng viên}
+\begin{itemize}
+\item \nb{Dummy}: dự đoán tỷ lệ nền; mốc sàn, PR-AUC bằng tỷ lệ dương.
+\item \nb{Thang điểm lâm sàng}: GWTG-HF cho P1 (bản đầy đủ trên ca có sinh hiệu và bản rút gọn bỏ huyết áp, nhịp tim);
+HOSPITAL rút gọn 5/7 biến và LACE xấp xỉ cho P2. Bảng điểm được đối chiếu với bài báo gốc.
+\item \nb{Hồi quy logistic}, \nb{XGBoost}, \nb{LightGBM}, mỗi mô hình ba chiến lược: mặc định, trọng số lớp, và Optuna
+TPE 50 lượt tối đa PR-AUC trên validation.
+\end{itemize}
+
+\subsubsection{Kiểm định chéo theo bệnh nhân}
+Trên tập phát triển (train + validation), dự án chạy \code{GroupKFold} 5 lần theo \code{subject_id}. Mỗi lượt nhập viện
+nhận đúng một dự đoán \emph{ngoài fold} (OOF) từ mô hình không thấy bệnh nhân đó. Mọi phân tích độ tin cậy (hiệu chuẩn,
+ngưỡng, SHAP, nhóm con, review) chạy trên OOF, nên không cần đụng tới tập test.
+
+\subsubsection{Bootstrap ghép cặp và luật chọn đặt trước}
+Với hai mô hình $A$ (phức tạp hơn) và $B$, ở lần lặp $b$ lấy mẫu lại bệnh nhân có hoàn lại thành $S_b$ và tính
+\begin{equation}
+\Delta_b = \mathrm{AP}_A(S_b) - \mathrm{AP}_B(S_b), \qquad b = 1,\ldots,1000 .
+\end{equation}
+Khoảng tin cậy 95\% là phân vị 2,5\% và 97,5\% của $\{\Delta_b\}$. \nb{Luật chọn đặt trước}: $A$ chỉ được chọn khi
+khoảng này không chứa 0; ngược lại chọn $B$. Luật được ghi trước khi xem kết quả để tránh chọn theo ý muốn.
+
+\subsubsection{Tập test mở một lần}
+Tập test 15\% chỉ được mở sau khi nhóm họp chốt mô hình, bằng một lệnh riêng (lượt D). Lần mở được ghi vào
+\code{test_lock.json} (thời điểm, commit, mô hình); mở lại phải dùng cờ \code{--force-reopen-test} và việc này cũng được
+ghi lại. Cổng chất lượng của lượt B còn kiểm tra rằng test \emph{chưa} bị mở.
+
+\subsection{Chỉ số đánh giá}
+Gọi $y_i$ là nhãn, $p_i$ là xác suất, $N$ là số lượt, $\bar y$ là tỷ lệ dương.
+\begin{align}
+\mathrm{AP} &= \textstyle\sum_k (R_k - R_{k-1})\, P_k, \qquad \mathrm{lift} = \mathrm{AP}/\bar y, \\
+\mathrm{BS} &= \tfrac{1}{N}\textstyle\sum_i (p_i - y_i)^2, \qquad \mathrm{O/E} = \bar y / \bar p, \\
+\mathrm{ECE} &= \textstyle\sum_{b=1}^{10} \tfrac{|S_b|}{N}\, \big| \bar y_{S_b} - \bar p_{S_b} \big|, \\
+\mathrm{NB}(p_t) &= \tfrac{\mathrm{TP}}{N} - \tfrac{\mathrm{FP}}{N}\cdot\tfrac{p_t}{1-p_t} .
+\end{align}
+Calibration slope $\beta$ và intercept $\alpha$ lấy từ hồi quy $\mathrm{logit}\,P(y=1) = \alpha + \beta\,\mathrm{logit}(p)$;
+$\beta < 1$ nghĩa là mô hình quá tự tin. Mọi chỉ số chính kèm CI 95\% bootstrap theo bệnh nhân (1.000--2.000 lần).
+
+\subsection{Hiệu chuẩn và ngưỡng (L4)}
+Ba phương pháp (không, Platt, isotonic) được so bằng \emph{cross-fitting}: bộ hiệu chuẩn của fold $k$ học trên OOF của
+các fold còn lại và áp vào fold $k$, nên đánh giá không lạc quan. Phương pháp có Brier thấp nhất được chọn; bộ hiệu chuẩn
+cuối học trên toàn bộ OOF và đóng gói cùng mô hình.
+
+Hai ngưỡng đặt trên xác suất \emph{đã hiệu chuẩn}: \nb{HIGH} là ngưỡng tối đa F1; \nb{MEDIUM} là ngưỡng lớn nhất vẫn bắt
+được ít nhất 80\% ca dương. Mỗi ngưỡng đi kèm tỷ lệ cảnh báo, độ nhạy, PPV và NNE $= 1/\mathrm{PPV}$ (số ca phải xem
+để gặp một ca dương), để người dùng hiểu cái giá của một cảnh báo.
+
+\subsection{Giải thích từng bệnh nhân (L5)}
+SHAP được tính trên thang log-odds \emph{trước} hiệu chuẩn (hiệu chuẩn là biến đổi đơn điệu nên không đổi thứ tự các
+yếu tố). Dự án kiểm chứng bốn tính chất:
+\begin{enumerate}
+\item \nb{Đúng về toán:} $\big|\phi_0 + \sum_j \phi_j - \mathrm{logit}(p)\big| < 10^{-3}$ trên mẫu kiểm tra.
+\item \nb{Ổn định:} tương quan Spearman và Jaccard của top-20 tầm quan trọng giữa 5 mô hình fold.
+\item \nb{Trung thực} (deletion curve): che $k$ yếu tố có $|\mathrm{SHAP}|$ lớn nhất phải làm dự đoán thay đổi nhiều hơn
+che $k$ yếu tố ngẫu nhiên.
+\item \nb{Hợp lý lâm sàng:} chiều tác động của tuổi, BUN, creatinine, natri, lactate, huyết áp tâm thu, albumin,
+NT-proBNP, troponin, RDW được đối chiếu với y văn.
+\end{enumerate}
+Tầm quan trọng được gộp theo khái niệm (creatinine first/min/max/last/missing $\rightarrow$ ``Creatinine'') để bác sĩ
+đọc được. Mỗi bài toán có ba ca mẫu: dương được cảnh báo đúng, âm đúng và \emph{dương bị bỏ sót}, giải thích bằng mô
+hình fold không thấy ca đó. Bốn lưu ý được ghi trên giao diện: SHAP ở thang log-odds; cờ thiếu sinh hiệu nghĩa là
+``không nằm ICU''; các cột cùng xét nghiệm chia nhau tầm quan trọng; SHAP không phải quan hệ nhân quả.
+
+\subsection{Độ bền khi thiếu dữ liệu và phân tích độ nhạy}
+Đề bài yêu cầu riêng ``độ nhạy với dữ liệu thiếu''. Câu hỏi ở đây là: \emph{khi một bệnh nhân mới đến mà thiếu xét
+nghiệm, mô hình còn đúng không?} \code{robustness.py} trả lời bằng năm kịch bản che: \nb{xét nghiệm cơ bản}, \nb{xét
+nghiệm đặc hiệu tim}, \nb{sinh hiệu ICU}, \nb{chỉ số ngoại trú OMR} và \nb{che ngẫu nhiên mọi đặc trưng}. Với mỗi kịch
+bản, mỗi cặp (lượt nhập viện, đơn vị thông tin) bị che độc lập với xác suất 0, 10, 25, 50, 75 hoặc 100\%, lặp 3 lần, rồi
+đo lại PR-AUC và O/E trên \emph{tập test}. ``Che'' một xét nghiệm nghĩa là gán rỗng mọi cột của nó \emph{và} bật cờ
+thiếu, đúng như khi bệnh nhân thật không được làm xét nghiệm đó. Kết quả ở Bảng~\ref{tab:robust}.
+
+Khác với bài kiểm tra trên, các phân tích độ nhạy C0--C6 kiểm tra các giả định \emph{thiết kế bài toán} như chọn cohort,
+định nghĩa kết cục hay bỏ một loại đặc trưng (Bảng~\ref{tab:sens}).
+
+\begin{table}[H]\centering\small
+\caption{Các phân tích độ nhạy C0--C6 (\code{ml/trust/run.py})}\label{tab:sens}
+\begin{tabular}{|c|L{6.4cm}|L{5.4cm}|}
+\hline
+\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Vì sao cần} \\\hline
+C0 & Toàn bộ tập phát triển & Mốc so sánh \\\hline
+C2 & Chỉ ca đã có chẩn đoán suy tim từ lượt trước & Cohort chọn bằng mã ICD lúc xuất viện, có thể mang thông tin tương lai \\\hline
+C3 & Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân & Các dòng độc lập, loại ảnh hưởng của bệnh nhân nhập viện nhiều lần \\\hline
+C4 & Tính chuyển hospice là tử vong & Định nghĩa kết cục thay thế (P1') \\\hline
+C5 & Bỏ số lần xét nghiệm và mọi cờ thiếu & Mô hình có học ``hành vi bệnh viện'' thay vì sinh lý bệnh không \\\hline
+C6 & Bỏ phép đo có \code{storetime} rỗng, tạo lại Gold riêng & Kiểm tra giả định về thời điểm lưu kết quả \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Nhất quán giữa các nhóm bệnh nhân (L6)}
+Dự án đánh giá 13 trục, mỗi trục có lý do riêng: giới; nhóm tuổi (18--64, 65--79, $\ge$80; người rất cao tuổi ít có
+trong thử nghiệm lâm sàng); giai đoạn (drift); có nằm ICU (sinh hiệu chỉ có ở ICU); suy tim chính hay phụ; phiên bản ICD
+(hệ mã đổi năm 2015); loại nhập viện; có đo NT-proBNP; mức thiếu dữ liệu; chủng tộc và bảo hiểm (công bằng; Medicaid là
+đại diện kinh tế -- xã hội); và hai nhóm giao nhau giới$\times$tuổi, bảo hiểm$\times$ICU. Chủng tộc và bảo hiểm \emph{chỉ
+dùng để đánh giá}, không là đầu vào mô hình (được khai báo là cột chỉ dùng phân nhóm trong hợp đồng Gold).
+
+Mỗi nhóm có n, số ca dương, ROC-AUC, PR-AUC, lift, O/E, ECE, độ nhạy, FPR, tỷ lệ gắn cờ, kèm CI bootstrap; nhóm dưới
+10 ca dương không tính chỉ số. Nhóm hiệu chuẩn kém nhất được phân tích nguyên nhân và thử hiệu chuẩn lại riêng bằng
+dịch intercept cross-fit: cách này sửa được lệch mức nguy cơ trung bình nhưng không sửa được khả năng phân biệt kém.
+
+\subsection{Giám sát drift dữ liệu và drift mô hình (L7)}
+Drift được giám sát \emph{theo lô}, dùng 5 giai đoạn \code{anchor_year_group} với lô tham chiếu 2008--2010.
+\begin{itemize}
+\item \nb{Drift dữ liệu} (không cần nhãn): PSI từng đặc trưng, giá trị thiếu là một bin riêng nên thay đổi tỷ lệ thiếu
+cũng được phát hiện:
+\begin{equation}
+\mathrm{PSI} = \textstyle\sum_k (b_k - a_k)\ln\frac{b_k}{a_k} .
+\end{equation}
+Ngưỡng quen dùng 0,10/0,25 không tính tới cỡ mẫu, nên dự án thêm \nb{ngưỡng null bootstrap}: lấy hai nửa ngẫu nhiên
+của chính lô tham chiếu với cỡ bằng lô cần so, tính PSI, lặp lại và lấy phân vị 99\%. Một \nb{bộ phân loại miền}
+LightGBM phát hiện dịch chuyển đa biến, và SHAP của nó chỉ ra đặc trưng nào trôi.
+\item \nb{Drift nhãn và hệ mã:} tỷ lệ tử vong theo giai đoạn; tỷ lệ cờ bệnh nền theo phiên bản ICD vì việc chuyển
+ICD-9 sang ICD-10 (10/2015) làm đổi cách mã hoá cùng một bệnh.
+\item \nb{Drift mô hình} (cần nhãn): huấn luyện trên 2008--2013, đánh giá từng lô sau. Độ trễ nhãn được ghi rõ: P1 có
+nhãn khi ra viện, P2 sau 30 ngày, P3 sau 90 ngày.
+\item \nb{Ba chiến lược bảo trì:} giữ nguyên; hiệu chỉnh lại intercept trên lô mới (rẻ, sửa được drift tỷ lệ nền);
+huấn luyện lại (đắt, sửa được drift quan hệ).
+\end{itemize}
+Trên ứng dụng, \code{POST /drift/{task}} kiểm tra drift của một lô ca mới so với \code{drift_reference.json} trong gói.
+
+\subsection{Xem xét thủ công (L8)}
+Một ca được đưa vào hàng đợi khi gặp ít nhất một trong bảy lý do (Bảng~\ref{tab:review}). Định nghĩa dựa trên phân vị
+của tập phát triển nên tự thích nghi với từng bài toán.
+
+\begin{table}[H]\centering\small
+\caption{Bảy lý do gắn cờ xem xét thủ công (\code{trustworthy_ai/review.py})}\label{tab:review}
+\begin{tabular}{|L{4.2cm}|L{6.6cm}|c|}
+\hline
+\textbf{Lý do} & \textbf{Điều kiện} & \textbf{Ưu tiên} \\\hline
+\code{HIGH_RISK} & Xác suất $\ge$ ngưỡng HIGH & 1 \\\hline
+\code{NEAR_THRESHOLD} & 75--100\% ngưỡng HIGH, quyết định dễ đổi chiều & 2 \\\hline
+\code{LOW_CONFIDENCE} & Độ lệch chuẩn dự đoán giữa 5 mô hình fold vượt phân vị 90\% của dev & 2 \\\hline
+\code{HIGH_MISSINGNESS} & Tỷ lệ thiếu vượt phân vị 95\% của dev & 2 \\\hline
+\code{OUT_OF_DISTRIBUTION} & $\ge$ 3 đặc trưng ngoài khoảng 0,5--99,5\% của dev & 2 \\\hline
+\code{OUT_OF_RANGE} & Giá trị ngoài khoảng sinh lý & 3 \\\hline
+\code{MISSING_KEY_LAB} & Thiếu creatinine, BUN, natri, hemoglobin hoặc bạch cầu & 3 \\\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.9cm, st/.style={draw, rounded corners, font=\small, minimum width=2.4cm, minimum height=0.8cm}]
+\node[st] (p) {PENDING};
+\node[st, right=of p] (i) {IN\_REVIEW};
+\node[st, right=1.2cm of i, yshift=0.7cm] (r) {REVIEWED};
+\node[st, right=1.2cm of i, yshift=-0.7cm] (e) {ESCALATED};
+\draw[arr] (p) -- (i); \draw[arr] (i) -- (r.west); \draw[arr] (i) -- (e.west);
+\node[font=\scriptsize, align=center, below=0.5cm of i] {chuyển sai thứ tự $\Rightarrow$ HTTP 409;\\ đóng ca phải ghi quyết định; mỗi lần chuyển ghi một dòng nhật ký};
+\end{tikzpicture}
+\caption{Vòng đời một ca trong hàng đợi review}\label{fig:lifecycle}
+\end{figure}
+
+Câu hỏi quan trọng là luật có \emph{bắt đúng ca khó} không. Dự án so Brier, ECE của nhóm bị gắn cờ ``tin cậy thấp'' với
+nhóm còn lại; vẽ đường risk--coverage; và tính với năng lực xem K\% ca thì bắt được bao nhiêu phần trăm ca dương. Hệ
+thống không bao giờ tự đóng ca.

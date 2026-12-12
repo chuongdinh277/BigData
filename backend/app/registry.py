@@ -17,6 +17,14 @@ from .config import settings
 LOG = logging.getLogger("heartguard.api.registry")
 
 
+DEMO_PREFIX = "synthetic-"
+
+
+def is_demo_version(model_version: str | None) -> bool:
+    """Gói huấn luyện trên dữ liệu GIẢ (tools/make_demo_bundles.py) — xác suất/ngưỡng của nó không phải số thật."""
+    return bool(model_version) and model_version.startswith(DEMO_PREFIX)
+
+
 def _latest_local(task: str) -> Path | None:
     d = settings.model_dir / task
     if not d.exists():
@@ -27,7 +35,7 @@ def _latest_local(task: str) -> Path | None:
     want = settings.model_versions.get(task)
     if want:
         return next((p for p in cands if p.name == want), None)
-    real = [p for p in cands if not p.name.startswith("synthetic-")]
+    real = [p for p in cands if not is_demo_version(p.name)]
     return (real or cands)[-1] if cands else None
 
 

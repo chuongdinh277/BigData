@@ -1,0 +1,495 @@
+\section{Cài đặt, vận hành và kết quả}\label{sec:results}
+
+\subsection{Hạ tầng AWS}
+
+\begin{table}[H]\centering\small
+\caption{Hạ tầng AWS của dự án}\label{tab:aws}
+\begin{tabular}{|L{3.6cm}|L{9.2cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Cấu hình} \\\hline
+S3 \code{heartguard-mimic-group11} & us-east-1; riêng tư, Block Public Access, mã hoá SSE-S3; Bronze chỉ đọc \\\hline
+EC2 & m5.2xlarge (8 vCPU, 32 GB), EBS $\ge$ 100 GB, Ubuntu 22.04/24.04; IAM Role theo \code{deploy/aws/iam-policy.json}, không lưu khoá truy cập trên máy \\\hline
+Security Group & Chỉ mở 22 (SSH), 8080 (web) cho IP của nhóm; 7077/8081 chỉ trong VPC khi chạy cụm \\\hline
+Cụm Spark (tuỳ chọn) & \code{deploy/spark/cluster.sh}: một master, nhiều worker cùng VPC, cùng IAM Role \\\hline
+Chi phí & Máy chỉ bật khi chạy, tự tắt khi xong (\code{SHUTDOWN=1}); toàn bộ thí nghiệm dưới 15 USD \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Nguyên tắc vận hành.} Chỉ một thành viên (người vận hành) chạy trên dữ liệu thật; các thành viên khác phát triển
+và kiểm thử trên dữ liệu giả có cùng lược đồ. Nhờ vậy dữ liệu thật không bị sao chép ra máy cá nhân, đúng yêu cầu DUA.
+
+\subsection{Chạy theo lượt}
+Mọi thí nghiệm trên dữ liệu thật chạy theo \nb{lượt} bằng \code{tools/run_batch.sh}, trong \code{tmux} để không chết khi
+mất kết nối SSH. Mỗi bước ghi log riêng vào \code{reports/runs/<RUN_ID>/}; bước tạo dữ liệu lỗi thì dừng cả lượt, bước
+độc lập lỗi thì ghi lại và chạy tiếp.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.35cm]
+\node[box=2.1cm] (S) {\textbf{S}\\Silver, cohort,\\nhãn (chỉ máy\\cá nhân)};
+\node[box=2.1cm, right=of S] (A) {\textbf{A -- Dữ liệu}\\Gold P1/P2/P3\\kiểm tra\\chia tập};
+\node[box=2.1cm, right=of A] (B) {\textbf{B -- Mô hình}\\LR/XGB/LGBM\\độ tin cậy 3 bài\\phân tích C6};
+\node[box=2.1cm, right=of B] (C) {\textbf{C -- Benchmark}\\phễu, scaling,\\ablation, pandas};
+\node[box=2.1cm, right=of C, fill=hggray] (D) {\textbf{D -- Mở test}\\sau họp chốt;\\tải gói lên S3};
+\draw[arr] (S) -- (A); \draw[arr] (A) -- (B); \draw[arr] (B) -- (C); \draw[arr] (C) -- (D);
+\node[box=11.4cm, below=0.5cm of B.south, anchor=north, xshift=1.2cm] (g) {Sau mỗi lượt: \code{python tools/check_results.py --stage <A|B|C|D>} (cổng chất lượng)
+$\rightarrow$ \code{bash tools/publish_results.sh} (quét định danh, đưa số liệu tổng hợp lên GitHub)
+$\rightarrow$ lượt \textbf{R}: \code{tools/build_report_assets.py} sinh lại bảng, hình, số cho slide};
+\end{tikzpicture}
+\caption{Các lượt chạy và cổng kiểm tra sau mỗi lượt}\label{fig:batches}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Nội dung các lượt chạy (\code{tools/run_batch.sh})}\label{tab:batches}
+\begin{tabular}{|c|L{7.2cm}|L{4.6cm}|}
+\hline
+\textbf{Lượt} & \textbf{Các bước} & \textbf{Thời gian} \\\hline
+S & \code{bronze_to_silver}, \code{cohort}, \code{labels} & 1--2 giờ (chỉ khi chạy máy cá nhân) \\\hline
+A & \code{table_sizes}, \code{censored_audit}, \code{gold_p1} (features + validate, đối chiếu 73.768 dòng / 3.588 ca dương), \code{gold_p2}, \code{gold_p3}, \code{split_p1..p3} (sha256 phải khớp) & khoảng 18 phút trên EC2 \\\hline
+B & \code{train_lr}, \code{train_xgb}, \code{train_lgbm}, \code{compare}, \code{trust_p1..p3}, \code{gold_c6}, \code{trust_c6} & khoảng 1,5 giờ trên EC2 \\\hline
+M & Chỉ chạy lại 3 mô hình và bảng so sánh & -- \\\hline
+C & \code{bench_funnel}, \code{bench_strong}, \code{bench_weak}, \code{bench_ablation}, \code{bench_pandas}, \code{bench_report} & 3--5 giờ \\\hline
+D & \code{open_test_p1..p3}: mở test một lần, đóng gói, tải lên S3 & khoảng 1 giờ \\\hline
+R & \code{report_assets} & 1 phút \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cổng chất lượng sau mỗi lượt}
+Mỗi lượt phải qua một cổng tự động trước khi được phân tích hoặc mở bước tiếp theo (Bảng~\ref{tab:gates}); sai một mục
+là dừng. Ngưỡng được đặt trước, dựa trên số liệu đã kiểm chứng hoặc dấu hiệu sai thường gặp.
+
+\begin{table}[H]\centering\small
+\caption{Cổng chất lượng của từng lượt (\code{tools/check_results.py})}\label{tab:gates}
+\begin{tabular}{|c|L{12.0cm}|}
+\hline
+\textbf{Lượt} & \textbf{Kiểm tra (sai một mục là dừng)} \\\hline
+A & Gold P1/P2/P3 đúng số dòng và số ca dương đã kiểm chứng; \code{hadm_id} không trùng; kiểm tra chất lượng và lineage PASSED; sha256 bản chia khớp \code{configs/splits.yaml} \\\hline
+B & Chạy trên dữ liệu thật, đúng phiên bản Gold; PR-AUC CV $>$ 1,5 lần tỷ lệ nền; ROC-AUC CV trong (0,60; 0,95); SHAP cộng đúng (sai số $<10^{-3}$); O/E trong [0,8; 1,25]; có so sánh ghép cặp; drift đủ 5 giai đoạn; có nhóm con, thiếu dữ liệu, review, độ nhạy; đủ hình; \textbf{test chưa mở} \\\hline
+C & Có quy mô bảng, phễu, thử pandas, báo cáo scaling; strong scaling $\ge$ 3 mức core, mỗi mức $\ge$ 2 lần chạy, không lần nào lỗi \\\hline
+D & Test mở đúng một lần cho mỗi bài; có kết quả test kèm CI; ROC-AUC test $<$ 0,95; gói mô hình đã tải lên S3 \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Kiểm thử và tích hợp liên tục}
+GitHub Actions (\code{.github/workflows/ci.yml}) chạy ở mỗi lần đẩy code, gồm ba job:
+\begin{enumerate}
+\item \nb{Spark + ML + API trên dữ liệu giả:} \code{ruff check}; chặn tệp dữ liệu thật bị commit nhầm; biên dịch mọi gói;
+\code{pytest} toàn bộ (Spark ETL, chống rò rỉ, ML, độ tin cậy, API) với Java 17; \code{verify_quality_demo.py} chứng minh
+đầu vào sai bị từ chối.
+\item \nb{Frontend:} \code{npm ci}, kiểm tra kiểu và build.
+\item \nb{Docker:} build hai image \code{heartguard-api} và \code{heartguard-web}.
+\end{enumerate}
+
+\subsection{Tiến trình thực hiện dự án}
+Dự án đi qua sáu giai đoạn (GĐ), thể hiện qua 77 commit và các pull request theo nhánh của từng thành viên
+(Bảng~\ref{tab:timeline}).
+
+\begin{longtable}{|L{1.4cm}|L{2.4cm}|L{9.0cm}|}
+\caption{Tiến trình dự án theo lịch sử Git}\label{tab:timeline}\\\hline
+\textbf{GĐ} & \textbf{Thời gian} & \textbf{Kết quả chính} \\\hline\endfirsthead
+\hline\textbf{GĐ} & \textbf{Thời gian} & \textbf{Kết quả chính} \\\hline\endhead
+GĐ1 & 25/10/2026 & Khung repo, đặc tả P1/P2/P3, cohort, kiến trúc, hợp đồng API, script khảo sát khả thi, dữ liệu giả \\\hline
+GĐ2 & 27/10 -- 10/11 & Kiểm tra chất lượng và rò rỉ (PR \#1), cohort, Bronze $\rightarrow$ Silver, đặc trưng P1 và benchmark (PR \#4), \code{pipeline_runner} ghép thành Dataset V1, nhãn (PR \#6), kiểm chứng nhãn trên dữ liệu thật \\\hline
+GĐ3 & 11/11 & Khung thí nghiệm chung; chốt Dataset V1; chia tập P1; mô hình cơ sở S0 \\\hline
+GĐ4 & 15/11 -- 22/11 & XGBoost, LightGBM (PR \#11, \#13), hồi quy logistic (PR \#12), Random Forest, bảng so sánh 4 mô hình (PR \#14) \\\hline
+GĐ5 & 25/11 -- 26/11 & Độ tin cậy, chọn mô hình, mở test một lần, đóng gói; Gold P2/P3 lúc xuất viện \\\hline
+GĐ6 & 28/11 -- 30/11 & Tái cấu trúc repo thành \code{ml/}; giá trị bị chặn (v1.1); benchmark mới; mốc lâm sàng, DCA, drift nâng cao; backend, frontend hai cổng; vận hành theo lượt; khoá split P2/P3; báo cáo LaTeX và slide \\\hline
+Sau GĐ6 & 12/2026 & Chế độ chạy trên máy cá nhân không cần AWS (\code{tools/local/}, \code{HG_DATA_ROOT}); đổi bucket bằng \code{HG_BUCKET} \\\hline
+\end{longtable}
+
+
+\subsection{Phân công nhóm}
+Nhóm chia việc theo nghề (Bảng~\ref{tab:roles} ở Mục~\ref{sec:roles}), không chia theo thư mục: mỗi người sở hữu trọn một mảng
+từ mã nguồn tới số liệu tới phần trình bày, và giao nhận với người khác qua các hợp đồng cố định
+(Bảng~\ref{tab:contracts}).
+
+\subsection{Kết quả pipeline dữ liệu}
+Pipeline đã chạy trên toàn bộ MIMIC-IV v3.1 thật (lượt chạy 3/12/2026 trên tài khoản AWS mới). Ba bảng Gold qua toàn bộ
+kiểm tra chất lượng và lineage (Bảng~\ref{tab:gold}); bản chia tập khoá sha256 và test chỉ mở một lần.
+
+\begin{table}[H]\centering\small
+\caption{Ba bảng Gold của Dataset v1.1}\label{tab:gold}
+\begin{tabular}{|L{4.6cm}|R{2.2cm}|R{2.4cm}|R{2.0cm}|}
+\hline
+\textbf{Bài toán} & \textbf{Lượt nhập viện} & \textbf{Ca dương} & \textbf{Tỷ lệ dương} \\\hline
+P1 Tử vong trong viện (+24 giờ) & 73.768 & 3.588 & 4,86\% \\\hline
+P2 Tái nhập 30 ngày & 72.666 & 17.796 & 24,49\% \\\hline
+P3 Tử vong 90 ngày sau xuất viện & 75.285 & 7.571 & 10,06\% \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Quy mô dữ liệu.} Hai bảng lớn nhất là \code{chartevents} (433 triệu dòng, 3,50 GB nén $\rightarrow$ 2,23 GB Parquet)
+và \code{labevents} (158 triệu dòng, 2,59 $\rightarrow$ 1,04 GB). Phễu của \code{labevents}: 158,4 triệu dòng $\rightarrow$
+61,9 triệu (20 xét nghiệm dùng làm đặc trưng) $\rightarrow$ 20,3 triệu (bệnh nhân thuộc cohort suy tim) $\rightarrow$ 2,59
+triệu trong cửa sổ $[-6\text{h}, +24\text{h}]$ của lượt nhập viện, tức giữ lại 1,6\%.
+
+\begin{table}[H]\centering\small
+\caption{Benchmark khả năng mở rộng của job đặc trưng P1 (trung vị 3 lần chạy, EC2 m5.2xlarge)}\label{tab:bench}
+\begin{tabular}{|L{4.2cm}|R{2.4cm}|R{2.4cm}|R{2.4cm}|}
+\hline
+\textbf{Cấu hình} & \textbf{Thời gian (giây)} & \textbf{Tăng tốc} & \textbf{Hiệu suất} \\\hline
+Strong, 1 core & 678,7 & 1,00 & 100\% \\\hline
+Strong, 2 core & 391,3 & 1,73 & 87\% \\\hline
+Strong, 4 core & 250,2 & 2,71 & 68\% \\\hline
+Strong, 8 core & 193,4 & 3,51 & 44\% \\\hline
+Weak, 2 core / 25\% dữ liệu & 354,8 & -- & -- \\\hline
+Weak, 4 core / 50\% dữ liệu & 241,2 & -- & -- \\\hline
+Weak, 8 core / 100\% dữ liệu & 212,8 & -- & -- \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Đọc kết quả cho đúng.} (1) Speedup 3,51 lần ở 8 core, hiệu suất giảm dần: theo định luật Amdahl phần tuần tự ước
+tính khoảng 18\% (đọc tệp, lập kế hoạch, ghi kết quả), nên tăng tốc tối đa chỉ khoảng 5,5 lần. (2) Nhiều core trên một
+máy dùng chung đĩa và đường mạng tới S3, nên đây là scaling theo core chứ không phải theo máy. (3) Ablation: cấu hình đầy
+đủ 194,6 giây, tắt AQE 194,0 giây, tắt broadcast tự động 194,1 giây: không khác biệt, vì sau khi lọc bảng cohort đã đủ
+nhỏ để Spark tự broadcast; nhóm báo kết quả này đúng như đo được. (4) \code{pandas} nạp toàn bộ \code{labevents} bị hệ
+điều hành dừng vì hết bộ nhớ sau 245 giây (mã $-9$): đây là bằng chứng định lượng cho việc cần Spark.
+
+\textbf{Bài học từ benchmark đầu tiên.} Benchmark GĐ1 đo trên mẫu 1, 5, 10\% bệnh nhân cho thời gian Spark gần như không
+đổi theo cỡ mẫu (chỉ đo chi phí khởi động) và \code{pandas} chạy trên dữ liệu đã lọc sẵn nên hai bên không làm cùng một
+việc. Nhóm bỏ bộ đó và đo lại trên toàn cohort bằng \code{data_spark/scaling.py}.
+
+\subsection{Kết quả chọn mô hình (L3)}
+Bảng~\ref{tab:models} là kết quả trên tập kiểm định P1: chín cấu hình, mỗi cấu hình một lần chạy. Hai mô hình cây đã dò
+tham số cách nhau 0,002 PR-AUC, nhỏ hơn độ dao động giữa các fold ($\pm 0{,}016$), nên việc chọn được giao cho CV và
+bootstrap ghép cặp (Bảng~\ref{tab:paired}), không dựa vào một con số.
+
+\begin{table}[H]\centering\small
+\caption{Chín cấu hình mô hình trên tập kiểm định P1 (Dataset v1.1)}\label{tab:models}
+\begin{tabular}{|L{3.0cm}|L{2.6cm}|R{1.3cm}|R{1.0cm}|R{1.4cm}|R{1.1cm}|R{1.2cm}|}
+\hline
+\textbf{Mô hình} & \textbf{Chiến lược} & \textbf{PR-AUC} & \textbf{Lift} & \textbf{ROC-AUC} & \textbf{F1} & \textbf{Brier} \\\hline
+\textbf{XGBoost} & Optuna 50 lượt & \textbf{0,3222} & 6,7$\times$ & 0,8464 & 0,3616 & 0,0386 \\\hline
+\textbf{LightGBM} & Optuna 50 lượt & \textbf{0,3199} & 6,6$\times$ & 0,8456 & 0,3664 & 0,0387 \\\hline
+Hồi quy logistic & Optuna 50 lượt & 0,3019 & 6,3$\times$ & 0,8344 & 0,3446 & 0,0395 \\\hline
+Hồi quy logistic & mặc định & 0,2990 & 6,2$\times$ & 0,8334 & 0,3438 & 0,0396 \\\hline
+Hồi quy logistic & trọng số lớp & 0,2874 & 5,9$\times$ & 0,8326 & 0,3384 & \textcolor{red}{0,1578} \\\hline
+LightGBM & mặc định & 0,2874 & 5,9$\times$ & 0,8393 & 0,3511 & 0,0396 \\\hline
+LightGBM & trọng số lớp & 0,2712 & 5,6$\times$ & 0,8346 & 0,3339 & \textcolor{red}{0,1120} \\\hline
+XGBoost & mặc định & 0,2295 & 4,8$\times$ & 0,8034 & 0,3032 & 0,0433 \\\hline
+XGBoost & trọng số lớp & 0,2196 & 4,5$\times$ & 0,7693 & 0,2791 & \textcolor{red}{0,0791} \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Nhận xét.} Thứ nhất, Optuna là bước có lợi nhất: XGBoost từ 0,229 lên 0,322. Thứ hai, trọng số lớp làm \emph{cả}
+PR-AUC giảm \emph{và} Brier tăng 2--4 lần: xác suất ``30\%'' khi đó không còn nghĩa là 30\%, nên cả ba bản tốt nhất đều
+không dùng trọng số lớp. Thứ ba, hồi quy logistic chỉ kém cây khoảng 0,02 PR-AUC, một mốc đáng giá vì dễ giải thích.
+
+\begin{table}[H]\centering\small
+\caption{So sánh ghép cặp theo bệnh nhân trên dự đoán ngoài fold (1.000 lần lấy mẫu lại, $\Delta$PR-AUC, CI 95\%)}\label{tab:paired}
+\begin{tabular}{|L{2.4cm}|L{3.8cm}|L{4.6cm}|L{2.4cm}|}
+\hline
+\textbf{Bài} & \textbf{Cặp so sánh} & \textbf{$\Delta$PR-AUC [CI 95\%]} & \textbf{Khác biệt?} \\\hline
+P1 & XGBoost $-$ LightGBM & $+0{,}0079$ [$+0{,}0038$; $+0{,}0117$] & Có \\\hline
+P1 & XGBoost $-$ hồi quy logistic & $+0{,}0137$ [$+0{,}0048$; $+0{,}0222$] & Có \\\hline
+P2 & LightGBM $-$ XGBoost & $-0{,}0002$ [$-0{,}0016$; $+0{,}0014$] & Không (ngang nhau) \\\hline
+P2 & LightGBM $-$ hồi quy logistic & $+0{,}0068$ [$+0{,}0033$; $+0{,}0107$] & Có \\\hline
+P3 & XGBoost $-$ LightGBM & $+0{,}0069$ [$+0{,}0042$; $+0{,}0100$] & Có \\\hline
+P3 & XGBoost $-$ hồi quy logistic & $+0{,}0198$ [$+0{,}0114$; $+0{,}0275$] & Có \\\hline
+\end{tabular}
+\end{table}
+
+Theo luật đặt trước, mô hình được chọn là \nb{XGBoost cho P1 và P3, LightGBM cho P2} (ở P2 hai cây ngang nhau nên chọn theo
+Brier rồi thời gian huấn luyện). PR-AUC CV của P1 là $0{,}309 \pm 0{,}016$, gấp 6,4 lần tỷ lệ nền.
+
+\subsection{Kết quả trên tập test (mở đúng một lần)}
+Tập test được mở ở lượt D, sau khi nhóm chốt mô hình; \code{test_lock.json} ghi thời điểm, commit và sha256, và không bài
+nào được chạy lại sau khi thấy test.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả trên tập test (CI 95\% bootstrap theo bệnh nhân)}\label{tab:test}
+\begin{tabular}{|L{3.0cm}|L{1.9cm}|L{3.0cm}|L{3.0cm}|R{1.2cm}|R{0.9cm}|}
+\hline
+\textbf{Bài toán} & \textbf{Mô hình} & \textbf{PR-AUC [CI]} & \textbf{ROC-AUC [CI]} & \textbf{Brier} & \textbf{O/E} \\\hline
+P1 tử vong trong viện & XGBoost & 0,344 [0,304; 0,388] & 0,856 [0,840; 0,871] & 0,038 & 1,01 \\\hline
+P2 tái nhập 30 ngày & LightGBM & 0,415 [0,385; 0,444] & 0,681 [0,667; 0,695] & 0,171 & 1,02 \\\hline
+P3 tử vong 90 ngày & XGBoost & 0,353 [0,320; 0,387] & 0,802 [0,783; 0,817] & 0,078 & 1,00 \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Đọc kết quả.} PR-AUC P1 gấp khoảng 7 lần đoán bừa, P3 gấp 3,5 lần, P2 chỉ 1,7 lần: tái nhập khó dự đoán từ bệnh án
+vì phụ thuộc yếu tố xã hội không có trong dữ liệu. Cả ba bài O/E sát 1, tức xác suất mô hình đưa ra khớp với tỷ lệ thật.
+Test P1 cao hơn CV một chút (0,344 so với 0,309) nhưng CI của test chứa 0,309, nên chênh lệch nằm trong độ nhiễu của một
+mẫu khoảng 11 nghìn lượt.
+
+\textbf{F1 và ma trận nhầm lẫn.} F1 là chỉ số đề bài bắt buộc. Bảng~\ref{tab:f1} báo F1 tại ngưỡng HIGH (ngưỡng tối đa
+F1, chọn trên tập phát triển, không chọn trên test), kèm độ nhạy, PPV và tỷ lệ kết cục thật ở từng mức nguy cơ.
+
+\begin{table}[H]\centering\small
+\caption{F1, ngưỡng và ma trận nhầm lẫn trên tập test}\label{tab:f1}
+\begin{tabular}{|L{0.7cm}|L{2.6cm}|R{1.1cm}|R{1.2cm}|R{1.0cm}|L{3.2cm}|L{2.9cm}|}
+\hline
+\textbf{Bài} & \textbf{F1 [CI 95\%]} & \textbf{Ngưỡng} & \textbf{Độ nhạy} & \textbf{PPV} & \textbf{TP / FP / FN / TN} & \textbf{Tỷ lệ thật LOW / MED / HIGH} \\\hline
+P1 & 0,380 [0,348; 0,414] & 0,163 & 46,0\% & 32,4\% & 248 / 518 / 291 / 9.951 & 1,3 / 7,6 / 32,4\% \\\hline
+P2 & 0,457 [0,438; 0,476] & 0,225 & 64,3\% & 35,5\% & 1.733 / 3.152 / 964 / 5.105 & 13,6 / 20,2 / 35,5\% \\\hline
+P3 & 0,385 [0,359; 0,411] & 0,192 & 48,7\% & 31,8\% & 561 / 1.205 / 591 / 9.045 & 3,3 / 12,6 / 31,8\% \\\hline
+\end{tabular}
+\end{table}
+
+F1 khoảng 0,38 nghe thấp, nhưng tỷ lệ dương của P1 chỉ 4,9\%. Ở ngưỡng HIGH, cứ 3 ca bị báo động thì có 1 ca tử vong
+thật, trong khi nhóm LOW chỉ 1,3\%. F1 phụ thuộc ngưỡng nên nhóm \emph{không} chọn mô hình theo F1 mà theo PR-AUC và
+Brier; F1 chỉ dùng để đặt ngưỡng HIGH. Trên test, F1 của mô hình được chọn cũng cao nhất ở P1 (LightGBM 0,369, hồi quy
+logistic 0,349) và P3 (0,379 và 0,355); ở P2 ba mô hình ngang nhau (0,453--0,457). P2 có F1 cao nhất chỉ vì tỷ lệ nền
+cao (24,5\%).
+
+\subsection{So với thang điểm lâm sàng, hiệu chuẩn và năng lực review (L4, L8)}
+
+\begin{table}[H]\centering\small
+\caption{So với thang điểm lâm sàng trên đúng tập con mà thang điểm tính được (dự đoán ngoài fold)}\label{tab:baselines}
+\begin{tabular}{|L{0.9cm}|L{3.6cm}|R{1.0cm}|R{1.8cm}|R{1.8cm}|R{1.6cm}|R{1.6cm}|}
+\hline
+\textbf{Bài} & \textbf{Thang điểm} & \textbf{Phủ} & \textbf{PR-AUC thang} & \textbf{PR-AUC mô hình} & \textbf{ROC thang} & \textbf{ROC mô hình} \\\hline
+P1 & GWTG-HF đầy đủ (có sinh hiệu) & 18\% & 0,189 & 0,365 & 0,656 & 0,776 \\\hline
+P1 & GWTG-HF rút gọn & 92\% & 0,071 & 0,276 & 0,629 & 0,836 \\\hline
+P2 & HOSPITAL (5/7 biến) & 89\% & 0,365 & 0,431 & 0,643 & 0,680 \\\hline
+P2 & LACE (xấp xỉ) & 100\% & 0,320 & 0,426 & 0,607 & 0,680 \\\hline
+\end{tabular}
+\end{table}
+
+Ở P1 mô hình hơn rõ thang điểm bác sĩ đang dùng (PR-AUC 0,365 so với 0,189); ở P2 hơn nhưng khoảng cách nhỏ. P3 không có thang
+điểm chuẩn tương ứng nên không so.
+
+\textbf{Hiệu chuẩn.} Cross-fit chọn \emph{không hiệu chuẩn} cho P1 và P2 (ECE 0,003 và 0,005, độ dốc hiệu chuẩn 1,02) và
+\emph{Platt} cho P3 (độ dốc 1,04 $\rightarrow$ 1,00).
+
+\begin{table}[H]\centering\small
+\caption{Năng lực review: nếu khoa chỉ xem k\% lượt có nguy cơ cao nhất (tập phát triển)}\label{tab:capacity}
+\begin{tabular}{|L{3.8cm}|R{1.5cm}|R{1.5cm}|R{1.5cm}|R{1.5cm}|R{1.5cm}|R{1.5cm}|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{Xem 5\%}} & \multicolumn{2}{c|}{\textbf{Xem 10\%}} & \multicolumn{2}{c|}{\textbf{Xem 20\%}} \\\hline
+\textbf{Bài} & \textbf{Bắt} & \textbf{PPV} & \textbf{Bắt} & \textbf{PPV} & \textbf{Bắt} & \textbf{PPV} \\\hline
+P1 & 35\% & 34\% & 51\% & 25\% & 69\% & 17\% \\\hline
+P2 & 12\% & 60\% & 22\% & 53\% & 37\% & 45\% \\\hline
+P3 & 23\% & 45\% & 37\% & 37\% & 57\% & 29\% \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Phát hiện ở P2.} Ngưỡng tối đa F1 (0,225) sát tỷ lệ nền nên cảnh báo tới 45\% lượt và hàng đợi review ở mức
+``trung bình'' lên 72\% lượt: không khoa nào xem nổi. Vì test đã mở, nhóm không chọn lại ngưỡng mà khuyến nghị đặt ngưỡng
+theo năng lực (Bảng~\ref{tab:capacity}). Ở P1, hàng đợi gồm 21,7\% lượt bắt được 79,3\% ca tử vong; tỷ lệ tử vong trong
+hàng đợi 17,8\% so với 1,3\% ngoài hàng đợi; Brier của ca bị gắn cờ độ tin cậy thấp là 0,135, so với 0,014 ở ca tin cậy.
+
+\textbf{Số trên dev và số trên test.} Các số ở đoạn trên là trên \emph{tập phát triển} (dự đoán ngoài fold). Khi bảo vệ
+phải phân biệt rõ, và dùng số test nếu được hỏi về hiệu năng thật (Bảng~\ref{tab:reviewtest}).
+
+\begin{table}[H]\centering\small
+\caption{Hàng đợi review: tập phát triển (dev) so với tập test}\label{tab:reviewtest}
+\begin{tabular}{|L{0.8cm}|R{3.3cm}|R{3.4cm}|R{3.4cm}|R{2.6cm}|}
+\hline
+\textbf{Bài} & \textbf{\% lượt vào hàng (dev $\rightarrow$ test)} & \textbf{\% ca dương bắt được (dev $\rightarrow$ test)} & \textbf{Tỷ lệ dương trong / ngoài hàng (test)} & \textbf{Brier chuẩn hoá cờ tin cậy thấp (test)} \\\hline
+P1 & 21,7\% $\rightarrow$ 21,9\% & 79,3\% $\rightarrow$ 64,4\% & 14,4\% / 2,2\% & 0,85 \\\hline
+P2 & 72,1\% $\rightarrow$ 71,6\% & 85,1\% $\rightarrow$ 84,9\% & 29,2\% / 13,1\% & 0,99 \\\hline
+P3 & 32,0\% $\rightarrow$ 30,9\% & 75,2\% $\rightarrow$ 64,8\% & 21,2\% / 5,2\% & 0,93 \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Vì sao test thấp hơn dev ở P1, P3.} Ngưỡng ``độ tin cậy thấp'' lấy theo phân vị độ lệch giữa 5 mô hình fold trên
+tập phát triển, mà mỗi dòng ở đó đã được 4/5 mô hình nhìn thấy, nên độ bất đồng bị đánh giá thấp. Trên dữ liệu mới, tỷ lệ
+cờ thực tế khác dự kiến; số test phản ánh đúng hơn.
+
+\textbf{Một điểm phải nói trung thực.} Trên test, nhóm bị gắn cờ \code{LOW_CONFIDENCE} có Brier cao hơn hẳn (P1: 0,095 so
+với 0,023), nhưng tỷ lệ dương của nhóm này cũng cao hơn nhiều (13,8\% so với 2,5\%). Sau khi chuẩn hoá Brier theo tỷ lệ
+dương, tỷ số giữa hai nhóm chỉ là 0,85--0,99, tức nhỏ hơn 1. Nghĩa là cờ này chủ yếu gom \emph{ca có nguy cơ nền cao},
+chưa chứng minh được mô hình kém hơn \emph{tương đối} ở các ca đó. Cách trả lời khi bị hỏi: hàng đợi tập trung đúng nơi
+có nhiều ca tử vong (14,4\% so với 2,2\%) nên đáng để người xem lại; việc làm cờ độ tin cậy thấp bắt đúng ca mô hình yếu
+là hướng cải thiện (Mục~\ref{sec:conclusion}).
+
+\subsection{Giải thích, nhóm con, drift và độ nhạy (L5, L6, L7)}
+
+\begin{table}[H]\centering\small
+\caption{Kết quả các lớp L5--L7 cho ba bài toán}\label{tab:l567}
+\begin{tabular}{|L{3.4cm}|L{3.4cm}|L{3.4cm}|L{3.4cm}|}
+\hline
+ & \textbf{P1} & \textbf{P2} & \textbf{P3} \\\hline
+SHAP: sai số cộng & $8\cdot 10^{-6}$ & $10^{-14}$ & $7\cdot 10^{-6}$ \\\hline
+SHAP: Spearman giữa 5 fold & 0,97 & 0,94 & 0,98 \\\hline
+SHAP: deletion (so với xoá ngẫu nhiên) & 6,1$\times$ & 11,6$\times$ & 7,1$\times$ \\\hline
+SHAP: đúng chiều y văn & 35/41 & 40/53 & 43/53 \\\hline
+Nhóm lệch O/E nhất & Bảo hiểm Other $\times$ không ICU (529 lượt): 1,48 $\rightarrow$ 1,00 & Chủng tộc UNKNOWN (1.932 lượt): 0,41 $\rightarrow$ 1,00 & Chủng tộc HISPANIC (3.016 lượt): 0,81 $\rightarrow$ 1,00 \\\hline
+Chênh ROC-AUC lớn nhất & 0,110 (giai đoạn 2020--2022) & 0,332 (nơi xuất viện OTHER) & 0,158 (Medicaid $\times$ có ICU) \\\hline
+AUC bộ phân loại miền (xa nhất) & 0,99 & 0,99 & 0,99 \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Drift.} Bộ phân loại miền phân biệt dữ liệu 2020--2022 với 2008--2010 gần như hoàn hảo (AUC 0,99), nhưng điều đó
+không có nghĩa mô hình hỏng: ở P1, PR-AUC giai đoạn cuối vẫn 0,348. Thứ bị lệch là mức nguy cơ: O/E của P1 theo năm là
+0,96 $\rightarrow$ 1,07 $\rightarrow$ 1,00 $\rightarrow$ 1,06 $\rightarrow$ 1,14. Trong ba chiến lược bảo trì ở giai đoạn cuối,
+giữ nguyên cho O/E 1,26, hiệu chỉnh intercept kéo về 1,16 và huấn luyện lại cho PR-AUC cao nhất (0,374, O/E 1,20).
+
+\begin{table}[H]\centering\small
+\caption{Phân tích độ nhạy P1 theo giới hạn của dữ liệu (tập phát triển)}\label{tab:sensres}
+\begin{tabular}{|L{1.0cm}|L{7.6cm}|R{1.8cm}|R{1.7cm}|R{1.2cm}|}
+\hline
+\textbf{Mã} & \textbf{Câu hỏi} & \textbf{n} & \textbf{PR-AUC} & \textbf{O/E} \\\hline
+C0 & Toàn bộ tập phát triển (mốc so sánh) & 62.760 & 0,307 & 1,02 \\\hline
+C2 & Chỉ ca đã có chẩn đoán suy tim từ lần trước & 37.885 & 0,284 & 0,99 \\\hline
+C3 & Chỉ lượt đầu của mỗi bệnh nhân & 25.743 & 0,328 & 1,04 \\\hline
+C4 & Tính chuyển hospice là tử vong (tỷ lệ dương 4,86\% $\rightarrow$ 6,81\%) & 62.760 & 0,346 (CV) & -- \\\hline
+C5 & Bỏ số lần xét nghiệm và mọi cờ \code{_missing} & 62.760 & 0,297 & 1,02 \\\hline
+C6 & Bỏ phép đo có \code{storetime} NULL & 62.760 & 0,309 (CV) & -- \\\hline
+\end{tabular}
+\end{table}
+
+Kết luận không đổi ở mọi biến thể: XGBoost vẫn hơn hồi quy logistic có ý nghĩa thống kê, và việc bỏ các tín hiệu hành vi
+bệnh viện chỉ làm PR-AUC giảm 0,01 (0,307 $\rightarrow$ 0,297): mô hình có dùng chúng nhưng không phụ thuộc vào chúng.
+Ở P2, C3 (chỉ lượt đầu) làm PR-AUC giảm mạnh từ 0,426 xuống 0,279 vì mất toàn bộ tiền sử nhập viện.
+
+\subsection{Độ nhạy với dữ liệu thiếu}
+Bảng~\ref{tab:robust} là kết quả trên tập test ở mức che 100\% của từng kịch bản (cách làm ở Chương~\ref{sec:trust}).
+
+\begin{table}[H]\centering\small
+\caption{PR-AUC khi che 100\% một nhóm thông tin (tập test); trong ngoặc là mức giảm, kèm O/E lúc đó}\label{tab:robust}
+\begin{tabular}{|L{3.0cm}|L{3.8cm}|L{3.6cm}|L{3.6cm}|}
+\hline
+\textbf{Kịch bản che} & \textbf{P1 tử vong trong viện} & \textbf{P2 tái nhập 30 ngày} & \textbf{P3 tử vong 90 ngày} \\\hline
+Không che (mốc) & 0,344 & 0,415 & 0,353 \\\hline
+Xét nghiệm cơ bản & 0,304 ($-$11,5\%), O/E 1,20 & 0,400 ($-$3,5\%), O/E 1,22 & 0,268 ($-$24,1\%), O/E 1,51 \\\hline
+Xét nghiệm đặc hiệu tim & 0,305 ($-$11,4\%), O/E 1,32 & 0,413 ($-$0,5\%), O/E 1,07 & 0,329 ($-$6,7\%), O/E 1,23 \\\hline
+Sinh hiệu ICU & 0,317 ($-$7,8\%), O/E 1,30 & 0,415 ($-$0,1\%), O/E 1,02 & 0,350 ($-$0,9\%), O/E 1,02 \\\hline
+Chỉ số ngoại trú OMR & 0,347 (0,0\%), O/E 0,98 & 0,414 ($-$0,2\%), O/E 1,04 & 0,347 ($-$1,8\%), O/E 0,98 \\\hline
+Che ngẫu nhiên mọi thứ & 0,180 ($-$47,6\%), O/E 1,91 & 0,393 ($-$5,3\%), O/E 1,27 & 0,218 ($-$38,1\%), O/E 1,81 \\\hline
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \nb{Thiếu một nhóm xét nghiệm thì mô hình giảm từ từ, không sụp.} P1 mất khoảng 11\% PR-AUC khi mất hẳn một nhóm xét
+nghiệm; ở mức che 50\% chỉ mất khoảng 8\% (0,344 $\rightarrow$ 0,318). Chỉ khi thiếu tràn lan mọi thứ, PR-AUC mới giảm gần một nửa.
+\item \nb{Thứ hỏng trước là hiệu chuẩn, không phải xếp hạng.} O/E tăng lên 1,2--1,9: thiếu dữ liệu thì mô hình
+\emph{đánh giá thấp} nguy cơ. Đây là lý do L8 có hai cờ \code{MISSING_KEY_LAB} và \code{HIGH_MISSINGNESS}: ca thiếu dữ
+liệu không được tin con số mà chuyển cho người xem.
+\item \nb{P3 nhạy nhất với xét nghiệm cơ bản} ($-$24\%) vì tiên lượng 90 ngày dựa nhiều vào chức năng thận và điện giải lúc
+ra viện. \nb{P2 gần như không đổi} vì dựa chủ yếu vào tiền sử nhập viện, khớp với kết quả C3 ở trên.
+\end{itemize}
+
+\subsection{Drift dữ liệu và drift mô hình: hai thứ khác nhau}
+Đề bài yêu cầu phát hiện \emph{cả} sự thay đổi dữ liệu \emph{và} sự thay đổi mô hình. Hai khái niệm này trả lời hai câu
+hỏi khác nhau (Bảng~\ref{tab:driftkinds}).
+
+\begin{table}[H]\centering\small
+\caption{Phân biệt drift dữ liệu và drift mô hình}\label{tab:driftkinds}
+\begin{tabular}{|L{2.2cm}|L{6.0cm}|L{6.2cm}|}
+\hline
+ & \textbf{Drift dữ liệu} & \textbf{Drift mô hình} \\\hline
+Câu hỏi & Bệnh nhân mới có \emph{khác} bệnh nhân cũ không? & Mô hình cũ còn \emph{đúng} trên bệnh nhân mới không? \\\hline
+Cần nhãn? & Không, phát hiện được ngay khi ca đến & Có, phải chờ biết kết cục (P1 khi ra viện, P2 sau 30 ngày, P3 sau 90 ngày) \\\hline
+Công cụ & PSI từng đặc trưng với ngưỡng null bootstrap; bộ phân loại miền; drift mã ICD & PR-AUC, ROC-AUC, O/E, ECE theo giai đoạn; thứ hạng SHAP theo giai đoạn \\\hline
+Trên ứng dụng & \code{POST /drift/{task}} với một lô ca mới & Báo cáo \code{/reports/{task}/drift} \\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Drift theo giai đoạn: mô hình huấn luyện trên 2008--2013, đánh giá trên từng giai đoạn sau}\label{tab:driftboth}
+\begin{tabular}{|L{2.0cm}|R{2.2cm}|R{2.2cm}|R{2.4cm}|R{2.4cm}|R{2.4cm}|}
+\hline
+\textbf{Giai đoạn} & \textbf{AUC miền P1 (dữ liệu)} & \textbf{\% đặc trưng vượt ngưỡng P1} & \textbf{P1 PR-AUC / O/E} & \textbf{P2 PR-AUC / O/E} & \textbf{P3 PR-AUC / O/E} \\\hline
+2014--2016 & 0,863 & 73,7\% & 0,280 / 1,04 & 0,373 / 0,87 & 0,318 / 0,95 \\\hline
+2017--2019 & 0,956 & 78,9\% & 0,361 / 1,15 & 0,358 / 0,88 & 0,313 / 0,92 \\\hline
+2020--2022 & 0,989 & 79,8\% & 0,348 / 1,26 & 0,265 / 0,76 & 0,387 / 1,07 \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Thông điệp.} Dữ liệu trôi rất mạnh (AUC miền 0,99), nhưng khả năng xếp hạng của P1 vẫn giữ (ROC-AUC khoảng 0,83 ở
+mọi giai đoạn). Thứ hỏng là \nb{mức xác suất}: P1 đánh giá thấp nguy cơ (O/E 1,26), P2 đánh giá cao (O/E 0,76). Vì vậy chỉ
+nhìn AUC thì không thấy drift mô hình. Đặc trưng trôi mạnh nhất là \code{admission_location_group} (PSI 5,96 ở 2020--2022),
+\code{n_prior_hf_adm} và \code{days_since_last_discharge}; chuyển ICD-9 sang ICD-10 làm tỷ lệ cờ đột quỵ nhảy $+$0,43, rung
+nhĩ $+$0,38. Thứ hạng SHAP của P1 so với 2008--2010 giảm dần từ $\rho = 0{,}81$ xuống 0,61. Nếu cập nhật intercept bằng
+nhãn của chính giai đoạn mới (một nửa số bệnh nhân) thì O/E của P1 về 1,00: chỉ cần một ít nhãn mới là sửa được mức nguy cơ.
+
+\subsection{Thẻ tin cậy: thứ bác sĩ thấy trên màn hình}
+\code{POST /api/v1/predict/{task}} trả về một \nb{thẻ tin cậy} chứ không chỉ một xác suất. Mỗi trường của thẻ là sản phẩm
+của một lớp kiểm chứng (Bảng~\ref{tab:card}); đây là chỗ tám lớp gặp người dùng cuối.
+
+\begin{table}[H]\centering\small
+\caption{Các trường của thẻ tin cậy và lớp kiểm chứng tạo ra chúng}\label{tab:card}
+\begin{tabular}{|L{3.8cm}|L{8.6cm}|L{1.6cm}|}
+\hline
+\textbf{Trường} & \textbf{Ý nghĩa với bác sĩ} & \textbf{Lớp} \\\hline
+\code{calibrated_probability} & ``18,7\%'' nghĩa là đúng khoảng 18,7\% (O/E $\approx$ 1 trên test) & L4 \\\hline
+\code{risk_level} & LOW / MEDIUM / HIGH; ở P1 nhóm HIGH có 32,4\% ca tử vong thật, nhóm LOW chỉ 1,3\% & L4 \\\hline
+\code{uncertainty_std} & Độ lệch giữa 5 mô hình fold; cao nghĩa là các mô hình bất đồng, không nên tin & L8 \\\hline
+\code{explanation.top_features} & Vì sao mô hình cho nguy cơ này (TreeSHAP, thang log-odds, tên tiếng Việt và đơn vị) & L5 \\\hline
+\code{input_quality} & Trường thiếu, giá trị ngoài khoảng sinh lý; thiếu xét nghiệm thì xác suất bị kéo thấp (Bảng~\ref{tab:robust}) & L1, L8 \\\hline
+\code{review} & Có gắn cờ không, lý do (7 loại), mã ca trong hàng đợi & L8 \\\hline
+\end{tabular}
+\end{table}
+
+Việc cần làm trước buổi bảo vệ: chụp màn hình trang Dự đoán của một ca HIGH có cờ review và một ca LOW không cờ, dùng
+trong slide 24 và làm phương án dự phòng nếu demo web lỗi.
+
+\subsection{Tám lớp, tám lỗi: lỗi nào đã xảy ra thật}
+Bảng~\ref{tab:errors} trả lời câu hỏi trung tâm của dự án.
+
+\begin{longtable}{|L{2.1cm}|L{3.6cm}|L{1.8cm}|L{6.4cm}|}
+\caption{Lỗi nào đã xảy ra thật trên MIMIC-IV và lớp nào bắt được}\label{tab:errors}\\\hline
+\textbf{Lớp} & \textbf{Lỗi ẩn} & \textbf{Đã xảy ra?} & \textbf{Bằng chứng} \\\hline\endfirsthead
+\hline\textbf{Lớp} & \textbf{Lỗi ẩn} & \textbf{Đã xảy ra?} & \textbf{Bằng chứng} \\\hline\endhead
+L1 Dữ liệu & Giá trị bị chặn đọc thành thiếu & \textbf{Có} & 24.073/77.209 phép đo troponin T (31,2\%); eGFR thiếu 99,9\% (Bảng~\ref{tab:censored}) \\\hline
+L2 Rò rỉ & Lineage lệch giữa hai bước & \textbf{Có} & Lượt 29/11: bước lineage chưa đọc eGFR ``$>$60'' như bước đặc trưng; \code{uncovered_feature_values} $>$ 0, Gold không được ghi cho tới khi sửa \\\hline
+L3 So sánh & Chênh lệch nhỏ hơn độ nhiễu & \textbf{Có} & XGBoost $-$ LightGBM = 0,002 PR-AUC trên validation (Bảng~\ref{tab:models}); CV cho 0,008 [0,004; 0,012] \\\hline
+L4 Hiệu chuẩn & Xác suất lệch mức & \textbf{Có} & Brier 0,039 $\rightarrow$ 0,079--0,158 khi dùng trọng số lớp \\\hline
+L5 Giải thích & Lý do sai, không ổn định & Kiểm chứng & Spearman 0,97, deletion 6,1$\times$, 35/41 đúng chiều (P1) \\\hline
+L6 Nhóm con & Kém ở một nhóm & Kiểm chứng & 13 trục kèm CI; nhóm kém nhất được chỉ rõ cùng nguyên nhân (Bảng~\ref{tab:l567}) \\\hline
+L7 Drift & Tỷ lệ bệnh và hệ mã trôi & \textbf{Có} & Tử vong P1 3,79\% $\rightarrow$ 8,01\% (Bảng~\ref{tab:years}); ICD-9 $\rightarrow$ ICD-10 năm 2015; AUC miền 0,99 \\\hline
+L8 Review & Tự tin sai ở ca khó & Kiểm chứng & Hàng đợi 21,7\% lượt bắt 79,3\% ca tử vong (dev; trên test 21,9\% lượt bắt 64,4\%, Bảng~\ref{tab:reviewtest}); ngưỡng F1 của P2 làm hàng đợi 72\% lượt \\\hline
+\end{longtable}
+
+Năm trong tám lỗi (L1, L2, L3, L4, L7) đã thật sự xảy ra, và không lỗi nào được AUC phát hiện. Ba lớp còn lại là kiểm
+chứng chủ động: chúng chạy ở mọi lượt để bảo đảm lỗi tương ứng không xảy ra.
+
+\subsection{So với các giải pháp hiện có}\label{sec:compare}
+Câu hội đồng hay hỏi là \emph{``làm vậy thì khác gì người khác?''}. Hiện có ba hướng giải bài toán này, mỗi hướng tối ưu một
+thứ: dễ dùng, điểm số, hoặc triển khai (Bảng~\ref{tab:world}).
+
+\begin{table}[H]\centering\small
+\caption{Ba hướng hiện có và điểm yếu của từng hướng}\label{tab:world}
+\begin{tabular}{|L{2.7cm}|L{4.4cm}|L{7.3cm}|}
+\hline
+\textbf{Hướng} & \textbf{Ví dụ} & \textbf{Điểm yếu} \\\hline
+Thang điểm lâm sàng & GWTG-HF (c $\approx$ 0,75), HOSPITAL (c $\approx$ 0,71), LACE (c $\approx$ 0,68) & Ít biến, phân biệt kém; không giải thích từng ca; không cập nhật theo thời gian \\\hline
+Học máy trên bệnh án điện tử & Cây tăng cường, mạng sâu trên MIMIC, eICU & Chủ yếu báo AUC, ít báo hiệu chuẩn, nhóm con, drift; hay chia tập theo lượt (rò rỉ bệnh nhân); pipeline một máy. Tổng quan của Christodoulou (2019): thường không hơn hồi quy logistic khi đánh giá chặt \\\hline
+Sản phẩm thương mại & Epic Deterioration Index, Epic Sepsis Model & Mã đóng, không công bố cách kiểm chứng; kiểm định ngoài của Epic Sepsis Model chỉ đạt AUC 0,63 (Wong 2021) \\\hline
+\end{tabular}
+\end{table}
+
+Hướng dẫn báo cáo TRIPOD+AI (2024) yêu cầu báo hiệu chuẩn, nhóm con và giới hạn, nhưng nhiều công trình vẫn chỉ báo AUC.
+HeartGuard lấp hai khoảng trống. \nb{Về phương pháp:} chưa ai cho thấy từng lỗi ẩn xảy ra thật đến mức nào và lớp kiểm
+tra nào bắt được nó; HeartGuard có tám lớp, năm lỗi thật, mỗi lỗi có bằng chứng. \nb{Về triển khai:} kiểm chứng thường làm
+một lần trong bài báo rồi thôi; HeartGuard chạy kiểm chứng tự động ở mỗi lượt (cổng A--D), trên pipeline phân tán, và
+giám sát drift qua API.
+
+\begin{table}[H]\centering\small
+\caption{So sánh theo tiêu chí ứng dụng}\label{tab:worldcmp}
+\begin{tabular}{|L{4.2cm}|L{2.2cm}|L{2.3cm}|L{2.1cm}|L{3.3cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{Thang điểm} & \textbf{Học máy EHR} & \textbf{Thương mại} & \textbf{HeartGuard} \\\hline
+Xác suất hiệu chuẩn, có báo cáo & Khi xây dựng & Ít báo & Không công bố & \nb{Có} (O/E 1,00--1,02) \\\hline
+Giải thích từng ca có kiểm chứng & Bảng điểm & SHAP, ít kiểm chứng & Một phần & \nb{Có} (ổn định 0,97, deletion 6,1$\times$) \\\hline
+Nhóm con kèm CI & Hiếm & Hiếm & Không công bố & \nb{Có} (13 trục) \\\hline
+Drift và chiến lược bảo trì & Không & Hiếm & Có, đóng & \nb{Có} (3 chiến lược) \\\hline
+Chuyển ca không chắc cho người & Không & Hiếm & Cảnh báo & \nb{Có} (7 lý do, nhật ký) \\\hline
+Độ nhạy với dữ liệu thiếu & Không & Hiếm & Không công bố & \nb{Có} (5 kịch bản) \\\hline
+Pipeline phân tán, cổng chất lượng & Không cần & Thường một máy & Có, đóng & \nb{Có} \\\hline
+Mã nguồn mở, tái lập & Có & Tuỳ & Không & \nb{Có} (seed, sha256) \\\hline
+Kiểm định ngoài, cấp phép & Có & Tuỳ & Có & \nb{Chưa} \\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Câu chốt.} HeartGuard không thắng bằng một con số AUC, mà ở chỗ tiêu chí tin cậy nào cũng có bằng chứng đo được và
+chạy tự động. Điểm kém duy nhất là chưa có kiểm định ngoài, và nhóm nói thẳng điều đó (Mục~\ref{sec:conclusion}).
+
+\subsection{Trạng thái các hạng mục}
+
+\begin{longtable}{|L{6.4cm}|L{2.0cm}|L{5.0cm}|}
+\caption{Trạng thái các hạng mục (lượt chạy 3/12/2026)}\label{tab:status}\\\hline
+\textbf{Hạng mục} & \textbf{Trạng thái} & \textbf{Ghi chú} \\\hline\endfirsthead
+\hline\textbf{Hạng mục} & \textbf{Trạng thái} & \textbf{Ghi chú} \\\hline\endhead
+Cohort, nhãn P1/P2/P3 trên dữ liệu thật & \xong & 0 ca mâu thuẫn nhãn \\\hline
+Lượt A: Gold P1/P2/P3 v1.1, bản chia đã khoá & \xong & Qua cổng A; sha256 khớp \\\hline
+Lượt B: CV, hiệu chuẩn, SHAP, nhóm con, drift, review, độ nhạy & \xong & Qua cổng B; test chưa mở \\\hline
+Lượt C: benchmark strong/weak, ablation, pandas, phễu & \xong & Bảng~\ref{tab:bench} \\\hline
+Lượt D: mở test một lần, đóng gói, tải lên S3 & \xong & Bảng~\ref{tab:test}; \code{test_lock.json} \\\hline
+Phân tích độ nhạy C4 (hospice) và C6 (storetime) & \xong & Bảng~\ref{tab:sensres} \\\hline
+Mã nguồn lớp độ tin cậy, API, giao diện, CI & \xong & Chạy được với dữ liệu giả và gói thật \\\hline
+Chế độ chạy trên máy cá nhân, đổi bucket \code{HG_BUCKET} & \xong & \code{tools/local/} \\\hline
+Báo cáo LaTeX, slide, README & \xong & Số liệu sinh tự động từ \code{results/} \\\hline
+Ứng dụng web chạy trên EC2 với gói thật & \cho & Chưa kiểm chứng trực tiếp \\\hline
+\end{longtable}
