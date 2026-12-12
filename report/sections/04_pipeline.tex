@@ -78,7 +78,17 @@ việc. Bộ benchmark mới (\texttt{data\_spark/scaling.py}) đo đúng câu h
 nạp toàn bộ labevents} trên cùng máy (ghi thời gian, RAM đỉnh hoặc lỗi hết bộ nhớ). Mỗi cấu hình chạy 3 lần, lấy
 trung vị, cùng bộ nhớ driver cố định. Kết quả ở Bảng~\ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
 
+Hai lỗi đo lường của lượt benchmark đầu đã được phát hiện và sửa. (1) \emph{Weak scaling}: tham số
+\texttt{--sample-frac} chỉ lọc cohort, còn bảng \texttt{labevents} 158 triệu dòng vẫn bị quét toàn bộ ở mọi cấu hình. Thời
+gian vì thế bị chi phối bởi phần quét cố định, nên cấu hình ``2 core, 25\%'' lại chậm nhất (0,60$\times$ là số giả). Bản
+sửa tạo trước các bản Silver và cohort chỉ gồm 25\% và 50\% bệnh nhân, cùng một hàm băm \texttt{subject\_id}, rồi đo trên
+đó (Bảng~\ref{tab:weak_scaling}). (2) \emph{Ablation broadcast}: lượt đầu chỉ đặt \texttt{autoBroadcastJoinThreshold=-1},
+nhưng code gọi \texttt{F.broadcast(...)} tường minh, mà gợi ý tường minh thắng cấu hình, nên phép join vẫn là
+\texttt{BroadcastHashJoin} và thời gian ``không đổi'' (-0\%). Mọi lời gọi broadcast giờ đi qua
+\texttt{maybe\_broadcast()}, tắt được bằng \texttt{HG\_EXPLICIT\_BROADCAST=0}, và ablation tắt cả hai.
+
 \gen{strong_scaling}
+\gen{weak_scaling}
 \gen{ablation}
 \fig{benchmark/scaling.png}{Strong và weak scaling của job đặc trưng P1.}{scaling}
 

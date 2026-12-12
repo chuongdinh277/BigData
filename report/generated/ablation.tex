@@ -1,14 +1,13 @@
 \begin{table}[!t]
 \centering\footnotesize
-\caption{Ablation các tối ưu của Spark (8 core)}\label{tab:ablation}
+\caption{Ablation các tối ưu của Spark (tắt broadcast = tắt cả ngưỡng tự động lẫn gợi ý trong code)}\label{tab:ablation}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lr}
+\begin{tabular}{lrr}
 \toprule
-Cấu hình & Giây \\
+Cấu hình & Giây & So với đầy đủ \\
 \midrule
-full & 194,6 \\
-no\_aqe & 194,0 \\
-no\_auto\_broadcast & 194,1 \\
+full & 194,6 & +0\% \\
+no\_aqe & 194,0 & -0\% \\
 \bottomrule
 \end{tabular}
 \end{table}

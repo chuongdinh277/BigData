@@ -31,7 +31,7 @@ from pyspark.sql import functions as F
 
 from data_spark import features as f1
 from data_spark.common.io import REPO_ROOT, icd_prefix_condition, load_yaml, read_table
-from data_spark.common.session import get_spark
+from data_spark.common.session import get_spark, maybe_broadcast
 
 TASKS = {"p2": "label_readmit30", "p3": "label_mort90"}
 LAST_HOURS = 48
@@ -102,7 +102,7 @@ def event_max_times(lab_win: DataFrame, vit_events: DataFrame | None) -> DataFra
 def vitals_events(chartevents: DataFrame, base: DataFrame, vit_cfg: dict, strict_store: bool) -> DataFrame:
     ids = [i for c in vit_cfg.values() for i in c["itemids"]]
     j = (chartevents.filter(F.col("itemid").isin(ids)).select("hadm_id", "charttime", "storetime")
-         .join(F.broadcast(base.select("hadm_id", "admittime", "prediction_time")), "hadm_id")
+         .join(maybe_broadcast(base.select("hadm_id", "admittime", "prediction_time")), "hadm_id")
          .filter((F.col("charttime") >= F.col("admittime")) & (F.col("charttime") <= F.col("prediction_time"))))
     if strict_store:
         j = j.filter(F.col("storetime").isNull() | (F.col("storetime") <= F.col("prediction_time")))

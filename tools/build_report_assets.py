@@ -364,14 +364,126 @@ def bench_tables() -> None:
             table("strong_scaling", "Strong scaling: job đặc trưng P1 trên toàn cohort (trung vị các lần chạy)",
                   ["Core", "Giây", "Speedup", "Hiệu suất"],
                   [[str(n), f(sec, 1), f(t1 / sec, 2), pct(t1 / sec / n, 0)] for n, sec in st.items()])
-        ab = s[s["mode"] == "ablation"].groupby("label")["seconds"].median()
+        ab = s[(s["mode"] == "ablation") & (s["label"] != "no_auto_broadcast")].groupby("label")["seconds"].median()
         if len(ab):
-            table("ablation", "Ablation các tối ưu của Spark (8 core)", ["Cấu hình", "Giây"], [[esc(k), f(v, 1)] for k, v in ab.items()])
+            full = ab.get("full")
+            table("ablation", "Ablation các tối ưu của Spark (tắt broadcast = tắt cả ngưỡng tự động lẫn gợi ý trong code)",
+                  ["Cấu hình", "Giây", "So với đầy đủ"],
+                  [[esc(k), f(v, 1), (vn(f"{v / full - 1:+.0%}").replace("%", "\\%") if full else "--")] for k, v in ab.items()])
+        else:
+            pending("ablation", "Ablation các tối ưu của Spark", "bash tools/run\\_batch.sh V2 (lượt đo cũ không hợp lệ)")
+        wk = s[s["mode"] == "weak"].groupby(["cores", "frac"])["seconds"].median().reset_index()
+        if len(wk) and (b / "weak_inputs.json").exists():
+            t0 = wk.iloc[0]["seconds"]
+            table("weak_scaling", "Weak scaling: dữ liệu đầu vào (Silver + cohort) lấy mẫu theo bệnh nhân tăng cùng số core",
+                  ["Core", "Dữ liệu", "Giây", "Hiệu suất weak"],
+                  [[str(int(r.cores)), pct(r.frac, 0), f(r.seconds, 1), pct(t0 / r.seconds, 0)] for r in wk.itertuples()])
+        else:
+            pending("weak_scaling", "Weak scaling", "bash tools/run\\_batch.sh V2 (lượt cũ chỉ lọc cohort nên vẫn quét toàn bộ labevents)")
     else:
         pending("strong_scaling", "Strong scaling", "lượt C (benchmark)")
     for png in b.glob("*.png"):
         (REPORT / "figures" / "benchmark").mkdir(parents=True, exist_ok=True)
         shutil.copy2(png, REPORT / "figures" / "benchmark" / png.name)
+
+
+def v2_tables(src: Path) -> None:
+    """Bảng của bản vá sau chấm điểm. Kết quả cũ chưa có các khóa này → khung "Chờ kết quả" thay vì số bịa."""
+    R = {t: load(src / t / "results.json") for t in TASKS}
+    have = {t: r for t, r in R.items() if r}
+    why = "bash tools/run\\_batch.sh V2 trên EC2"
+
+    rows = []
+    for t, r in have.items():
+        for c in (r.get("shap") or {}).get("contrary_explanations") or []:
+            rows.append([t.upper(), esc(c["feature"]), f(c["rho_marginal"], 2), f(c.get("rho_family_total_vs_worst"), 2),
+                         f(c.get("rho_conditional_on_worst"), 2), f(c.get("rho_shap_vs_worsening"), 2), esc(c["verdict"])])
+    if rows:
+        table("shap_contrary", "Giải thích các đặc trưng ngược chiều y văn: H1 chia điểm trong họ, H2 tín hiệu xu hướng, H3 chưa rõ",
+              ["Bài", "Đặc trưng", "$\\rho$ biên", "$\\rho$ tổng họ", "$\\rho$ cố định xấu nhất", "$\\rho$ xấu đi", "KL"],
+              rows, wide=True, align="llrrrrl")
+    else:
+        pending("shap_contrary", "Giải thích các đặc trưng ngược chiều y văn", why)
+    rows = []
+    for t, r in have.items():
+        m = (r.get("shap") or {}).get("monotone_experiment") or {}
+        if m.get("available"):
+            d = m["diff_monotone_minus_base"]["pr_auc"]
+            rows.append([t.upper(), str(m["n_constrained_columns"]), f(m["base"]["pr_auc"]), f(m["monotone"]["pr_auc"]),
+                         vn(f"{d['diff']:+.3f}"), ci_(d["ci95"][0], d["ci95"][1]), "có" if d["significant"] else "không"])
+    if rows:
+        table("monotone", "Ràng buộc đơn điệu theo y văn: PR-AUC ngoài fold trước và sau",
+              ["Bài", "Cột ép", "PR gốc", "PR ràng buộc", "$\\Delta$", "CI 95\\%", "Ý nghĩa"], rows, wide=True)
+    else:
+        pending("monotone", "Ràng buộc đơn điệu theo y văn", why)
+
+    rows = []
+    for t, r in have.items():
+        for x in r.get("imputation_dev") or []:
+            rows.append([t.upper(), esc(x["strategy"]), str(x["n_features"]), f(x["pr_auc"]), f(x["roc_auc"]),
+                         f(x["pr_auc_masked"]), f(x["oe_ratio_masked"], 2)])
+    if rows:
+        table("imputation", "So sánh cách xử lý dữ liệu thiếu (CV cùng fold; cột phải: che ngẫu nhiên 50\\% thông tin)",
+              ["Bài", "Cách", "Số đặc trưng", "PR-AUC", "ROC-AUC", "PR che 50\\%", "O/E che 50\\%"], rows, wide=True)
+    else:
+        pending("imputation", "So sánh cách xử lý dữ liệu thiếu", why)
+    rows = []
+    for t, r in have.items():
+        rob = r.get("robustness_test") or r.get("robustness_dev") or []
+        for sc in ("mnar_xet_nghiem_xau", "top5_shap", "tat_ca_ngau_nhien"):
+            g = {round(x["rate"], 2): x for x in rob if x["scenario"] == sc}
+            if g:
+                rows.append([t.upper(), esc(sc)] + [f(g[k]["pr_auc"]) if k in g else "--" for k in (0.0, 0.5, 1.0)]
+                            + [f(g[1.0]["oe_ratio"], 2) if 1.0 in g else "--"])
+    if any(r[1] == esc("mnar_xet_nghiem_xau") for r in rows):
+        table("missing_mechanisms", "PR-AUC theo cơ chế thiếu: MNAR (che giá trị xấu), top-5 SHAP, MCAR",
+              ["Bài", "Kịch bản", "0\\%", "50\\%", "100\\%", "O/E 100\\%"], rows, wide=True)
+    else:
+        pending("missing_mechanisms", "PR-AUC theo cơ chế thiếu dữ liệu (MNAR, top-5 SHAP)", why)
+
+    rows = []
+    for t, r in have.items():
+        sm = (r.get("subgroup_tests_test") or r.get("subgroup_tests_dev") or {}).get("summary") or {}
+        for k in ("roc", "oe"):
+            if k in sm:
+                rows.append([t.upper(), esc(sm[k]["label"]), str(sm["n_groups_tested"]), str(sm[k]["raw"]), str(sm[k]["holm"]),
+                             str(sm[k]["bh"]), esc(", ".join(sm[k]["significant_after_holm"][:3]) or "không có")])
+    if rows:
+        table("subgroup_multitest", "Cờ chênh lệch nhóm trước và sau hiệu chỉnh đa so sánh (Holm: FWER; BH: FDR)",
+              ["Bài", "Kiểm định", "Nhóm", "Thô", "Holm", "BH", "Còn ý nghĩa sau Holm"], rows, wide=True,
+              align="lllrrrp{0.3\\textwidth}")
+    else:
+        pending("subgroup_multitest", "Cờ chênh lệch nhóm sau hiệu chỉnh đa so sánh", why)
+
+    rows = []
+    for t, r in have.items():
+        for p_ in r["drift"]["periods"]:
+            a = p_.get("drift_attribution")
+            if a:
+                rows.append([t.upper(), esc(p_["period"]), f(a["full"]), f(a.get("without_unbounded_history")),
+                             f(a.get("without_history_and_coding"))])
+    if rows:
+        table("drift_attribution", "AUC bộ phân loại miền khi bỏ dần đặc trưng nghi do cách ghi dữ liệu",
+              ["Bài", "Giai đoạn", "Đủ", "Bỏ tiền sử không giới hạn", "Bỏ thêm mã hành chính + ICD"], rows, wide=True)
+    else:
+        pending("drift_attribution", "Drift thật hay do cách ghi dữ liệu", why)
+
+    rows = []
+    for t, r in have.items():
+        cf = r.get("conformal_test") or r.get("conformal_dev")
+        cq = {round(c["capacity"], 2): c for c in (r.get("capacity_queue_test") or r.get("capacity_queue_dev") or [])}
+        lc = {x["reason"]: x for x in (r.get("confidence_by_reason_test") or r.get("confidence_by_reason_dev") or [])}
+        if cf:
+            rows.append([t.upper(), pct(cf["coverage_class0"]), pct(cf["coverage_class1"]), pct(cf["share_ambiguous"]),
+                         f((lc.get("CONFORMAL_AMBIGUOUS") or {}).get("brier_scaled_ratio"), 2),
+                         f((lc.get("LOW_CONFIDENCE") or {}).get("brier_scaled_ratio"), 2),
+                         pct((cq.get(0.1) or {}).get("positives_captured_share")), pct((cq.get(0.15) or {}).get("positives_captured_share"))])
+    if rows:
+        table("conformal_review", "Conformal Mondrian ($\\alpha$ = 0,1) và hàng đợi theo năng lực review",
+              ["Bài", "Phủ lớp 0", "Phủ lớp 1", "Tập \\{0,1\\}", "Brier chuẩn hóa conformal", "Brier chuẩn hóa lệch fold",
+               "Bắt (10\\% năng lực)", "Bắt (15\\%)"], rows, wide=True)
+    else:
+        pending("conformal_review", "Conformal và hàng đợi theo năng lực review", why)
 
 
 def slide_numbers(src: Path, demo: bool) -> None:
@@ -462,6 +574,7 @@ def main() -> None:
     if a.demo:
         DEMO_NOTE = r" \textcolor{red}{[DỮ LIỆU GIẢ --- chỉ để thử bố cục]}"
     trust_tables(ROOT / ("artifacts/demo_results" if a.demo else "results/trust"))
+    v2_tables(ROOT / ("artifacts/demo_results" if a.demo else "results/trust"))
     slide_numbers(ROOT / ("artifacts/demo_results" if a.demo else "results/trust"), a.demo)
     print(f"Đã ghi {len(list(GEN.glob('*.tex')))} bảng vào {GEN.relative_to(ROOT)}")
 

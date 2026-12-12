@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 from .config import settings
@@ -84,6 +84,30 @@ class PredictionOutcome(Base):
     prediction: Mapped[Prediction] = relationship(back_populates="outcome")
 
 
+@event.listens_for(ReviewAudit, "before_update")
+@event.listens_for(ReviewAudit, "before_delete")
+def _audit_is_append_only(*_args):
+    raise PermissionError("review_audit chỉ được thêm dòng, không được sửa/xóa")
+
+
+# Chặn ở tầng CSDL (kể cả SQL viết tay, không qua ORM): trigger từ chối UPDATE/DELETE trên review_audit
+_AUDIT_TRIGGERS = {
+    "sqlite": [
+        "CREATE TRIGGER IF NOT EXISTS review_audit_no_update BEFORE UPDATE ON review_audit "
+        "BEGIN SELECT RAISE(ABORT, 'review_audit append-only'); END",
+        "CREATE TRIGGER IF NOT EXISTS review_audit_no_delete BEFORE DELETE ON review_audit "
+        "BEGIN SELECT RAISE(ABORT, 'review_audit append-only'); END",
+    ],
+    "postgresql": [
+        "CREATE OR REPLACE FUNCTION review_audit_append_only() RETURNS trigger AS $$ "
+        "BEGIN RAISE EXCEPTION 'review_audit append-only'; END; $$ LANGUAGE plpgsql",
+        "DROP TRIGGER IF EXISTS review_audit_no_change ON review_audit",
+        "CREATE TRIGGER review_audit_no_change BEFORE UPDATE OR DELETE ON review_audit "
+        "FOR EACH ROW EXECUTE FUNCTION review_audit_append_only()",
+    ],
+}
+
+
 _kw = {"connect_args": {"check_same_thread": False}} if settings.database_url.startswith("sqlite") else {"pool_pre_ping": True}
 engine = create_engine(settings.database_url, **_kw)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -94,6 +118,11 @@ def init_db() -> None:
         from pathlib import Path
         Path(settings.database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
+    stmts = _AUDIT_TRIGGERS.get(engine.dialect.name, [])
+    if stmts:
+        with engine.begin() as conn:
+            for sql in stmts:
+                conn.exec_driver_sql(sql)
 
 
 def get_session():

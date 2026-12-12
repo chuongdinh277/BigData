@@ -221,6 +221,7 @@ Nguyên tắc vận hành:
 - **Tập test chỉ mở một lần**. Lần mở được ghi vào `test_lock.json`; mở lại phải dùng `--force-reopen-test` và việc này cũng được ghi lại.
 - Gold chỉ được ghi khi kiểm tra chất lượng và rò rỉ **PASSED**. P2/P3 kiểm tra trước khi ghi; P1 ghi bản tạm `gold/p1/<version>_staging`, chỉ được chuyển thành `gold/p1/<version>` khi PASSED (bản FAILED nằm lại ở chỗ tạm, Gold cũ không bị đụng).
 - Chỉ người vận hành (Chưởng) chạy trên EC2, theo lượt: `bash tools/run_batch.sh A|B|C|D|MODELS` (log từng bước trong `reports/runs/<RUN_ID>/`, `SHUTDOWN=1` để tự tắt máy). Chạy trong `tmux`.
+- **Lượt V2 (bản vá sau đánh giá nội bộ):** `bash tools/run_batch.sh V2` đo lại weak scaling trên dữ liệu đầu vào đã lấy mẫu và ablation tắt broadcast thật, chạy lại đánh giá độ tin cậy 3 bài (giải thích đặc trưng ngược chiều, ràng buộc đơn điệu, MNAR/top-5 SHAP, so sánh cách xử lý thiếu, Holm/BH cho nhóm phụ, drift do cách ghi dữ liệu, conformal, hàng đợi theo năng lực), rồi mở test **bổ sung** với `--addendum`. Mô hình lấy từ `test_lock.json` của lần mở đầu; PR-AUC test phải tái tạo đúng số cũ (lệch ≤ 0,005, `check_results --stage D` kiểm tra), và lần mở được ghi vào khoá là `addendum`. Sau đó tự sinh lại bảng báo cáo (lượt R).
 - Sau mỗi lượt: `bash tools/publish_results.sh <lượt>` chạy cổng kiểm tra, quét cột định danh bệnh nhân, rồi đẩy `results/` (chỉ số liệu tổng hợp) lên GitHub cho cả nhóm.
 - Muốn cập nhật mô hình đang phục vụ: đặt `MODEL_VERSION_Px` trong `.env` rồi `make up`.
 
@@ -241,7 +242,7 @@ make web                               # http://localhost:5173
 | `/app` · Người dùng | Nhân viên y tế | Dự đoán (thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, SHAP, độ tin cậy) · Giải thích · Kiểm tra đầu vào · Lịch sử |
 | `/admin` · Quản trị 🔒 | Nhóm vận hành, người duyệt ca | Tổng quan · Hàng đợi review · Dữ liệu & pipeline · Danh mục mô hình · Đánh giá (chỉ số, so sánh ghép cặp, hiệu chuẩn, thiếu dữ liệu, nhóm con, review) · Drift · Nhật ký kiểm toán · Hệ thống |
 
-🔒 = cần header `X-Admin-Token` bằng `ADMIN_TOKEN` trong `.env` (cổng quản trị hỏi khoá khi vào). Để trống `ADMIN_TOKEN` chỉ khi chạy trên máy cá nhân; giao diện sẽ cảnh báo. Đây là kiểm soát truy cập tối thiểu cho nguyên mẫu, chưa phải đăng nhập theo từng người.
+🔒 = cần header `X-Admin-Token` bằng `ADMIN_TOKEN` trong `.env` (cổng quản trị hỏi khoá khi vào). Để trống `ADMIN_TOKEN` chỉ khi chạy trên máy cá nhân; giao diện sẽ cảnh báo. Đặt thêm `REVIEWER_TOKENS=ten:khoa,...` để mỗi người duyệt có khoá riêng: nhật ký review ghi tên đã xác thực (khoá chung thì tên được đánh dấu `[tự khai]`), và bảng `review_audit` bị trigger CSDL chặn sửa/xóa. Đây vẫn là kiểm soát truy cập tối thiểu cho nguyên mẫu, chưa phải đăng nhập SSO.
 
 **API chính** (`/api/v1`, đầy đủ ở `/docs`):
 

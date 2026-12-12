@@ -36,7 +36,21 @@ bằng mô hình fold không thấy ca đó; báo cáo không công bố giá tr
 được ghi trên giao diện: SHAP ở thang log-odds trước hiệu chuẩn; cờ thiếu sinh hiệu nghĩa là ``không nằm ICU''; các cột
 first/min/max của cùng xét nghiệm tương quan nên chia nhau tầm quan trọng; và SHAP không phải quan hệ nhân quả.
 
+\textbf{Giải thích các đặc trưng ngược chiều.} Bảng kiểm tra hợp lý lâm sàng có vài cột ``ngược chiều'' (ví dụ
+\texttt{creatinine\_first} ở P1). Thay vì chỉ ghi ``cần giải thích'', nhóm kiểm định ba giả thuyết
+(Bảng~\ref{tab:shap_contrary}). \emph{H1 chia điểm trong họ}: các cột first/min/max/last của cùng xét nghiệm tương quan
+rất mạnh, mô hình cây chia điểm giữa chúng, nên SHAP của một cột lẻ là tác động \emph{có điều kiện}; nếu tổng SHAP của
+cả họ theo giá trị xấu nhất vẫn đúng chiều y văn thì tác động lâm sàng của xét nghiệm là đúng. \emph{H2 tín hiệu xu
+hướng}: cố định giá trị xấu nhất trong cửa sổ, giá trị đầu thấp hơn nghĩa là chỉ số đang xấu đi; với creatinine, mức
+\emph{tăng} trong 24 giờ chính là định nghĩa tổn thương thận cấp~\cite{kdigo2012aki}, nguy hiểm hơn creatinine cao sẵn
+của bệnh thận mạn. Nhóm đo tương quan giữa SHAP của cột và mức xấu đi trong cửa sổ. \emph{H3}: cả hai không đứng thì cần
+bác sĩ xem. Cuối cùng, một \textbf{thí nghiệm ràng buộc đơn điệu} ép mọi cột xét nghiệm và sinh hiệu theo chiều y văn
+rồi chạy lại CV cùng fold (Bảng~\ref{tab:monotone}). Nếu PR-AUC không giảm có ý nghĩa, bản ràng buộc cho lời giải
+thích luôn đúng chiều mà không mất hiệu năng. Nếu giảm có ý nghĩa, chiều ``ngược'' mang thông tin thật.
+
 \gen{shap_checks}
+\gen{shap_contrary}
+\gen{monotone}
 \gen{shap_top_p1}
 \fig{p1/shap_families.png}{Tầm quan trọng SHAP gộp theo khái niệm lâm sàng (P1).}{shapfam}
 \fig{p1/deletion_curve.png}{Deletion curve: che theo thứ tự SHAP so với che ngẫu nhiên.}{deletion}
@@ -49,7 +63,17 @@ nhạy C0--C6} kiểm tra các giả định thiết kế: ví dụ C2 chỉ gi�
 bằng mã ICD lúc xuất viện, có thể mang thông tin tương lai), và C6 bỏ các phép đo có \texttt{storetime} rỗng rồi tạo lại
 Gold riêng (Bảng~\ref{tab:sensitivity}).
 
+Che ngẫu nhiên chỉ mô phỏng cơ chế thiếu hoàn toàn ngẫu nhiên (MCAR)~\cite{little2019statistical}. Trong bệnh viện,
+xét nghiệm thường thiếu \emph{vì} lý do lâm sàng, nên nhóm thêm hai kịch bản khó hơn (Bảng~\ref{tab:missing_mechanisms}).
+\textbf{MNAR}: chỉ che giá trị nằm ở phần tư \emph{xấu} theo chiều y văn (creatinine cao, natri thấp\ldots), tức thiếu
+phụ thuộc chính giá trị bị thiếu. \textbf{Top-5 SHAP}: che đúng năm nhóm thông tin mô hình dựa vào nhiều nhất. Nhóm
+cũng so \textbf{bốn cách xử lý thiếu} bằng CV cùng fold (Bảng~\ref{tab:imputation}): median kèm cờ \texttt{\_missing}
+(cách đang dùng), median không cờ (đo giá trị của việc ``biết là thiếu''), để NaN cho cây tự chọn nhánh, và MICE
+(IterativeImputer)~\cite{vanbuuren2011mice}. Mỗi cách đo cả trên dữ liệu gốc lẫn khi che 50\% thông tin.
+
 \gen{robustness}
+\gen{missing_mechanisms}
+\gen{imputation}
 \gen{sensitivity}
 \fig{p1/robustness.png}{Suy giảm PR-AUC khi che ngẫu nhiên từng nhóm thông tin (P1).}{robust}
 
@@ -65,7 +89,19 @@ mỗi trục. Nhóm hiệu chuẩn kém nhất được phân tích nguyên nhâ
 thử hiệu chuẩn lại riêng cho nhóm bằng dịch intercept cross-fit (Bảng~\ref{tab:worst_group}): cách này sửa được lệch
 mức nguy cơ trung bình nhưng không sửa được khả năng phân biệt kém.
 
+Lưu ý về đề bài: bản dịch tiếng Việt viết ``tính nhất quán về hiệu quả điều trị giữa các nhóm bệnh nhân'', nhưng ý của đề
+(\emph{subgroup consistency}) là \emph{hiệu năng của mô hình} có nhất quán giữa các nhóm hay không. Dữ liệu quan sát
+không cho phép kết luận nhân quả về hiệu quả của thuốc hay can thiệp, nên báo cáo không đưa ra kết luận loại đó.
+
+\textbf{Hiệu chỉnh đa so sánh.} Với khoảng 40 nhóm và hai chỉ số, kiểm định từng nhóm ở mức 5\% chắc chắn sinh vài cờ
+giả. Mỗi nhóm đủ ca được kiểm định hai giả thuyết: ROC-AUC của nhóm khác ROC-AUC của phần còn lại (z-test hai mẫu, sai
+số chuẩn Hanley--McNeil~\cite{hanley1982meaning}), và hiệu chuẩn trong nhóm lệch ($z = (O-E)/\sqrt{\sum p(1-p)}$, phân
+phối Poisson-nhị thức). Giá trị p được hiệu chỉnh bằng Holm (kiểm soát tỷ lệ sai ít nhất một lần)~\cite{holm1979simple}
+và Benjamini--Hochberg (kiểm soát tỷ lệ phát hiện sai)~\cite{benjamini1995controlling}. Báo cáo chỉ khẳng định chênh
+lệch còn ý nghĩa sau Holm (Bảng~\ref{tab:subgroup_multitest}).
+
 \gen{subgroup_gaps}
+\gen{subgroup_multitest}
 \gen{worst_group}
 \fig{p1/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P1).}{sgroc}
 
@@ -90,7 +126,18 @@ intercept trên lô mới (rẻ, sửa được drift tỷ lệ nền), và hu�
 theo giai đoạn cho biết ``lý do'' của mô hình có đổi theo thời gian không. Kết quả ở Bảng~\ref{tab:drift},
 \ref{tab:maintenance} và Hình~\ref{fig:driftfig}, \ref{fig:maint}.
 
+\textbf{Drift thật hay do cách ghi dữ liệu?} Các đặc trưng trôi mạnh nhất là tiền sử (\texttt{n\_prior\_hf\_adm},
+\texttt{days\_since\_last\_discharge}) và \texttt{admission\_location\_group}. Hai nguồn ``drift'' không phải do bệnh nhân
+thay đổi được kiểm tra riêng. (i) \emph{Cửa sổ nhìn lại}: đặc trưng tiền sử đếm trên toàn bộ quá khứ có trong cơ sở dữ
+liệu, mà dữ liệu bắt đầu từ 2008, nên lô sau nhìn lại được lâu hơn và số lần nhập viện trước tăng máy móc. Bằng chứng là
+so mức tăng của đặc trưng không giới hạn với \texttt{n\_prior\_adm\_365d} có cửa sổ cố định 365 ngày. (ii) \emph{Đổi danh
+mục}: giá trị xuất hiện hoặc biến mất hoàn toàn giữa hai lô là dấu hiệu đổi cách mã hoá. Bộ phân loại miền được chạy
+lại sau khi bỏ dần hai nhóm này (Bảng~\ref{tab:drift_attribution}). AUC còn lại mới là drift của bệnh nhân, xét
+nghiệm và sinh hiệu, phần đáng lo cho mô hình. Ở lô 2014--2016, ba chiến lược bảo trì cho cùng kết quả theo thiết kế:
+khi đánh giá lô này chưa có nhãn của lô nào sau giai đoạn huấn luyện để hiệu chỉnh lại hay huấn luyện lại.
+
 \gen{drift}
+\gen{drift_attribution}
 \gen{drift_features}
 \gen{maintenance}
 \fig{p1/drift.png}{Drift theo giai đoạn: tỷ lệ dương, O/E và PSI điểm (P1).}{driftfig}
@@ -112,6 +159,22 @@ $\rightarrow$ REVIEWED hoặc ESCALATED; chuyển sai thứ tự bị từ chố
 không đồng ý, cần thêm thông tin); mọi lần chuyển ghi một dòng nhật ký kiểm toán (ai, lúc nào, từ đâu sang đâu, ghi chú).
 Hệ thống không bao giờ tự đóng ca.
 
+\textbf{Bản vá sau đánh giá nội bộ.} Kết quả lượt đầu cho thấy hai điểm yếu, được báo cáo trung thực ở trên: cờ
+LOW\_CONFIDENCE (độ lệch giữa 5 mô hình fold) có Brier chuẩn hoá nhỏ hơn 1, tức chủ yếu gom ca có nguy cơ nền cao chứ
+không gom ca mô hình kém; và ngưỡng tối đa F1 của P2 đưa gần một nửa số ca vào hàng đợi. Nhóm vá theo ba hướng.
+(1) \textbf{Conformal Mondrian}~\cite{vovk2005algorithmic,angelopoulos2023conformal}: trên xác suất đã hiệu chuẩn của
+dev, ngưỡng điểm bất thường được tính \emph{riêng cho từng lớp}, nên tập dự đoán chứa lớp thật với xác suất
+$\ge 1-\alpha$ cho cả lớp dương hiếm. Ca có tập $\{0,1\}$ (mô hình không loại được lớp nào ở mức phủ đã cam kết) được
+gắn cờ CONFORMAL\_AMBIGUOUS. Độ phủ được kiểm chứng trên test, và mỗi lý do ``tin cậy thấp'' được đánh giá
+\emph{riêng lẻ} để biết nên giữ lý do nào. (2) \textbf{Ngưỡng hàng đợi theo năng lực}: khi ngưỡng F1 đẩy quá 15\% số ca
+vào hàng đợi, ngưỡng HIGH\_RISK \emph{của hàng đợi} được nâng lên phân vị 85\%; mức nguy cơ hiển thị cho bác sĩ giữ
+nguyên. Hàng đợi được xếp theo ưu tiên rồi xác suất, và báo cáo cho biết với năng lực 5--20\% thì bắt được bao nhiêu ca
+dương (Bảng~\ref{tab:conformal_review}). (3) \textbf{Nhật ký kiểm toán}: người duyệt có khoá riêng
+(\texttt{REVIEWER\_TOKENS}) nên nhật ký ghi tên đã xác thực thay vì tên do trình duyệt gửi; khi chỉ có khoá chung, tên
+được đánh dấu ``[tự khai]''. Bảng \texttt{review\_audit} được trigger trong CSDL chặn UPDATE và DELETE, kể cả SQL viết
+tay không qua ứng dụng.
+
 \gen{review}
 \gen{capacity}
+\gen{conformal_review}
 \fig{p1/risk_coverage.png}{Risk--coverage: chất lượng phần dự đoán máy tự xử lý khi chuyển dần ca bất định cho người.}{riskcov}

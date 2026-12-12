@@ -99,6 +99,13 @@ def upload_bundle(local_dir: str | Path, s3_uri: str) -> None:
             s3.upload_file(str(p), bucket, f"{prefix.rstrip('/')}/{p.name}")
 
 
+def _conformal_set(p: float, conf: dict | None) -> list[int] | None:
+    """Tập dự đoán conformal của một ca (None nếu gói mô hình cũ chưa có tham số conformal)."""
+    if not conf:
+        return None
+    return [c for c, ok in ((0, p <= conf["q0"]), (1, 1 - p <= conf["q1"])) if ok]
+
+
 class HeartGuardModel:
     """Nạp gói một lần khi khởi động; predict() không bao giờ gọi fit()."""
 
@@ -210,6 +217,7 @@ class HeartGuardModel:
                  "risk_level": str(levels[i]),
                  "review": {"flag": bool(flags["flag"].iloc[i]), "reasons": flags["reasons"].iloc[i],
                             "priority": int(flags["priority"].iloc[i])},
+                 "conformal_set": _conformal_set(float(p_cal[i]), self.rules.get("conformal")),
                  "input_quality": quality[i], "disclaimer": DISCLAIMER}
             if explain:
                 r["explanation"] = self.explainer.explain_row(X_model.iloc[[i]], top_k=top_k)

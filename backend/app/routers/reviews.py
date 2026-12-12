@@ -1,7 +1,8 @@
 """Hàng đợi xem xét thủ công: ca nguy cơ cao hoặc độ tin cậy thấp.
 
 Vòng đời: PENDING → IN_REVIEW → REVIEWED | ESCALATED. Hệ thống không tự đóng ca.
-Mỗi lần đổi trạng thái thêm một dòng nhật ký `review_audit` (ai, lúc nào, quyết định, ghi chú).
+Mỗi lần đổi trạng thái thêm một dòng nhật ký `review_audit` (ai, lúc nào, quyết định, ghi chú). "Ai" là người đã
+xác thực bằng khoá riêng (REVIEWER_TOKENS); nếu chỉ dùng khoá chung thì tên tự khai được đánh dấu "[tự khai]".
 """
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..auth import require_admin
+from ..auth import audit_actor, require_admin
 from ..db import Prediction, Review, ReviewAudit, get_session
 from ..schemas import AuditOut, ReviewOut, ReviewPatch
 
@@ -59,7 +60,8 @@ def get_review(review_id: int, db: Session = Depends(get_session)):
 
 
 @router.patch("/reviews/{review_id}", response_model=ReviewOut)
-def update_review(review_id: int, body: ReviewPatch, db: Session = Depends(get_session)):
+def update_review(review_id: int, body: ReviewPatch, db: Session = Depends(get_session),
+                  identity: str = Depends(require_admin)):
     rv = db.get(Review, review_id)
     if rv is None:
         raise HTTPException(404, "Không có ca review này")
@@ -68,9 +70,10 @@ def update_review(review_id: int, body: ReviewPatch, db: Session = Depends(get_s
                                  f"Hợp lệ: {sorted(TRANSITIONS[rv.status]) or 'không (ca đã đóng)'}")
     if body.status in ("REVIEWED", "ESCALATED") and not body.decision:
         raise HTTPException(422, "Cần ghi quyết định (AGREE | DISAGREE | NEED_INFO) khi đóng ca")
-    db.add(ReviewAudit(review_id=rv.id, old_status=rv.status, new_status=body.status, actor=body.reviewer,
+    actor = audit_actor(identity, body.reviewer)
+    db.add(ReviewAudit(review_id=rv.id, old_status=rv.status, new_status=body.status, actor=actor,
                        decision=body.decision, note=body.note))
-    rv.status, rv.reviewer = body.status, body.reviewer
+    rv.status, rv.reviewer = body.status, actor
     if body.decision:
         rv.decision = body.decision
     if body.note:

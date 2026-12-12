@@ -9,8 +9,12 @@ sẵn nên hai bên không cùng việc. Module này đo đúng thứ cần đo:
   pandas   Thử nạp TOÀN BỘ labevents bằng pandas trên cùng máy: ghi thời gian, RAM đỉnh hoặc lỗi hết bộ nhớ.
   strong   Strong scaling: cùng dữ liệu (toàn cohort), job features P1 với n = 1, 2, 4, 8 core.
            Speedup S(n) = T(1)/T(n), hiệu suất E(n) = S(n)/n, phần tuần tự ước theo Amdahl.
-  weak     Weak scaling: dữ liệu tăng theo số core (25% ↔ 2 core, 50% ↔ 4, 100% ↔ 8).
-  ablation Bật/tắt từng tối ưu (AQE, broadcast) trên cấu hình lớn nhất.
+  weak-inputs  Tạo một lần các bản Silver + cohort đã lấy mẫu 25% / 50% bệnh nhân (cùng hàm băm subject_id).
+  weak     Weak scaling: dữ liệu tăng theo số core (25% ↔ 2 core, 50% ↔ 4, 100% ↔ 8), đọc các bản ở trên.
+           Bản cũ chỉ lọc cohort bằng --sample-frac nên vẫn quét TOÀN BỘ labevents/chartevents ở mọi cấu hình;
+           thời gian bị chi phối bởi phần quét cố định, nên cấu hình 2 core "25%" lại chậm nhất (0.60× là giả).
+  ablation Bật/tắt từng tối ưu (AQE, broadcast) trên cấu hình lớn nhất. Tắt broadcast phải tắt CẢ ngưỡng
+           tự động LẪN gợi ý F.broadcast trong code (HG_EXPLICIT_BROADCAST=0); bản cũ chỉ tắt ngưỡng → đo -0%.
 
 Mỗi cấu hình chạy --repeats lần (mặc định 3), lấy trung vị. Kết quả: results/benchmark/scaling.{csv,md,png}.
 
@@ -18,6 +22,7 @@ Chạy trên EC2 (Hùng bật máy; khuyến nghị m5.2xlarge 8 vCPU / 32 GB):
     python -m data_spark.scaling funnel
     python -m data_spark.scaling pandas
     python -m data_spark.scaling strong --cores 1 2 4 8
+    python -m data_spark.scaling weak-inputs --cores 2 4 8
     python -m data_spark.scaling weak   --cores 2 4 8
     python -m data_spark.scaling ablation --cores 8
     python -m data_spark.scaling report
@@ -36,11 +41,30 @@ from data_spark.common.io import REPO_ROOT, load_yaml
 
 OUT = REPO_ROOT / "results" / "benchmark"
 CSV = OUT / "scaling.csv"
+# tên → (cấu hình Spark, biến môi trường thêm)
 ABLATIONS = {
-    "full": "",
-    "no_aqe": "spark.sql.adaptive.enabled=false",
-    "no_auto_broadcast": "spark.sql.autoBroadcastJoinThreshold=-1",
+    "full": ("", {}),
+    "no_aqe": ("spark.sql.adaptive.enabled=false", {}),
+    "no_broadcast": ("spark.sql.autoBroadcastJoinThreshold=-1", {"HG_EXPLICIT_BROADCAST": "0"}),
+    "no_aqe_no_broadcast": ("spark.sql.adaptive.enabled=false,spark.sql.autoBroadcastJoinThreshold=-1",
+                            {"HG_EXPLICIT_BROADCAST": "0"}),
 }
+# Nhãn của lượt đo cũ không hợp lệ: chỉ tắt ngưỡng tự động, gợi ý F.broadcast trong code vẫn chạy
+INVALID_ABLATION_LABELS = {"no_auto_broadcast"}
+
+
+def _subject_sample(df, frac: float):
+    """Cùng một hàm băm cho mọi bảng (ép long trước khi băm để kiểu int/long không đổi kết quả)."""
+    from pyspark.sql import functions as F
+    return df.filter(F.pmod(F.hash(F.col("subject_id").cast("long")), F.lit(10000)) < int(round(frac * 10000)))
+
+
+def weak_root(frac: float) -> tuple[str, str]:
+    cfg = load_yaml("configs/data.yaml")
+    silver = cfg["paths"]["silver"].rstrip("/")
+    processed = cfg["paths"]["processed"].rstrip("/")
+    tag = f"weak_{int(round(frac * 100))}"
+    return f"{silver}_{tag}", f"{processed}/_{tag}/cohort"
 
 
 def _append(row: dict) -> None:
@@ -54,10 +78,12 @@ def _append(row: dict) -> None:
         w.writerow(row)
 
 
-def _run_features(master: str, cores: int, frac: float | None, extra_conf: str, out_suffix: str) -> tuple[float, bool, str]:
+def _run_features(master: str, cores: int, frac: float | None, extra_conf: str, out_suffix: str,
+                  extra_env: dict | None = None) -> tuple[float, bool, str]:
     cfg = load_yaml("configs/data.yaml")
     gold = cfg["paths"]["gold"].rstrip("/")
     env = dict(os.environ)
+    env.update(extra_env or {})
     conf = [extra_conf] if extra_conf else []
     if master.startswith("spark://"):
         env["HG_SPARK_MASTER"] = master
@@ -69,7 +95,9 @@ def _run_features(master: str, cores: int, frac: float | None, extra_conf: str, 
     cmd = [sys.executable, "-m", "data_spark.features", "--skip-verify", "--out", f"{gold}/p1/_bench_{out_suffix}",
            "--report", str(OUT / f"_features_{out_suffix}.md")]
     if frac:
-        cmd += ["--sample-frac", str(frac)]
+        # Đọc bản Silver + cohort ĐÃ lấy mẫu (weak-inputs): dữ liệu đầu vào thật sự nhỏ đi theo frac
+        root, cohort = weak_root(frac)
+        cmd += ["--root", root, "--cohort", cohort]
     t0 = time.perf_counter()
     r = subprocess.run(cmd, cwd=REPO_ROOT, env=env, capture_output=True, text=True)
     return time.perf_counter() - t0, r.returncode == 0, (r.stderr or "")[-300:].replace("\n", " ")
@@ -82,6 +110,44 @@ def cmd_strong(a) -> None:
             _append({"mode": "strong", "label": f"{n} core", "cores": n, "frac": 1.0, "repeat": k, "seconds": round(s, 1),
                      "ok": ok, "note": "" if ok else err})
             print(f"strong n={n} lần {k + 1}: {s:.1f}s {'OK' if ok else 'LỖI'}")
+
+
+def cmd_weak_inputs(a) -> None:
+    """Ghi một lần các bản Silver + cohort chỉ gồm frac bệnh nhân (frac = n / n_max). Bảng không có
+    subject_id (từ điển d_*) được chép nguyên. Ghi số dòng từng bảng để báo cáo chứng minh dữ liệu đã nhỏ đi."""
+    from data_spark.common.io import TABLE_SPECS
+    from data_spark.common.session import get_spark
+
+    cfg = load_yaml("configs/data.yaml")
+    silver = cfg["paths"]["silver"].rstrip("/")
+    processed = cfg["paths"]["processed"].rstrip("/")
+    spark = get_spark("hg-weak-inputs")
+    top = max(a.cores)
+    summary = {}
+    for n in a.cores:
+        frac = n / top
+        if frac >= 1:
+            continue
+        root, cohort_out = weak_root(frac)
+        rows = {}
+        for table, spec in TABLE_SPECS.items():
+            src = f"{silver}/{spec['module']}/{table}"
+            try:
+                df = spark.read.parquet(src)
+            except Exception:  # noqa: BLE001 — bảng không dùng cho P1 có thể chưa có Silver
+                continue
+            if "subject_id" in df.columns:
+                df = _subject_sample(df, frac)
+            df.write.mode("overwrite").parquet(f"{root}/{spec['module']}/{table}")
+            rows[table] = spark.read.parquet(f"{root}/{spec['module']}/{table}").count()
+        coh = _subject_sample(spark.read.parquet(f"{processed}/cohort"), frac)
+        coh.write.mode("overwrite").parquet(cohort_out)
+        rows["cohort"] = spark.read.parquet(cohort_out).count()
+        summary[f"{frac:.2f}"] = {"root": root, "cohort": cohort_out, "rows": rows}
+        print(f"frac={frac:.2f}: labevents {rows.get('labevents', 0):,} dòng, cohort {rows['cohort']:,} lượt")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "weak_inputs.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    spark.stop()
 
 
 def cmd_weak(a) -> None:
@@ -97,9 +163,9 @@ def cmd_weak(a) -> None:
 
 def cmd_ablation(a) -> None:
     n = max(a.cores)
-    for name, conf in ABLATIONS.items():
+    for name, (conf, env) in ABLATIONS.items():
         for k in range(a.repeats):
-            s, ok, err = _run_features(a.master, n, None, conf, f"abl_{name}")
+            s, ok, err = _run_features(a.master, n, None, conf, f"abl_{name}", env)
             _append({"mode": "ablation", "label": name, "cores": n, "frac": 1.0, "repeat": k, "seconds": round(s, 1),
                      "ok": ok, "note": "" if ok else err})
             print(f"ablation {name} lần {k + 1}: {s:.1f}s")
@@ -243,14 +309,31 @@ def cmd_report(_a) -> None:
                       "(đọc file, lập kế hoạch, ghi kết quả)."]
     wk = t[t["mode"] == "weak"].sort_values("cores")
     if len(wk):
-        L += ["", "## Weak scaling (dữ liệu tăng theo số core)", "", "| Cấu hình | Trung vị (s) | So với cấu hình nhỏ nhất |", "|---|---:|---:|"]
         b = float(wk.iloc[0]["median"])
-        L += [f"| {r.label} | {r.median:.1f} | {r.median / b:.2f}× |" for r in wk.itertuples()]
+        L += ["", "## Weak scaling (dữ liệu tăng theo số core)", "",
+              "Lý tưởng: thời gian không đổi (1.00×). Hiệu suất weak = T(nhỏ nhất) / T(n).", "",
+              "| Cấu hình | Trung vị (s) | So với cấu hình nhỏ nhất | Hiệu suất weak |", "|---|---:|---:|---:|"]
+        L += [f"| {r.label} | {r.median:.1f} | {r.median / b:.2f}× | {b / r.median:.0%} |" for r in wk.itertuples()]
+        wi = OUT / "weak_inputs.json"
+        if wi.exists():
+            L += ["", "Dữ liệu đầu vào của từng cấu hình (số dòng sau lấy mẫu theo bệnh nhân):", ""]
+            for frac, v in json.loads(wi.read_text(encoding="utf-8")).items():
+                L.append(f"- {float(frac):.0%}: labevents {v['rows'].get('labevents', 0):,} dòng, "
+                         f"chartevents {v['rows'].get('chartevents', 0):,} dòng, cohort {v['rows'].get('cohort', 0):,} lượt")
+        else:
+            L += ["", "> Cảnh báo: chưa có `weak_inputs.json`. Nếu các lượt đo dùng `--sample-frac` (chỉ lọc cohort) thì "
+                      "mọi cấu hình đều quét toàn bộ labevents, và bảng trên đo chi phí quét cố định chứ không phải weak scaling."]
     ab = t[t["mode"] == "ablation"]
     if len(ab):
-        full = float(ab[ab["label"] == "full"]["median"].iloc[0]) if (ab["label"] == "full").any() else None
+        ok_ab = ab[~ab["label"].isin(INVALID_ABLATION_LABELS)]
+        full = float(ok_ab[ok_ab["label"] == "full"]["median"].iloc[0]) if (ok_ab["label"] == "full").any() else None
         L += ["", "## Ablation tối ưu", "", "| Cấu hình | Trung vị (s) | Chậm hơn bản đầy đủ |", "|---|---:|---:|"]
-        L += [f"| {r.label} | {r.median:.1f} | {(r.median / full - 1):+.0%} |" if full else f"| {r.label} | {r.median:.1f} | – |" for r in ab.itertuples()]
+        L += [f"| {r.label} | {r.median:.1f} | {(r.median / full - 1):+.0%} |" if full else f"| {r.label} | {r.median:.1f} | – |"
+              for r in ok_ab.itertuples()]
+        if ab["label"].isin(INVALID_ABLATION_LABELS).any():
+            L += ["", "> Đã bỏ lượt đo `no_auto_broadcast` cũ: nó chỉ đặt `autoBroadcastJoinThreshold=-1`, mà code gọi "
+                      "`F.broadcast(...)` tường minh nên join vẫn là BroadcastHashJoin (kết quả -0% không đo gì). "
+                      "Lượt `no_broadcast` mới tắt cả hai (`HG_EXPLICIT_BROADCAST=0`)."]
     for name, title in (("table_sizes.json", "Quy mô từng bảng"), ("funnel.json", "Phễu thu gọn labevents"),
                         ("pandas_full_load.json", "pandas nạp toàn bộ labevents")):
         p = OUT / name
@@ -276,12 +359,13 @@ def cmd_report(_a) -> None:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["sizes", "funnel", "pandas", "strong", "weak", "ablation", "report"])
+    ap.add_argument("mode", choices=["sizes", "funnel", "pandas", "strong", "weak-inputs", "weak", "ablation", "report"])
     ap.add_argument("--cores", nargs="+", type=int, default=[1, 2, 4, 8])
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--master", default="local", help="local (mặc định) hoặc spark://<ip>:7077")
     a = ap.parse_args(argv)
-    {"sizes": cmd_sizes, "funnel": cmd_funnel, "pandas": cmd_pandas, "strong": cmd_strong, "weak": cmd_weak,
+    {"sizes": cmd_sizes, "funnel": cmd_funnel, "pandas": cmd_pandas, "strong": cmd_strong,
+     "weak-inputs": cmd_weak_inputs, "weak": cmd_weak,
      "ablation": cmd_ablation, "report": cmd_report}[a.mode](a)
 
 

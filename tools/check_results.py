@@ -104,8 +104,14 @@ def stage_d() -> None:
     for t in TASKS:
         R = load(ROOT / "results/trust" / t / "results.json") or {}
         lock = load(ROOT / "results/trust" / t / "test_lock.json")
-        check(f"{t.upper()}: test mở đúng 1 lần", bool(lock) and len(lock.get("openings", [])) == 1,
-              str(len((lock or {}).get("openings", []))))
+        ops = (lock or {}).get("openings", [])
+        main = [o for o in ops if o.get("kind") != "addendum"]
+        add = [o for o in ops if o.get("kind") == "addendum"]
+        check(f"{t.upper()}: test mở đúng 1 lần để chọn mô hình", bool(lock) and len(main) == 1 and
+              not any(o.get("forced") for o in ops), f"{len(main)} lần chính, {len(add)} lần bổ sung")
+        for o in add:
+            d = o.get("max_abs_pr_auc_diff")
+            check(f"{t.upper()}: lần bổ sung {o['at']} tái tạo đúng PR-AUC test", d is not None and d <= 0.005, str(d))
         tm = (R.get("test") or {}).get("models", {}).get(R.get("chosen_model"), {})
         roc = (tm.get("metrics") or {}).get("roc_auc")
         check(f"{t.upper()}: có kết quả test kèm CI", bool(tm.get("ci95")))

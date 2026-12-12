@@ -10,6 +10,9 @@
 #   bash tools/run_batch.sh D            # SAU BUỔI HỌP CHỐT: mở test 3 bài + tải gói lên S3
 #   bash tools/run_batch.sh AB           # A rồi B liền một mạch (qua đêm)
 #   bash tools/run_batch.sh R            # sinh lại bảng/hình báo cáo + số cho slide từ results/
+#   bash tools/run_batch.sh V2           # BẢN VÁ sau chấm điểm: benchmark weak/ablation đo lại đúng + đánh giá độ tin
+#                                        # cậy 3 bài (conformal, Holm/BH, drift do cách ghi, MNAR, MICE, ràng buộc
+#                                        # đơn điệu) + mở test BỔ SUNG cùng mô hình đã chốt + tải gói mới + R
 #
 # Chạy trên MÁY CÁ NHÂN, không AWS (dữ liệu MIMIC ở thư mục cục bộ, cấu trúc giống bucket):
 #   export HG_DATA_ROOT=$HOME/hg-data    # có bronze/mimiciv/3.1/{hosp,icu}/*.csv.gz
@@ -218,6 +221,37 @@ batch_R() {
   echo "→ Biên dịch báo cáo: cd report && latexmk -xelatex main.tex · Slide: node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx"
 }
 
+# Bản vá sau chấm điểm. Không đổi mô hình đã chốt: --model lấy từ test_lock.json của lần mở đầu; --addendum
+# kiểm tra PR-AUC test tái tạo đúng số cũ (lệch > 0.005 thì check_results --stage D báo FAIL).
+batch_V2() {
+  export HG_DRIVER_MEMORY="${HG_DRIVER_MEMORY:-22g}"
+  local WEAK="${BENCH_WEAK_CORES:-2 4 $TOPC}"
+  [ "$TOPC" -le 4 ] && WEAK="${BENCH_WEAK_CORES:-1 2 $TOPC}"
+  step V2 bench_weak_inputs 0 python -m data_spark.scaling weak-inputs --cores $WEAK
+  # Lượt weak/ablation cũ đo sai (xem data_spark/scaling.py): bỏ khỏi scaling.csv, giữ strong
+  step V2 bench_drop_old 0 python - <<'PY'
+import pandas as pd
+p = "results/benchmark/scaling.csv"
+d = pd.read_csv(p)
+d[~d["mode"].isin(["weak", "ablation"])].to_csv(p, index=False)
+PY
+  step V2 bench_weak 0 python -m data_spark.scaling weak --cores $WEAK --repeats "${BENCH_REPEATS:-3}"
+  step V2 bench_ablation 0 python -m data_spark.scaling ablation --cores "$TOPC" --repeats "${BENCH_REPEATS:-3}"
+  step V2 bench_report 0 python -m data_spark.scaling report
+  for t in p1 p2 p3; do
+    local model
+    model="$(python -c "import json;f=json.load(open('results/trust/$t/test_lock.json'))['openings'][0]['model_version'].split('-')[1];print({'xgboost':'XGBoost','lightgbm':'LightGBM','logisticregression':'LogisticRegression'}[f])")" \
+      || { echo "Không đọc được mô hình đã chốt của $t"; FAILED=1; continue; }
+    step V2 "trust_$t" 0 env HG_TASK=$t python -m ml.trust.run --gold "$B3/gold/$t/$VERSION/" \
+         --split "$B3/splits/$t/v1/split_manifest.json" --jobs "$JOBS" "${TRUST_X[@]}" --model "$model" \
+         --open-test --upload --addendum "Bản vá sau chấm điểm: conformal, Holm/BH, drift do cách ghi, MNAR, MICE, ràng buộc đơn điệu"
+  done
+  step V2 check_d 0 python tools/check_results.py --stage D
+  batch_R
+  if [ "$LOCAL" = "1" ]; then echo "→ Dọn: rm -rf $B/silver/mimiciv/3.1_weak_* $B/processed/_weak_* $B/gold/p1/_bench_*"
+  else echo "→ Dọn: aws s3 rm --recursive $B3/ --exclude '*' --include '*_weak_*' --include 'gold/p1/_bench_*'"; fi
+}
+
 case "${1:-}" in
   S) batch_S ;; A) batch_A ;; B) batch_B ;; C) batch_C ;; D) batch_D ;; R) batch_R ;;
   AB) batch_A; batch_B ;;
@@ -226,6 +260,7 @@ case "${1:-}" in
   SABC) batch_S; batch_A; batch_B; batch_C ;;
   MODELS) batch_models ;;
   C4) batch_C4 ;;
-  *) echo "Dùng: bash tools/run_batch.sh S|A|B|C|D|R|AB|SA|SAB|SABC|MODELS|C4  (D: đặt MODEL_P1=LogisticRegression … nếu nhóm chọn mô hình khác mô hình tốt nhất theo CV)"; exit 1 ;;
+  V2) batch_V2 ;;
+  *) echo "Dùng: bash tools/run_batch.sh S|A|B|C|D|R|V2|AB|SA|SAB|SABC|MODELS|C4  (D: đặt MODEL_P1=LogisticRegression … nếu nhóm chọn mô hình khác mô hình tốt nhất theo CV)"; exit 1 ;;
 esac
 finish "$FAILED"
