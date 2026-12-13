@@ -20,10 +20,13 @@ const PILLARS: [string, string, string][] = [
 export default function Dashboard() {
   const { tasks, error: ctxError } = useTask();
   const [rep, setRep] = useState<Record<string, R>>({});
+  const [mon, setMon] = useState<Record<string, R>>({});
   const [stats, setStats] = useState<{ by_status: Record<string, number>; open_by_priority: Record<string, number> } | null>(null);
 
   useEffect(() => {
     api.reviewStats().then(setStats).catch(() => undefined);
+    tasks.filter((t) => t.enabled).forEach((t) =>
+      api.monitoring(t.task).then((m) => setMon((o) => ({ ...o, [t.task]: m }))).catch(() => undefined));
     tasks.filter((t) => t.enabled).forEach((t) =>
       Promise.all([api.report(t.task, "summary"), api.report(t.task, "metrics"), api.report(t.task, "calibration")])
         .then(([s, m, c]) => setRep((o) => ({ ...o, [t.task]: { ...s, ...m, ...c } })))
@@ -67,6 +70,21 @@ export default function Dashboard() {
         <Table head={["Bài", "Kết cục", "Mốc dự đoán", "Dev (lượt)", "Tỷ lệ dương", "Mô hình", "PR-AUC CV", "ROC-AUC CV", "PR-AUC test [CI95]", "F1 test", "Brier", "O/E", "Ngưỡng HIGH (gói đang phục vụ)", "Dữ liệu đánh giá"]} rows={rows} />
         <p className="sub" style={{ margin: "6px 0 0" }}>CV: 5 fold theo bệnh nhân trên train+validation, trung bình ± độ lệch chuẩn. Test mở đúng một lần. O/E = tỷ lệ quan sát / dự đoán trung bình (1 = hiệu chuẩn đúng). Cột "Dữ liệu đánh giá" cho biết nguồn của các chỉ số; "Ngưỡng HIGH" lấy từ gói mô hình đang chạy trên web.</p>
       </div>
+      {Object.keys(mon).length > 0 && (
+        <div className="card" style={{ marginBottom: 10 }}>
+          <h2>Cảnh báo giám sát sau triển khai</h2>
+          <Table head={["Bài", "Dự đoán đã phục vụ", "Có kết cục", "Drift dữ liệu", "Drift mô hình", "Việc cần làm"]}
+            rows={Object.entries(mon).sort().map(([t, m]) => [
+              <strong key="t">{t.toUpperCase()}</strong>,
+              m.n_predictions ?? 0,
+              m.n_predictions ? pct((m.n_labeled ?? 0) / m.n_predictions, 0) : "–",
+              m.current?.data_status ?? "–",
+              m.current?.model_status ?? "–",
+              m.recommendation ? <span key="r" style={{ fontSize: 12 }}>{m.recommendation.text}</span> : "Chưa có dự đoán",
+            ])} />
+          <p className="sub" style={{ margin: "6px 0 0" }}>Chi tiết và nhập kết cục thật ở <Link to="/admin/drift">Giám sát drift</Link>.</p>
+        </div>
+      )}
       <div style={{ marginBottom: 10 }}>
         <Kpis items={[
           { k: "Chờ xem", v: by.PENDING ?? 0 },

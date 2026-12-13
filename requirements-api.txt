@@ -7,6 +7,7 @@ xgboost>=2.1
 lightgbm>=4.5
 joblib>=1.3
 fastapi>=0.115
+pypdf>=5.1             # đọc chữ trong PDF kết quả xét nghiệm (POST /extract)
 uvicorn[standard]>=0.30
 pydantic>=2.8
 sqlalchemy>=2.0

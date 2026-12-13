@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api, num, pct, Task } from "../api";
 import { DemoPill, ErrorBox, Kpis, Table } from "./ui";
 
@@ -22,6 +22,8 @@ export default function LiveMonitoring({ task }: { task: Task }) {
   const [sel, setSel] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [imp, setImp] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -36,6 +38,22 @@ export default function LiveMonitoring({ task }: { task: Task }) {
       .finally(() => setLoading(false));
   }, [task, size, mode]);
   useEffect(load, [load]);
+
+  const importFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setError(null);
+    try {
+      const r = await api.importOutcomes(task, f);
+      setImp(`${f.name}: ghép theo ${r.matched_by} · mới ${r.created} · sửa ${r.updated}` +
+        (r.n_not_found ? ` · không tìm thấy ${r.n_not_found} (${r.not_found.slice(0, 5).join(", ")}…)` : "") +
+        (r.n_invalid ? ` · nhãn không hợp lệ ${r.n_invalid}` : ""));
+      load();
+    } catch (err) {
+      setError(`Nhập kết cục: ${(err as Error).message}`);
+    }
+  };
 
   const windows: R[] = m?.windows ?? [];
   const shown = sel ?? windows.length - 1;
@@ -61,8 +79,25 @@ export default function LiveMonitoring({ task }: { task: Task }) {
             {[100, 200, 500, 1000].map((s) => <option key={s} value={s}>{s} dự đoán/lô</option>)}
           </select>
         )}
+        <input ref={fileRef} type="file" accept=".csv,text/csv" style={{ display: "none" }} onChange={importFile} />
+        <button className="btn" title="CSV gồm cột case_id (hoặc prediction_id) và label (1 = có biến cố, 0 = không)"
+          onClick={() => fileRef.current?.click()}>Nhập kết cục (CSV)</button>
         <button className="btn" onClick={load} disabled={loading}>{loading ? "Đang tính…" : "Làm mới"}</button>
       </div>
+      {imp && <div className="sub" style={{ marginTop: 6 }}>✓ {imp}</div>}
+      {m?.recommendation && m.n_predictions > 0 && (
+        <div className={m.recommendation.level === "HIGH" ? "err" : m.recommendation.level === "MEDIUM" ? "warnbar" : "sub"}
+          style={{ marginTop: 8, padding: m.recommendation.level === "LOW" ? 0 : undefined }}>
+          <strong>Việc cần làm: </strong>{m.recommendation.text}
+          {m.recommendation.evidence_v2 && (
+            <div style={{ fontSize: 12, marginTop: 4, opacity: 0.85 }}>
+              Bằng chứng V2 ({m.recommendation.evidence_v2.period}): giữ nguyên ROC {num(m.recommendation.evidence_v2.static?.roc_auc)} ·
+              O/E {num(m.recommendation.evidence_v2.static?.oe_ratio, 2)}; hiệu chỉnh lại O/E {num(m.recommendation.evidence_v2.recalibrate?.oe_ratio, 2)};
+              huấn luyện lại ROC {num(m.recommendation.evidence_v2.retrain?.roc_auc)} · O/E {num(m.recommendation.evidence_v2.retrain?.oe_ratio, 2)}.
+            </div>
+          )}
+        </div>
+      )}
       <p className="sub" style={{ marginTop: 6 }}>
         Drift dữ liệu đo ngay trên đầu vào (PSI so với tham chiếu trong gói mô hình; mỗi đặc trưng có ngưỡng null riêng theo cỡ cửa sổ
         và cỡ tập tham chiếu nên lô nhỏ không báo động giả). Drift mô hình cần kết cục thật, đến {LABEL_WAIT[task]}: ghi ở trang Lịch sử

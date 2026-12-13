@@ -252,6 +252,9 @@ make web                               # http://localhost:5173
 | `GET /schema/{task}` · `GET /cases/{task}` | Trường đầu vào (tên dễ hiểu, đơn vị, khoảng hợp lệ) · ca demo |
 | `POST /predict/{task}` | Xác suất đã hiệu chuẩn, mức nguy cơ, SHAP top-k, chất lượng đầu vào, cờ review (tự tạo ca trong hàng đợi) |
 | `POST /explain/{task}` · `POST /validate/{task}` | Chỉ giải thích · chỉ kiểm tra đầu vào |
+| `POST /extract/{task}` | Đọc phiếu xét nghiệm PDF → điền sẵn form (người dùng kiểm tra rồi mới dự đoán). PDF mẫu giả: `python tools/make_demo_pdf.py` |
+| `GET /worklist/{task}/template`, `POST /worklist/{task}?capacity=0.10&save=true` | Danh sách ưu tiên hằng ngày: tải CSV nhiều bệnh nhân → chấm cả lô, xếp theo thứ tự đã kiểm chứng trên test, chỉ đưa K ca trong năng lực vào hàng đợi review |
+| `POST /outcomes/{task}/csv` (quản trị) | Nhập kết cục thật từ file CSV (`case_id` hoặc `prediction_id`, `label`) để đo drift mô hình; trang Drift đưa ra việc cần làm (ghi thêm kết cục / hiệu chỉnh lại / huấn luyện lại) |
 | `GET /reviews` · `GET/PATCH /reviews/{id}` 🔒 | Hàng đợi; chuyển `PENDING → IN_REVIEW → REVIEWED/ESCALATED` (sai thứ tự trả 409), mỗi bước ghi nhật ký |
 | `POST /drift/{task}` | Kiểm tra drift của một lô ca mới so với tham chiếu trong gói mô hình (không cần nhãn) |
 | `PUT /predictions/{id}/outcome` · `POST /outcomes` 🔒 | Ghi kết cục thật (1 = có biến cố) cho một dự đoán / theo lô; ghi lại sẽ sửa bản cũ |

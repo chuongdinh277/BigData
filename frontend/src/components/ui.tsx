@@ -104,6 +104,9 @@ export function DemoNotice({ tasks }: { tasks?: string[] }) {
   );
 }
 
+const conformalText = (s: number[]) =>
+  s.length === 2 ? "{không biến cố, có biến cố}: chưa phân định được" : s.length === 0 ? "rỗng (ca bất thường)" : s[0] === 1 ? "{có biến cố}" : "{không biến cố}";
+
 /** Thẻ tin cậy: gom đủ các trụ "đáng tin cậy" của đề cho MỘT dự đoán. */
 export function TrustCard({ r, onOpenReview }: { r: PredictResult; onOpenReview?: (id: number) => void }) {
   const conf = confidenceOf(r);
@@ -137,6 +140,12 @@ export function TrustCard({ r, onOpenReview }: { r: PredictResult; onOpenReview?
                 <li key={x}>{reasonText(x)}</li>
               ))}
             </ul>
+          )}
+          {r.conformal_set && (
+            <div style={{ fontSize: 12, color: "var(--muted)", margin: "4px 0" }}
+              title="Split conformal Mondrian theo lớp: với 90% ca, kết cục thật nằm trong tập này">
+              Tập conformal (phủ 90%): <strong>{conformalText(r.conformal_set)}</strong>
+            </div>
           )}
           {iq.warnings.length > 0 && (
             <ul className="plain" style={{ color: "var(--muted)" }}>

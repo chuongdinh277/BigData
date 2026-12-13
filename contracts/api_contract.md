@@ -20,6 +20,10 @@
 | POST | `/predict/{task}` | Dự đoán + hiệu chỉnh + review flag (+ SHAP tùy chọn) | TV1, TV2 |
 | POST | `/explain/{task}` | SHAP chi tiết cho một ca | TV3 |
 | POST | `/validate/{task}` | Kiểm tra chất lượng đầu vào, không dự đoán | TV4 |
+| POST | `/extract/{task}` | Thân request là file PDF (`Content-Type: application/pdf`, ≤ 10 MB) → `fields` điền sẵn form, `evidence` (dòng gốc), `notes` (quy đổi đơn vị). Không dự đoán, không lưu file; PDF scan dạng ảnh → 422 | TV4 |
+| GET | `/worklist/{task}/template` | CSV mẫu (BOM UTF-8): `case_id` + cột đặc trưng, kèm các ca demo | TV4 |
+| POST | `/worklist/{task}?capacity=0.10&save=true` | Thân là CSV (≤ 5000 dòng, `,` hoặc `;`) → `n`, `k`, `rows` đã xếp hạng (ca có cờ trước, theo ưu tiên rồi xác suất), `validated_capture` từ `capacity_queue_test`. `save=true` lưu mọi dự đoán nhưng chỉ đưa ca có cờ trong top-k vào hàng đợi; cột lạ bị bỏ, không lưu | TV4 |
+| POST | `/outcomes/{task}/csv` (quản trị) | Thân là CSV: `prediction_id` hoặc `case_id` (ghép dự đoán mới nhất) và `label` (1/0, có/không) → `created`, `updated`, `not_found`, `invalid`. `GET /monitoring/{task}` trả thêm `recommendation` (`level`, `action` ∈ none / monitor / collect_outcomes / recalibrate / retrain, `text`, `evidence_v2`) | TV4 |
 | GET | `/predictions` | Lịch sử dự đoán (lọc theo task, ngày) | TV5 |
 | GET | `/reviews` | Hàng đợi xem xét (lọc theo trạng thái) | TV2 |
 | PATCH | `/reviews/{review_id}` | Cập nhật trạng thái/ghi chú | TV2 |

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from trustworthy_ai import DISCLAIMER
 
+from ..auth import optional_admin
 from ..config import TASK_INFO, settings
 from ..db import Prediction, PredictionOutcome, get_session
 from ..registry import is_demo_version, registry
@@ -34,6 +35,9 @@ REPORT_KEYS = {
     "drift": ["drift", "temporal_validation", "coding_drift", "maintenance"],
     "review": ["review_dev", "review_test", "confidence_validation_dev", "confidence_validation_test",
                "risk_coverage_dev", "risk_coverage_test", "capacity_dev", "review_rules_summary"],
+    # Lượt V2: kiểm định bổ sung trên tập test (mở lần hai dạng addendum, PR-AUC phải khớp lần đầu)
+    "v2": ["addendum_consistency", "conformal_dev", "conformal_test", "confidence_by_reason_test", "capacity_queue_test",
+           "subgroup_tests_test", "imputation_dev", "category_shift", "history_window_check"],
 }
 
 
@@ -73,11 +77,14 @@ def predictions(task: str | None = None, limit: int = Query(50, le=500), offset:
 
 
 @router.get("/predictions/{prediction_id}", tags=["lịch sử"])
-def prediction_detail(prediction_id: int, db: Session = Depends(get_session)):
+def prediction_detail(prediction_id: int, db: Session = Depends(get_session), admin: bool = Depends(optional_admin)):
+    """Cổng người dùng xem lại kết quả và giải thích; toàn bộ đầu vào ca bệnh (`features`) chỉ trả cho quản trị,
+    giống hàng đợi review (đầu vào ca bệnh là dữ liệu nhạy cảm)."""
     p = db.get(Prediction, prediction_id)
     if p is None:
         raise HTTPException(404, "Không có dự đoán này")
-    return {"id": p.id, "case_id": p.case_id, "task": p.task, "features": p.features_json, "result": p.result_json,
+    return {"id": p.id, "case_id": p.case_id, "task": p.task, "features": p.features_json if admin else None,
+            "result": p.result_json,
             "review_id": p.review.id if p.review else None, "created_at": p.created_at,
             "outcome": ({"label": p.outcome.label, "recorded_by": p.outcome.recorded_by, "note": p.outcome.note,
                          "recorded_at": p.outcome.recorded_at} if p.outcome else None)}
@@ -104,7 +111,11 @@ def report(task: Task, kind: str):
     if kind not in REPORT_KEYS:
         raise HTTPException(404, f"kind phải là một trong {sorted(REPORT_KEYS)}")
     R = _results(task)
-    return _clean({"task": task, "kind": kind, **{k: R.get(k) for k in REPORT_KEYS[kind]}})
+    out = {"task": task, "kind": kind, **{k: R.get(k) for k in REPORT_KEYS[kind]}}
+    if kind == "v2":
+        sh = R.get("shap") or {}
+        out.update({"shap_contrary": sh.get("contrary_explanations"), "monotone": sh.get("monotone_experiment")})
+    return _clean(out)
 
 
 @router.get("/reports/{task}/figures/{name}", tags=["báo cáo"])

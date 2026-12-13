@@ -45,6 +45,7 @@ services:
       RESULTS_DIR: /app/results/trust
       AWS_REGION: ${AWS_REGION:-us-east-1}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-120}
       ADMIN_TOKEN: ${ADMIN_TOKEN:?Đặt ADMIN_TOKEN trong .env (khoá cổng quản trị)}
       REVIEWER_TOKENS: ${REVIEWER_TOKENS:-}
     volumes:

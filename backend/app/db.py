@@ -117,12 +117,21 @@ def init_db() -> None:
     if settings.database_url.startswith("sqlite"):
         from pathlib import Path
         Path(settings.database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-    Base.metadata.create_all(engine)
     stmts = _AUDIT_TRIGGERS.get(engine.dialect.name, [])
-    if stmts:
-        with engine.begin() as conn:
-            for sql in stmts:
-                conn.exec_driver_sql(sql)
+    if engine.dialect.name != "postgresql":
+        Base.metadata.create_all(engine)
+        if stmts:
+            with engine.begin() as conn:
+                for sql in stmts:
+                    conn.exec_driver_sql(sql)
+        return
+    # Nhiều worker uvicorn khởi động cùng lúc: tạo bảng/trigger đồng thời gây "tuple concurrently updated".
+    # Khoá advisory theo giao dịch → các worker tạo lần lượt (khoá tự nhả khi commit).
+    with engine.begin() as conn:
+        conn.exec_driver_sql("SELECT pg_advisory_xact_lock(724311)")
+        Base.metadata.create_all(conn)
+        for sql in stmts:
+            conn.exec_driver_sql(sql)
 
 
 def get_session():

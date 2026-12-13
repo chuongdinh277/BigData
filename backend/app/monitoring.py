@@ -221,3 +221,46 @@ def monitoring_report(bundle, rows: list, labels: dict[int, int], baseline: dict
                       "null_quantile": NULL_Q, "oe_z_watch": 2, "oe_z_alert": 3,
                       "auc_drop_watch": 0.05, "auc_drop_alert": 0.10, "pr_auc_ratio_watch": 0.75,
                       "pr_auc_ratio_alert": 0.5}}
+
+
+# ------------------------------------------------------------------ khuyến nghị bảo trì
+def recommend(rep: dict, baseline: dict | None, maintenance: dict | None = None) -> dict:
+    """Từ trạng thái giám sát → việc người vận hành nên làm, dựa trên bằng chứng V2 (3 chiến lược bảo trì đã so
+    trên các giai đoạn anchor_year_group: giữ nguyên / hiệu chỉnh lại intercept / huấn luyện lại).
+
+    Nguyên tắc rút ra từ V2: drift DỮ LIỆU mạnh (AUC miền 0,99) chưa chắc làm hỏng mô hình (ROC P1/P3 giữ nguyên),
+    nên không huấn luyện lại chỉ vì PSI; cần kết cục thật để biết lệch ở hiệu chuẩn (sửa rẻ: hiệu chỉnh lại) hay
+    ở khả năng phân biệt (phải huấn luyện lại)."""
+    cur = rep.get("current") or {}
+    ds, ms = cur.get("data_status"), cur.get("model_status")
+    win = next((w for w in reversed(rep.get("windows") or []) if w["model"].get("status") not in (None, "CHƯA ĐỦ NHÃN")), None)
+    md = win["model"] if win else (rep.get("overall") or {}).get("model") or {}
+    b_auc = (baseline or {}).get("roc_auc")
+    auc = md.get("roc_auc")
+    auc_drop = (b_auc - auc) if (b_auc and auc is not None and auc == auc) else None
+    evidence = None
+    rows = (maintenance or {}).get("rows") or []
+    if rows:
+        last = max(r["period"] for r in rows)
+        by = {r["strategy"]: r for r in rows if r["period"] == last}
+        evidence = {"period": last, **{k: {"roc_auc": v.get("roc_auc"), "oe_ratio": v.get("oe_ratio")} for k, v in by.items()}}
+    if ms == "CẢNH BÁO" and auc_drop is not None and auc_drop >= 0.05:
+        level, action = "HIGH", "retrain"
+        text = (f"Khả năng phân biệt giảm (ROC-AUC {auc:.3f}, mức nền {b_auc:.3f}). Hiệu chỉnh lại không sửa được thứ hạng: "
+                "cần HUẤN LUYỆN LẠI trên dữ liệu gần đây (chạy lại lượt C → D, mở test mới) rồi đổi MODEL_VERSION.")
+    elif ms in ("CẢNH BÁO", "THEO DÕI"):
+        level = "HIGH" if ms == "CẢNH BÁO" else "MEDIUM"
+        action = "recalibrate"
+        text = ("Hiệu chuẩn lệch nhưng khả năng phân biệt còn giữ: HIỆU CHỈNH LẠI intercept trên các ca đã có kết cục "
+                "(chiến lược rẻ nhất; ở V2 nó đưa O/E về gần 1 mà không đổi ROC-AUC). Theo dõi tiếp sau khi đổi.")
+    elif ds == "CẢNH BÁO":
+        level, action = "MEDIUM", "collect_outcomes"
+        text = ("Đầu vào đã khác dữ liệu huấn luyện nhưng chưa đủ kết cục để biết mô hình có tệ đi không. Ưu tiên ghi kết cục "
+                "thật cho các ca gần đây. Chưa huấn luyện lại chỉ vì drift dữ liệu: ở V2 drift rất mạnh mà ROC P1/P3 vẫn giữ.")
+    elif ds == "THEO DÕI" or ms == "CHƯA ĐỦ NHÃN":
+        level, action = "LOW", "monitor"
+        text = "Chưa có dấu hiệu cần can thiệp. Tiếp tục ghi kết cục thật để giám sát được hiệu năng."
+    else:
+        level, action = "LOW", "none"
+        text = "Ổn định: không cần làm gì."
+    return {"level": level, "action": action, "text": text, "auc_drop": auc_drop, "evidence_v2": evidence}

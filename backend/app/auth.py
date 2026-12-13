@@ -39,6 +39,16 @@ def require_admin(x_admin_token: str | None = Header(default=None)) -> str:
     raise HTTPException(401, "Cần khoá quản trị hợp lệ (header X-Admin-Token)")
 
 
+def optional_admin(x_admin_token: str | None = Header(default=None)) -> bool:
+    """Như require_admin nhưng không chặn: True nếu người gọi có quyền quản trị (hoặc máy chủ chưa bật khoá).
+    Dùng cho endpoint mở cho cổng người dùng nhưng chỉ trả phần nhạy cảm (đầu vào ca bệnh) cho quản trị."""
+    try:
+        require_admin(x_admin_token)
+        return True
+    except HTTPException:
+        return False
+
+
 def audit_actor(identity: str, claimed: str) -> str:
     """Tên ghi vào nhật ký: tên đã xác thực nếu có khoá riêng, ngược lại là tên tự khai được đánh dấu."""
     if identity.startswith("reviewer:"):

@@ -47,14 +47,58 @@ def data_overview():
     return _clean({"verified": _json(data_dir / "verified_v1.json"), "pipeline_runs": runs,
                    "benchmark": {"scaling_runs": scaling, "funnel": _json(bench / "funnel.json"),
                                  "pandas_full_load": _json(bench / "pandas_full_load.json")},
-                   "layers": [
-                       {"layer": "Bronze", "path": "s3://heartguard-mimic-group11/bronze/mimiciv/3.1/", "format": "csv.gz (nguyên bản)", "owner": "Hùng"},
-                       {"layer": "Silver", "path": "s3://heartguard-mimic-group11/silver/mimiciv/3.1/", "format": "Parquet, ép kiểu, phân vùng", "owner": "Hùng"},
-                       {"layer": "Processed", "path": "s3://heartguard-mimic-group11/processed/{cohort,labels}/", "format": "Parquet", "owner": "Hà"},
-                       {"layer": "Gold", "path": "s3://heartguard-mimic-group11/gold/{p1,p2,p3}/<version>/", "format": "Parquet + _manifest.json", "owner": "Khoẻ / Chiến"},
-                       {"layer": "Splits", "path": "s3://heartguard-mimic-group11/splits/<task>/v1/", "format": "JSON (chứa subject_id, không commit)", "owner": "Chưởng"},
-                       {"layer": "Model artifacts", "path": "s3://heartguard-mimic-group11/model-artifacts/<task>/<version>/", "format": "joblib + JSON + SHA256SUMS", "owner": "Chưởng"},
-                   ]})
+                   "scaling_summary": _scaling_summary(scaling),
+                   "bucket": _bucket(),
+                   "layers": [{**x, "path": x["path"].format(b=_bucket())} for x in LAYERS]})
+
+
+# Bucket lấy từ cấu hình MODEL_S3_PREFIX (bucket thật của lượt chạy), không ghi cứng
+def _bucket() -> str:
+    pre = settings.model_s3_prefix
+    return pre[5:].split("/", 1)[0] if pre.startswith("s3://") else "<bucket>"
+
+
+LAYERS = [
+    {"layer": "Bronze", "path": "s3://{b}/bronze/mimiciv/3.1/", "format": "csv.gz (nguyên bản)", "owner": "Hùng"},
+    {"layer": "Silver", "path": "s3://{b}/silver/mimiciv/3.1/", "format": "Parquet, ép kiểu, phân vùng", "owner": "Hùng"},
+    {"layer": "Processed", "path": "s3://{b}/processed/{{cohort,labels}}/", "format": "Parquet", "owner": "Hà"},
+    {"layer": "Gold", "path": "s3://{b}/gold/{{p1,p2,p3}}/<version>/", "format": "Parquet + _manifest.json", "owner": "Khoẻ / Chiến"},
+    {"layer": "Splits", "path": "s3://{b}/splits/<task>/v1/", "format": "JSON (chứa subject_id, không commit)", "owner": "Chưởng"},
+    {"layer": "Model artifacts", "path": "s3://{b}/model-artifacts/<task>/<version>/", "format": "joblib + JSON + SHA256SUMS", "owner": "Chưởng"},
+]
+
+
+def _scaling_summary(rows: list[dict]) -> list[dict]:
+    """Gộp các lần lặp: trung vị thời gian mỗi cấu hình, speedup/hiệu suất so với mốc của từng chế độ.
+    strong: mốc 1 core, speedup = t1/tN, hiệu suất = speedup/N; weak: mốc cấu hình nhỏ nhất, hiệu suất = t0/tN
+    (lý tưởng 1); ablation: so với cấu hình đầy đủ (full)."""
+    from statistics import median
+    groups: dict[tuple, list[float]] = {}
+    order: list[tuple] = []
+    for r in rows:
+        if str(r.get("ok")).lower() != "true":
+            continue
+        k = (r["mode"], r["label"], int(float(r["cores"])))
+        if k not in groups:
+            groups[k] = []
+            order.append(k)
+        groups[k].append(float(r["seconds"]))
+    out = []
+    for mode in dict.fromkeys(k[0] for k in order):
+        ks = [k for k in order if k[0] == mode]
+        med = {k: median(groups[k]) for k in ks}
+        base = next((k for k in ks if k[1] == "full"), None) if mode == "ablation" else min(ks, key=lambda k: k[2])
+        for k in ks:
+            t, t0 = med[k], med[base]
+            row = {"mode": mode, "label": k[1], "cores": k[2], "n_runs": len(groups[k]), "median_s": round(t, 1)}
+            if mode == "strong":
+                row.update(speedup=round(t0 / t, 2), efficiency=round(t0 / t / (k[2] / base[2]), 2))
+            elif mode == "weak":
+                row.update(efficiency=round(t0 / t, 2))
+            else:
+                row.update(vs_full=round(t / t0, 2))
+            out.append(row)
+    return out
 
 
 @router.get("/models")

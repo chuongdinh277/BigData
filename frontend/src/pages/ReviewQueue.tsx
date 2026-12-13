@@ -5,6 +5,7 @@ import { ErrorBox, RiskPill, StatusPill, Waterfall } from "../components/ui";
 
 const NEXT: Record<string, ReviewStatus[]> = { PENDING: ["IN_REVIEW"], IN_REVIEW: ["REVIEWED", "ESCALATED"] };
 const STATUS_FILTERS = ["", "PENDING", "IN_REVIEW", "REVIEWED", "ESCALATED"];
+const PAGE = 50;
 
 /** Màn hình Hàng đợi review (Hà): ca nguy cơ cao hoặc độ tin cậy thấp chờ người xem; có nhật ký đầy đủ. */
 export default function ReviewQueue() {
@@ -16,10 +17,15 @@ export default function ReviewQueue() {
   const [decision, setDecision] = useState("AGREE");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
 
   const load = useCallback(() => {
-    api.reviews(status || undefined).then(setRows).catch((e) => setError(e.message));
-  }, [status]);
+    api.reviews(status || undefined, undefined, PAGE, page * PAGE).then(setRows).catch((e) => setError(e.message));
+    api.reviewStats()
+      .then((s) => setTotal(status ? s.by_status[status] ?? 0 : Object.values(s.by_status).reduce((a, b) => a + b, 0)))
+      .catch(() => setTotal(null));
+  }, [status, page]);
   useEffect(load, [load]);
 
   useEffect(() => {
@@ -52,10 +58,17 @@ export default function ReviewQueue() {
         <div className="row" style={{ marginBottom: 10 }}>
           <div className="seg">
             {STATUS_FILTERS.map((s) => (
-              <button key={s} className={status === s ? "on" : ""} onClick={() => setStatus(s)}>{s || "Tất cả"}</button>
+              <button key={s} className={status === s ? "on" : ""} onClick={() => { setStatus(s); setPage(0); }}>{s || "Tất cả"}</button>
             ))}
           </div>
           <span className="spacer" />
+          {total != null && total > 0 && (
+            <span className="sub" style={{ margin: "0 8px" }}>
+              {page * PAGE + 1}–{Math.min((page + 1) * PAGE, total)} / {total} ca
+            </span>
+          )}
+          <button className="btn" disabled={page === 0} onClick={() => setPage((x) => x - 1)}>← Trước</button>
+          <button className="btn" disabled={total == null || (page + 1) * PAGE >= total} onClick={() => setPage((x) => x + 1)}>Sau →</button>
           <button className="btn" onClick={load}>Làm mới</button>
         </div>
         {rows.length === 0 ? (
