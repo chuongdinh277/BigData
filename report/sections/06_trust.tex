@@ -48,6 +48,18 @@ bác sĩ xem. Cuối cùng, một \textbf{thí nghiệm ràng buộc đơn đi�
 rồi chạy lại CV cùng fold (Bảng~\ref{tab:monotone}). Nếu PR-AUC không giảm có ý nghĩa, bản ràng buộc cho lời giải
 thích luôn đúng chiều mà không mất hiệu năng. Nếu giảm có ý nghĩa, chiều ``ngược'' mang thông tin thật.
 
+\textbf{Kết quả.} Trong 12 cột ngược chiều của ba bài, 7 được H1 giải thích: tổng SHAP của cả họ đúng chiều y văn (ví dụ
+họ bạch cầu ở P1, $\rho=+0{,}83$), còn cột lẻ ngược chiều chỉ vì tương quan rất mạnh với cột anh em (\texttt{wbc\_first}
+với \texttt{wbc\_max}, $\rho=+0{,}94$). \texttt{bicarbonate\_first} ở cả ba bài mang tín hiệu xu hướng (H2): cố định giá trị
+xấu nhất, bicarbonate đầu càng ``tốt'' thì mức tụt trong cửa sổ càng lớn, và SHAP tăng theo mức tụt ($\rho$ từ 0,26 đến
+0,32). Còn lại \texttt{creatinine\_first} (P1, P3) và \texttt{creatinine\_max} (P3) chưa giải thích được (H3): kể cả khi
+cố định giá trị xấu nhất, creatinine đầu cao vẫn đi với nguy cơ \emph{thấp} hơn. Giả thuyết lâm sàng cần bác sĩ xác nhận là
+bệnh thận mạn ổn định (creatinine cao nền, được theo dõi sát) khác với tổn thương thận cấp. Thí nghiệm ràng buộc đơn điệu
+trả lời câu hỏi triển khai: ép chiều làm PR-AUC giảm \emph{có ý nghĩa} ở P1 ($-0{,}005$, CI $[-0{,}009; -0{,}001]$) và P3
+($-0{,}008$, CI $[-0{,}011; -0{,}004]$), nhưng không đổi ở P2 ($-0{,}001$, CI chứa 0). Vậy chiều ``ngược'' ở P1 và P3 mang
+thông tin thật và nhóm giữ mô hình không ràng buộc, kèm cảnh báo trên giao diện; với P2 có thể dùng bản ràng buộc để lời
+giải thích luôn đúng chiều y văn mà không mất hiệu năng.
+
 \gen{shap_checks}
 \gen{shap_contrary}
 \gen{monotone}
@@ -70,6 +82,20 @@ phụ thuộc chính giá trị bị thiếu. \textbf{Top-5 SHAP}: che đúng n�
 cũng so \textbf{bốn cách xử lý thiếu} bằng CV cùng fold (Bảng~\ref{tab:imputation}): median kèm cờ \texttt{\_missing}
 (cách đang dùng), median không cờ (đo giá trị của việc ``biết là thiếu''), để NaN cho cây tự chọn nhánh, và MICE
 (IterativeImputer)~\cite{vanbuuren2011mice}. Mỗi cách đo cả trên dữ liệu gốc lẫn khi che 50\% thông tin.
+
+\textbf{Kết quả.} (1) \emph{P2 gần như không bị ảnh hưởng}: che toàn bộ thông tin một cách ngẫu nhiên chỉ làm PR-AUC giảm
+từ 0,415 xuống 0,393, vì mô hình P2 dựa chủ yếu vào tiền sử nhập viện chứ không vào xét nghiệm. P1 và P3 nhạy hơn nhiều:
+che ngẫu nhiên 100\% làm PR-AUC P1 giảm 48\% (0,344 $\rightarrow$ 0,180). (2) \emph{MNAR nhẹ hơn MCAR về PR-AUC nhưng nguy
+hiểm về hiệu chuẩn}: che phần tư xấu nhất của xét nghiệm ở P1 làm PR-AUC giảm 20\% và O/E lên 1,78, tức mô hình đánh giá
+\emph{thấp} nguy cơ gần một nửa đúng ở những bệnh nhân nặng nhất. Lý do: trên dữ liệu thật, thiếu xét nghiệm thường xảy ra
+ở bệnh nhân nhẹ (ở P1, nhóm có cờ thiếu xét nghiệm chính có tỷ lệ tử vong 2,5\% so với 4,9\% chung), nên mô hình học rằng
+``thiếu = ổn''. Khi thiếu xảy ra vì lý do khác (máy hỏng, chuyển viện, chưa kịp trả kết quả), quy tắc này thành sai. Đây là
+lý do cờ MISSING\_KEY\_LAB phải luôn đưa ca vào hàng đợi, kể cả khi số đo Brier (mục dưới) không cho thấy nó bắt ca khó.
+(3) \emph{Cách xử lý thiếu gần như không quan trọng trên dữ liệu đủ}: bốn cách cách nhau không quá 0,005 PR-AUC ở cả ba bài;
+MICE không hơn median dù chậm hơn nhiều. Khác biệt chỉ lộ ra khi che 50\%: để NaN cho cây tự xử lý cho O/E gần 1 nhất ở
+P1 (1,29 so với 1,46) và P3 (1,11 so với 1,34), còn bỏ cờ \texttt{\_missing} lại cho PR-AUC cao hơn ở P1 (0,255 so với
+0,244) vì mô hình bớt dựa vào ``hành vi đo''. Nhóm giữ median kèm cờ để thống nhất với API phục vụ, và ghi nhận NaN gốc là
+lựa chọn tốt hơn nếu ưu tiên hiệu chuẩn khi dữ liệu thiếu nặng.
 
 \gen{robustness}
 \gen{missing_mechanisms}
@@ -99,6 +125,17 @@ số chuẩn Hanley--McNeil~\cite{hanley1982meaning}), và hiệu chuẩn trong 
 phối Poisson-nhị thức). Giá trị p được hiệu chỉnh bằng Holm (kiểm soát tỷ lệ sai ít nhất một lần)~\cite{holm1979simple}
 và Benjamini--Hochberg (kiểm soát tỷ lệ phát hiện sai)~\cite{benjamini1995controlling}. Báo cáo chỉ khẳng định chênh
 lệch còn ý nghĩa sau Holm (Bảng~\ref{tab:subgroup_multitest}).
+
+\textbf{Kết quả.} Hiệu chỉnh đa so sánh loại phần lớn các cờ: 42 kết quả ``có ý nghĩa'' thô trên ba bài chỉ còn 6 sau Holm.
+P3 không còn chênh lệch nào; lô 2020--2022 của P1 (ROC-AUC 0,789, cờ thô) cũng không còn ý nghĩa vì lô chỉ có 63 ca tử vong
+trên test. Các chênh lệch còn lại đều có lời giải thích. (i) \emph{Chủng tộc ``UNKNOWN''} lệch hiệu chuẩn ở cả P1 (O/E 1,48)
+lẫn P2 (O/E 0,43), theo hai chiều ngược nhau. Nhóm này có tỷ lệ tử vong trong viện 16,9\%, gấp 3,4 lần chung: chủng tộc thường
+chưa kịp ghi ở bệnh nhân nặng tử vong sớm, nên ``UNKNOWN'' là dấu vết của mức độ nặng và quy trình ghi chép, không phải một
+nhóm dân số. Ở P2, bệnh nhân tử vong sau xuất viện không thể tái nhập (rủi ro cạnh tranh), nên mô hình đánh giá cao nguy cơ tái
+nhập. Đây là giới hạn của thiết kế nhãn P2 hơn là thiên lệch của mô hình. (ii) \emph{Tuổi ở P2}: ROC-AUC giảm dần theo tuổi
+(0,717 ở 18--64, 0,649 ở $\ge$80), và người rất cao tuổi cũng là nhóm có nhiều rủi ro cạnh tranh tử vong nhất. (iii)
+\emph{Nơi xuất viện ``OTHER''} của P2 chỉ có 60 lượt, ROC-AUC 0,37; con số này cần đọc như cảnh báo dữ liệu ít, không phải
+kết luận về một nhóm bệnh nhân.
 
 \gen{subgroup_gaps}
 \gen{subgroup_multitest}
@@ -135,6 +172,21 @@ mục}: giá trị xuất hiện hoặc biến mất hoàn toàn giữa hai lô 
 lại sau khi bỏ dần hai nhóm này (Bảng~\ref{tab:drift_attribution}). AUC còn lại mới là drift của bệnh nhân, xét
 nghiệm và sinh hiệu, phần đáng lo cho mô hình. Ở lô 2014--2016, ba chiến lược bảo trì cho cùng kết quả theo thiết kế:
 khi đánh giá lô này chưa có nhãn của lô nào sau giai đoạn huấn luyện để hiệu chỉnh lại hay huấn luyện lại.
+
+\textbf{Kết quả.} Giả thuyết cửa sổ nhìn lại \emph{bị bác bỏ}: từ lô đầu tới lô cuối, đặc trưng không giới hạn
+(\texttt{n\_prior\_hf\_adm} $-87$\%) và đặc trưng cửa sổ cố định (\texttt{n\_prior\_adm\_365d} $-70$\%) giảm gần như nhau, và
+đều \emph{giảm} chứ không tăng. Tỷ lệ lượt là lần nhập viện đầu tiên tăng 343\% (gấp 4,4 lần). Nhóm diễn giải đây là đặc điểm của chính
+MIMIC-IV: \texttt{anchor\_year\_group} gắn theo bệnh nhân, nên bệnh nhân xếp vào lô muộn phần lớn mới xuất hiện gần đây và
+có ít lịch sử trong cơ sở dữ liệu. Biến này vì vậy đo ``bệnh nhân mới với hệ thống'' nhiều hơn đo thay đổi lâm sàng. Đổi
+danh mục \emph{được xác nhận}: giá trị \texttt{EMERGENCY\_ROOM} của nơi nhập viện biến mất ở các lô sau, nên PSI 5,96 của
+\texttt{admission\_location\_group} là thay đổi cách mã hoá. Tuy vậy, hai nhóm nguyên nhân này chỉ giải thích được một phần
+nhỏ: bỏ cả tiền sử lẫn mã hành chính và ICD, AUC miền của lô 2020--2022 chỉ giảm từ 0,99 xuống 0,96 ở cả ba bài. Phần còn
+lại là drift thật của xét nghiệm, sinh hiệu và mẫu thiếu dữ liệu. Điều đáng chú ý là drift dữ liệu rất mạnh \emph{không} kéo
+theo mất khả năng phân biệt ở P1 và P3: mô hình huấn luyện trên 2008--2013 vẫn đạt ROC-AUC 0,833 (P1) và 0,801 (P3) ở lô
+2020--2022, chỉ hiệu chuẩn bị lệch (O/E P1 1,26). P2 thì suy giảm thật (ROC-AUC 0,673 $\rightarrow$ 0,628, O/E 0,76), vì tỷ
+lệ tái nhập giảm từ 28\% xuống 17\% trong khi mô hình phụ thuộc mạnh vào tiền sử, đúng nhóm đặc trưng trôi nhiều nhất. Bài
+học vận hành: AUC miền gần 1 là tín hiệu để \emph{kiểm tra}, không phải bằng chứng mô hình hỏng; quyết định bảo trì phải dựa
+trên O/E và PR-AUC khi nhãn về.
 
 \gen{drift}
 \gen{drift_attribution}
@@ -173,6 +225,19 @@ dương (Bảng~\ref{tab:conformal_review}). (3) \textbf{Nhật ký kiểm toán
 (\texttt{REVIEWER\_TOKENS}) nên nhật ký ghi tên đã xác thực thay vì tên do trình duyệt gửi; khi chỉ có khoá chung, tên
 được đánh dấu ``[tự khai]''. Bảng \texttt{review\_audit} được trigger trong CSDL chặn UPDATE và DELETE, kể cả SQL viết
 tay không qua ứng dụng.
+
+\textbf{Kết quả của bản vá.} \emph{Conformal đạt đúng cam kết}: trên test, độ phủ lớp 0 và lớp 1 lần lượt là 90,0/89,8\%
+(P1), 90,1/90,5\% (P2), 89,7/91,1\% (P3) với mục tiêu 90\%, kể cả lớp dương hiếm, và không có tập rỗng. Cờ
+CONFORMAL\_AMBIGUOUS bắt đúng ca khó: Brier chuẩn hoá 1,33, 1,19 và 1,30, ROC-AUC trong nhóm cờ chỉ 0,60--0,63 so với
+0,76--0,91 ở phần còn lại. Nhưng cờ này \emph{quá rộng}: 33\%, 64\% và 43\% số ca có tập $\{0,1\}$. Riêng P2 là bằng chứng
+định lượng rằng mô hình tái nhập viện chưa đủ phân biệt cho phần lớn bệnh nhân ở mức phủ 90\%. \emph{Đánh giá từng lý do riêng
+lẻ} cho kết luận rõ hơn tổng thể: NEAR\_THRESHOLD và CONFORMAL\_AMBIGUOUS có tác dụng ở cả ba bài; LOW\_CONFIDENCE có tác dụng
+ở P2, P3 (Brier chuẩn hoá 1,00--1,01, vừa đủ) nhưng không ở P1 (0,95); OUT\_OF\_DISTRIBUTION \emph{không} có tác dụng ở bài nào
+(0,88--0,97). Hai lý do thiếu dữ liệu chỉ có tác dụng ở P3, nhưng vẫn được giữ vì lý do an toàn đã nêu ở phần độ bền.
+\emph{Hàng đợi theo năng lực} biến hàng đợi không khả thi thành danh sách làm việc được: với năng lực xem 10\% số ca, người duyệt
+bắt được 55\% ca tử vong P1 (tỷ lệ dương trong phần xem 27\%, gấp 5,5 lần nền) và 36\% ca tử vong 90 ngày P3; P2 chỉ bắt được
+20\%, nhất quán với khả năng phân biệt hạn chế của bài này. Ngưỡng HIGH\_RISK của hàng đợi P2 và P3 đã tự nâng lên phân vị 85\%
+(0,363 và 0,195) vì ngưỡng F1 vượt năng lực 15\%.
 
 \gen{review}
 \gen{capacity}

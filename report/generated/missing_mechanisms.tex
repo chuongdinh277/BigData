@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{PR-AUC theo cơ chế thiếu: MNAR (che giá trị xấu), top-5 SHAP, MCAR}\label{tab:missing_mechanisms}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Bài & Kịch bản & 0\% & 50\% & 100\% & O/E 100\% \\
+\midrule
+P1 & mnar\_xet\_nghiem\_xau & 0,344 & 0,312 & 0,274 & 1,78 \\
+P1 & top5\_shap & 0,344 & 0,313 & 0,289 & 1,75 \\
+P1 & tat\_ca\_ngau\_nhien & 0,344 & 0,280 & 0,180 & 1,91 \\
+P2 & mnar\_xet\_nghiem\_xau & 0,415 & 0,412 & 0,407 & 1,17 \\
+P2 & top5\_shap & 0,415 & 0,411 & 0,406 & 1,14 \\
+P2 & tat\_ca\_ngau\_nhien & 0,415 & 0,408 & 0,393 & 1,27 \\
+P3 & mnar\_xet\_nghiem\_xau & 0,353 & 0,309 & 0,273 & 1,56 \\
+P3 & top5\_shap & 0,353 & 0,312 & 0,278 & 1,41 \\
+P3 & tat\_ca\_ngau\_nhien & 0,353 & 0,278 & 0,218 & 1,81 \\
+\bottomrule
+\end{tabular}
+\end{table*}

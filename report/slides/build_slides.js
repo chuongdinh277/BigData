@@ -361,7 +361,7 @@ takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên
 s = S("L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
 s.addChart(pres.charts.LINE, [{ name: "Tỷ lệ tử vong P1 (%)", labels: ["2008–10", "2011–13", "2014–16", "2017–19", "2020–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 9, ...chartBase("Tỷ lệ tử vong P1 theo giai đoạn (%) · cỡ lô 34.553 → 5.117 lượt"), dataLabelFormatCode: "0.00", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
-block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)} — các lô gần như tách hẳn nhau, drift đa biến rất mạnh.` : ""));
+block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)}; bỏ tiền sử, mã hành chính và ICD vẫn còn 0,96. Nhưng ROC-AUC P1 ở lô cuối vẫn 0,83: dữ liệu trôi mạnh, khả năng phân biệt không hỏng, chỉ hiệu chuẩn lệch.` : ""), K.indigo, K.tint, 13);
 const ml = (p1.maint_last || []).map((m) => `${STRAT[m.strategy] || m.strategy}: O/E ${vn(m.oe_ratio, 2)}, PR-AUC ${vn(m.pr_auc)}`).join("\n");
 block(s, 7.1, 3.55, 5.65, 2.1, "Xử lý: 3 chiến lược bảo trì", "Huấn luyện 2008–2013, đánh giá các lô sau: giữ nguyên · hiệu chỉnh intercept · huấn luyện lại.\n" + (ml || `Kết quả từng lô: ${WAIT_B}`), K.teal, K.tealTint, 13);
 takeaway(s, "Mô hình huấn luyện một lần sẽ đánh giá thấp nguy cơ khi tỷ lệ tử vong tăng — phải giám sát và hiệu chỉnh lại.", 5.95);
@@ -378,13 +378,13 @@ rs.forEach(([p, r, c], i) => {
 resultCard(s, 7.1, 1.15, 5.65, "HÀNG ĐỢI REVIEW (P1, NGOÀI FOLD)", [
   [p1.flag_share != null ? pctv(p1.flag_share, 0) : "—", "ca bị gắn cờ", K.text],
   [p1.deaths_captured != null ? pctv(p1.deaths_captured, 0) : "—", "ca tử vong nằm trong hàng đợi", K.green],
-  [p1.brier_lowconf != null ? vn(p1.brier_lowconf / p1.brier_conf, 1) + "×" : "—", "Brier tin cậy thấp / còn lại", K.orange]],
-  p1.flag_share != null ? "Luật bắt đúng ca khó" : `Số liệu: ${WAIT_B}`, K.teal);
+  [p1.capq_10 != null ? pctv(p1.capq_10, 0) : "—", "ca tử vong bắt được khi chỉ xem 10% ca", K.orange]],
+  p1.conformal ? `Conformal: phủ ${pctv(p1.conformal.cov0, 0)} / ${pctv(p1.conformal.cov1, 0)} (mục tiêu 90%) · luật có tác dụng: ${(p1.reasons_working || []).join(", ")}` : `Số liệu: ${WAIT_B}`, K.teal);
 const q2 = get("p2") || {}; const c2 = (q2.capacity || {})["0.1"];
-block(s, 7.1, 3.65, 5.65, 1.65, "Phát hiện ở P2: ngưỡng F1 không dùng được", q2.high_flag_rate != null
-  ? `Ngưỡng tối đa F1 (${vn(q2.high_threshold)}) sát tỷ lệ nền nên cảnh báo ${pctv(q2.high_flag_rate, 0)} lượt. Đặt theo năng lực: xem 10% lượt nguy cơ cao nhất bắt ${c2 ? pctv(c2[0], 0) : "—"} ca tái nhập, PPV ${c2 ? pctv(c2[1], 0) : "—"}.`
-  : "Vòng đời PENDING → IN_REVIEW → REVIEWED / ESCALATED, có nhật ký kiểm toán.", K.orange, K.orangeTint, 13);
-takeaway(s, "Hàng đợi phải vừa sức người xem: chọn ngưỡng theo năng lực, và chứng minh luật bắt đúng ca mô hình hay sai.", 5.75);
+block(s, 7.1, 3.65, 5.65, 1.65, "Phát hiện: luật nào thật sự bắt ca khó?", q2.conformal
+  ? `Xét riêng từng lý do: OUT_OF_DISTRIBUTION không có tác dụng ở cả 3 bài, LOW_CONFIDENCE không có tác dụng ở P1. P2: ngưỡng F1 cảnh báo ${pctv(q2.high_flag_rate, 0)} lượt, conformal không loại được lớp nào ở ${pctv(q2.conformal.ambiguous, 0)} ca; xem 10% ca chỉ bắt ${pctv(q2.capq_10, 0)} ca tái nhập.`
+  : "Vòng đời PENDING → IN_REVIEW → REVIEWED / ESCALATED, có nhật ký kiểm toán.", K.orange, K.orangeTint, 12);
+takeaway(s, "Hàng đợi phải vừa sức người xem: chọn ngưỡng theo năng lực, và đo riêng từng luật xem nó có bắt đúng ca mô hình sai không.", 5.75);
 
 // ==================================================== 20. Tổng hợp lỗi
 s = S("Tám lớp, tám lỗi: AUC không thấy lỗi nào");
@@ -396,7 +396,7 @@ table(s, ["Lớp", "Lỗi ẩn", "Đã xảy ra trên MIMIC-IV?", "Bằng chứn
   ["L5 Giải thích", "Lý do sai / không ổn định", "Kiểm chứng", p1.shap_spearman != null ? `Spearman ${vn(p1.shap_spearman, 2)}, deletion ${vn(p1.deletion_k5, 1)}×` : WAIT_B],
   ["L6 Nhóm con", "Kém ở một nhóm", "Kiểm chứng", p1.gap_roc != null ? `ΔROC-AUC ${vn(p1.gap_roc)} (trục ${ax(p1.gap_attr)})` : WAIT_B],
   ["L7 Drift", "Tỷ lệ bệnh trôi", { text: "Có", bold: true, color: K.red }, "Tử vong 3,79% → 8,01%; ICD-9 → ICD-10"],
-  ["L8 Review", "Tự tin sai ở ca khó", "Kiểm chứng", p1.deaths_captured != null ? `${pctv(p1.deaths_captured, 0)} ca tử vong trong hàng đợi` : WAIT_B],
+  ["L8 Review", "Luật \"tin cậy thấp\" không bắt ca khó", { text: "Một phần", bold: true, color: K.orange }, "OOD (3 bài), LOW_CONFIDENCE (P1) vô tác dụng; thay bằng conformal"],
 ], { colW: [1.9, 3.7, 2.5, 4.1], leftCols: [1, 2, 3], rowH: 0.47, size: 14 });
 takeaway(s, "Năm trong tám lỗi đã xảy ra thật trong dự án — mỗi lỗi đều bị một lớp bắt, không phải bởi AUC.", 5.95);
 
@@ -414,7 +414,10 @@ if (strong && Object.keys(strong).length) {
 const sc = get("strong"); const ab = get("ablation");
 const spd = sc && sc["1"] && sc["8"] ? sc["1"] / sc["8"] : null;
 block(s, 7.1, 1.15, 5.65, 2.35, "Kết quả đo thật (toàn cohort)", spd ? `Strong scaling: ${vn(sc["1"], 0)} s (1 core) → ${vn(sc["8"], 0)} s (8 core), speedup ${vn(spd, 2)}×, hiệu suất ${pctv(spd / 8, 0)}; phần tuần tự ≈ 18% (Amdahl). pandas nạp toàn bộ labevents: bị hệ điều hành dừng vì hết bộ nhớ sau 245 s.` : "Bản GĐ1 đo trên mẫu nhỏ nên chỉ thấy chi phí khởi động. Số đầy đủ: chờ lượt C.", K.indigo, K.tint, 14);
-block(s, 7.1, 3.65, 5.65, 2.0, "Bằng chứng tối ưu, nói thẳng", "Physical plan: BroadcastHashJoin khi bật broadcast, SortMergeJoin + Exchange khi tắt. Nhưng ablation (tắt AQE, tắt broadcast) không đổi thời gian: " + (ab ? `${vn(ab.full, 0)} / ${vn(ab.no_aqe, 0)} / ${vn(ab.no_auto_broadcast, 0)} s` : "chờ lượt C") + " — job này bị chặn bởi đọc S3, không phải join.", K.teal, K.tealTint, 13);
+const wk = get("weak");
+block(s, 7.1, 3.65, 5.65, 2.0, "Ablation và weak scaling (đo lại, lượt V2)", (ab && ab.no_broadcast
+  ? `Tắt broadcast thật (cả gợi ý trong code): ${vn(ab.full, 0)} → ${vn(ab.no_broadcast, 0)} s (+${vn(100 * (ab.no_broadcast / ab.full - 1), 0)}%). Tắt AQE: ${vn(ab.no_aqe, 0)} s, không khác — một máy, partition đã đặt tay.`
+  : "Ablation: chờ lượt V2.") + (wk && wk["2"] && wk["8"] ? ` Weak scaling 2→8 core (25%→100% dữ liệu): ${vn(wk["2"], 0)} → ${vn(wk["8"], 0)} s, hiệu suất ${pctv(wk["2"] / wk["8"], 0)}.` : ""), K.teal, K.tealTint, 12);
 takeaway(s, strong ? "Spark mở rộng theo số core (đo trên một máy, nên chung đĩa và mạng S3) còn pandas không nạp nổi bảng lớn." : "GĐ1: 77,1 s → 29,3 s khi tăng 1 → 3 core; số đầy đủ thay sau lượt C.", 5.95);
 
 // ==================================================== 22. Ứng dụng

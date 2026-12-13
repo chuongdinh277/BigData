@@ -87,6 +87,22 @@ nhưng code gọi \texttt{F.broadcast(...)} tường minh, mà gợi ý tường
 \texttt{BroadcastHashJoin} và thời gian ``không đổi'' (-0\%). Mọi lời gọi broadcast giờ đi qua
 \texttt{maybe\_broadcast()}, tắt được bằng \texttt{HG\_EXPLICIT\_BROADCAST=0}, và ablation tắt cả hai.
 
+\textbf{Kết quả đo lại} (mỗi cấu hình 3 lần, độ lệch giữa các lần dưới 3\%). \emph{Strong scaling}: 678,7\,s với 1 core
+còn 193,4\,s với 8 core, tức speedup 3,51 và hiệu suất 44\%; khớp định luật Amdahl với phần tuần tự khoảng 18\% (dự báo
+2,6 lần ở 4 core, đo được 2,7). \emph{Weak scaling}: bản lấy mẫu 25\% có đúng 39,3 triệu dòng \texttt{labevents} (24,8\%
+của 158,4 triệu) và 20.034 lượt cohort, nên tải mỗi core thật sự không đổi; thời gian tăng từ 116\,s (2 core, 25\%) lên
+138\,s (4 core, 50\%) và 192\,s (8 core, 100\%), hiệu suất weak 84\% rồi 61\%. Hai con số 192\,s của weak scaling và 193\,s
+của strong scaling ở cùng cấu hình (8 core, toàn bộ dữ liệu) là phép kiểm tra chéo cho thấy phép đo lặp lại được. Hiệu suất
+giảm khi thêm core vì 8 core trên \emph{một} máy dùng chung băng thông đọc S3, bộ nhớ và đĩa shuffle; định luật Gustafson
+chỉ đúng khi tài nguyên I/O tăng cùng số core, tức trên cụm nhiều máy. \emph{Ablation}: tắt broadcast thật sự làm job chậm
+28\% (253,4\,s so với 198,2\,s), vì bảng cohort không còn được phát tới mọi luồng và phép join cửa sổ thời gian chuyển sang
+\texttt{SortMergeJoin} kèm shuffle cả hai phía. Tắt AQE không làm chậm (193,9\,s, $-2$\%, nằm trong độ nhiễu): với một máy,
+số partition shuffle đã đặt tay bằng 3 lần số core và dữ liệu không lệch, nên AQE không còn gì để tối ưu; lợi ích của AQE
+(gộp partition, tách partition lệch, đổi sang broadcast lúc chạy) chỉ xuất hiện trên cụm với dữ liệu lệch. Khi đã tắt
+broadcast, tắt thêm AQE lại nhanh hơn một chút (241,9\,s so với 253,4\,s); giả thuyết của nhóm là AQE thêm bước thu thống
+kê giữa các stage mà không có quyết định nào để đổi, nhưng khác biệt 5\% này chưa được kiểm chứng bằng physical plan. Kết luận vận hành: broadcast join là tối ưu đáng giá nhất của pipeline này, còn AQE chỉ
+nên bật mặc định cho an toàn khi chạy trên cụm.
+
 \gen{strong_scaling}
 \gen{weak_scaling}
 \gen{ablation}

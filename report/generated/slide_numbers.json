@@ -138,12 +138,12 @@
     "recal_intercept": null
    }
   ],
-  "flag_share": 0.21676226896112175,
-  "deaths_captured": 0.7933748770088553,
-  "rate_in_queue": 0.17781534842693325,
-  "rate_not_flagged": 0.012816339816095696,
-  "brier_lowconf": 0.13489278229756796,
-  "brier_conf": 0.01353625979338318,
+  "flag_share": 0.5054493307839388,
+  "deaths_captured": 0.9117743522466383,
+  "rate_in_queue": 0.08763634070991741,
+  "rate_not_flagged": 0.008666795540949804,
+  "brier_lowconf": 0.06897088649503563,
+  "brier_conf": 0.009459018826904734,
   "baselines": [
    {
     "name": "GWTG-HF (đầy đủ, chỉ ca có sinh hiệu)",
@@ -207,6 +207,35 @@
    ],
    "brier": 0.03822438276791918,
    "oe": 1.00621044641676
+  },
+  "conformal": {
+   "cov0": 0.9003725284172318,
+   "cov1": 0.8979591836734694,
+   "ambiguous": 0.33375726744186046
+  },
+  "reasons_working": [
+   "NEAR_THRESHOLD",
+   "CONFORMAL_AMBIGUOUS"
+  ],
+  "reasons_not_working": [
+   "LOW_CONFIDENCE",
+   "MISSING_KEY_LAB",
+   "HIGH_MISSINGNESS",
+   "OUT_OF_DISTRIBUTION"
+  ],
+  "capq_10": 0.549165120593692,
+  "capq_20": 0.6957328385899815,
+  "holm": {
+   "raw": 4,
+   "holm": 1
+  },
+  "monotone": {
+   "diff": -0.004924849085792549,
+   "ci": [
+    -0.008600122521622688,
+    -0.0010801101857042827
+   ],
+   "sig": true
   }
  },
  "p2": {
@@ -347,12 +376,12 @@
     "recal_intercept": null
    }
   ],
-  "flag_share": 0.7210753176043557,
-  "deaths_captured": 0.8505861315318896,
-  "rate_in_queue": 0.288613227263534,
-  "rate_not_flagged": 0.13106373090106316,
-  "brier_lowconf": 0.18547754719268944,
-  "brier_conf": 0.15773100572527282,
+  "flag_share": 0.819078947368421,
+  "deaths_captured": 0.9148287966090469,
+  "rate_in_queue": 0.27327042158782916,
+  "rate_not_flagged": 0.11518137035378415,
+  "brier_lowconf": 0.17917627313159756,
+  "brier_conf": 0.13840025717302804,
   "baselines": [
    {
     "name": "HOSPITAL (5/7 biến)",
@@ -416,6 +445,35 @@
    ],
    "brier": 0.1708988433396184,
    "oe": 1.0246060193440927
+  },
+  "conformal": {
+   "cov0": 0.9012958701707642,
+   "cov1": 0.9047089358546533,
+   "ambiguous": 0.6394924228592295
+  },
+  "reasons_working": [
+   "LOW_CONFIDENCE",
+   "NEAR_THRESHOLD",
+   "CONFORMAL_AMBIGUOUS"
+  ],
+  "reasons_not_working": [
+   "MISSING_KEY_LAB",
+   "HIGH_MISSINGNESS",
+   "OUT_OF_DISTRIBUTION"
+  ],
+  "capq_10": 0.19725621060437523,
+  "capq_20": 0.35446792732665927,
+  "holm": {
+   "raw": 23,
+   "holm": 5
+  },
+  "monotone": {
+   "diff": -0.0005003605760285912,
+   "ci": [
+    -0.002239949039427172,
+    0.0013705995018503713
+   ],
+   "sig": false
   }
  },
  "p3": {
@@ -556,12 +614,12 @@
     "recal_intercept": null
    }
   ],
-  "flag_share": 0.3195842399386378,
-  "deaths_captured": 0.75229786571117,
-  "rate_in_queue": 0.2365301724137931,
-  "rate_not_flagged": 0.0365794740837877,
-  "brier_lowconf": 0.18073067081607846,
-  "brier_conf": 0.04267122879845481,
+  "flag_share": 0.6117589969162375,
+  "deaths_captured": 0.915874746845303,
+  "rate_in_queue": 0.15043115580461094,
+  "rate_not_flagged": 0.02177243770663656,
+  "brier_lowconf": 0.11220513207024235,
+  "brier_conf": 0.0338460892248544,
   "baselines": [],
   "capacity": {
    "0.01": [
@@ -608,6 +666,35 @@
    ],
    "brier": 0.0777330659864228,
    "oe": 1.000811249761121
+  },
+  "conformal": {
+   "cov0": 0.8970731707317073,
+   "cov1": 0.9114583333333334,
+   "ambiguous": 0.4308893176635678
+  },
+  "reasons_working": [
+   "LOW_CONFIDENCE",
+   "NEAR_THRESHOLD",
+   "MISSING_KEY_LAB",
+   "HIGH_MISSINGNESS",
+   "CONFORMAL_AMBIGUOUS"
+  ],
+  "reasons_not_working": [
+   "OUT_OF_DISTRIBUTION"
+  ],
+  "capq_10": 0.3637152777777778,
+  "capq_20": 0.5677083333333334,
+  "holm": {
+   "raw": 15,
+   "holm": 0
+  },
+  "monotone": {
+   "diff": -0.007501214838700643,
+   "ci": [
+    -0.01078097161005694,
+    -0.0038282699682194933
+   ],
+   "sig": true
   }
  },
  "models": [
@@ -691,9 +778,15 @@
   "8": 193.4
  },
  "ablation": {
-  "full": 194.6,
-  "no_aqe": 194.0,
-  "no_auto_broadcast": 194.1
+  "full": 198.2,
+  "no_aqe": 193.9,
+  "no_aqe_no_broadcast": 241.9,
+  "no_broadcast": 253.4
+ },
+ "weak": {
+  "2": 116.3,
+  "4": 138.1,
+  "8": 192.1
  },
  "funnel": {
   "labevents toàn bộ": 158374764,

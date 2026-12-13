@@ -538,6 +538,22 @@ def slide_numbers(src: Path, demo: bool) -> None:
             "test": tm and {"pr": tm["metrics"]["pr_auc"], "pr_ci": tm["ci95"]["pr_auc"], "roc": tm["metrics"]["roc_auc"],
                             "roc_ci": tm["ci95"]["roc_auc"], "brier": tm["metrics"]["brier"], "oe": tm["metrics"].get("oe_ratio")},
         }
+        # Lượt V2: conformal, lý do review từng cái, hàng đợi theo năng lực, Holm, ràng buộc đơn điệu (null nếu chưa có)
+        cf = r.get("conformal_test") or {}
+        capq = {round(c["capacity"], 2): c["positives_captured_share"] for c in (r.get("capacity_queue_test") or [])}
+        sgs = (r.get("subgroup_tests_test") or {}).get("summary") or {}
+        mono = (sh.get("monotone_experiment") or {})
+        md = ((mono.get("diff_monotone_minus_base") or {}).get("pr_auc") or {})
+        out[t].update({
+            "conformal": cf and {"cov0": cf.get("coverage_class0"), "cov1": cf.get("coverage_class1"),
+                                 "ambiguous": cf.get("share_ambiguous")},
+            "reasons_working": [x["reason"] for x in (r.get("confidence_by_reason_test") or []) if x.get("works")],
+            "reasons_not_working": [x["reason"] for x in (r.get("confidence_by_reason_test") or []) if x.get("works") is False],
+            "capq_10": capq.get(0.1), "capq_20": capq.get(0.2),
+            "holm": sgs and {"raw": sum((sgs.get(k) or {}).get("raw", 0) for k in ("roc", "oe")),
+                             "holm": sum((sgs.get(k) or {}).get("holm", 0) for k in ("roc", "oe"))},
+            "monotone": md and {"diff": md.get("diff"), "ci": md.get("ci95"), "sig": md.get("significant")},
+        })
     b = ROOT / "results/benchmark"
     # 9 cấu hình mô hình trên validation P1 (Dataset v1.1) từ results/models/*.csv
     models = []
@@ -555,7 +571,9 @@ def slide_numbers(src: Path, demo: bool) -> None:
         st = s[(s["mode"] == "strong") & s["ok"]].groupby("cores")["seconds"].median()
         out["strong"] = {int(k): float(v) for k, v in st.items()}
         ab = s[(s["mode"] == "ablation") & s["ok"]].groupby("label")["seconds"].median()
-        out["ablation"] = {k: float(v) for k, v in ab.items()}
+        out["ablation"] = {k: float(v) for k, v in ab.items() if k != "no_auto_broadcast"}
+        wk = s[(s["mode"] == "weak") & s["ok"]].groupby("cores")["seconds"].median()
+        out["weak"] = {int(k): float(v) for k, v in wk.items()}
     out["funnel"] = (load(b / "funnel.json") or {}).get("steps")
     out["pandas"] = load(b / "pandas_full_load.json")
     (GEN / "slide_numbers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

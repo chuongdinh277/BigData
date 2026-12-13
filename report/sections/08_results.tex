@@ -29,8 +29,10 @@ với CI không chứa 0; trên P2 hai mô hình ngang nhau ($\Delta=-0{,}0002$,
 (Bảng~\ref{tab:brier_weight}).
 \item \textbf{L7}: tỷ lệ tử vong P1 tăng từ 3,79\% (2008--2010) lên 8,01\% (2020--2022); hệ mã đổi từ ICD-9 sang ICD-10 năm 2015.
 \end{itemize}
-Ba lớp còn lại (L5 giải thích, L6 nhóm con, L8 review) là kiểm chứng chủ động: kết quả của chúng ở các bảng của
-mục~\ref{sec:trust}.
+Hai lớp L5 (giải thích) và L6 (nhóm con) là kiểm chứng chủ động: kết quả ở các bảng của mục~\ref{sec:trust}. Lớp L8
+(review) bắt được \emph{một phần} lỗi của chính nó: khi đánh giá từng lý do riêng lẻ, cờ LOW\_CONFIDENCE ở P1 và cờ
+OUT\_OF\_DISTRIBUTION ở cả ba bài hoá ra chủ yếu gom ca có nguy cơ nền cao, không gom ca mô hình kém (Brier chuẩn hoá
+0,88--0,97). Cờ conformal được thêm vào để thay thế, và đạt độ phủ cam kết 90\% trên test.
 
 \begin{table}[!t]\centering\footnotesize
 \caption{Trọng số lớp và xác suất: tập kiểm định P1, Dataset v1.1}\label{tab:brier_weight}
@@ -61,7 +63,7 @@ L4 Hiệu chuẩn & Xác suất lệch mức & \textbf{Có} & Brier $\times$2--4
 L5 Giải thích & Lý do sai, không ổn định & Kiểm chứng & Bảng~\ref{tab:shap_checks} \\
 L6 Nhóm con & Kém ở một nhóm & Kiểm chứng & Bảng~\ref{tab:subgroup_gaps}, \ref{tab:worst_group} \\
 L7 Drift & Tỷ lệ bệnh và hệ mã trôi & \textbf{Có} & Tử vong 3,79\% $\rightarrow$ 8,01\%; ICD-9 $\rightarrow$ ICD-10 (Bảng~\ref{tab:year_groups}, \ref{tab:drift}) \\
-L8 Review & Tự tin sai ở ca khó & Kiểm chứng & Bảng~\ref{tab:review} \\
+L8 Review & Luật ``tin cậy thấp'' không bắt ca khó & \textbf{Một phần} & LOW\_CONFIDENCE ở P1 và OOD ở cả ba bài có Brier chuẩn hoá $<1$; conformal sửa được (Bảng~\ref{tab:review}, \ref{tab:conformal_review}) \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -89,9 +91,12 @@ giá thấp nguy cơ); hiệu chuẩn lại riêng cho nhóm đưa O/E về 1,00
 0,99 ở cả ba bài. Với P1 ở lô 2020--2022, giữ nguyên mô hình cho O/E 1,26; hiệu chỉnh lại intercept còn 1,16; huấn luyện lại 1,20
 và PR-AUC tăng từ 0,348 lên 0,374.
 
-\textbf{Xem xét thủ công} (Bảng~\ref{tab:review}, \ref{tab:capacity}). Với P1, hàng đợi gồm 22\% lượt nhưng chứa 79\% số ca tử vong;
-nhóm bị gắn cờ ``tin cậy thấp'' có Brier gấp 10 lần nhóm còn lại --- luật bắt đúng ca mô hình hay sai. Với P2, ngưỡng tối đa F1
-(0,225, sát tỷ lệ nền 0,245) cảnh báo tới 45\% lượt và hàng đợi lên 72\%, không khả thi. Bảng~\ref{tab:capacity} cho thấy cách chọn
+\textbf{Xem xét thủ công} (Bảng~\ref{tab:review}, \ref{tab:capacity}, \ref{tab:conformal_review}). Khi gộp đủ bảy lý do và cờ
+conformal, hàng đợi P1 gồm 50\% lượt và chứa 91\% số ca tử vong; tỷ lệ tử vong trong hàng đợi là 8,8\% so với 0,9\% ngoài hàng
+đợi. Brier của nhóm bị gắn cờ cao gấp 7 lần nhóm còn lại, nhưng phần lớn khác biệt đến từ tỷ lệ nền cao hơn. Sau khi chuẩn hoá
+theo tỷ lệ nền, chỉ NEAR\_THRESHOLD và CONFORMAL\_AMBIGUOUS thật sự bắt ca mô hình kém ở cả ba bài
+(mục~\ref{sec:trust}). Với P2, ngưỡng tối đa F1
+(0,225, sát tỷ lệ nền 0,245) cảnh báo tới 45\% lượt và hàng đợi lên 82\%, không khả thi. Bảng~\ref{tab:capacity} cho thấy cách chọn
 đúng: đặt ngưỡng theo năng lực xem của người duyệt. Xem 10\% lượt nguy cơ cao nhất của P2 bắt 22\% ca tái nhập với PPV 53\%; xem 20\%
 bắt 37\% với PPV 45\%. Ngưỡng vận hành cho P2 vì vậy nên chọn theo năng lực (trên tập phát triển), không theo F1.
 

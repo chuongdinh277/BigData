@@ -21,12 +21,24 @@ Nhóm báo cáo thẳng các kết quả không đẹp, vì chúng là một ph�
 ``tắt broadcast'' chỉ đặt ngưỡng tự động bằng $-1$, trong khi code gọi \texttt{F.broadcast} tường minh, nên join vẫn là broadcast
 và thời gian không đổi (194,6 s so với 194,1 s). Physical plan của phép join riêng lẻ trong phễu labevents vẫn cho thấy khác biệt
 (\texttt{BroadcastHashJoin} khi bật, \texttt{SortMergeJoin} và \texttt{Exchange} khi tắt). Lượt đo lại tắt cả hai nơi
-(mục~\ref{sec:pipeline}); weak scaling lượt đầu cũng sai vì vẫn quét toàn bộ labevents và được đo lại trên dữ liệu đầu vào đã lấy mẫu. (2) \textbf{Drift đa biến rất mạnh}: AUC của bộ phân loại
-miền giữa lô 2008--2010 và các lô sau lên tới 0,99 ở cả ba bài toán, nghĩa là các lô gần như tách hẳn nhau; ngưỡng PSI từng đặc trưng
-một mình đã đủ báo động. (3) \textbf{Hàng đợi review của P2 quá lớn}: ngưỡng tối đa F1 của P2 (0,225) gần bằng tỷ lệ nền nên 45\% lượt bị gắn ``nguy cơ cao''
-và 72\% vào hàng đợi --- không khả thi cho người xem. Đây là bài học về cách chọn ngưỡng: với bài có tỷ lệ nền cao và khả năng phân
-biệt vừa phải, F1 đẩy ngưỡng xuống thấp; ngưỡng phải đặt theo năng lực xem (Bảng~\ref{tab:capacity}). (4) \textbf{Strong scaling bị chặn ở 3,5 lần với 8 core}
-(hiệu suất 44\%, phần tuần tự ước tính 18\%), vì các core cùng một máy dùng chung đĩa và đường truyền S3.
+(mục~\ref{sec:pipeline}); weak scaling lượt đầu cũng sai vì vẫn quét toàn bộ labevents và được đo lại trên dữ liệu đầu vào
+đã lấy mẫu. Lượt đo lại cho thấy broadcast thật sự tiết kiệm 28\% thời gian, còn AQE không có tác dụng trên một máy. Bài học:
+một ablation cho kết quả ``không đổi'' phải được kiểm tra bằng physical plan trước khi kết luận tối ưu đó vô dụng.
+(2) \textbf{Drift đa biến rất mạnh nhưng không làm hỏng mô hình}: AUC của bộ phân loại miền giữa lô 2008--2010 và lô 2020--2022
+lên tới 0,99 ở cả ba bài, và chỉ giảm về 0,96 sau khi bỏ tiền sử, mã hành chính và ICD. Vậy mà ROC-AUC của P1 và P3 ở lô cuối
+gần như không đổi; chỉ hiệu chuẩn lệch. Một hệ thống cảnh báo chỉ dựa trên drift dữ liệu sẽ báo động liên tục mà không phân
+biệt được drift vô hại với drift làm hỏng mô hình. (3) \textbf{Hàng đợi review của P2 quá lớn}: ngưỡng tối đa F1 của P2
+(0,225) gần bằng tỷ lệ nền nên 45\% lượt bị gắn ``nguy cơ cao'' và 82\% vào hàng đợi --- không khả thi cho người xem. Bộ dự đoán
+conformal xác nhận điều này một cách độc lập: ở mức phủ 90\%, mô hình không loại được lớp nào cho 64\% bệnh nhân P2. Ngưỡng
+phải đặt theo năng lực xem (Bảng~\ref{tab:capacity}); với năng lực 10\%, hàng đợi P2 chỉ bắt được 20\% ca tái nhập.
+(4) \textbf{Hai luật review không có tác dụng}: OUT\_OF\_DISTRIBUTION ở cả ba bài và LOW\_CONFIDENCE ở P1 có Brier chuẩn hoá dưới
+1, tức chúng gom ca nguy cơ cao chứ không gom ca mô hình sai. Chỉ đánh giá từng lý do riêng lẻ mới thấy điều này; số đo gộp
+(Brier nhóm cờ gấp 7 lần nhóm còn lại) che mất nó. (5) \textbf{Mô hình đánh giá thấp nguy cơ khi thiếu xét nghiệm xấu}: che phần
+tư xấu nhất của xét nghiệm làm O/E của P1 lên 1,78, vì trên dữ liệu thật ``thiếu xét nghiệm'' đi cùng bệnh nhân nhẹ. (6)
+\textbf{Ràng buộc đơn điệu có giá}: ép mọi xét nghiệm theo chiều y văn làm PR-AUC giảm có ý nghĩa ở P1 và P3, nên ``giải thích
+luôn đúng chiều'' và ``hiệu năng tối đa'' là hai mục tiêu xung đột thật; \texttt{creatinine\_first} vẫn chưa được giải thích. (4) \textbf{Strong scaling bị chặn ở 3,5 lần với 8 core}
+(hiệu suất 44\%, phần tuần tự ước tính 18\%), và weak scaling chỉ đạt hiệu suất 61\% ở 8 core, vì các core cùng một máy
+dùng chung đĩa và đường truyền S3.
 
 \subsection{Giới hạn}
 \begin{itemize}
@@ -46,7 +58,11 @@ tuy vậy các cờ bệnh nền lấy từ lượt trước phụ thuộc mã I
 thúc). \textbf{Rò rỉ giữa các tập}: loại trừ bằng chia theo bệnh nhân. \textbf{Chọn mô hình quá khớp validation}:
 Optuna tối ưu trên validation nên điểm validation lạc quan; kiểm định chéo 5 lần, luật chọn đặt trước và tập test mở
 một lần giới hạn ảnh hưởng này. \textbf{Nhiều phép so sánh nhóm con}: với 13 trục và hàng chục nhóm, một vài chênh
-lệch sẽ xuất hiện do ngẫu nhiên; nhóm báo cáo CI và chỉ diễn giải các chênh lệch có CI tách biệt. \textbf{Drift do cỡ
+lệch sẽ xuất hiện do ngẫu nhiên. Nhóm hiệu chỉnh p bằng Holm và BH: 42 cờ thô trên ba bài chỉ còn 6 sau Holm, và chỉ
+những chênh lệch này được diễn giải. \textbf{Rủi ro cạnh tranh}: nhãn P2 không tính tử vong sau xuất viện, nên nhóm có tử
+vong cao như chủng tộc không ghi (O/E 0,43) bị mô hình đánh giá cao nguy cơ tái nhập, và khả năng phân biệt của P2 giảm dần
+theo tuổi (ROC-AUC 0,72 ở 18--64, 0,65 ở $\ge$80); mô hình đa trạng thái hoặc nhãn kết
+hợp ``tái nhập hoặc tử vong'' là hướng sửa. \textbf{Drift do cỡ
 mẫu}: PSI tăng khi lô nhỏ ngay cả khi không có thay đổi thật; ngưỡng null bootstrap theo cỡ lô khắc phục điều này.
 
 \subsection{Đạo đức và quyền riêng tư}

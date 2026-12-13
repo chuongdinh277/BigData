@@ -6,6 +6,16 @@
       "git_commit": "d1c1ebb",
       "split_sha256": "4acc53d11e41d25bd7b35ba6b41fac10e70f41d7f3c16b8e42db4da5455f172d",
       "forced": false
+    },
+    {
+      "at": "20261212T174249Z",
+      "model_version": "p3-xgboost-20261212-f4920db",
+      "git_commit": "f4920db",
+      "split_sha256": "4acc53d11e41d25bd7b35ba6b41fac10e70f41d7f3c16b8e42db4da5455f172d",
+      "forced": false,
+      "kind": "addendum",
+      "reason": "Bản vá sau chấm điểm: conformal, Holm/BH, drift do cách ghi, MNAR, MICE, ràng buộc đơn điệu",
+      "max_abs_pr_auc_diff": 0.0
     }
   ]
 }
