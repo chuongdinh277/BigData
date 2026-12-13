@@ -75,16 +75,16 @@ report/*.out
 report/*.xdv
 report/*.synctex.gz
 report/main.pdf
-# Báo cáo chi tiết (report/chitiet): chỉ giữ .tex và BaoCaoChiTiet_HeartGuardAI.pdf
-report/chitiet/*.aux
-report/chitiet/*.bbl
-report/chitiet/*.blg
-report/chitiet/*.log
-report/chitiet/*.lof
-report/chitiet/*.lot
-report/chitiet/*.out
-report/chitiet/*.toc
-report/chitiet/build.out
-report/chitiet/main.pdf
+# Báo cáo chi tiết (docs/bao_cao_chi_tiet): chỉ giữ .tex và BaoCaoChiTiet_HeartGuardAI.pdf
+docs/bao_cao_chi_tiet/*.aux
+docs/bao_cao_chi_tiet/*.bbl
+docs/bao_cao_chi_tiet/*.blg
+docs/bao_cao_chi_tiet/*.log
+docs/bao_cao_chi_tiet/*.lof
+docs/bao_cao_chi_tiet/*.lot
+docs/bao_cao_chi_tiet/*.out
+docs/bao_cao_chi_tiet/*.toc
+docs/bao_cao_chi_tiet/build.out
+docs/bao_cao_chi_tiet/main.pdf
 report/generated/
 report/figures/

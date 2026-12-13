@@ -1,0 +1,3 @@
+Amazon EMR 7.14.0 (YARN), Spark 3.5.8-amzn-0, vùng ap-southeast-2
+master: m4.xlarge (4 vCPU, 15 GB; driver 6 GB) · core: 2 × m4.large (2 vCPU, 8 GB), mỗi node một executor 2 core / 4 GB
+Dữ liệu đọc trực tiếp từ S3 qua EMRFS; job: data_spark.features (P1, toàn cohort), mỗi cấu hình 2 lần

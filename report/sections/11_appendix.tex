@@ -76,5 +76,10 @@ Trên EC2 có quyền đọc bucket (hoặc tài khoản khác với biến \tex
 để đưa số liệu tổng hợp lên kho mã.
 \item \texttt{python tools/build\_report\_assets.py} rồi \texttt{latexmk -xelatex main.tex} trong \texttt{report/}.
 \end{enumerate}
+\textbf{Demo Big Data} trên dữ liệu thật, chỉ in số tổng hợp: \texttt{HG\_BUCKET=<bucket> bash tools/demo\_bigdata.sh 8}
+in quy mô 11 bảng, phễu \texttt{labevents}, chạy thật job đặc trưng P1 (199\,s trên 8 core, xem trực tiếp ở Spark UI cổng
+4040), kiểm tra Gold khớp 73.768 dòng và 3.588 ca dương, rồi in bảng khả năng mở rộng một máy và cụm EMR. Kịch bản demo
+đầy đủ (Big Data, ứng dụng web, dự phòng không AWS) ở \texttt{docs/DEMO.md}.
+
 Không có AWS, toàn bộ hệ thống chạy được trên máy cá nhân với dữ liệu giả: \texttt{python tools/make\_demo\_bundles.py},
 \texttt{make api}, \texttt{make web}.

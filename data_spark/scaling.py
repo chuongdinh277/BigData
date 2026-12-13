@@ -27,6 +27,7 @@ Chạy trên EC2 (Hùng bật máy; khuyến nghị m5.2xlarge 8 vCPU / 32 GB):
     python -m data_spark.scaling ablation --cores 8
     python -m data_spark.scaling report
 Trên cụm standalone nhiều máy (deploy/spark/): thêm --master spark://<ip-master>:7077, khi đó n = spark.cores.max.
+Trên cụm EMR (deploy/emr/): --master yarn, mỗi node một executor (HG_YARN_EXEC_CORES core), n = số core × số node.
 """
 from __future__ import annotations
 
@@ -41,6 +42,8 @@ from data_spark.common.io import REPO_ROOT, load_yaml
 
 OUT = REPO_ROOT / "results" / "benchmark"
 CSV = OUT / "scaling.csv"
+YARN_EXEC_CORES = int(os.getenv("HG_YARN_EXEC_CORES", "4"))   # = số vCPU một node core
+YARN_EXEC_MEM = os.getenv("HG_YARN_EXEC_MEM", "9g")
 # tên → (cấu hình Spark, biến môi trường thêm)
 ABLATIONS = {
     "full": ("", {}),
@@ -88,6 +91,13 @@ def _run_features(master: str, cores: int, frac: float | None, extra_conf: str, 
     if master.startswith("spark://"):
         env["HG_SPARK_MASTER"] = master
         conf.append(f"spark.cores.max={cores}")
+    elif master == "yarn":
+        # Cụm EMR/YARN: mỗi executor chiếm trọn một node core (vd 4 core/9g trên m5.xlarge, 2 core/4g trên
+        # m5.large), nên cores = YARN_EXEC_CORES × số node. Tắt cấp phát động để số executor cố định trong suốt phép đo.
+        env["HG_SPARK_MASTER"] = "yarn"
+        conf += ["spark.dynamicAllocation.enabled=false", f"spark.executor.instances={max(1, cores // YARN_EXEC_CORES)}",
+                 f"spark.executor.cores={YARN_EXEC_CORES}", f"spark.executor.memory={YARN_EXEC_MEM}",
+                 "spark.executor.memoryOverhead=1g"]
     else:
         env["HG_SPARK_MASTER"] = f"local[{cores}]"
     env["HG_SPARK_CONF"] = ",".join(c for c in conf if c)
@@ -107,7 +117,8 @@ def cmd_strong(a) -> None:
     for n in a.cores:
         for k in range(a.repeats):
             s, ok, err = _run_features(a.master, n, None, "", f"strong{n}")
-            _append({"mode": "strong", "label": f"{n} core", "cores": n, "frac": 1.0, "repeat": k, "seconds": round(s, 1),
+            label = f"{n // YARN_EXEC_CORES} node ({n} core)" if a.master == "yarn" else f"{n} core"
+            _append({"mode": "strong", "label": label, "cores": n, "frac": 1.0, "repeat": k, "seconds": round(s, 1),
                      "ok": ok, "note": "" if ok else err})
             print(f"strong n={n} lần {k + 1}: {s:.1f}s {'OK' if ok else 'LỖI'}")
 
@@ -362,7 +373,7 @@ def main(argv=None) -> None:
     ap.add_argument("mode", choices=["sizes", "funnel", "pandas", "strong", "weak-inputs", "weak", "ablation", "report"])
     ap.add_argument("--cores", nargs="+", type=int, default=[1, 2, 4, 8])
     ap.add_argument("--repeats", type=int, default=3)
-    ap.add_argument("--master", default="local", help="local (mặc định) hoặc spark://<ip>:7077")
+    ap.add_argument("--master", default="local", help="local (mặc định), spark://<ip>:7077, hoặc yarn (cụm EMR)")
     a = ap.parse_args(argv)
     {"sizes": cmd_sizes, "funnel": cmd_funnel, "pandas": cmd_pandas, "strong": cmd_strong,
      "weak-inputs": cmd_weak_inputs, "weak": cmd_weak,

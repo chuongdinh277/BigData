@@ -89,7 +89,7 @@ export default function DataPipeline() {
             {(d.scaling_summary ?? []).length > 0 && (
               <Table head={["Chế độ", "Cấu hình", "Core", "Số lần", "Trung vị (s)", "Speedup", "Hiệu suất", "So với đầy đủ"]}
                 rows={(d.scaling_summary as R[]).map((r) => [
-                  { strong: "Strong scaling", weak: "Weak scaling", ablation: "Ablation tối ưu" }[r.mode as string] ?? r.mode,
+                  { strong: "Strong scaling (1 máy)", weak: "Weak scaling", ablation: "Ablation tối ưu", emr: "Cụm EMR (scale-out)" }[r.mode as string] ?? r.mode,
                   r.label, r.cores, r.n_runs, num(r.median_s, 1),
                   r.speedup != null ? `×${num(r.speedup, 2)}` : "–",
                   r.efficiency != null ? pct(r.efficiency, 0) : "–",
@@ -98,7 +98,7 @@ export default function DataPipeline() {
             )}
             <p className="sub" style={{ margin: "6px 0 0" }}>
               Strong: cùng dữ liệu, tăng core, speedup = t(1 core)/t(N), hiệu suất = speedup/N. Weak: dữ liệu tăng theo core,
-              hiệu suất = t(nhỏ nhất)/t(N), lý tưởng 100%. Ablation: tắt từng tối ưu ở 8 core, lớn hơn ×1 là chậm hơn bản đầy đủ.
+              hiệu suất = t(nhỏ nhất)/t(N), lý tưởng 100%. Ablation: tắt từng tối ưu ở 8 core, lớn hơn ×1 là chậm hơn bản đầy đủ. Cụm EMR: cùng job trên YARN, mỗi node một executor, tăng số node; speedup so với 1 node.
             </p>
             <details style={{ marginTop: 6 }}>
               <summary className="sub">Số đo từng lần chạy ({scaling.length} dòng)</summary>

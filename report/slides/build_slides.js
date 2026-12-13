@@ -30,7 +30,7 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 28;
+const TOTAL = 30;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -354,14 +354,14 @@ resultCard(s, 7.1, 1.15, 5.65, "CHÊNH LỆCH LỚN NHẤT (P1)", [
   [w1 ? vn(w1.before.oe_ratio, 2) : "—", "O/E nhóm kém nhất", K.red],
   [w1 ? vn(w1.after_group_recalibration.oe_ratio, 2) : "—", "sau hiệu chuẩn lại", K.green]],
   w1 ? `Kém nhất: ${ax(w1.attribute)} = ${w1.group}, n = ${fmtInt(w1.n)}` : `Số liệu nhóm con: ${WAIT_B}`, K.orange);
-block(s, 7.1, 3.65, 5.65, 1.65, "Cách đọc", "Mỗi nhóm có ROC-AUC, PR-AUC + lift, O/E, độ nhạy, FPR kèm CI bootstrap. Hiệu chuẩn lại theo nhóm sửa được lệch mức, không sửa được phân biệt kém.", K.indigo, K.tint, 13);
+block(s, 7.1, 3.65, 5.65, 1.65, "Cách đọc", "Mỗi nhóm có ROC-AUC, PR-AUC + lift, O/E, độ nhạy, FPR kèm CI bootstrap. Hiệu chuẩn lại theo nhóm sửa được lệch mức, không sửa được phân biệt kém.", K.indigo, K.tint, 14);
 takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên một nhóm — phải đo từng nhóm, kèm khoảng tin cậy.", 5.75);
 
 // ==================================================== 18. L7 drift
 s = S("L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
 s.addChart(pres.charts.LINE, [{ name: "Tỷ lệ tử vong P1 (%)", labels: ["2008–10", "2011–13", "2014–16", "2017–19", "2020–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 9, ...chartBase("Tỷ lệ tử vong P1 theo giai đoạn (%) · cỡ lô 34.553 → 5.117 lượt"), dataLabelFormatCode: "0.00", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
-block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)}; bỏ tiền sử, mã hành chính và ICD vẫn còn 0,96. Nhưng ROC-AUC P1 ở lô cuối vẫn 0,83: dữ liệu trôi mạnh, khả năng phân biệt không hỏng, chỉ hiệu chuẩn lệch.` : ""), K.indigo, K.tint, 13);
+block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)}; bỏ tiền sử, mã hành chính và ICD vẫn còn 0,96. Nhưng ROC-AUC P1 ở lô cuối vẫn 0,83: dữ liệu trôi mạnh, khả năng phân biệt không hỏng, chỉ hiệu chuẩn lệch.` : ""), K.indigo, K.tint, 14);
 const ml = (p1.maint_last || []).map((m) => `${STRAT[m.strategy] || m.strategy}: O/E ${vn(m.oe_ratio, 2)}, PR-AUC ${vn(m.pr_auc)}`).join("\n");
 block(s, 7.1, 3.55, 5.65, 2.1, "Xử lý: 3 chiến lược bảo trì", "Huấn luyện 2008–2013, đánh giá các lô sau: giữ nguyên · hiệu chỉnh intercept · huấn luyện lại.\n" + (ml || `Kết quả từng lô: ${WAIT_B}`), K.teal, K.tealTint, 13);
 takeaway(s, "Mô hình huấn luyện một lần sẽ đánh giá thấp nguy cơ khi tỷ lệ tử vong tăng — phải giám sát và hiệu chỉnh lại.", 5.95);
@@ -420,12 +420,38 @@ block(s, 7.1, 3.65, 5.65, 2.0, "Ablation và weak scaling (đo lại, lượt V2
   : "Ablation: chờ lượt V2.") + (wk && wk["2"] && wk["8"] ? ` Weak scaling 2→8 core (25%→100% dữ liệu): ${vn(wk["2"], 0)} → ${vn(wk["8"], 0)} s, hiệu suất ${pctv(wk["2"] / wk["8"], 0)}.` : ""), K.teal, K.tealTint, 12);
 takeaway(s, strong ? "Spark mở rộng theo số core (đo trên một máy, nên chung đĩa và mạng S3) còn pandas không nạp nổi bảng lớn." : "GĐ1: 77,1 s → 29,3 s khi tăng 1 → 3 core; số đầy đủ thay sau lượt C.", 5.95);
 
+// ==================================================== 21b. Scale-out trên cụm EMR + demo trực tiếp
+s = S("Scale-out: cùng job trên cụm Amazon EMR nhiều máy");
+const emr = get("emr");
+if (emr && Object.keys(emr).length) {
+  const ec = Object.keys(emr).map(Number).sort((a, b) => a - b);
+  const per = ec[0];
+  s.addChart(pres.charts.BAR, [{ name: "Giây", labels: ec.map((c) => `${c / per} node (${c} core)`), values: ec.map((c) => emr[c]) }],
+    { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.teal], ...chartBase("EMR (YARN), m4.large: job đặc trưng P1, toàn cohort (giây, trung vị)"), dataLabelFormatCode: "0" });
+  const e1 = emr[ec[0]], eN = emr[ec[ec.length - 1]], nN = ec[ec.length - 1] / per;
+  block(s, 7.1, 1.15, 5.65, 2.35, "Kết quả trên cụm thật", `1 → ${nN} node: ${vn(e1, 0)} s → ${vn(eN, 0)} s, speedup ${vn(e1 / eN, 2)}×, hiệu suất ${pctv(e1 / eN / nN, 0)}. Mỗi node một executor ${per} core đọc S3 qua EMRFS; cụm tự tắt khi đo xong; thêm máy mở rộng tốt hơn thêm core trong một máy (78% ở bước 2 → 4 core).`, K.teal, K.tealTint, 14);
+} else {
+  block(s, 0.55, 1.15, 6.3, 2.0, "Cụm EMR", "Chờ lượt đo trên EMR (deploy/emr/run_scaling.sh).", K.grey, K.greyTint);
+}
+block(s, 7.1, 3.65, 5.65, 2.0, "Demo trực tiếp: tools/demo_bigdata.sh", "Trên dữ liệu thật, chỉ in số tổng hợp: quy mô 607 triệu dòng → phễu labevents → chạy job P1 (199 s, 8 core, xem Spark UI) → Gold khớp 73.768 dòng, 3.588 ca dương → bảng mở rộng.", K.indigo, K.tint, 14);
+takeaway(s, "Cùng mã nguồn chạy được từ laptop (dữ liệu giả) tới một máy 8 core và cụm nhiều máy: chỉ đổi HG_SPARK_MASTER.", 5.95);
+s.addNotes("Slide này trả lời câu hỏi: code có chạy phân tán thật không. Cùng job đặc trưng P1 chạy trên cụm EMR với 1 rồi 2 node; mỗi node một executor. Trong buổi demo, nhóm chạy tools/demo_bigdata.sh trên EC2 để thầy cô thấy job xử lý toàn bộ dữ liệu thật và Spark UI.");
+
 // ==================================================== 22. Ứng dụng
 s = S("Ứng dụng web: một API, hai cổng");
 block(s, 0.55, 1.15, 5.95, 3.6, "Cổng người dùng /app · nhân viên y tế", "Nhập ca hoặc chọn ca demo cho P1, P2, P3 → thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, độ bất định, độ tin cậy kèm lý do, 5 yếu tố SHAP, trạng thái review.\nTrang Giải thích (ba ca mẫu), Kiểm tra đầu vào, Lịch sử.", K.indigo, K.tint);
 block(s, 6.8, 1.15, 5.95, 3.6, "Cổng quản trị /admin · khoá quản trị", "Hàng đợi review và nhật ký kiểm toán · dữ liệu & pipeline (phễu, manifest, benchmark) · danh mục mô hình · đánh giá (so sánh ghép cặp, hiệu chuẩn, nhóm con, thiếu dữ liệu) · drift · hệ thống.", K.teal, K.tealTint);
 note(s, "FastAPI + PostgreSQL + React, Docker Compose. Gói mô hình kiểm SHA256 khi nạp, không huấn luyện lại trong API; mỗi dự đoán lưu phiên bản mô hình. Hàng đợi chứa đầu vào ca bệnh nên khoá ở máy chủ.", 4.95);
 takeaway(s, "Cùng thư viện độ tin cậy với báo cáo: con số bác sĩ thấy chính là con số đã được kiểm chứng.", 5.95);
+
+// ==================================================== 22b. Dùng hằng ngày
+s = S("Dùng hằng ngày: danh sách ưu tiên, phiếu PDF, vòng giám sát");
+block(s, 0.55, 1.15, 3.95, 3.1, "Danh sách ưu tiên đầu ca", "Khoa tải CSV danh sách bệnh nhân → nhận danh sách xếp hạng theo đúng hàng đợi đã kiểm chứng trên tập test. Chọn năng lực, ví dụ xem 20% số ca: với P1 bắt được 69,6% ca tử vong. Chỉ ca trong năng lực mới vào hàng đợi review.", K.indigo, K.tint, 14);
+block(s, 4.69, 1.15, 3.95, 3.1, "Đọc phiếu xét nghiệm PDF", "Lấy lớp chữ trong PDF, nhận tên chỉ số tiếng Việt/Anh, quy đổi đơn vị SI (creatinine µmol/L → mg/dL, urê → BUN). Mỗi giá trị kèm dòng gốc làm bằng chứng; chỉ điền sẵn form, người dùng kiểm tra rồi mới dự đoán. Không dùng mô hình ngôn ngữ.", K.teal, K.tealTint, 13);
+block(s, 8.83, 1.15, 3.92, 3.1, "Vòng giám sát khép kín", "Nhập kết cục thật bằng CSV → tính lại ROC-AUC, O/E theo cửa sổ → khuyến nghị việc cần làm: huấn luyện lại, hiệu chỉnh lại, hay thu thập thêm kết cục; mỗi khuyến nghị kèm bằng chứng từ 3 chiến lược bảo trì đã so ở V2.", K.orange, K.orangeTint, 13);
+note(s, "Đã triển khai trên EC2 với 3 gói mô hình thật từ S3: tools/verify_deploy.py 17/17 đạt. Giới hạn 120 lệnh ghi/phút mỗi IP; nhật ký kiểm toán chặn UPDATE/DELETE ở CSDL.", 4.5);
+takeaway(s, "Mô hình chỉ có ích khi khớp nhịp làm việc của khoa: mỗi chức năng dựa trên một bằng chứng đã đo.", 5.95);
+s.addNotes("Ba chức năng biến dự đoán từng ca thành công cụ dùng mỗi ngày. Danh sách ưu tiên dùng đúng thứ tự đã kiểm chứng trên tập test, nên con số 'xem 20% bắt 69,6%' là số thật. PDF chỉ điền sẵn, bác sĩ vẫn kiểm tra. Vòng giám sát không tự huấn luyện lại chỉ vì drift dữ liệu, vì V2 cho thấy drift dữ liệu chưa chắc làm hỏng mô hình.");
 
 // ==================================================== 23. So với thế giới
 s = S("So với thế giới theo tiêu chí ứng dụng");

@@ -96,7 +96,9 @@ report-assets:  ## Sinh lại bảng/hình báo cáo + số cho slide từ resul
 	$(PY) tools/build_report_assets.py
 
 # ---------------------------------------------------------------- ứng dụng
-.PHONY: demo-models api web up verify-deploy simulate-drift down logs
+.PHONY: demo-models api web up verify-deploy simulate-drift down logs demo-bigdata
+demo-bigdata:  ## Demo Big Data trên MIMIC-IV thật trong S3 (EC2, HG_BUCKET=<bucket>), chỉ in số tổng hợp
+	bash tools/demo_bigdata.sh $(or $(CORES),8)
 demo-models:  ## Tạo gói mô hình DEMO cho P1/P2/P3 từ dữ liệu giả
 	$(PY) tools/make_demo_bundles.py
 api:  ## Chạy API ở chế độ phát triển (http://localhost:8000/docs)

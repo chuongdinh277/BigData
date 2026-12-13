@@ -44,6 +44,10 @@ def data_overview():
     if (bench / "scaling.csv").exists():
         with (bench / "scaling.csv").open(encoding="utf-8") as f:
             scaling = list(csv.DictReader(f))
+    # Cụm EMR (scale-out, deploy/emr/run_scaling.sh): cùng job, tăng số NODE; gộp như strong scaling nhưng tách chế độ
+    if (bench / "emr_scaling.csv").exists():
+        with (bench / "emr_scaling.csv").open(encoding="utf-8") as f:
+            scaling += [{**r, "mode": "emr"} for r in csv.DictReader(f) if r.get("mode") == "strong"]
     return _clean({"verified": _json(data_dir / "verified_v1.json"), "pipeline_runs": runs,
                    "benchmark": {"scaling_runs": scaling, "funnel": _json(bench / "funnel.json"),
                                  "pandas_full_load": _json(bench / "pandas_full_load.json")},
@@ -70,7 +74,7 @@ LAYERS = [
 
 def _scaling_summary(rows: list[dict]) -> list[dict]:
     """Gộp các lần lặp: trung vị thời gian mỗi cấu hình, speedup/hiệu suất so với mốc của từng chế độ.
-    strong: mốc 1 core, speedup = t1/tN, hiệu suất = speedup/N; weak: mốc cấu hình nhỏ nhất, hiệu suất = t0/tN
+    strong (một máy) và emr (cụm, mỗi node một executor): mốc cấu hình nhỏ nhất, speedup = t1/tN, hiệu suất = speedup/N; weak: mốc cấu hình nhỏ nhất, hiệu suất = t0/tN
     (lý tưởng 1); ablation: so với cấu hình đầy đủ (full)."""
     from statistics import median
     groups: dict[tuple, list[float]] = {}
@@ -91,7 +95,7 @@ def _scaling_summary(rows: list[dict]) -> list[dict]:
         for k in ks:
             t, t0 = med[k], med[base]
             row = {"mode": mode, "label": k[1], "cores": k[2], "n_runs": len(groups[k]), "median_s": round(t, 1)}
-            if mode == "strong":
+            if mode in ("strong", "emr"):
                 row.update(speedup=round(t0 / t, 2), efficiency=round(t0 / t / (k[2] / base[2]), 2))
             elif mode == "weak":
                 row.update(efficiency=round(t0 / t, 2))

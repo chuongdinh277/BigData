@@ -108,6 +108,27 @@ nên bật mặc định cho an toàn khi chạy trên cụm.
 \gen{ablation}
 \fig{benchmark/scaling.png}{Strong và weak scaling của job đặc trưng P1.}{scaling}
 
+\subsection{Scale-out trên cụm Amazon EMR}\label{sec:emr}
+Các phép đo trên đều nằm trong \emph{một} máy, nên chưa trả lời được câu hỏi của định luật Gustafson: khi thêm máy (tức
+thêm cả băng thông S3, bộ nhớ và đĩa shuffle) thì job có nhanh lên không. Nhóm chạy lại đúng job đặc trưng P1 trên toàn
+cohort, không sửa một dòng mã nào, trên cụm Amazon EMR 7 (Spark 3.5, YARN) gồm một node master m4.xlarge và hai node core m4.large
+(2 vCPU, 8\,GB mỗi node). Chỉ có ba thay đổi cấu hình: \texttt{HG\_SPARK\_MASTER=yarn}, mỗi node một executor 2 core,
+4\,GB; tắt cấp phát động để số executor đúng bằng số node cần đo; và đọc S3 qua EMRFS
+(\texttt{HG\_DATA\_ROOT=s3://...}). Mỗi cấu hình 1 và 2 node chạy hai lần, lấy trung vị (\texttt{deploy/emr/run\_scaling.sh}).
+Cụm tự tắt khi bước đo xong hoặc lỗi, có giới hạn thời gian, nên tổng chi phí mọi lần tạo cụm (kể cả các lần lỗi cấu hình trước lượt đo thành công) dưới 3~USD.
+
+\textbf{Kết quả} (Bảng~\ref{tab:emr_scaling}). Một node mất 445,1\,s, hai node mất 269,3\,s (trung vị; độ lệch giữa hai
+lần dưới 6\%), tức speedup 1,65 và hiệu suất 83\%. Trên một máy, bước tương ứng 2 $\rightarrow$ 4 core chỉ đạt 1,56
+(391,3 $\rightarrow$ 250,2\,s, hiệu suất 78\%). Thêm máy mở rộng tốt hơn thêm core trong cùng máy, đúng như dự đoán: mỗi node
+mang theo băng thông S3, bộ nhớ và đĩa shuffle riêng. Với chỉ hai điểm đo, đây là bằng chứng định hướng, chưa đủ để ước
+lượng phần tuần tự trên cụm. Một node m4.large chậm hơn 2 core của m5.2xlarge (445 so với 391\,s) vì thế hệ CPU cũ hơn và
+executor phải đọc S3 qua mạng. Lượt đo cũng để lại một bài học vận hành: với master m4.large, driver mất liên lạc với
+executor sau vài phút và bước đo bị dừng, vì các dịch vụ của EMR (YARN, HDFS, giám sát) chỉ chừa khoảng 2\,GB trống trên
+node 8\,GB, ít hơn bộ nhớ driver cần. Đổi master sang m4.xlarge thì chạy ổn định. Hạn mức 16 vCPU của tài khoản (máy chủ
+web đã dùng 8) giới hạn cụm ở hai node core.
+
+\gen{emr_scaling}
+
 \subsection{Vận hành và chi phí trên AWS}
 Để kiểm soát chi phí, mọi tính toán chạy theo \emph{lượt} trên một EC2 m5.2xlarge bật khi cần và tự tắt khi xong
 (\texttt{SHUTDOWN=1}); dữ liệu nằm trên S3 nên tắt máy không mất gì. Mỗi lượt chạy trong \texttt{tmux} để không chết khi

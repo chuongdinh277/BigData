@@ -11,11 +11,15 @@ Môn Big Data (INT3229) · Subject 4 · Nhóm 11: Đinh Văn Quốc Chưởng (t
 
 | Sản phẩm (theo đề) | Ở đâu |
 |---|---|
+| **Báo cáo IEEE** (hai cột, tiếng Việt) | [`report/HeartGuard_AI_BaoCao_Nhom11.pdf`](report/HeartGuard_AI_BaoCao_Nhom11.pdf). Mã nguồn: `report/main.tex` + `report/sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch: `cd report && latexmk -xelatex main.tex` |
+| **Slide** thuyết trình ~30 phút | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
+| **Demo** (Big Data + ứng dụng web) | Kịch bản 15 phút: [`docs/DEMO.md`](docs/DEMO.md). Demo Big Data trên dữ liệu thật: `HG_BUCKET=<bucket> bash tools/demo_bigdata.sh` |
 | Solution specification (8 mục) | [`docs/solution_specification.md`](docs/solution_specification.md) · quyết định chọn mô hình: [`docs/model_selection_decision.md`](docs/model_selection_decision.md) |
 | Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, API, web hai cổng); kết quả thật trong `results/` |
 | `README.md` (build, deployment, configuration, operation, usage) | File này, mục 4–8 |
-| Báo cáo LaTeX ≥ 20 trang, tiếng Việt, IEEE hai cột | [`report/`](report/) — `main.tex` + `sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch `cd report && latexmk -xelatex main.tex` (23 trang) |
-| Slide PPTX ~30 phút | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (28 slide, có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
+
+Tài liệu phụ trong `docs/`: báo cáo chi tiết một cột theo mẫu của trường (`docs/bao_cao_chi_tiet/`), bản tự đánh giá
+dự án (`docs/danh_gia_du_an.md`), tài liệu phân vai (`docs/phan_vai/`).
 
 ## Kết quả chính (dữ liệu thật MIMIC-IV v3.1, Dataset v1.1)
 
@@ -100,13 +104,17 @@ ml/                 Học máy
   trust/run.py        CV, hiệu chuẩn, SHAP, thiếu dữ liệu, nhóm phụ, drift, review, mở test 1 lần, đóng gói
   trust/report.py     báo cáo Markdown + 15 hình
 trustworthy_ai/     Thư viện độ tin cậy dùng chung cho đánh giá offline và API
-backend/app/        FastAPI: main · config · db (SQLAlchemy) · registry (nạp gói) · routers/{predict,reviews,system,admin}
+backend/app/        FastAPI: main · config · db (SQLAlchemy) · registry (nạp gói) · ratelimit · pdf_extract
+                      routers/{predict,reviews,system,admin,monitoring,worklist}
 frontend/           React + TypeScript (Vite) · nginx.conf · Dockerfile
-deploy/             docker-compose.yml · spark/{cluster.sh,spark-defaults.conf} · ec2/{bootstrap.sh,ec2.sh} · aws/iam-policy.json
+deploy/             docker-compose.yml · spark/{cluster.sh,spark-defaults.conf} · emr/{bootstrap.sh,run_scaling.sh}
+                    ec2/{bootstrap.sh,ec2.sh} · aws/iam-policy.json
 notebooks/          01–09: mỗi phần một notebook để chạy và đọc số liệu
 results/            Số liệu tổng hợp được commit: data/ · models/ (GĐ4) · trust/<task>/ · benchmark/
-tools/              Dữ liệu giả, gói mô hình demo, sinh notebook
+tools/              Dữ liệu giả, gói mô hình demo, demo Big Data (demo_bigdata.sh), kiểm chứng triển khai, sinh bảng báo cáo
 tests/              pytest: Spark ETL, chống rò rỉ, ML, độ tin cậy, API
+report/             Báo cáo IEEE (main.tex, sections/, PDF) và slide (PPTX + slides/build_slides.js)
+docs/               DEMO.md (kịch bản demo) · đặc tả giải pháp · báo cáo chi tiết · tự đánh giá · phân vai
 Makefile            Mọi lệnh vận hành (`make help`)
 ```
 
@@ -161,6 +169,9 @@ make etl TASK=p1                                                  # job chạy t
 ```
 
 Cấu hình gợi ý cho từng tham số (bộ nhớ executor, số partition shuffle, AQE, skew join, event log): `deploy/spark/spark-defaults.conf`.
+
+**Cụm Amazon EMR (YARN).** `deploy/emr/run_scaling.sh` đo cùng job đặc trưng P1 trên 1 và 2 node core; cụm tự tắt khi
+bước đo xong hoặc lỗi. Lệnh tạo cụm và cách tính chi phí ở đầu file. Kết quả: `results/benchmark/emr_scaling.csv`.
 
 ### 5.3 Ứng dụng (PostgreSQL + FastAPI + React)
 
@@ -279,8 +290,10 @@ curl -s -X POST localhost:8000/api/v1/predict/p1 -H 'Content-Type: application/j
 
 | Lệnh | Phạm vi |
 |---|---|
-| `make test` | Toàn bộ: Spark ETL đầu–cuối trên MIMIC giả (cohort, nhãn, đặc trưng, rò rỉ có gài lỗi), ML, độ tin cậy, API |
+| `make test` | Toàn bộ: Spark ETL đầu–cuối trên MIMIC giả (cohort, nhãn, đặc trưng, rò rỉ có gài lỗi), ML, độ tin cậy, API. Lần chạy gần nhất (Linux, Java 17): 187/187 đạt |
 | `make test-fast` | Không cần Spark: ML, độ tin cậy, API |
+| `make verify-deploy URL=…` | Ứng dụng đang chạy với ba gói mô hình thật: 17/17 kiểm tra đạt (`results/deploy_check/`) |
+| `make demo-bigdata` | Demo Big Data trên dữ liệu thật trong S3 (EC2), chỉ in số tổng hợp |
 | CI (`.github/workflows/ci.yml`) | Python + Java 17 trên Ubuntu; chặn file dữ liệu bị commit nhầm; build frontend; build 2 Docker image |
 
 ## 10. Giới hạn

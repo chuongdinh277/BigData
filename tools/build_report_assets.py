@@ -382,6 +382,20 @@ def bench_tables() -> None:
             pending("weak_scaling", "Weak scaling", "bash tools/run\\_batch.sh V2 (lượt cũ chỉ lọc cohort nên vẫn quét toàn bộ labevents)")
     else:
         pending("strong_scaling", "Strong scaling", "lượt C (benchmark)")
+    if (b / "emr_scaling.csv").exists():
+        import pandas as pd
+        e = pd.read_csv(b / "emr_scaling.csv")
+        e = e[(e["mode"] == "strong") & e["ok"]]
+        g = e.groupby("cores")["seconds"].agg(["median", "count"])
+        if len(g):
+            c0, t0 = g.index[0], g["median"].iloc[0]
+            per = int(c0)   # mốc là 1 node; số core mỗi node = số core của mốc
+            table("emr_scaling", "Scale-out trên cụm Amazon EMR (YARN, mỗi node m4.large một executor 2 core): job đặc trưng P1, toàn cohort",
+                  ["Node", "Core", "Số lần", "Giây", "Speedup", "Hiệu suất"],
+                  [[str(int(c) // per), str(int(c)), str(int(r["count"])), f(r["median"], 1), f(t0 / r["median"], 2),
+                    pct(t0 / r["median"] / (c / c0), 0)] for c, r in g.iterrows()])
+    else:
+        pending("emr_scaling", "Scale-out trên cụm Amazon EMR", "bash deploy/emr/run\\_scaling.sh")
     for png in b.glob("*.png"):
         (REPORT / "figures" / "benchmark").mkdir(parents=True, exist_ok=True)
         shutil.copy2(png, REPORT / "figures" / "benchmark" / png.name)
@@ -574,6 +588,11 @@ def slide_numbers(src: Path, demo: bool) -> None:
         out["ablation"] = {k: float(v) for k, v in ab.items() if k != "no_auto_broadcast"}
         wk = s[(s["mode"] == "weak") & s["ok"]].groupby("cores")["seconds"].median()
         out["weak"] = {int(k): float(v) for k, v in wk.items()}
+    if (b / "emr_scaling.csv").exists():
+        import pandas as pd
+        e = pd.read_csv(b / "emr_scaling.csv")
+        em = e[(e["mode"] == "strong") & e["ok"]].groupby("cores")["seconds"].median()
+        out["emr"] = {int(k): float(v) for k, v in em.items()}
     out["funnel"] = (load(b / "funnel.json") or {}).get("steps")
     out["pandas"] = load(b / "pandas_full_load.json")
     (GEN / "slide_numbers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

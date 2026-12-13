@@ -87,7 +87,7 @@ Trước khi phân tích, phải chắc số liệu đáng tin.
   - Lý do chọn một máy là chi phí và DUA (dữ liệu chỉ ở bucket riêng).
   - **Nên nói chủ động trước khi bị hỏi.**
 - Strong scaling hiệu suất 44% ở 8 core là trung bình. Nó được giải thích bằng Amdahl và tranh chấp I/O, không phải lỗi.
-- Chưa đo trên cụm nhiều node. Nếu còn thời gian và ngân sách, chạy một lượt trên EMR 2–3 node sẽ lấp lỗ hổng này. Xem mục 10.
+- Đã đo trên cụm Amazon EMR (YARN, 2 node core m4.large): 1 → 2 node nhanh 1,65 lần, hiệu suất 83%, tốt hơn bước 2 → 4 core trên một máy (78%). Mới có hai điểm đo vì hạn mức 16 vCPU của tài khoản.
 
 ---
 
@@ -436,7 +436,7 @@ Kiểm tra ngày 13/12/2026: đọc toàn bộ code backend (≈ 1.300 dòng Pyt
 | 3 | Dọn dữ liệu weak scaling tạm trên S3 (`*_weak_*`, `gold/p1/_bench_*`) để giảm phí | 5 phút | Chi phí |
 | 4 | Chuyển OUT_OF_DISTRIBUTION sang ưu tiên 3 (cờ chất lượng dữ liệu) vì đã chứng minh không bắt ca khó | 30 phút + chạy lại | Trung bình |
 | 5 | Kiểm chứng giả thuyết "bệnh nhân mới với hệ thống" cho drift tiền sử | 1–2 giờ | Trung bình |
-| 6 | Một lượt Spark trên EMR 2–3 node để có số phân tán thật | Nửa ngày + chi phí | Cao nếu giám khảo khắt khe về "phân tán" |
+| 6 | Một lượt Spark trên EMR 2–3 node để có số phân tán thật | Nửa ngày + chi phí | Đã làm (12/2026): 1 → 2 node, speedup 1,65; có thể mở rộng lên 3–4 node khi xin tăng hạn mức vCPU |
 | 7 | Nhãn P2 kết hợp "tái nhập hoặc tử vong 30 ngày" để xử lý rủi ro cạnh tranh | 1 ngày | Nghiên cứu, không bắt buộc |
 
 ---
@@ -453,7 +453,7 @@ Kiểm tra ngày 13/12/2026: đọc toàn bộ code backend (≈ 1.300 dòng Pyt
 | 6. Nhóm con | 9,0 | 13 trục, giao nhau, Holm/BH, phân tích nguyên nhân (rủi ro cạnh tranh) | Sửa thiết kế nhãn P2 |
 | 7. Review | 8,5 | Conformal đạt phủ, kiểm định từng luật, năng lực, audit không sửa được; hàng đợi tổng còn rộng | Bỏ luật vô tác dụng, thử với bác sĩ |
 | Ứng dụng web | 9,0 | Chạy thật với mô hình V2 (17/17), danh sách ưu tiên theo năng lực đã kiểm chứng, đọc PDF, vòng giám sát có khuyến nghị bảo trì, audit chặn ở CSDL | Test giao diện tự động; thử với người dùng lâm sàng |
-| Báo cáo và trình bày | 9,0 | 27 trang, bảng sinh tự động, nói thẳng thất bại | Rút gọn thông điệp mỗi slide |
+| Báo cáo và trình bày | 9,0 | 28 trang, 30 slide, bảng sinh tự động, kịch bản demo Big Data chạy trên dữ liệu thật, nói thẳng thất bại | Rút gọn thông điệp mỗi slide |
 | **Tổng** | **≈ 9,0** | | |
 
 **Nhận định cuối.** Điểm khác biệt của dự án không nằm ở con số AUC. Nó nằm ở chỗ **mỗi kết luận đều có phép kiểm tra có thể thất bại, và nhóm báo cáo cả những lần thất bại**:

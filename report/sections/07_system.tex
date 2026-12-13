@@ -45,6 +45,39 @@ $\pm$0,02 giữa 5 mô hình fold &
 \caption{Bố cục thẻ tin cậy trên cổng người dùng (số minh hoạ).}\label{fig:ui}
 \end{figure}
 
+\subsection{Dùng hằng ngày: danh sách ưu tiên và phiếu xét nghiệm PDF}
+Một mô hình chỉ hữu ích nếu khớp với nhịp làm việc của khoa. Hai chức năng sau biến dự đoán từng ca thành công cụ
+dùng mỗi ngày.
+
+\textbf{Danh sách ưu tiên} (\texttt{POST /worklist/\{task\}}, trang \texttt{/app/worklist}). Đầu ca, khoa xuất danh sách
+bệnh nhân thành CSV (P1: nhập viện trong 24 giờ qua; P2/P3: chuẩn bị xuất viện hôm nay), tải lên và nhận danh sách đã
+xếp hạng. Thứ tự xếp \emph{trùng} với hàng đợi theo năng lực đã kiểm chứng trên tập test (mục~\ref{sec:trust}): ca có cờ
+review trước theo mức ưu tiên 1$\to$3, rồi theo xác suất đã hiệu chuẩn giảm dần. Người dùng chọn năng lực (ví dụ xem
+20\% số ca), và trang hiển thị bằng chứng thật đi kèm mức đó: với P1, xem 20\% số ca bắt được 69,6\% số ca tử vong
+trên tập test. Chỉ các ca trong năng lực mới vào hàng đợi review, để hàng đợi không bị ngập (50--82\% số ca có ít nhất
+một cờ). Cột không thuộc lược đồ (họ tên, mã hồ sơ) bị bỏ qua và không lưu; tệp mẫu tải được từ
+\texttt{GET /worklist/\{task\}/template}; giới hạn 5.000 dòng mỗi lần.
+
+\textbf{Đọc phiếu xét nghiệm PDF} (\texttt{POST /extract}). Bác sĩ thường có kết quả xét nghiệm dạng PDF chứ không phải
+bảng số. Hàm đọc chủ ý đơn giản và kiểm chứng được, không dùng mô hình ngôn ngữ: lấy lớp chữ bằng \texttt{pypdf}, chuẩn
+hoá dòng (chữ thường, bỏ dấu), nhận tên chỉ số tiếng Việt hoặc tiếng Anh, lấy số đầu tiên sau tên, và quy đổi đơn vị SI
+thường gặp ở Việt Nam (creatinine $\mu$mol/L$\to$mg/dL, urê mmol/L$\to$BUN mg/dL, glucose mmol/L$\to$mg/dL, hemoglobin
+g/L$\to$g/dL). Mỗi giá trị trả kèm \emph{dòng gốc} làm bằng chứng; kết quả chỉ \emph{điền sẵn} form để người dùng kiểm
+tra trước khi dự đoán. PDF chỉ được đọc trong bộ nhớ, không ghi ra đĩa hay CSDL; PDF dạng ảnh scan bị từ chối kèm thông
+báo rõ ràng.
+
+\subsection{Vòng giám sát khép kín sau triển khai}
+Mục~\ref{sec:trust} cho thấy drift \emph{dữ liệu} mạnh chưa chắc làm hỏng mô hình, nên hệ thống không tự huấn luyện lại
+chỉ vì PSI cao. Thay vào đó, vòng giám sát khép kín gồm ba bước. (1) Mỗi dự đoán được lưu; trang Drift tính PSI theo cửa
+sổ thời gian so với tham chiếu trong gói mô hình (ngưỡng PSI lấy từ phân phối null, không dùng 0,1/0,25 cố định).
+(2) Khi biết kết cục thật, quản trị viên nhập theo lô bằng CSV (\texttt{POST /outcomes/\{task\}/csv}, khoá theo
+\texttt{prediction\_id} hoặc \texttt{case\_id}, tối đa 50.000 dòng; dòng sai nhãn hay không khớp được báo lại chứ không bỏ
+im lặng); hệ thống tính lại ROC-AUC và O/E trên các ca đã có nhãn. (3) Hàm \texttt{recommend} đổi trạng thái giám sát
+thành \emph{việc cần làm}, dựa trên ba chiến lược bảo trì đã so ở lượt V2: ROC-AUC giảm từ 0,05 trở lên $\to$ huấn luyện
+lại; hiệu chuẩn lệch nhưng thứ hạng còn giữ $\to$ hiệu chỉnh lại intercept (chiến lược rẻ nhất, đưa O/E về gần 1 mà
+không đổi ROC-AUC); drift dữ liệu mà chưa có nhãn $\to$ thu thập kết cục trước khi quyết định. Mỗi khuyến nghị hiển thị
+kèm bằng chứng V2 ở giai đoạn gần nhất, và trang Tổng quan tóm tắt khuyến nghị của cả ba bài toán.
+
 \subsection{Triển khai và vận hành}
 Ứng dụng chạy bằng Docker Compose với ba dịch vụ: \texttt{db} (PostgreSQL, không mở cổng ra ngoài), \texttt{api}
 (FastAPI) và \texttt{web} (nginx phục vụ React và chuyển tiếp \texttt{/api}). Cấu hình qua \texttt{.env} (không commit):
@@ -52,7 +85,10 @@ mật khẩu CSDL, khoá quản trị, nguồn mô hình (cục bộ hoặc S3) 
 quyền tối thiểu (Bronze chỉ đọc). Thí nghiệm trên dữ liệu thật chạy theo \textbf{lượt} bằng \texttt{tools/run\_batch.sh}:
 A (dữ liệu: Gold, chia tập), B (mô hình và độ tin cậy), C (benchmark), D (mở test và đóng gói, sau buổi họp chốt). Mỗi
 bước ghi log riêng; bước tạo dữ liệu lỗi thì dừng cả lượt; tuỳ chọn \texttt{SHUTDOWN=1} tự tắt máy khi xong để tiết kiệm
-chi phí. Sau mỗi lượt, \texttt{tools/check\_results.py} là \emph{cổng chất lượng} (ví dụ ROC-AUC $>$ 0,95 bị coi là
+chi phí. Ứng dụng có thêm hai lớp bảo vệ vận hành: giới hạn tần suất ghi theo địa chỉ IP (cửa sổ trượt 60 giây, mặc
+định 120 lệnh ghi mỗi phút, vượt thì trả 429 kèm \texttt{Retry-After}), và khoá \emph{advisory} của PostgreSQL khi khởi
+tạo CSDL. Khoá này được thêm sau khi lần triển khai thật phát hiện hai tiến trình API cùng tạo trigger kiểm toán và va
+nhau (\texttt{tuple concurrently updated}), khiến container khởi động lại một lần. Sau mỗi lượt, \texttt{tools/check\_results.py} là \emph{cổng chất lượng} (ví dụ ROC-AUC $>$ 0,95 bị coi là
 dấu hiệu rò rỉ; O/E phải nằm trong [0,8; 1,25]; test chưa được mở ở lượt B), và \texttt{tools/publish\_results.sh}
 quét cột định danh bệnh nhân trước khi đưa số liệu tổng hợp lên GitHub.
 
@@ -60,7 +96,14 @@ quét cột định danh bệnh nhân trước khi đưa số liệu tổng hợ
 Bộ kiểm thử pytest gồm: pipeline Spark đầu--cuối trên dữ liệu MIMIC giả có \emph{gài lỗi rò rỉ} để chứng minh kiểm tra
 bắt được; đọc giá trị bị chặn; bảng điểm lâm sàng từng mức điểm; các hàm độ tin cậy; và API (hợp đồng response, mã lỗi,
 vòng đời review, phân quyền cổng quản trị). GitHub Actions chạy ruff, pytest với Java 17, build frontend và hai Docker
-image ở mỗi lần đẩy code, đồng thời chặn file dữ liệu bị commit nhầm.
+image ở mỗi lần đẩy code, đồng thời chặn file dữ liệu bị commit nhầm. Lần chạy đầy đủ gần nhất trong container
+Linux giống CI (Python 3.12, OpenJDK 17, chỉ dữ liệu giả) cho \textbf{187/187 test đạt} trong 7 phút 20 giây.
+Trên Windows, Spark cần hai bản vá môi trường nằm trong \texttt{tests/}: dùng đường dẫn 8.3 thuần ASCII vì script
+\texttt{.cmd} của Spark làm hỏng thư mục có dấu, và đẩy hết bộ đệm socket của worker Python 3.12 trước khi thoát.
+Ứng dụng đã triển khai được kiểm chứng đầu--cuối bằng \texttt{tools/verify\_deploy.py} với ba gói mô hình thật nạp từ
+S3: 17/17 kiểm tra đạt (API sống; đủ ba bài, không gói nào là gói DEMO, nạp từ S3; mỗi bài đúng phiên bản gói
+và đúng ngưỡng như trong \texttt{results/}, dự đoán trả đủ thẻ tin cậy, kiểm tra drift một lô mới; hàng đợi review
+đọc được bằng khoá quản trị).
 
 \subsection{Cổng chất lượng sau mỗi lượt chạy}
 Mỗi lượt trên dữ liệu thật phải qua một cổng tự động trước khi được phân tích hoặc mở bước tiếp theo
