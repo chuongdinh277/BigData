@@ -2,9 +2,10 @@
 \section{Phụ lục}\label{sec:appendix}
 
 \subsection{Từ điển đặc trưng xét nghiệm và sinh hiệu}
-Khai báo trong \code{configs/feature_items.yaml}. Giá trị ngoài khoảng hợp lệ bị loại khỏi Gold và được đếm trong báo
-cáo chất lượng; khi dự đoán, giá trị ngoài khoảng được đặt thành thiếu và ca bị gắn \code{OUT_OF_RANGE}. Một xét nghiệm
-chỉ được dùng khi đơn vị chủ đạo chiếm $\ge$ 95\% phép đo.
+Danh sách xét nghiệm và sinh hiệu được khai báo trong \code{configs/feature_items.yaml}. Giá trị nằm ngoài khoảng hợp
+lệ bị loại khỏi tầng Gold và được đếm trong báo cáo chất lượng. Khi dự đoán, giá trị ngoài khoảng được coi là thiếu và ca
+đó bị gắn cờ \code{OUT_OF_RANGE}. Một xét nghiệm chỉ được sử dụng khi đơn vị đo chủ đạo của nó chiếm ít nhất 95\% số phép
+đo.
 
 \begin{longtable}{|L{3.05cm}|C{1.53cm}|L{2.10cm}|L{2.48cm}|L{5.15cm}|}
 \caption{Hai mươi xét nghiệm máu (mỗi xét nghiệm sinh 4--5 cột: đầu, nhỏ nhất, lớn nhất, cuối, cờ thiếu)}\label{tab:labs}\\\hline
@@ -47,11 +48,15 @@ Nhiệt độ & 223761 & °F → °C & 30--43 °C & quy đổi Fahrenheit sang C
 \end{tabular}
 \end{table}
 
-Ngoài ra: chỉ số ngoại trú OMR trong 365 ngày trước nhập viện (huyết áp, cân nặng, BMI, chiều cao, eGFR); tiền sử chỉ từ
-các lượt đã kết thúc trước lượt hiện tại (số lần nhập viện 365 ngày, số lần vì suy tim, số ngày từ lần ra viện trước, 8
-cờ bệnh nền); nhân khẩu và nhập viện (tuổi, giới, loại nhập viện, nơi đến, đến từ cấp cứu, nằm ICU trong 24 giờ).
+Ngoài xét nghiệm và sinh hiệu, mô hình còn dùng ba nhóm đặc trưng khác. Nhóm chỉ số ngoại trú OMR lấy trong 365 ngày
+trước khi nhập viện, gồm huyết áp, cân nặng, BMI, chiều cao và eGFR. Nhóm tiền sử chỉ lấy từ các lượt nhập viện đã kết
+thúc trước lượt hiện tại, gồm số lần nhập viện trong 365 ngày, số lần nhập viện vì suy tim, số ngày kể từ lần ra viện
+trước và 8 cờ bệnh nền. Nhóm nhân khẩu và nhập viện gồm tuổi, giới, loại nhập viện, nơi đến, việc đến từ khoa cấp cứu
+và việc nằm ICU trong 24 giờ đầu.
 
 \subsection{Phân công và trách nhiệm theo hợp đồng}
+Công việc được chia theo các hợp đồng dữ liệu ở Bảng~\ref{tab:contracts}: mỗi thành viên chịu trách nhiệm một hoặc nhiều lớp kiểm chứng
+và là bên giao hoặc bên nhận của từng hợp đồng (Bảng~\ref{tab:team} và Bảng~\ref{tab:contractowners}).
 
 \begin{table}[H]\centering\small
 \caption{Vai trò trong nhóm}\label{tab:team}
@@ -82,11 +87,12 @@ Bùi Anh Chiến & MLOps, Trustworthy AI Engineer & Nhóm con, drift, phân tíc
 
 \subsection{Tái lập kết quả}
 \begin{enumerate}
-\item Trên máy cá nhân, không cần AWS: \code{bash tools/local/smoke_test.sh} chạy cả chuỗi Bronze → Gold → mô hình →
-gói → API trên MIMIC giả; \code{python -m pytest -q tests}.
-\item Trên AWS với quyền PhysioNet: tải MIMIC-IV v3.1 vào \code{bronze/}, tạo EC2 theo Mục~\ref{sec:deploy}, chạy
-\code{bash tools/run_batch.sh A}, \code{B}, \code{C}, \code{D}; mã sha256 bản chia trong \code{configs/splits.yaml}
-bảo đảm cùng bản chia.
-\item Kiểm tra: \code{python tools/check_results.py --stage A|B|D} so với số liệu trong \code{results/}.
-\item Ứng dụng: \code{make up} rồi \code{python tools/verify_deploy.py}.
+\item \nb{Trên máy cá nhân, không cần AWS:} chạy \code{bash tools/local/smoke_test.sh} để thực thi cả chuỗi Bronze →
+Gold → mô hình → gói → API trên dữ liệu MIMIC giả, và chạy \code{python -m pytest -q tests} cho bộ kiểm thử.
+\item \nb{Trên AWS với quyền truy cập PhysioNet:} tải MIMIC-IV v3.1 vào \code{bronze/}, tạo máy EC2 theo
+Chương~\ref{sec:deploy}, rồi chạy \code{bash tools/run_batch.sh} lần lượt với A, B, C, D. Mã SHA256 của bản chia trong
+\code{configs/splits.yaml} bảo đảm dữ liệu được chia giống hệt lần chạy của nhóm.
+\item \nb{Kiểm tra kết quả:} chạy \code{python tools/check_results.py --stage A|B|D} để so với số liệu trong
+\code{results/}.
+\item \nb{Ứng dụng:} chạy \code{make up}, sau đó \code{python tools/verify_deploy.py}.
 \end{enumerate}

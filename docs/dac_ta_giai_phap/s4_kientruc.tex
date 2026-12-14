@@ -1,22 +1,30 @@
 \section{Kiến trúc}\label{sec:arch}
 
 \subsection{Nguyên tắc kiến trúc}
+Kiến trúc của HeartGuard AI được xây dựng dựa trên sáu nguyên tắc sau. Mỗi quyết định thiết kế ở các mục tiếp theo đều
+có thể quy về một hoặc nhiều nguyên tắc này.
 \begin{enumerate}
-\item \nb{Tách tính toán theo lượt khỏi phục vụ trực tuyến.} Pipeline Spark và huấn luyện chạy theo lượt (A, B, C, D) rồi
-dừng; dịch vụ dự đoán chỉ đọc \emph{gói mô hình} đã đóng băng. Hai phía chỉ nối với nhau qua S3, không gọi trực tiếp.
-\item \nb{Giao tiếp giữa các phân hệ bằng hợp đồng.} Sáu hợp đồng (Silver, Gold, bản chia, dự đoán OOF, gói mô hình,
-\code{results/}) có lược đồ và kiểm tra tự động; mỗi người phụ trách một phía của hợp đồng.
-\item \nb{Cổng chất lượng trước khi ghi.} Không lớp dữ liệu hay gói mô hình nào được ghi đè nếu kiểm tra chưa PASSED.
-\item \nb{Bất biến và truy vết được.} Mỗi bản Gold, bản chia và gói mô hình có phiên bản và tổng kiểm SHA256; mỗi dự
-đoán lưu phiên bản mô hình đã dùng.
-\item \nb{Dữ liệu thật không rời S3.} Mọi thứ ra khỏi S3 (kho mã, báo cáo, giao diện) là số liệu tổng hợp.
-\item \nb{Chạy được ở mọi quy mô bằng cấu hình.} Cùng mã chạy với dữ liệu giả trên máy cá nhân, \code{local[8]} trên EC2,
-và YARN trên EMR.
+\item \nb{Tách tính toán theo lượt khỏi phục vụ trực tuyến.} Pipeline Spark và quá trình huấn luyện chạy theo
+từng lượt (A, B, C, D) rồi dừng, còn dịch vụ dự đoán chỉ đọc \emph{gói mô hình} đã được đóng băng. Hai phía chỉ liên
+kết với nhau qua S3, không gọi trực tiếp lẫn nhau.
+\item \nb{Giao tiếp giữa các phân hệ bằng hợp đồng.} Sáu hợp đồng dữ liệu (Silver, Gold, bản chia, dự đoán
+OOF, gói mô hình và \code{results/}) đều có lược đồ và được kiểm tra tự động. Mỗi thành viên phụ trách một phía của hợp
+đồng, nhờ đó các phân hệ có thể được phát triển song song.
+\item \nb{Cổng chất lượng trước khi ghi.} Không tầng dữ liệu hay gói mô hình nào được ghi đè khi bước kiểm tra
+chưa đạt (PASSED).
+\item \nb{Bất biến và truy vết được.} Mỗi bản Gold, bản chia và gói mô hình đều có phiên bản và tổng
+kiểm SHA256; mỗi dự đoán lưu lại phiên bản mô hình đã tạo ra nó.
+\item \nb{Dữ liệu thật không rời S3.} Mọi thứ đi ra khỏi S3, như kho mã nguồn, báo cáo hay giao diện, chỉ
+chứa số liệu tổng hợp.
+\item \nb{Chạy được ở mọi quy mô bằng cấu hình.} Cùng một mã nguồn chạy được với dữ liệu giả trên máy
+cá nhân, ở chế độ \code{local[8]} trên EC2, và trên cụm YARN của EMR; chỉ cấu hình là thay đổi.
 \end{enumerate}
 
 \subsection{Sơ đồ container (C4 mức 2)}
-Hình~\ref{fig:c4cont} phóng to hộp HeartGuard AI của Hình~\ref{fig:c4ctx} thành các container: mỗi container là một tiến
-trình hoặc kho dữ liệu chạy độc lập.
+Hình~\ref{fig:c4cont} mở hộp HeartGuard AI ở Hình~\ref{fig:c4ctx} thành các container, trong đó mỗi container là một
+tiến trình hoặc một kho dữ liệu chạy độc lập. Phía bên trái là phần phục vụ trực tuyến chạy trong Docker Compose; phía
+bên phải là phần xử lý theo lượt, chạy trên cùng máy EC2 hoặc trên cụm EMR. Hai phía chỉ gặp nhau tại kho dữ liệu S3.
+Bảng~\ref{tab:containers} mô tả công nghệ và trách nhiệm của từng container.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=0.6cm and 0.55cm, every node/.append style={font=\scriptsize}]
@@ -72,8 +80,10 @@ Data lake S3 & Amazon S3 & Kho duy nhất chứa dữ liệu thật và gói mô
 \end{table}
 
 \subsection{Sơ đồ component (C4 mức 3)}
-Hình~\ref{fig:c4comp} phóng to container \emph{API dự đoán}. Gói mô hình là thư viện \code{trustworthy_ai} được dùng
-chung với phía huấn luyện, nên logic gắn cờ và giải thích ở API giống hệt logic đã được kiểm chứng khi đánh giá.
+Hình~\ref{fig:c4comp} đi sâu vào container \emph{API dự đoán}. Mỗi router đảm nhận một nhóm chức năng và dùng chung
+các component về xác thực, giới hạn tần suất, nạp mô hình và truy cập CSDL. Điểm quan trọng là gói mô hình được thực
+thi bằng chính thư viện \code{trustworthy_ai} mà phía huấn luyện sử dụng. Vì vậy, logic gắn cờ và giải thích ở API giống
+hệt logic đã được kiểm chứng trong giai đoạn đánh giá.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -112,6 +122,7 @@ chung với phía huấn luyện, nên logic gắn cờ và giải thích ở AP
 \end{figure}
 
 \subsection{Cấu trúc mô-đun mã nguồn}
+Mã nguồn được tổ chức theo phân hệ, mỗi thư mục cấp cao ứng với một phần của kiến trúc (Bảng~\ref{tab:modules}).
 
 \begin{table}[H]\centering\small
 \caption{Mô-đun mã nguồn và trách nhiệm}\label{tab:modules}
@@ -133,6 +144,8 @@ chung với phía huấn luyện, nên logic gắn cờ và giải thích ở AP
 \subsection{Mô hình dữ liệu}
 
 \subsubsection{Các tầng dữ liệu trên S3}
+Dữ liệu trên S3 được tổ chức theo kiến trúc medallion: mỗi tầng được sinh ra từ tầng trước và có quyền truy cập riêng
+(Bảng~\ref{tab:layers}).
 
 \begin{table}[H]\centering\small
 \caption{Các tầng dữ liệu trên S3 (kiến trúc medallion)}\label{tab:layers}
@@ -150,9 +163,9 @@ Artifacts & \code{model-artifacts/<task>/<version>/} & gói mô hình + SHA256SU
 \end{table}
 
 \subsubsection{Lược đồ CSDL vận hành}
-Hình~\ref{fig:erd} là sơ đồ thực thể--quan hệ của CSDL vận hành (\code{backend/app/db.py}). Bảng
-\code{review_audit} chỉ được thêm dòng: ORM chặn \code{UPDATE}, \code{DELETE}, và trigger PostgreSQL
-\code{review_audit_no_change} chặn cả lệnh SQL viết tay.
+Hình~\ref{fig:erd} là sơ đồ thực thể--quan hệ của CSDL vận hành (định nghĩa trong \code{backend/app/db.py}). Bảng
+nhật ký \code{review_audit} chỉ cho phép thêm dòng mới: tầng ORM chặn các lệnh \code{UPDATE} và \code{DELETE}, và trigger
+PostgreSQL \code{review_audit_no_change} chặn cả những lệnh SQL viết tay.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
@@ -174,12 +187,13 @@ Hình~\ref{fig:erd} là sơ đồ thực thể--quan hệ của CSDL vận hành
 \caption{Sơ đồ thực thể--quan hệ của CSDL vận hành}\label{fig:erd}
 \end{figure}
 
-Mỗi dự đoán sinh tối đa một ca review và tối đa một kết cục; mỗi ca review có nhiều dòng nhật ký. Khởi tạo lược đồ dùng
-khoá \code{pg_advisory_xact_lock}, để nhiều tiến trình Uvicorn khởi động cùng lúc không tạo bảng hai lần.
+Mỗi dự đoán sinh ra tối đa một ca duyệt và gắn với tối đa một kết cục thật; mỗi ca duyệt có thể có nhiều dòng nhật
+ký. Khi khởi tạo lược đồ, hệ thống dùng khoá \code{pg_advisory_xact_lock} để nhiều tiến trình Uvicorn khởi động cùng
+lúc không tạo bảng hai lần.
 
 \subsection{Quyết định kiến trúc}
-Bảng~\ref{tab:adr} ghi các quyết định quan trọng theo dạng bản ghi quyết định kiến trúc (ADR): mỗi quyết định có phương
-án bị loại và bằng chứng đo được.
+Bảng~\ref{tab:adr} ghi lại các quyết định thiết kế quan trọng dưới dạng bản ghi quyết định kiến trúc (ADR). Mỗi quyết
+định đi kèm phương án đã bị loại và bằng chứng đo được cho thấy vì sao nhóm chọn như vậy.
 
 \begin{longtable}{|C{0.88cm}|L{3.51cm}|L{3.22cm}|L{7.02cm}|}
 \caption{Bản ghi quyết định kiến trúc}\label{tab:adr}\\\hline

@@ -1,9 +1,12 @@
 \section{Giao diện}\label{sec:iface}
 
-Chương này đặc tả bốn loại giao diện: hợp đồng dữ liệu giữa các phân hệ, gói mô hình (giao diện giữa huấn luyện và phục
-vụ), API REST, và giao diện người dùng. Cuối chương là giao diện dòng lệnh cho người vận hành.
+Chương này đặc tả các giao diện của hệ thống, gồm bốn loại chính: hợp đồng dữ liệu giữa các phân hệ, gói mô hình (giao
+diện giữa phía huấn luyện và phía phục vụ), API REST, và giao diện người dùng. Cuối chương trình bày giao diện dòng lệnh
+dành cho người vận hành.
 
 \subsection{Hợp đồng dữ liệu giữa các phân hệ}
+Mỗi khi dữ liệu đi từ phân hệ này sang phân hệ khác, nó phải tuân theo một hợp đồng có lược đồ cố định và được kiểm tra
+tự động. Bảng~\ref{tab:contracts} liệt kê sáu hợp đồng, bên giao, bên nhận và nội dung kiểm tra của từng hợp đồng.
 
 \begin{table}[H]\centering\small
 \caption{Sáu hợp đồng bàn giao giữa các phân hệ}\label{tab:contracts}
@@ -19,13 +22,16 @@ vụ), API REST, và giao diện người dùng. Cuối chương là giao diện
 \end{tabular}
 \end{table}
 
-Hợp đồng Gold P1 liệt kê cột cấm \code{dischtime}, \code{deathtime}, \code{discharge_location},
-\code{hospital_expire_flag}, \code{los}, \code{dod}, \code{los_icu}, \code{outtime}: những cột chứa thông tin chỉ có sau
-mốc dự đoán. Chủng tộc và bảo hiểm được khai báo là cột \emph{chỉ để phân nhóm}, không được làm đầu vào mô hình.
+Hợp đồng Gold của P1 liệt kê các cột bị cấm: \code{dischtime}, \code{deathtime}, \code{discharge_location},
+\code{hospital_expire_flag}, \code{los}, \code{dod}, \code{los_icu} và \code{outtime}. Đây là những cột chứa thông tin
+chỉ có sau mốc dự đoán, nên nếu lọt vào mô hình sẽ gây rò rỉ. Chủng tộc và bảo hiểm được khai báo là các cột \emph{chỉ
+dùng để phân nhóm} khi đánh giá, không được dùng làm đầu vào của mô hình.
 
 \subsection{Gói mô hình}\label{sec:bundle}
-Gói mô hình là giao diện duy nhất giữa phía huấn luyện và dịch vụ dự đoán. Nó nằm ở
-\code{model-artifacts/<task>/<version>/}, bất biến; tên phiên bản có dạng \code{p1-xgboost-20261201-<commit>}.
+Gói mô hình là giao diện duy nhất giữa phía huấn luyện và dịch vụ dự đoán. Mỗi gói nằm trong thư mục
+\code{model-artifacts/<task>/<version>/} và không bao giờ bị sửa sau khi được tạo. Tên phiên bản có dạng
+\code{p1-xgboost-20261201-<commit>}, cho biết bài toán, loại mô hình, ngày tạo và commit mã nguồn. Bảng~\ref{tab:bundle}
+mô tả các tệp trong một gói.
 
 \begin{table}[H]\centering\small
 \caption{Các tệp trong gói mô hình (\code{trustworthy_ai/bundle.py})}\label{tab:bundle}
@@ -47,9 +53,10 @@ Gói mô hình là giao diện duy nhất giữa phía huấn luyện và dịch
 \end{table}
 
 \subsection{API REST}
-Mọi đường dẫn có tiền tố \code{/api/v1}, định dạng JSON (trừ tải CSV, PDF). Quyền: \emph{mở} (cổng người dùng),
-\emph{QT} (header \code{X-Admin-Token}, khoá quản trị hoặc khoá riêng của người duyệt). Lệnh ghi (POST, PATCH, PUT) bị
-giới hạn 120 lệnh mỗi phút mỗi IP.
+Mọi đường dẫn của API đều có tiền tố \code{/api/v1} và trao đổi dữ liệu dạng JSON, trừ các thao tác tải lên tệp CSV
+và PDF. Mỗi endpoint có một trong hai mức quyền: \emph{mở} dành cho cổng người dùng, và \emph{QT} yêu cầu header
+\code{X-Admin-Token} chứa khoá quản trị hoặc khoá riêng của người duyệt. Các lệnh ghi (POST, PATCH, PUT, DELETE) bị giới
+hạn 120 lệnh mỗi phút cho mỗi địa chỉ IP. Bảng~\ref{tab:api} liệt kê toàn bộ endpoint.
 
 \begin{longtable}{|C{1.17cm}|L{4.78cm}|C{0.88cm}|L{7.80cm}|}
 \caption{Danh mục endpoint}\label{tab:api}\\\hline
@@ -84,8 +91,9 @@ GET & \code{/admin/whoami}, \code{/data}, \code{/models}, \code{/system}, \code{
 \end{longtable}
 
 \subsubsection{Ví dụ: \texttt{POST /api/v1/predict/p1}}
-Đặc trưng thiếu gửi \code{null}, không tự điền 0. Trường không có trong lược đồ hoặc giá trị không hữu hạn bị từ chối
-(422).
+Ví dụ dưới đây minh hoạ một yêu cầu dự đoán cho P1 và phản hồi tương ứng (đã rút gọn). Đặc trưng nào thiếu thì được
+gửi giá trị \code{null}, tuyệt đối không tự điền 0. Yêu cầu có trường không thuộc lược đồ hoặc có giá trị không hữu hạn
+sẽ bị từ chối với mã 422.
 
 \begin{minipage}[t]{0.47\linewidth}\small\textbf{Yêu cầu}
 \hrule\scriptsize\begin{verbatim}
@@ -136,6 +144,7 @@ GET & \code{/admin/whoami}, \code{/data}, \code{/models}, \code{/system}, \code{
 \end{minipage}
 
 \subsubsection{Mã lỗi}
+API dùng các mã lỗi HTTP chuẩn với ý nghĩa thống nhất cho mọi endpoint (Bảng~\ref{tab:errors}).
 
 \begin{table}[H]\centering\small
 \caption{Mã lỗi của API}\label{tab:errors}
@@ -153,8 +162,9 @@ GET & \code{/admin/whoami}, \code{/data}, \code{/models}, \code{/system}, \code{
 \end{table}
 
 \subsection{Giao diện người dùng}
-Ứng dụng web có hai cổng với phân quyền khác nhau (Hình~\ref{fig:uimap}). Cổng người dùng không cần khoá và không hiển
-thị đầu vào ca bệnh của người khác; cổng quản trị yêu cầu khoá, khoá chỉ giữ trong bộ nhớ phiên của trình duyệt.
+Ứng dụng web có hai cổng với phân quyền khác nhau (Hình~\ref{fig:uimap}). Cổng người dùng không yêu cầu khoá và không
+hiển thị dữ liệu ca bệnh do người khác nhập. Cổng quản trị yêu cầu khoá, và khoá này chỉ được giữ trong bộ nhớ của phiên
+trình duyệt, không ghi xuống ổ đĩa.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize},
@@ -183,12 +193,14 @@ thị đầu vào ca bệnh của người khác; cổng quản trị yêu cầu
 \caption{Bản đồ màn hình của ứng dụng web}\label{fig:uimap}
 \end{figure}
 
-\textbf{Thẻ tin cậy.} Mọi dự đoán hiển thị cùng một khối thông tin, theo thứ tự đọc của bác sĩ: (1) xác suất đã hiệu
-chuẩn, mức nguy cơ và ngưỡng đang dùng; (2) độ bất định và
-tập conformal; (3) lý do gắn cờ và mức ưu tiên; (4) năm yếu tố SHAP lớn nhất bằng tiếng Việt; (5) chất lượng đầu vào;
-(6) phiên bản mô hình và tuyên bố ``Research prototype -- not for clinical use''.
+\textbf{Thẻ tin cậy.} Mọi dự đoán đều được hiển thị dưới cùng một khối thông tin, sắp xếp theo thứ tự mà bác sĩ cần
+đọc: (1) xác suất đã hiệu chuẩn, mức nguy cơ và ngưỡng đang dùng; (2) độ bất định và tập conformal; (3) các lý do gắn cờ
+cùng mức ưu tiên; (4) năm yếu tố SHAP có ảnh hưởng lớn nhất, viết bằng tiếng Việt; (5) đánh giá chất lượng đầu vào; và
+(6) phiên bản mô hình cùng dòng cảnh báo ``Research prototype -- not for clinical use''.
 
 \subsection{Giao diện dòng lệnh cho người vận hành}
+Các thao tác vận hành như chuẩn bị máy, chạy lượt, kiểm tra kết quả và triển khai đều được thực hiện qua một số lệnh
+cố định (Bảng~\ref{tab:cli}).
 
 \begin{table}[H]\centering\small
 \caption{Lệnh vận hành chính}\label{tab:cli}

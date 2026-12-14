@@ -1,9 +1,14 @@
 \section{Mô hình triển khai}\label{sec:deploy}
 
 \subsection{Sơ đồ triển khai}
-Hình~\ref{fig:deploy} là góc nhìn triển khai (UML deployment / arc42 mục 7): các nút vật lý, môi trường chạy, thành
-phần được đặt lên mỗi nút và kênh truyền giữa chúng. Toàn bộ hạ tầng nằm trong một tài khoản AWS, vùng
-\code{ap-southeast-2} (Sydney); bucket, EC2 và cụm EMR cùng vùng để không tốn phí truyền dữ liệu liên vùng.
+Hình~\ref{fig:deploy} là góc nhìn triển khai theo UML (tương ứng mục 7 của arc42). Sơ đồ cho thấy các nút vật lý, môi
+trường thực thi, các thành phần được đặt trên mỗi nút và kênh truyền giữa chúng.
+
+Toàn bộ hạ tầng nằm trong một tài khoản AWS, ở vùng \code{ap-southeast-2} (Sydney). Bucket S3, máy EC2 và cụm EMR được
+đặt cùng một vùng để không phát sinh phí truyền dữ liệu liên vùng. Một máy EC2 m5.2xlarge đảm nhận hai vai trò: chạy
+pipeline Spark ở chế độ \code{local[8]} trong môi trường ảo Python, và chạy ứng dụng gồm ba container trong Docker
+Compose. Cụm EMR chỉ được tạo khi cần đo khả năng mở rộng và tự kết thúc sau đó. Bảng~\ref{tab:nodes} mô tả cấu hình và
+vai trò của từng nút.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize},
@@ -58,6 +63,8 @@ Trình duyệt & Bất kỳ & Truy cập \code{http://<EC2>:8080}; chỉ IP củ
 \end{table}
 
 \subsection{Môi trường}
+Cùng một mã nguồn được chạy trong ba môi trường, khác nhau ở dữ liệu và chế độ Spark (Bảng~\ref{tab:envs}). Nhờ vậy, mọi
+thay đổi đều có thể được thử trước trên dữ liệu giả rồi mới chạy trên dữ liệu thật.
 
 \begin{table}[H]\centering\small
 \caption{Ba môi trường chạy cùng một mã nguồn}\label{tab:envs}
@@ -71,7 +78,8 @@ AWS (thật) & MIMIC-IV v3.1 trên S3 & \code{local[8]} trên EC2; YARN trên EM
 \end{table}
 
 \subsection{Cấu hình}
-Mọi cấu hình đọc từ biến môi trường trong \code{.env} (mẫu \code{.env.example}); không có bí mật trong mã nguồn.
+Mọi cấu hình đều được đọc từ biến môi trường trong tệp \code{.env}, với tệp mẫu là \code{.env.example}. Mã nguồn không
+chứa bất kỳ mật khẩu hay khoá bí mật nào. Bảng~\ref{tab:envvars} liệt kê các biến quan trọng.
 
 \begin{longtable}{|L{4.58cm}|L{3.19cm}|L{7.17cm}|}
 \caption{Biến cấu hình}\label{tab:envvars}\\\hline
@@ -96,20 +104,25 @@ Mọi cấu hình đọc từ biến môi trường trong \code{.env} (mẫu \co
 \end{longtable}
 
 \subsection{Quy trình triển khai và cập nhật mô hình}
+Việc triển khai hệ thống từ đầu và cập nhật mô hình về sau được thực hiện theo năm bước:
 \begin{enumerate}
-\item \nb{Chuẩn bị máy (một lần):} tạo EC2 với IAM Role theo \code{deploy/aws/iam-policy.json}; Security Group chỉ mở
-22 và 8080 cho IP của nhóm; \code{bash deploy/ec2/bootstrap.sh}.
-\item \nb{Chạy dữ liệu và mô hình:} \code{bash tools/run_batch.sh A}, rồi B, D (C độc lập); sau mỗi lượt
-\code{tools/publish_results.sh} chạy cổng kiểm tra và đẩy \code{results/}.
-\item \nb{Triển khai ứng dụng:} \code{cp .env.example .env}, đặt mật khẩu, khoá, \code{MODEL_SOURCE=s3}; \code{make up};
-kiểm tra bằng \code{python tools/verify_deploy.py}.
-\item \nb{Cập nhật mô hình:} lượt D ghi gói mới vào \code{model-artifacts/<task>/<version>/}; đặt
-\code{MODEL_VERSION_<TASK>} và khởi động lại \code{api}. Gói cũ không bị xoá nên quay lui chỉ cần đổi lại biến.
-\item \nb{Dừng:} \code{bash deploy/ec2/ec2.sh stop} khi không dùng; volume \code{pgdata} và dữ liệu S3 giữ nguyên để
-chạy lại trình diễn.
+\item \nb{Chuẩn bị máy (làm một lần):} tạo máy EC2 với IAM Role theo \code{deploy/aws/iam-policy.json}, cấu hình
+Security Group chỉ mở cổng 22 và 8080 cho địa chỉ IP của nhóm, rồi chạy \code{bash deploy/ec2/bootstrap.sh} để cài đặt
+môi trường.
+\item \nb{Chạy dữ liệu và mô hình:} chạy \code{bash tools/run_batch.sh A}, sau đó lần lượt B và D (lượt C chạy độc lập).
+Sau mỗi lượt, \code{tools/publish_results.sh} chạy cổng kiểm tra và đẩy số liệu tổng hợp lên \code{results/}.
+\item \nb{Triển khai ứng dụng:} sao chép \code{.env.example} thành \code{.env}, đặt mật khẩu và khoá, đặt
+\code{MODEL_SOURCE=s3}, rồi chạy \code{make up}. Sau đó kiểm tra toàn bộ bằng \code{python tools/verify_deploy.py}.
+\item \nb{Cập nhật mô hình:} lượt D ghi gói mới vào \code{model-artifacts/<task>/<version>/}. Người vận hành đặt biến
+\code{MODEL_VERSION_<TASK>} trỏ tới phiên bản mới và khởi động lại container \code{api}. Vì gói cũ không bị xoá, muốn quay
+lui chỉ cần đổi lại biến này.
+\item \nb{Dừng hệ thống:} chạy \code{bash deploy/ec2/ec2.sh stop} khi không sử dụng. Volume \code{pgdata} và dữ liệu
+trên S3 được giữ nguyên để có thể bật lại phục vụ trình diễn.
 \end{enumerate}
 
 \subsection{Tích hợp liên tục}
+Mỗi lần đẩy mã hoặc mở pull request, GitHub Actions chạy ba job song song: kiểm thử Python, kiểm tra kiểu và build giao
+diện, và build Docker (Hình~\ref{fig:ci}). Mã chỉ được hợp nhất khi cả ba job đều đạt.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -126,10 +139,12 @@ chạy lại trình diễn.
 \caption{Đường ống CI (\code{.github/workflows/ci.yml})}\label{fig:ci}
 \end{figure}
 
-Triển khai lên EC2 được làm thủ công có chủ đích: máy chỉ bật khi cần (tiết kiệm chi phí) và mỗi lần đổi mô hình phải
-có người kiểm tra cổng D.
+Việc triển khai lên EC2 được làm thủ công một cách có chủ đích: máy chỉ được bật khi cần để tiết kiệm chi phí, và mỗi
+lần thay mô hình đều phải có người kiểm tra kết quả của cổng D.
 
 \subsection{Bảo mật và tuân thủ}
+Do làm việc với dữ liệu y tế theo thoả thuận DUA, bảo mật được thiết kế theo nhiều lớp, từ dữ liệu, danh tính, mạng cho
+tới ứng dụng và nhật ký (Bảng~\ref{tab:security}).
 
 \begin{table}[H]\centering\small
 \caption{Biện pháp bảo mật theo lớp}\label{tab:security}
@@ -146,11 +161,14 @@ Sử dụng & Mọi phản hồi kèm ``Research prototype -- not for clinical u
 \end{table}
 
 \subsection{Vận hành và chi phí}
+Hệ thống được vận hành theo hướng chỉ trả tiền cho tài nguyên khi thực sự dùng:
 \begin{itemize}
-\item EC2 chỉ bật khi chạy lượt hoặc trình diễn; \code{SHUTDOWN=1} cho \code{run_batch.sh} tự tắt máy khi xong.
-\item Cụm EMR tạo bằng \code{--auto-terminate} và \code{ActionOnFailure=TERMINATE_CLUSTER}: cụm tự kết thúc sau bước đo
-hoặc khi lỗi; một lượt đo dưới một giờ, tổng chi phí EMR trong ngân sách 10 USD.
-\item Log mỗi lượt ở \code{reports/runs/<RUN_ID>/}; log EMR ở \code{s3://<bucket>/emr/logs/}.
-\item Sức khoẻ ứng dụng: \code{GET /api/v1/health}; healthcheck của PostgreSQL trong compose; \code{restart:
-unless-stopped} cho cả ba container.
+\item Máy EC2 chỉ được bật khi chạy lượt hoặc trình diễn. Khi chạy \code{run_batch.sh} với \code{SHUTDOWN=1}, máy tự tắt
+sau khi lượt chạy kết thúc.
+\item Cụm EMR được tạo với tuỳ chọn \code{--auto-terminate} và \code{ActionOnFailure=TERMINATE_CLUSTER}, nên cụm tự kết
+thúc sau bước đo hoặc ngay khi có lỗi. Mỗi lượt đo mất dưới một giờ, và tổng chi phí EMR nằm trong ngân sách 10 USD.
+\item Nhật ký của mỗi lượt được lưu ở \code{reports/runs/<RUN_ID>/}; nhật ký của EMR được lưu ở
+\code{s3://<bucket>/emr/logs/}.
+\item Sức khoẻ ứng dụng được theo dõi qua \code{GET /api/v1/health} và healthcheck của PostgreSQL trong Docker Compose;
+cả ba container đều được cấu hình \code{restart: unless-stopped} để tự khởi động lại khi gặp sự cố.
 \end{itemize}

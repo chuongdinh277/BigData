@@ -1,38 +1,44 @@
 \section{Mô tả vấn đề}\label{sec:problem}
 
 \subsection{Bối cảnh}
-Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi, với tỷ lệ tử vong trong viện và tái nhập viện cao. Ở mỗi
-lượt nhập viện, bác sĩ cần ước lượng sớm ba câu hỏi: bệnh nhân có tử vong trong viện không, có tái nhập viện trong 30 ngày
-không, và có tử vong trong 90 ngày sau xuất viện không. Bệnh án điện tử chứa đủ tín hiệu để mô hình học máy trả lời,
-nhưng nhiều công trình chỉ báo một con số AUC. Một AUC cao không bảo đảm các điều bác sĩ thật sự cần:
+Suy tim là một trong những nguyên nhân nhập viện hàng đầu ở người cao tuổi, với tỷ lệ tử vong và tái nhập viện cao.
+Ở mỗi lượt nhập viện, bác sĩ cần sớm trả lời ba câu hỏi: bệnh nhân có nguy cơ tử vong trong viện không, có khả năng tái
+nhập viện trong 30 ngày không, và có nguy cơ tử vong trong 90 ngày sau khi xuất viện không.
+
+Bệnh án điện tử chứa đủ tín hiệu để mô hình học máy trả lời các câu hỏi này. Tuy nhiên, nhiều công trình chỉ dừng ở việc
+báo cáo một chỉ số AUC. Một mô hình có AUC cao vẫn chưa chắc đáp ứng được những điều mà bác sĩ thật sự cần:
 \begin{itemize}
-\item \nb{Con số đúng mức.} Bác sĩ đọc ``nguy cơ 30\%'' chứ không đọc thứ hạng. Mô hình có AUC cao vẫn có thể cho xác
-suất lệch gấp nhiều lần.
-\item \nb{Lý do đúng.} Mô hình có thể đúng vì lý do sai, ví dụ học rằng ``không làm xét nghiệm'' là dấu hiệu tốt.
-\item \nb{Đúng với mọi nhóm và theo thời gian.} Tốt trung bình nhưng kém ở một nhóm bệnh nhân; tốt năm nay nhưng lệch khi
-tỷ lệ bệnh thay đổi.
-\item \nb{Biết khi nào không chắc.} Ca mà máy không chắc phải được người xem lại, với khối lượng vừa sức người xem.
+\item \nb{Con số đúng mức.} Bác sĩ đọc ``nguy cơ 30\%'' chứ không đọc thứ hạng. Một mô hình xếp hạng tốt vẫn có thể
+đưa ra xác suất lệch gấp nhiều lần so với thực tế.
+\item \nb{Đúng vì lý do đúng.} Mô hình có thể đoán đúng vì một lý do sai, chẳng hạn học được rằng ``không được làm
+xét nghiệm'' là dấu hiệu tốt.
+\item \nb{Ổn định giữa các nhóm và theo thời gian.} Mô hình có thể tốt ở mức trung bình nhưng kém ở một nhóm bệnh
+nhân, hoặc tốt ở năm nay nhưng lệch đi khi tỷ lệ bệnh thay đổi.
+\item \nb{Biết khi nào không chắc chắn.} Những ca mà mô hình không chắc chắn cần được con người xem lại, với khối
+lượng vừa sức người duyệt.
 \end{itemize}
 
 \subsection{Phát biểu vấn đề}
-Mỗi mẫu $i$ là một lượt nhập viện của bệnh nhân $g_i$ thuộc cohort suy tim, có mốc dự đoán $t^{\text{dd}}_i$. Cần xây
-hàm ước lượng
+Mỗi mẫu $i$ là một lượt nhập viện của bệnh nhân $g_i$ thuộc cohort suy tim, với mốc dự đoán $t^{\text{dd}}_i$. Bài
+toán đặt ra là xây dựng hàm ước lượng
 \begin{equation}
 p_i = f_\theta(x_i) \approx P\big(y_i = 1 \mid \text{mọi dữ liệu có } \mathtt{storetime} \le t^{\text{dd}}_i\big),
 \label{eq:task}
 \end{equation}
-trong đó $x_i$ là vector đặc trưng (114 cột cho P1, 146 cột cho P2, P3, có giá trị thiếu) và $y_i \in \{0,1\}$ là kết
-cục. Ràng buộc $\mathtt{storetime} \le t^{\text{dd}}_i$ (thời điểm kết quả được \emph{lưu vào hệ thống}, không phải thời
-điểm lấy mẫu) là ràng buộc chống rò rỉ quan trọng nhất. Ngoài $p_i$, hệ thống phải trả kèm \emph{bằng chứng để tin}
-$p_i$: xác suất đã hiệu chuẩn, độ bất định, giải thích, và quyết định có cần người xem lại hay không.
+trong đó $x_i$ là vector đặc trưng (114 cột cho P1, 146 cột cho P2 và P3, có chứa giá trị thiếu) và $y_i \in \{0,1\}$
+là kết cục. Ràng buộc $\mathtt{storetime} \le t^{\text{dd}}_i$ là ràng buộc chống rò rỉ quan trọng nhất: chỉ những kết
+quả đã được \emph{lưu vào hệ thống} trước mốc dự đoán mới được dùng, chứ không phải những mẫu đã được lấy trước mốc đó.
 
-\textbf{Vấn đề Big Data.} Bảng \code{labevents} có 158,37 triệu dòng và \code{chartevents} khoảng 433 triệu dòng
-(2,4 GB và 3,3 GB nén). Nạp toàn bộ \code{labevents} bằng pandas trên máy 32 GB bị hệ điều hành dừng vì hết bộ nhớ sau
-245 giây. Do đó pipeline phải xử lý phân tán.
+Bên cạnh $p_i$, hệ thống phải trả kèm \emph{bằng chứng để tin} vào $p_i$: xác suất đã được hiệu chuẩn, độ bất định, lời
+giải thích, và quyết định ca đó có cần người xem lại hay không.
+
+\textbf{Vì sao cần xử lý dữ liệu lớn.} Bảng \code{labevents} có 158,37 triệu dòng và bảng \code{chartevents} có
+khoảng 433 triệu dòng (lần lượt 2,4 GB và 3,3 GB ở dạng nén). Khi thử nạp toàn bộ \code{labevents} bằng pandas trên
+máy 32 GB RAM, tiến trình bị hệ điều hành dừng vì hết bộ nhớ sau 245 giây. Do đó pipeline bắt buộc phải xử lý phân tán.
 
 \subsection{Bóc tách đề tài thành bốn mảng}
-Nhóm tách đề tài thành bốn mảng công việc; mỗi mảng ứng với một nhóm yêu cầu của đề và một phân hệ của kiến trúc
-(Hình~\ref{fig:decomp}).
+Từ bảy mục tiêu của đề bài, nhóm tách đề tài thành bốn mảng công việc. Mỗi mảng ứng với một nhóm mục tiêu và một
+phân hệ trong kiến trúc (Hình~\ref{fig:decomp}).
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=0.4cm and 0.25cm]
@@ -52,7 +58,8 @@ Nhóm tách đề tài thành bốn mảng công việc; mỗi mảng ứng vớ
 \end{figure}
 
 \subsection{Ba bài toán dự đoán}
-Mỗi bài toán được đặc tả theo khung PICOTS (quần thể, can thiệp/mốc, so sánh, kết cục, thời gian, bối cảnh sử dụng).
+Mỗi bài toán được đặc tả theo khung PICOTS, gồm quần thể, mốc dự đoán, đối tượng so sánh, kết cục, thời gian và bối
+cảnh sử dụng (Bảng~\ref{tab:tasks}). Bảng~\ref{tab:funnel} cho thấy cohort được lọc từ toàn bộ dữ liệu như thế nào.
 
 \begin{table}[H]\centering\small
 \caption{Đặc tả ba bài toán theo PICOTS (số liệu thật, Dataset v1.1)}\label{tab:tasks}
@@ -82,28 +89,30 @@ S3 & Tuổi $\ge$ 18 & 31.423 & 80.746 \\\hline
 \end{tabular}
 \end{table}
 
-Lấy mã suy tim ở mọi vị trí chẩn đoán vì nhiều bệnh nhân nhập viện vì bệnh khác nhưng suy tim vẫn quyết định tiên lượng;
-chỉ lấy chẩn đoán chính sẽ bỏ 81\% cohort (15.105 lượt chính so với 65.641 lượt phụ). P1 loại 6.977 lượt đã ra viện và
-417 ca tử vong trước giờ 24, vì ở các ca này dự đoán ở giờ 24 không còn ý nghĩa.
+Nhóm lấy mã suy tim ở mọi vị trí chẩn đoán, vì nhiều bệnh nhân nhập viện do bệnh khác nhưng suy tim vẫn quyết định
+tiên lượng của họ. Nếu chỉ lấy chẩn đoán chính, cohort sẽ mất 81\% số lượt (15.105 lượt có suy tim là chẩn đoán chính so
+với 65.641 lượt có suy tim là chẩn đoán phụ). Riêng P1 loại thêm 6.977 lượt đã ra viện và 417 ca tử vong trước giờ thứ
+24, vì với các ca này, dự đoán tại giờ thứ 24 không còn ý nghĩa.
 
 \subsection{Ngữ cảnh hệ thống}
-Hình~\ref{fig:c4ctx} là sơ đồ ngữ cảnh (C4 mức 1): HeartGuard AI là một hộp, xung quanh là người dùng và hệ thống ngoài.
+Hình~\ref{fig:c4ctx} là sơ đồ ngữ cảnh theo mô hình C4 (mức 1). Ở mức này, HeartGuard AI được xem như một hộp đen;
+xung quanh là những người dùng và hệ thống bên ngoài tương tác với nó.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=1.1cm and 1.3cm]
-\node[c4s=4.2cm, minimum height=2.2cm] (hg) {\textbf{HeartGuard AI}\\{[Software System]}\\[2pt]Ước lượng nguy cơ P1, P2, P3 cho bệnh nhân suy tim kèm thẻ tin cậy; hàng đợi xem xét; giám sát};
-\node[c4p=3.0cm, above left=0.9cm and 1.2cm of hg] (clin) {\textbf{Nhân viên y tế}\\{[Person]}\\Nhập ca, đọc thẻ tin cậy, tải danh sách đầu ca};
-\node[c4p=3.0cm, above right=0.9cm and 1.2cm of hg] (rev) {\textbf{Người duyệt, quản trị}\\{[Person]}\\Duyệt hàng đợi, ghi kết cục, xem đánh giá, drift};
-\node[c4p=3.0cm, below right=0.9cm and 1.2cm of hg] (eng) {\textbf{Kỹ sư dữ liệu, ML}\\{[Person]}\\Chạy lượt A--D, đóng gói, cập nhật mô hình};
-\node[c4x=3.0cm, below left=0.9cm and 1.2cm of hg] (phy) {\textbf{PhysioNet}\\{[External]}\\Cung cấp MIMIC-IV v3.1 theo DUA};
-\node[c4x=3.0cm, left=1.4cm of hg] (aws) {\textbf{Amazon Web Services}\\{[External]}\\S3, EC2, EMR, IAM};
-\node[c4x=3.0cm, right=1.4cm of hg] (gh) {\textbf{GitHub}\\{[External]}\\Mã nguồn, CI, số liệu tổng hợp};
-\draw[arr] (clin) -- node[lbl, sloped] {HTTPS: ca bệnh, CSV, PDF} (hg);
-\draw[arr] (rev) -- node[lbl, sloped] {HTTPS + khoá quản trị} (hg);
-\draw[arr] (eng) -- node[lbl, sloped] {CLI, lượt chạy} (hg);
-\draw[arr] (phy) -- node[lbl, sloped] {csv.gz (một lần)} (hg);
-\draw[arr] (hg) -- node[lbl] {lưu trữ,\\tính toán} (aws);
-\draw[arr] (hg) -- node[lbl] {kết quả\\tổng hợp} (gh);
+\begin{tikzpicture}
+\node[c4s=4.2cm, minimum height=2.2cm] (hg) at (0,0) {\textbf{HeartGuard AI}\\{[Software System]}\\[2pt]Ước lượng nguy cơ P1, P2, P3 cho bệnh nhân suy tim kèm thẻ tin cậy; hàng đợi duyệt ca; giám sát};
+\node[c4p=3.2cm] (clin) at (-4.6,4.0) {\textbf{Nhân viên y tế}\\{[Person]}\\Nhập ca, đọc thẻ tin cậy, tải danh sách đầu ca};
+\node[c4p=3.2cm] (rev) at (4.6,4.0) {\textbf{Người duyệt, quản trị}\\{[Person]}\\Duyệt hàng đợi, ghi kết cục, xem đánh giá và drift};
+\node[c4p=3.2cm] (eng) at (4.6,-4.0) {\textbf{Kỹ sư dữ liệu, ML}\\{[Person]}\\Chạy lượt A--D, đóng gói, cập nhật mô hình};
+\node[c4x=3.2cm] (phy) at (-4.6,-4.0) {\textbf{PhysioNet}\\{[External]}\\Cung cấp MIMIC-IV v3.1 theo DUA};
+\node[c4x=2.9cm] (aws) at (-6.1,0) {\textbf{Amazon Web Services}\\{[External]}\\S3, EC2, EMR, IAM};
+\node[c4x=2.9cm] (gh) at (6.1,0) {\textbf{GitHub}\\{[External]}\\Mã nguồn, CI, số liệu tổng hợp};
+\draw[arr] (clin.south) -- node[lbl, left, pos=0.45] {HTTPS: ca bệnh,\\CSV, PDF} (hg.north west);
+\draw[arr] (rev.south) -- node[lbl, right, pos=0.45] {HTTPS kèm\\khoá quản trị} (hg.north east);
+\draw[arr] (eng.north) -- node[lbl, right, pos=0.55] {CLI,\\lượt chạy} (hg.south east);
+\draw[arr] (phy.north) -- node[lbl, left, pos=0.55] {csv.gz\\(nạp một lần)} (hg.south west);
+\draw[arr] (hg) -- node[lbl, above] {lưu trữ,\\tính toán} (aws);
+\draw[arr] (hg) -- node[lbl, above] {kết quả\\tổng hợp} (gh);
 \end{tikzpicture}
 \caption{Sơ đồ ngữ cảnh hệ thống (C4 mức 1)}\label{fig:c4ctx}
 \end{figure}
@@ -126,5 +135,6 @@ GĐ3 & Giả định & Người duyệt có năng lực xem một tỷ lệ ca c
 \end{table}
 
 \subsection{Ngoài phạm vi}
-Dự đoán theo luồng thời gian thực; khuyến nghị điều trị; kiểm định ngoài (chỉ có BIDMC); tích hợp bệnh án điện tử
-thật; đăng nhập SSO theo từng cá nhân.
+Một số nội dung nằm ngoài phạm vi của dự án: dự đoán theo luồng thời gian thực, khuyến nghị điều trị, kiểm định ngoài
+trên dữ liệu bệnh viện khác (MIMIC-IV chỉ có dữ liệu của BIDMC), tích hợp với hệ thống bệnh án điện tử thật, và đăng nhập
+SSO theo từng cá nhân.

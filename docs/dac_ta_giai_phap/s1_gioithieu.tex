@@ -1,25 +1,32 @@
 \section{Giới thiệu tài liệu}\label{sec:intro}
 
 \subsection{Mục đích}
-Tài liệu này đặc tả giải pháp HeartGuard AI ở mức đủ để một kỹ sư ngoài nhóm có thể hiểu, kiểm tra, vận hành và mở
-rộng hệ thống mà không cần đọc mã nguồn trước. Tài liệu trả lời tám câu hỏi mà đề bài yêu cầu một bản đặc tả giải pháp
-phải có: \emph{vấn đề} là gì, hệ thống phải đáp ứng \emph{yêu cầu} nào, \emph{kiến trúc} ra sao, \emph{dữ liệu chảy}
-qua hệ thống thế nào, dùng \emph{thuật toán} gì, các \emph{giao diện} giữa thành phần và với người dùng, \emph{mô hình
-triển khai}, và \emph{kế hoạch đánh giá}.
+Tài liệu này đặc tả giải pháp HeartGuard AI, hệ thống mà Nhóm 11 xây dựng cho Đề tài 4 ``Trustworthy Heart Failure Risk
+Intelligence''. Mục tiêu của tài liệu là mô tả hệ thống đủ chi tiết để một kỹ sư ngoài nhóm có thể hiểu, kiểm tra, vận
+hành và mở rộng hệ thống mà không cần đọc mã nguồn trước.
 
-Tài liệu \emph{không} thuật lại quá trình làm và kết quả thí nghiệm chi tiết; phần đó nằm trong báo cáo IEEE. Ở đây
-kết quả chỉ được dùng làm bằng chứng rằng một yêu cầu đã được đáp ứng (Chương~\ref{sec:eval}).
+Theo đề bài, một bản đặc tả giải pháp phải trình bày tám nội dung: \emph{vấn đề} cần giải quyết, \emph{yêu cầu} đặt ra
+cho hệ thống, \emph{kiến trúc}, \emph{luồng dữ liệu}, \emph{thuật toán}, \emph{giao diện} giữa các thành phần và với người
+dùng, \emph{mô hình triển khai}, và \emph{kế hoạch đánh giá}. Mỗi nội dung được dành một chương riêng, từ Chương~2 đến
+Chương~9.
+
+Tài liệu tập trung vào việc hệ thống \emph{được thiết kế như thế nào và vì sao}. Quá trình thực nghiệm và phân tích kết
+quả chi tiết được trình bày trong báo cáo IEEE của nhóm; ở đây, kết quả chỉ được dùng làm bằng chứng cho thấy từng yêu
+cầu đã được đáp ứng (Chương~\ref{sec:eval}).
 
 \subsection{Phạm vi hệ thống}
-HeartGuard AI là hệ thống ước lượng nguy cơ cho bệnh nhân suy tim nhập viện, gồm bốn phân hệ:
+HeartGuard AI ước lượng nguy cơ tử vong và tái nhập viện cho bệnh nhân suy tim nhập viện, đồng thời cho người dùng
+biết khi nào có thể tin con số đó. Hệ thống gồm bốn phân hệ:
 \begin{enumerate}
-\item \nb{Pipeline dữ liệu phân tán} (Apache Spark trên AWS) biến MIMIC-IV v3.1 thô thành bộ dữ liệu đặc trưng (Gold)
-cho ba bài toán, có cổng chất lượng và kiểm tra chống rò rỉ.
-\item \nb{Phân hệ học máy và độ tin cậy} huấn luyện, chọn, hiệu chuẩn mô hình, rồi kiểm chứng mô hình qua tám lớp
-(dữ liệu, rò rỉ, so sánh, hiệu chuẩn, giải thích, nhóm bệnh nhân, drift, xem xét thủ công) và đóng gói.
-\item \nb{Dịch vụ dự đoán} (FastAPI + PostgreSQL) phục vụ dự đoán từng ca và theo lô, hàng đợi xem xét có nhật ký kiểm
-toán, giám sát sau triển khai.
-\item \nb{Giao diện web hai cổng} (React) cho nhân viên y tế và cho quản trị viên, người duyệt.
+\item \nb{Pipeline dữ liệu phân tán} chạy Apache Spark trên AWS, biến dữ liệu MIMIC-IV v3.1 thô thành bộ đặc trưng
+(tầng Gold) cho ba bài toán. Pipeline có cổng kiểm tra chất lượng và cơ chế chống rò rỉ thông tin từ tương lai.
+\item \nb{Phân hệ học máy và độ tin cậy} huấn luyện, chọn và hiệu chuẩn mô hình. Sau đó mô hình được kiểm chứng qua
+tám lớp (dữ liệu, rò rỉ, so sánh, hiệu chuẩn, giải thích, nhóm bệnh nhân, drift và duyệt thủ công) trước khi được
+đóng gói để triển khai.
+\item \nb{Dịch vụ dự đoán} xây bằng FastAPI và PostgreSQL, phục vụ dự đoán cho từng ca hoặc cả danh sách. Dịch vụ
+quản lý hàng đợi duyệt ca có nhật ký kiểm toán và giám sát mô hình sau triển khai.
+\item \nb{Ứng dụng web hai cổng} viết bằng React: một cổng cho nhân viên y tế, một cổng cho người duyệt và quản trị
+viên.
 \end{enumerate}
 
 \subsection{Đối tượng đọc}
@@ -38,8 +45,9 @@ Người dùng lâm sàng (giả định) & Đọc thẻ tin cậy, hàng đợi
 \end{table}
 
 \subsection{Chuẩn và thông lệ được áp dụng}
-Đề bài quy định tám nội dung, không quy định khuôn mẫu trình bày. Nhóm trình bày theo các thông lệ phổ biến của ngành
-thiết kế hệ thống (Bảng~\ref{tab:standards}), để mỗi nội dung có một hình thức mà kỹ sư đã quen đọc.
+Đề bài quy định nội dung nhưng không quy định khuôn mẫu trình bày. Vì vậy nhóm tìm hiểu và áp dụng các chuẩn, thông lệ
+phổ biến trong ngành thiết kế hệ thống (Bảng~\ref{tab:standards}), để mỗi nội dung được trình bày theo hình thức mà kỹ sư
+đã quen đọc.
 
 \begin{table}[H]\centering\small
 \caption{Chuẩn và thông lệ được áp dụng trong tài liệu}\label{tab:standards}
@@ -58,9 +66,10 @@ TRIPOD+AI (2024) & Nội dung bắt buộc khi báo cáo mô hình dự đoán l
 \end{table}
 
 \subsection{Quy ước ký hiệu trong sơ đồ}
-Hình~\ref{fig:legend} tóm tắt ký hiệu. Trong sơ đồ C4, màu thể hiện loại phần tử; mũi tên luôn ghi \emph{điều gì} được
-truyền và, khi cần, \emph{bằng giao thức gì}. Trong DFD, tiến trình đánh số theo mức (1, 2.1, 2.2\ldots), kho dữ liệu đánh
-mã D1, D2\ldots\ và mọi luồng đều có tên dữ liệu.
+Hình~\ref{fig:legend} tóm tắt các ký hiệu được dùng. Trong sơ đồ C4, màu sắc cho biết loại phần tử, còn mỗi mũi tên
+đều ghi rõ \emph{dữ liệu gì} được truyền và, khi cần, \emph{qua giao thức nào}. Trong sơ đồ luồng dữ liệu (DFD), tiến
+trình được đánh số theo mức (1, 2.1, 2.2\ldots), kho dữ liệu được đánh mã D1, D2\ldots, và mọi luồng đều được đặt tên theo
+dữ liệu mà nó mang.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=0.35cm and 0.5cm]
@@ -116,20 +125,31 @@ Lượt A, B, C, D & Bốn lượt chạy trên dữ liệu thật: dữ liệu,
 \end{longtable}
 
 \subsection{Cấu trúc tài liệu}
-Bảng~\ref{tab:docmap} ánh xạ tám nội dung đề bài yêu cầu tới các chương.
+Ngoài chương giới thiệu này, tài liệu gồm tám chương ứng với tám nội dung đề bài yêu cầu, cùng một chương kết luận và
+phần phụ lục.
 
-\begin{table}[H]\centering\small
-\caption{Ánh xạ nội dung đề bài yêu cầu tới chương của tài liệu}\label{tab:docmap}
-\begin{tabular}{|L{3.58cm}|C{1.59cm}|L{9.76cm}|}
-\hline
-\textbf{Nội dung đề yêu cầu} & \textbf{Chương} & \textbf{Hình thức trình bày} \\\hline
-Problem & \ref{sec:problem} & Bối cảnh, bóc tách đề tài, ba bài toán PICOTS, sơ đồ ngữ cảnh C4 \\\hline
-Requirements & \ref{sec:req} & Ca sử dụng; yêu cầu chức năng và phi chức năng có mã; ma trận truy vết \\\hline
-Architecture & \ref{sec:arch} & Nguyên tắc, sơ đồ container và component C4, mô hình dữ liệu, bản ghi quyết định kiến trúc \\\hline
-Data flows & \ref{sec:flow} & DFD mức 0--2, sơ đồ tuần tự UML, máy trạng thái \\\hline
-Algorithms & \ref{sec:algo} & Công thức, tham số, giả mã cho từng thuật toán \\\hline
-Interfaces & \ref{sec:iface} & Hợp đồng dữ liệu, gói mô hình, API REST, giao diện người dùng, CLI \\\hline
-Deployment model & \ref{sec:deploy} & Sơ đồ triển khai UML trên AWS, cấu hình, quy trình triển khai, bảo mật \\\hline
-Evaluation plan & \ref{sec:eval} & Câu hỏi đánh giá, chỉ số, cổng chất lượng, tiêu chí chấp nhận, kết quả nghiệm thu \\\hline
-\end{tabular}
-\end{table}
+\textbf{Chương 2: Mô tả vấn đề (Problem).} Trình bày bối cảnh lâm sàng, phát biểu bài toán dưới dạng hình thức, cách nhóm
+bóc tách đề tài thành bốn mảng công việc, đặc tả ba bài toán dự đoán theo khung PICOTS và sơ đồ ngữ cảnh hệ thống.
+
+\textbf{Chương 3: Yêu cầu (Requirements).} Xác định các tác nhân và ca sử dụng, liệt kê yêu cầu chức năng và phi chức năng
+có mã, mức ưu tiên và cách kiểm chứng, kèm ma trận truy vết từ yêu cầu tới mã nguồn và kiểm thử.
+
+\textbf{Chương 4: Kiến trúc (Architecture).} Nêu các nguyên tắc thiết kế, sơ đồ container và component theo mô hình C4,
+cấu trúc mã nguồn, mô hình dữ liệu và các quyết định kiến trúc quan trọng.
+
+\textbf{Chương 5: Luồng dữ liệu (Data flows).} Mô tả dữ liệu đi qua hệ thống bằng sơ đồ luồng dữ liệu ba mức, sơ đồ tuần
+tự cho các tương tác chính và máy trạng thái của ca duyệt.
+
+\textbf{Chương 6: Thuật toán (Algorithms).} Trình bày công thức và tham số của từng thuật toán: chia tập, chọn mô hình,
+hiệu chuẩn, đo độ bất định, giải thích, gắn cờ, phát hiện drift và giám sát.
+
+\textbf{Chương 7: Giao diện (Interfaces).} Đặc tả hợp đồng dữ liệu giữa các phân hệ, gói mô hình, API REST, giao diện
+người dùng và giao diện dòng lệnh.
+
+\textbf{Chương 8: Mô hình triển khai (Deployment model).} Mô tả cách hệ thống được đặt trên AWS, cấu hình, quy trình
+triển khai và cập nhật mô hình, bảo mật và chi phí vận hành.
+
+\textbf{Chương 9: Kế hoạch đánh giá (Evaluation plan).} Nêu các câu hỏi đánh giá, chỉ số, cổng chất lượng, chiến lược
+kiểm thử, tiêu chí chấp nhận và kết quả nghiệm thu.
+
+\textbf{Chương 10: Kết luận.} Tổng kết những gì hệ thống đã đạt được, các hạn chế còn lại và hướng phát triển.
