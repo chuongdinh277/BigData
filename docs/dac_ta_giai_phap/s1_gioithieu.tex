@@ -1,75 +1,32 @@
-\section{Giới thiệu tài liệu}\label{sec:intro}
+\section{Giới thiệu}\label{sec:intro}
 
-\subsection{Mục đích}
-Tài liệu này đặc tả giải pháp HeartGuard AI, hệ thống mà Nhóm 11 xây dựng cho Đề tài 4 ``Trustworthy Heart Failure Risk
-Intelligence''. Mục tiêu của tài liệu là mô tả hệ thống đủ chi tiết để một kỹ sư ngoài nhóm có thể hiểu, kiểm tra, vận
-hành và mở rộng hệ thống mà không cần đọc mã nguồn trước.
+\subsection{Mục đích và phạm vi}
+Tài liệu này đặc tả giải pháp HeartGuard AI mà Nhóm 11 xây dựng cho Đề tài 4 của học phần Kỹ thuật và công nghệ dữ
+liệu lớn. Nội dung bám theo tám mục mà đề bài yêu cầu với một bản đặc tả giải pháp: vấn đề, yêu cầu, kiến trúc, luồng
+dữ liệu, thuật toán, giao diện, mô hình triển khai và kế hoạch đánh giá. Nhóm viết tài liệu với mong muốn một người ngoài
+nhóm đọc xong có thể hiểu hệ thống hoạt động ra sao, tự triển khai lại và kiểm tra được các kết quả mà nhóm đưa ra.
 
-Theo đề bài, một bản đặc tả giải pháp phải trình bày tám nội dung: \emph{vấn đề} cần giải quyết, \emph{yêu cầu} đặt ra
-cho hệ thống, \emph{kiến trúc}, \emph{luồng dữ liệu}, \emph{thuật toán}, \emph{giao diện} giữa các thành phần và với người
-dùng, \emph{mô hình triển khai}, và \emph{kế hoạch đánh giá}. Mỗi nội dung được dành một chương riêng, từ Chương~2 đến
-Chương~9.
-
-Tài liệu tập trung vào việc hệ thống \emph{được thiết kế như thế nào và vì sao}. Quá trình thực nghiệm và phân tích kết
-quả chi tiết được trình bày trong báo cáo IEEE của nhóm; ở đây, kết quả chỉ được dùng làm bằng chứng cho thấy từng yêu
-cầu đã được đáp ứng (Chương~\ref{sec:eval}).
-
-\subsection{Phạm vi hệ thống}
-HeartGuard AI ước lượng nguy cơ tử vong và tái nhập viện cho bệnh nhân suy tim nhập viện, đồng thời cho người dùng
-biết khi nào có thể tin con số đó. Hệ thống gồm bốn phân hệ:
+HeartGuard AI dự đoán nguy cơ tử vong và tái nhập viện cho bệnh nhân suy tim, đồng thời cho người dùng biết khi nào có
+thể tin vào dự đoán và khi nào cần xem lại. Hệ thống gồm bốn phân hệ:
 \begin{enumerate}
-\item \nb{Pipeline dữ liệu phân tán} chạy Apache Spark trên AWS, biến dữ liệu MIMIC-IV v3.1 thô thành bộ đặc trưng
-(tầng Gold) cho ba bài toán. Pipeline có cổng kiểm tra chất lượng và cơ chế chống rò rỉ thông tin từ tương lai.
-\item \nb{Phân hệ học máy và độ tin cậy} huấn luyện, chọn và hiệu chuẩn mô hình. Sau đó mô hình được kiểm chứng qua
-tám lớp (dữ liệu, rò rỉ, so sánh, hiệu chuẩn, giải thích, nhóm bệnh nhân, drift và duyệt thủ công) trước khi được
-đóng gói để triển khai.
-\item \nb{Dịch vụ dự đoán} xây bằng FastAPI và PostgreSQL, phục vụ dự đoán cho từng ca hoặc cả danh sách. Dịch vụ
-quản lý hàng đợi duyệt ca có nhật ký kiểm toán và giám sát mô hình sau triển khai.
-\item \nb{Ứng dụng web hai cổng} viết bằng React: một cổng cho nhân viên y tế, một cổng cho người duyệt và quản trị
-viên.
+\item \nb{Pipeline dữ liệu:} dùng Apache Spark trên AWS để biến dữ liệu MIMIC-IV thô thành bộ đặc trưng cho ba bài
+toán, có kiểm tra chất lượng và chống rò rỉ thông tin.
+\item \nb{Học máy và độ tin cậy:} huấn luyện, chọn và hiệu chuẩn mô hình, kiểm chứng mô hình qua tám lớp rồi đóng gói
+để triển khai.
+\item \nb{Dịch vụ dự đoán:} API viết bằng FastAPI, lưu dữ liệu vào PostgreSQL, quản lý hàng đợi duyệt ca và giám sát mô
+hình sau khi triển khai.
+\item \nb{Ứng dụng web:} viết bằng React, gồm một cổng cho nhân viên y tế và một cổng cho người duyệt và quản trị viên.
 \end{enumerate}
 
-\subsection{Đối tượng đọc}
+Quá trình thực nghiệm và phân tích kết quả được trình bày chi tiết trong báo cáo IEEE của nhóm. Ở tài liệu này, kết quả
+chỉ được nhắc tới khi cần chứng minh một yêu cầu đã được đáp ứng.
 
-\begin{table}[H]\centering\small
-\caption{Các bên liên quan và phần tài liệu nên đọc}\label{tab:readers}
-\begin{tabular}{|L{3.58cm}|L{6.37cm}|L{4.98cm}|}
-\hline
-\textbf{Bên liên quan} & \textbf{Mối quan tâm chính} & \textbf{Chương nên đọc} \\\hline
-Giảng viên, hội đồng & Đề tài đã được bóc tách và đáp ứng đầy đủ chưa; thiết kế có hợp lý không & \ref{sec:problem}, \ref{sec:req}, \ref{sec:arch}, \ref{sec:eval} \\\hline
-Kỹ sư dữ liệu & Các lớp dữ liệu, cách Spark xử lý, cổng chất lượng & \ref{sec:arch}, \ref{sec:flow}, \ref{sec:deploy} \\\hline
-Kỹ sư học máy & Mô hình, hiệu chuẩn, kiểm chứng độ tin cậy & \ref{sec:algo}, \ref{sec:eval} \\\hline
-Kỹ sư phần mềm, vận hành & API, CSDL, triển khai, cấu hình, giám sát & \ref{sec:iface}, \ref{sec:deploy} \\\hline
-Người dùng lâm sàng (giả định) & Đọc thẻ tin cậy, hàng đợi, giới hạn của hệ thống & \ref{sec:problem}, \ref{sec:iface} \\\hline
-\end{tabular}
-\end{table}
-
-\subsection{Chuẩn và thông lệ được áp dụng}
-Đề bài quy định nội dung nhưng không quy định khuôn mẫu trình bày. Vì vậy nhóm tìm hiểu và áp dụng các chuẩn, thông lệ
-phổ biến trong ngành thiết kế hệ thống (Bảng~\ref{tab:standards}), để mỗi nội dung được trình bày theo hình thức mà kỹ sư
-đã quen đọc.
-
-\begin{table}[H]\centering\small
-\caption{Chuẩn và thông lệ được áp dụng trong tài liệu}\label{tab:standards}
-\begin{tabular}{|L{4.18cm}|L{6.57cm}|L{4.18cm}|}
-\hline
-\textbf{Chuẩn, thông lệ} & \textbf{Áp dụng vào} & \textbf{Vị trí} \\\hline
-ISO/IEC/IEEE 29148 & Yêu cầu có mã, mức ưu tiên, nguồn, cách kiểm chứng; ma trận truy vết & Chương~\ref{sec:req} \\\hline
-ISO/IEC 25010 & Phân loại yêu cầu phi chức năng theo đặc tính chất lượng & Mục~\ref{sec:nfr} \\\hline
-ISO/IEC/IEEE 42010, IEEE 1016 & Mô tả kiến trúc theo góc nhìn: ngữ cảnh, thành phần, phụ thuộc, tương tác, trạng thái & Chương~\ref{sec:arch}, \ref{sec:flow} \\\hline
-arc42 & Ngữ cảnh và phạm vi, khối xây dựng, góc nhìn thời gian chạy, góc nhìn triển khai, quyết định kiến trúc & Chương~\ref{sec:arch}, \ref{sec:flow}, \ref{sec:deploy} \\\hline
-Mô hình C4 & Sơ đồ ngữ cảnh (mức 1), container (mức 2), component (mức 3) & Hình~\ref{fig:c4ctx}, \ref{fig:c4cont}, \ref{fig:c4comp} \\\hline
-DFD ký hiệu Gane--Sarson & Sơ đồ luồng dữ liệu mức 0, 1, 2 & Chương~\ref{sec:flow} \\\hline
-UML 2 & Ca sử dụng, tuần tự, máy trạng thái, triển khai & Các chương~\ref{sec:req}--\ref{sec:deploy} \\\hline
-TRIPOD+AI (2024) & Nội dung bắt buộc khi báo cáo mô hình dự đoán lâm sàng & Chương~\ref{sec:eval} \\\hline
-\end{tabular}
-\end{table}
-
-\subsection{Quy ước ký hiệu trong sơ đồ}
-Hình~\ref{fig:legend} tóm tắt các ký hiệu được dùng. Trong sơ đồ C4, màu sắc cho biết loại phần tử, còn mỗi mũi tên
-đều ghi rõ \emph{dữ liệu gì} được truyền và, khi cần, \emph{qua giao thức nào}. Trong sơ đồ luồng dữ liệu (DFD), tiến
-trình được đánh số theo mức (1, 2.1, 2.2\ldots), kho dữ liệu được đánh mã D1, D2\ldots, và mọi luồng đều được đặt tên theo
-dữ liệu mà nó mang.
+\subsection{Cách trình bày}
+Đề bài không quy định khuôn mẫu cho bản đặc tả, nên nhóm tham khảo các chuẩn thường dùng trong thiết kế hệ thống. Phần
+yêu cầu được viết theo ISO/IEC/IEEE 29148, trong đó mỗi yêu cầu có mã riêng và cách kiểm chứng. Phần kiến trúc dùng mô
+hình C4 và khung arc42. Luồng dữ liệu được vẽ bằng sơ đồ DFD theo ký hiệu Gane--Sarson, còn các tương tác lúc hệ thống
+chạy được vẽ bằng sơ đồ UML. Hình~\ref{fig:legend} tóm tắt các ký hiệu dùng trong tài liệu; thuật ngữ và chữ viết tắt
+được giải thích ở Phụ lục~\ref{sec:glossary}.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=0.35cm and 0.5cm]
@@ -94,62 +51,27 @@ dữ liệu mà nó mang.
 \caption{Ký hiệu dùng trong các sơ đồ của tài liệu}\label{fig:legend}
 \end{figure}
 
-\subsection{Thuật ngữ và chữ viết tắt}
-
-\begin{longtable}{|L{3.2cm}|L{11.8cm}|}
-\caption{Thuật ngữ và chữ viết tắt}\label{tab:glossary}\\\hline
-\textbf{Thuật ngữ} & \textbf{Định nghĩa} \\\hline\endfirsthead
-\hline\textbf{Thuật ngữ} & \textbf{Định nghĩa} \\\hline\endhead
-MIMIC-IV & Cơ sở dữ liệu bệnh án điện tử đã khử định danh của Beth Israel Deaconess Medical Center, phiên bản 3.1, cấp qua PhysioNet theo thoả thuận DUA \\\hline
-DUA & Data Use Agreement: thoả thuận sử dụng dữ liệu của PhysioNet; cấm chia sẻ dữ liệu, yêu cầu che ô nhỏ \\\hline
-Cohort & Tập lượt nhập viện của bệnh nhân suy tim $\ge$ 18 tuổi dùng cho cả ba bài toán \\\hline
-P1, P2, P3 & Ba bài toán: tử vong trong viện (mốc giờ 24), tái nhập viện 30 ngày, tử vong 90 ngày sau xuất viện \\\hline
-Mốc dự đoán & Thời điểm hệ thống đưa ra dự đoán; chỉ dữ liệu đã có trong hệ thống trước mốc này được dùng \\\hline
-Bronze, Silver, Gold & Ba tầng dữ liệu (kiến trúc medallion): thô, đã làm sạch và định kiểu, đặc trưng sẵn sàng huấn luyện \\\hline
-Lineage & Khả năng truy mỗi giá trị đặc trưng về phép đo nguồn hợp lệ; dùng để chống rò rỉ \\\hline
-Rò rỉ (leakage) & Đặc trưng chứa thông tin chỉ có sau mốc dự đoán, làm kết quả đẹp giả tạo \\\hline
-OOF & Out-of-fold: dự đoán cho mỗi ca bằng mô hình fold không thấy ca đó khi huấn luyện \\\hline
-CV & Kiểm định chéo (cross-validation), ở đây 5 fold theo bệnh nhân \\\hline
-PR-AUC, ROC-AUC & Diện tích dưới đường precision--recall và đường ROC \\\hline
-Lift & PR-AUC chia tỷ lệ nền: tốt hơn đoán bừa bao nhiêu lần \\\hline
-O/E & Tỷ số số ca xảy ra thật trên tổng xác suất dự đoán; 1 là đúng mức \\\hline
-ECE & Expected Calibration Error: chênh lệch trung bình giữa xác suất dự đoán và tỷ lệ thật theo nhóm xác suất \\\hline
-SHAP & Phân rã dự đoán thành đóng góp của từng đặc trưng (giá trị Shapley) \\\hline
-Conformal & Phương pháp trả về tập nhãn có đảm bảo chứa nhãn đúng với xác suất $1-\alpha$ \\\hline
-PSI & Population Stability Index: độ lệch phân phối một biến giữa hai tập \\\hline
-Drift & Sự thay đổi theo thời gian của dữ liệu đầu vào (drift dữ liệu) hoặc của quan hệ đầu vào--kết cục (drift mô hình) \\\hline
-Gói mô hình & Thư mục chứa mô hình, bộ hiệu chuẩn, mô hình fold, ngưỡng, luật review, tham chiếu drift và tổng kiểm SHA256 \\\hline
-Thẻ tin cậy & Kết quả trả cho người dùng: xác suất, mức nguy cơ, độ bất định, lý do gắn cờ, 5 yếu tố SHAP, phiên bản mô hình \\\hline
-EMR & Amazon Elastic MapReduce: dịch vụ cụm Spark được quản lý trên AWS \\\hline
-Lượt A, B, C, D & Bốn lượt chạy trên dữ liệu thật: dữ liệu, mô hình và độ tin cậy, benchmark, mở tập test \\\hline
-\end{longtable}
-
 \subsection{Cấu trúc tài liệu}
-Ngoài chương giới thiệu này, tài liệu gồm tám chương ứng với tám nội dung đề bài yêu cầu, cùng một chương kết luận và
-phần phụ lục.
+Phần còn lại của tài liệu gồm chín chương và phụ lục.
 
-\textbf{Chương 2: Mô tả vấn đề (Problem).} Trình bày bối cảnh lâm sàng, phát biểu bài toán dưới dạng hình thức, cách nhóm
-bóc tách đề tài thành bốn mảng công việc, đặc tả ba bài toán dự đoán theo khung PICOTS và sơ đồ ngữ cảnh hệ thống.
+\textbf{Chương 2 -- Mô tả vấn đề.} Trình bày bối cảnh, phát biểu bài toán, cách nhóm chia đề tài thành bốn mảng việc và
+đặc tả ba bài toán dự đoán.
 
-\textbf{Chương 3: Yêu cầu (Requirements).} Xác định các tác nhân và ca sử dụng, liệt kê yêu cầu chức năng và phi chức năng
-có mã, mức ưu tiên và cách kiểm chứng, kèm ma trận truy vết từ yêu cầu tới mã nguồn và kiểm thử.
+\textbf{Chương 3 -- Yêu cầu.} Xác định tác nhân, ca sử dụng, các yêu cầu chức năng và phi chức năng, cùng ma trận truy
+vết từ yêu cầu tới mã nguồn và kiểm thử.
 
-\textbf{Chương 4: Kiến trúc (Architecture).} Nêu các nguyên tắc thiết kế, sơ đồ container và component theo mô hình C4,
-cấu trúc mã nguồn, mô hình dữ liệu và các quyết định kiến trúc quan trọng.
+\textbf{Chương 4 -- Kiến trúc.} Trình bày nguyên tắc thiết kế, các thành phần của hệ thống, mô hình dữ liệu và những
+quyết định kiến trúc quan trọng.
 
-\textbf{Chương 5: Luồng dữ liệu (Data flows).} Mô tả dữ liệu đi qua hệ thống bằng sơ đồ luồng dữ liệu ba mức, sơ đồ tuần
-tự cho các tương tác chính và máy trạng thái của ca duyệt.
+\textbf{Chương 5 -- Luồng dữ liệu.} Mô tả dữ liệu đi qua hệ thống, từ tệp thô cho đến kết quả hiển thị cho người dùng.
 
-\textbf{Chương 6: Thuật toán (Algorithms).} Trình bày công thức và tham số của từng thuật toán: chia tập, chọn mô hình,
-hiệu chuẩn, đo độ bất định, giải thích, gắn cờ, phát hiện drift và giám sát.
+\textbf{Chương 6 -- Thuật toán.} Trình bày công thức và tham số của các thuật toán chính.
 
-\textbf{Chương 7: Giao diện (Interfaces).} Đặc tả hợp đồng dữ liệu giữa các phân hệ, gói mô hình, API REST, giao diện
-người dùng và giao diện dòng lệnh.
+\textbf{Chương 7 -- Giao diện.} Đặc tả hợp đồng dữ liệu, gói mô hình, API và giao diện người dùng.
 
-\textbf{Chương 8: Mô hình triển khai (Deployment model).} Mô tả cách hệ thống được đặt trên AWS, cấu hình, quy trình
-triển khai và cập nhật mô hình, bảo mật và chi phí vận hành.
+\textbf{Chương 8 -- Mô hình triển khai.} Mô tả cách hệ thống được đặt trên AWS, cấu hình, quy trình triển khai và bảo
+mật.
 
-\textbf{Chương 9: Kế hoạch đánh giá (Evaluation plan).} Nêu các câu hỏi đánh giá, chỉ số, cổng chất lượng, chiến lược
-kiểm thử, tiêu chí chấp nhận và kết quả nghiệm thu.
+\textbf{Chương 9 -- Kế hoạch đánh giá.} Nêu câu hỏi đánh giá, tiêu chí chấp nhận và kết quả nghiệm thu.
 
-\textbf{Chương 10: Kết luận.} Tổng kết những gì hệ thống đã đạt được, các hạn chế còn lại và hướng phát triển.
+\textbf{Chương 10 -- Kết luận.} Tổng kết kết quả, hạn chế và hướng phát triển.

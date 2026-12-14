@@ -1,15 +1,15 @@
 \section{Yêu cầu}\label{sec:req}
 
-Chương này xác định hệ thống phải làm gì và phải đạt chất lượng đến đâu. Các yêu cầu được viết theo chuẩn ISO/IEC/IEEE
-29148: mỗi yêu cầu có một mã duy nhất, được phát biểu sao cho có thể kiểm chứng, và đi kèm mức ưu tiên, nguồn gốc cùng
-cách kiểm chứng. Mức ưu tiên theo quy ước MoSCoW: \textbf{M} là phải có, \textbf{S} là nên có, \textbf{C} là có thì tốt.
-Cách kiểm chứng gồm: \textbf{T} kiểm thử tự động, \textbf{A} phân tích số liệu, \textbf{D} trình diễn, và \textbf{I}
-kiểm tra tài liệu hoặc mã nguồn.
+Chương này trả lời hai câu hỏi: hệ thống cần làm được những gì, và phải làm tốt đến mức nào. Nhóm viết yêu cầu theo chuẩn
+ISO/IEC/IEEE 29148. Mỗi yêu cầu có một mã riêng, được phát biểu sao cho kiểm tra được, và có thêm ba thông tin: mức ưu
+tiên, nguồn gốc và cách kiểm chứng. Mức ưu tiên dùng quy ước MoSCoW, trong đó \textbf{M} là bắt buộc, \textbf{S} là nên
+có và \textbf{C} là có thì tốt. Cách kiểm chứng được ký hiệu bằng bốn chữ cái: \textbf{T} là kiểm thử tự động,
+\textbf{A} là phân tích số liệu, \textbf{D} là trình diễn và \textbf{I} là kiểm tra tài liệu hoặc mã nguồn.
 
 \subsection{Tác nhân và ca sử dụng}
-Hệ thống có năm tác nhân, trong đó bốn là con người và một là tiến trình nội bộ (Bảng~\ref{tab:actors}). Hình~\ref{fig:usecase}
-cho thấy chín ca sử dụng chính và tác nhân tham gia vào từng ca. Ca UC2 (danh sách ưu tiên) luôn bao gồm việc dự đoán
-từng ca (UC1), còn ca UC3 (đọc phiếu xét nghiệm PDF) là phần mở rộng tuỳ chọn của UC1.
+Bảng~\ref{tab:actors} liệt kê năm tác nhân của hệ thống, gồm bốn nhóm người dùng và một tiến trình nội bộ. Hình~\ref{fig:usecase}
+là sơ đồ ca sử dụng với chín ca chính. Ca lập danh sách ưu tiên UC2 luôn gọi tới ca dự đoán một bệnh nhân UC1. Ca đọc
+phiếu xét nghiệm PDF UC3 là phần mở rộng của UC1: người dùng có thể dùng hoặc không.
 
 \begin{table}[H]\centering\small
 \caption{Tác nhân của hệ thống}\label{tab:actors}
@@ -60,8 +60,8 @@ Bộ lập lịch (hệ thống) & Tự gắn cờ ca, tự ghi nhật ký kiể
 \end{figure}
 
 \subsection{Yêu cầu chức năng}\label{sec:fr}
-Bảy nhóm yêu cầu FR1 đến FR7 ứng với bảy mục tiêu của đề bài. Ba nhóm FR8 đến FR10 do nhóm tự đặt thêm, nhằm giúp hệ
-thống có thể dùng được trong một quy trình làm việc thực tế (Bảng~\ref{tab:fr}).
+Các nhóm yêu cầu từ FR1 đến FR7 ứng với bảy mục tiêu của đề bài. Ba nhóm FR8, FR9 và FR10 do nhóm tự bổ sung để hệ thống
+dùng được trong một ca trực thực tế. Toàn bộ yêu cầu chức năng được liệt kê trong Bảng~\ref{tab:fr}.
 
 \begin{longtable}{|L{1.49cm}|L{8.55cm}|C{0.89cm}|L{2.09cm}|C{1.29cm}|}
 \caption{Yêu cầu chức năng}\label{tab:fr}\\\hline
@@ -104,8 +104,8 @@ FR10 & Vòng giám sát: ghi kết cục thật, tính chỉ số theo cửa s�
 \end{longtable}
 
 \subsection{Yêu cầu phi chức năng}\label{sec:nfr}
-Yêu cầu phi chức năng được phân loại theo các đặc tính chất lượng của chuẩn ISO/IEC 25010. Mỗi yêu cầu có một mục
-tiêu đo được và cách hệ thống đáp ứng mục tiêu đó (Bảng~\ref{tab:nfr}).
+Yêu cầu phi chức năng được phân loại theo các đặc tính chất lượng của chuẩn ISO/IEC 25010. Với mỗi yêu cầu, Bảng~\ref{tab:nfr}
+ghi rõ mục tiêu đo được và cách hệ thống đáp ứng.
 
 \begin{longtable}{|L{1.3cm}|L{2.6cm}|L{7.3cm}|L{3.2cm}|}
 \caption{Yêu cầu phi chức năng}\label{tab:nfr}\\\hline
@@ -126,8 +126,8 @@ NFR12 & Khả dụng (usability) & Nhãn tiếng Việt, đơn vị, khoảng h�
 \end{longtable}
 
 \subsection{Ma trận truy vết}
-Ma trận truy vết giúp kiểm tra rằng không có yêu cầu nào bị bỏ sót. Bảng~\ref{tab:trace} nối mỗi nhóm yêu cầu với
-thành phần mã nguồn hiện thực nó, các kiểm thử tự động liên quan, và bằng chứng thu được khi chạy trên dữ liệu thật.
+Ma trận truy vết dùng để kiểm tra rằng mọi yêu cầu đều đã được hiện thực và kiểm thử. Bảng~\ref{tab:trace} nối mỗi nhóm
+yêu cầu với phần mã nguồn tương ứng, các tệp kiểm thử tự động và bằng chứng thu được khi chạy trên dữ liệu thật.
 
 \begin{longtable}{|L{1.3cm}|L{4.6cm}|L{3.9cm}|L{4.6cm}|}
 \caption{Ma trận truy vết yêu cầu → thành phần → kiểm thử → bằng chứng}\label{tab:trace}\\\hline

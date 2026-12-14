@@ -1,44 +1,46 @@
 \section{Mô tả vấn đề}\label{sec:problem}
 
 \subsection{Bối cảnh}
-Suy tim là một trong những nguyên nhân nhập viện hàng đầu ở người cao tuổi, với tỷ lệ tử vong và tái nhập viện cao.
-Ở mỗi lượt nhập viện, bác sĩ cần sớm trả lời ba câu hỏi: bệnh nhân có nguy cơ tử vong trong viện không, có khả năng tái
-nhập viện trong 30 ngày không, và có nguy cơ tử vong trong 90 ngày sau khi xuất viện không.
+Suy tim là một trong những nguyên nhân nhập viện hàng đầu ở người cao tuổi. Tỷ lệ tử vong và tái nhập viện ở nhóm bệnh
+nhân này đều cao, nên ngay từ những ngày đầu nằm viện, bác sĩ cần ước lượng ba nguy cơ: tử vong trong lần nằm viện này,
+tái nhập viện trong vòng 30 ngày, và tử vong trong vòng 90 ngày sau khi ra viện.
 
-Bệnh án điện tử chứa đủ tín hiệu để mô hình học máy trả lời các câu hỏi này. Tuy nhiên, nhiều công trình chỉ dừng ở việc
-báo cáo một chỉ số AUC. Một mô hình có AUC cao vẫn chưa chắc đáp ứng được những điều mà bác sĩ thật sự cần:
+Bệnh án điện tử có đủ thông tin để mô hình học máy ước lượng các nguy cơ trên. Tuy vậy, phần lớn các nghiên cứu chỉ dừng
+lại ở việc báo cáo chỉ số AUC. Khi tìm hiểu đề tài, nhóm nhận thấy một mô hình có AUC cao vẫn có thể chưa dùng được trong
+thực tế vì bốn lý do sau:
 \begin{itemize}
-\item \nb{Con số đúng mức.} Bác sĩ đọc ``nguy cơ 30\%'' chứ không đọc thứ hạng. Một mô hình xếp hạng tốt vẫn có thể
-đưa ra xác suất lệch gấp nhiều lần so với thực tế.
-\item \nb{Đúng vì lý do đúng.} Mô hình có thể đoán đúng vì một lý do sai, chẳng hạn học được rằng ``không được làm
-xét nghiệm'' là dấu hiệu tốt.
-\item \nb{Ổn định giữa các nhóm và theo thời gian.} Mô hình có thể tốt ở mức trung bình nhưng kém ở một nhóm bệnh
-nhân, hoặc tốt ở năm nay nhưng lệch đi khi tỷ lệ bệnh thay đổi.
-\item \nb{Biết khi nào không chắc chắn.} Những ca mà mô hình không chắc chắn cần được con người xem lại, với khối
-lượng vừa sức người duyệt.
+\item \nb{Xác suất chưa đúng mức.} Bác sĩ đọc con số ``nguy cơ 30\%'', không đọc thứ hạng. Một mô hình xếp hạng tốt
+vẫn có thể cho xác suất cao hoặc thấp hơn thực tế nhiều lần.
+\item \nb{Đúng nhưng vì lý do sai.} Mô hình có thể học được những quy luật vô lý, ví dụ coi việc bệnh nhân không được làm
+xét nghiệm là dấu hiệu tốt.
+\item \nb{Không ổn định.} Mô hình có thể tốt trên toàn bộ dữ liệu nhưng kém ở một nhóm bệnh nhân cụ thể, hoặc tốt ở thời
+điểm huấn luyện nhưng kém dần khi tình hình bệnh thay đổi.
+\item \nb{Không biết mình không chắc.} Với những ca khó, mô hình cần báo cho con người xem lại, và số ca cần xem phải vừa
+với sức của người duyệt.
 \end{itemize}
 
 \subsection{Phát biểu vấn đề}
-Mỗi mẫu $i$ là một lượt nhập viện của bệnh nhân $g_i$ thuộc cohort suy tim, với mốc dự đoán $t^{\text{dd}}_i$. Bài
-toán đặt ra là xây dựng hàm ước lượng
+Mỗi mẫu dữ liệu là một lượt nhập viện $i$ của bệnh nhân $g_i$ trong cohort suy tim, với mốc dự đoán $t^{\text{dd}}_i$.
+Bài toán là xây dựng hàm ước lượng
 \begin{equation}
 p_i = f_\theta(x_i) \approx P\big(y_i = 1 \mid \text{mọi dữ liệu có } \mathtt{storetime} \le t^{\text{dd}}_i\big),
 \label{eq:task}
 \end{equation}
-trong đó $x_i$ là vector đặc trưng (114 cột cho P1, 146 cột cho P2 và P3, có chứa giá trị thiếu) và $y_i \in \{0,1\}$
-là kết cục. Ràng buộc $\mathtt{storetime} \le t^{\text{dd}}_i$ là ràng buộc chống rò rỉ quan trọng nhất: chỉ những kết
-quả đã được \emph{lưu vào hệ thống} trước mốc dự đoán mới được dùng, chứ không phải những mẫu đã được lấy trước mốc đó.
+trong đó $x_i$ là vector đặc trưng và $y_i \in \{0,1\}$ là kết cục. Bài toán P1 có 114 đặc trưng, P2 và P3 có 146 đặc
+trưng, và nhiều đặc trưng bị thiếu giá trị. Điều kiện $\mathtt{storetime} \le t^{\text{dd}}_i$ là ràng buộc quan trọng
+nhất để chống rò rỉ thông tin: một kết quả xét nghiệm chỉ được dùng nếu nó đã được ghi vào hệ thống trước mốc dự đoán.
+Thời điểm lấy mẫu máu không đủ, vì kết quả có thể chỉ được trả về sau mốc đó.
 
-Bên cạnh $p_i$, hệ thống phải trả kèm \emph{bằng chứng để tin} vào $p_i$: xác suất đã được hiệu chuẩn, độ bất định, lời
-giải thích, và quyết định ca đó có cần người xem lại hay không.
+Ngoài xác suất $p_i$, hệ thống còn phải cung cấp những thông tin giúp người dùng quyết định có nên tin vào $p_i$ hay
+không: xác suất đã hiệu chuẩn, độ bất định, lời giải thích và cho biết ca đó có cần người xem lại hay không.
 
-\textbf{Vì sao cần xử lý dữ liệu lớn.} Bảng \code{labevents} có 158,37 triệu dòng và bảng \code{chartevents} có
-khoảng 433 triệu dòng (lần lượt 2,4 GB và 3,3 GB ở dạng nén). Khi thử nạp toàn bộ \code{labevents} bằng pandas trên
-máy 32 GB RAM, tiến trình bị hệ điều hành dừng vì hết bộ nhớ sau 245 giây. Do đó pipeline bắt buộc phải xử lý phân tán.
+Về quy mô, bảng \code{labevents} có 158,37 triệu dòng, nặng 2,4 GB khi nén, còn bảng \code{chartevents} có khoảng 433
+triệu dòng, nặng 3,3 GB khi nén. Nhóm đã thử nạp \code{labevents} bằng pandas trên máy có 32 GB RAM và tiến trình bị
+dừng vì hết bộ nhớ sau 245 giây. Đây là lý do pipeline phải được xây dựng trên Spark để xử lý phân tán.
 
 \subsection{Bóc tách đề tài thành bốn mảng}
-Từ bảy mục tiêu của đề bài, nhóm tách đề tài thành bốn mảng công việc. Mỗi mảng ứng với một nhóm mục tiêu và một
-phân hệ trong kiến trúc (Hình~\ref{fig:decomp}).
+Đề bài đưa ra bảy mục tiêu. Nhóm gom các mục tiêu này thành bốn mảng công việc, mỗi mảng ứng với một phân hệ trong kiến
+trúc, như minh hoạ ở Hình~\ref{fig:decomp}. Cách chia này cũng là cơ sở để phân công công việc trong nhóm.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[node distance=0.4cm and 0.25cm]
@@ -58,8 +60,9 @@ phân hệ trong kiến trúc (Hình~\ref{fig:decomp}).
 \end{figure}
 
 \subsection{Ba bài toán dự đoán}
-Mỗi bài toán được đặc tả theo khung PICOTS, gồm quần thể, mốc dự đoán, đối tượng so sánh, kết cục, thời gian và bối
-cảnh sử dụng (Bảng~\ref{tab:tasks}). Bảng~\ref{tab:funnel} cho thấy cohort được lọc từ toàn bộ dữ liệu như thế nào.
+Mỗi bài toán được đặc tả theo khung PICOTS, một khung thường dùng khi mô tả mô hình dự đoán lâm sàng: quần thể, mốc dự
+đoán, đối tượng so sánh, kết cục, khoảng thời gian và bối cảnh sử dụng. Bảng~\ref{tab:tasks} trình bày đặc tả của ba
+bài toán, còn Bảng~\ref{tab:funnel} cho thấy cohort được lọc ra từ toàn bộ dữ liệu qua từng bước.
 
 \begin{table}[H]\centering\small
 \caption{Đặc tả ba bài toán theo PICOTS (số liệu thật, Dataset v1.1)}\label{tab:tasks}
@@ -89,14 +92,15 @@ S3 & Tuổi $\ge$ 18 & 31.423 & 80.746 \\\hline
 \end{tabular}
 \end{table}
 
-Nhóm lấy mã suy tim ở mọi vị trí chẩn đoán, vì nhiều bệnh nhân nhập viện do bệnh khác nhưng suy tim vẫn quyết định
-tiên lượng của họ. Nếu chỉ lấy chẩn đoán chính, cohort sẽ mất 81\% số lượt (15.105 lượt có suy tim là chẩn đoán chính so
-với 65.641 lượt có suy tim là chẩn đoán phụ). Riêng P1 loại thêm 6.977 lượt đã ra viện và 417 ca tử vong trước giờ thứ
-24, vì với các ca này, dự đoán tại giờ thứ 24 không còn ý nghĩa.
+Nhóm chọn lấy mã suy tim ở mọi vị trí chẩn đoán vì nhiều bệnh nhân nhập viện do một bệnh khác, nhưng suy tim vẫn ảnh
+hưởng lớn tới tiên lượng của họ. Trong dữ liệu chỉ có 15.105 lượt có suy tim là chẩn đoán chính, so với 65.641 lượt có
+suy tim là chẩn đoán phụ, nên nếu chỉ lấy chẩn đoán chính thì cohort sẽ mất khoảng 81\% số lượt. Với bài toán P1, nhóm
+loại thêm 6.977 lượt đã ra viện và 417 ca đã tử vong trước giờ thứ 24, vì dự đoán tại giờ thứ 24 không còn ý nghĩa với
+những ca này.
 
 \subsection{Ngữ cảnh hệ thống}
-Hình~\ref{fig:c4ctx} là sơ đồ ngữ cảnh theo mô hình C4 (mức 1). Ở mức này, HeartGuard AI được xem như một hộp đen;
-xung quanh là những người dùng và hệ thống bên ngoài tương tác với nó.
+Hình~\ref{fig:c4ctx} là sơ đồ ngữ cảnh, mức đầu tiên của mô hình C4. Ở mức này, HeartGuard AI được vẽ như một hộp duy
+nhất, xung quanh là những người dùng và hệ thống bên ngoài có trao đổi dữ liệu với nó.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
@@ -135,6 +139,6 @@ GĐ3 & Giả định & Người duyệt có năng lực xem một tỷ lệ ca c
 \end{table}
 
 \subsection{Ngoài phạm vi}
-Một số nội dung nằm ngoài phạm vi của dự án: dự đoán theo luồng thời gian thực, khuyến nghị điều trị, kiểm định ngoài
-trên dữ liệu bệnh viện khác (MIMIC-IV chỉ có dữ liệu của BIDMC), tích hợp với hệ thống bệnh án điện tử thật, và đăng nhập
-SSO theo từng cá nhân.
+Dự án không bao gồm các nội dung sau: dự đoán theo thời gian thực, đưa ra khuyến nghị điều trị, kiểm định mô hình trên
+dữ liệu của bệnh viện khác, tích hợp với hệ thống bệnh án điện tử thật và đăng nhập theo tài khoản cá nhân. Riêng việc
+kiểm định ngoài chưa làm được vì MIMIC-IV chỉ có dữ liệu của một bệnh viện là BIDMC.

@@ -1,15 +1,15 @@
 \section{Luồng dữ liệu}\label{sec:flow}
 
-Chương này mô tả cách dữ liệu đi qua hệ thống, từ tệp MIMIC-IV thô cho đến thẻ tin cậy hiển thị cho người dùng. Sơ đồ
-luồng dữ liệu (DFD) được vẽ theo ký hiệu Gane--Sarson ở ba mức chi tiết: mức 0 coi cả hệ thống là một tiến trình; mức 1
-tách hệ thống thành chín tiến trình chính; mức 2 đi sâu vào tiến trình tạo đặc trưng, nơi khối lượng dữ liệu lớn nhất.
-Tiếp theo là góc nhìn thời gian chạy theo arc42, gồm các sơ đồ tuần tự UML cho những tương tác trực tuyến chính và máy
-trạng thái của ca duyệt.
+Chương này mô tả dữ liệu đi qua hệ thống như thế nào, bắt đầu từ các tệp MIMIC-IV thô và kết thúc ở thẻ tin cậy mà người
+dùng nhìn thấy. Phần đầu dùng sơ đồ luồng dữ liệu DFD theo ký hiệu Gane--Sarson, vẽ ở ba mức từ tổng quát đến chi tiết.
+Phần sau dùng sơ đồ tuần tự UML để mô tả các tương tác chính khi hệ thống đang chạy, và sơ đồ trạng thái để mô tả vòng
+đời của một ca duyệt.
 
-\subsection{DFD mức 0 (sơ đồ ngữ cảnh)}
-Ở mức 0 (Hình~\ref{fig:dfd0}), toàn bộ HeartGuard AI là một tiến trình duy nhất. Sơ đồ chỉ ra dữ liệu mà từng tác nhân
-bên ngoài đưa vào và nhận lại: PhysioNet cung cấp dữ liệu gốc, kỹ sư khởi chạy các lượt xử lý, nhân viên y tế gửi ca bệnh
-và nhận thẻ tin cậy, còn người duyệt nhận hàng đợi và gửi lại quyết định cùng kết cục thật.
+\subsection{DFD mức 0}
+Ở mức 0, toàn bộ HeartGuard AI được coi là một tiến trình duy nhất (Hình~\ref{fig:dfd0}). Sơ đồ cho thấy mỗi tác nhân bên
+ngoài đưa vào và nhận về những dữ liệu gì. PhysioNet cung cấp dữ liệu gốc. Kỹ sư gửi lệnh chạy các lượt xử lý và nhận
+báo cáo chất lượng. Nhân viên y tế gửi thông tin ca bệnh và nhận lại thẻ tin cậy. Người duyệt nhận hàng đợi ca cần xem,
+sau đó gửi lại quyết định và kết cục thật của bệnh nhân.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -30,10 +30,10 @@ và nhận thẻ tin cậy, còn người duyệt nhận hàng đợi và gửi 
 \end{figure}
 
 \subsection{DFD mức 1}
-Hình~\ref{fig:dfd1} tách tiến trình 0 thành chín tiến trình. Các tiến trình 1 đến 6 chạy theo lượt trên EC2 hoặc EMR,
-còn các tiến trình 7 đến 9 chạy trực tuyến trong API. Hai nửa này chỉ gặp nhau tại kho D6 (gói mô hình) và kho D8 (số
-liệu tổng hợp). Bảng~\ref{tab:procs} đặc tả đầu vào, đầu ra và nơi hiện thực của từng tiến trình; Bảng~\ref{tab:stores}
-mô tả tám kho dữ liệu.
+Hình~\ref{fig:dfd1} tách tiến trình 0 thành chín tiến trình con. Sáu tiến trình đầu chạy theo lượt trên EC2 hoặc EMR, ba
+tiến trình cuối chạy trực tuyến trong API. Hai nhóm này chỉ dùng chung hai kho dữ liệu là kho gói mô hình D6 và kho số
+liệu tổng hợp D8. Đầu vào, đầu ra và nơi hiện thực của từng tiến trình được đặc tả trong Bảng~\ref{tab:procs}; tám kho dữ
+liệu được mô tả trong Bảng~\ref{tab:stores}.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -128,9 +128,9 @@ D8 & Số liệu tổng hợp & JSON, CSV, PNG; không dữ liệu cá nhân & g
 \end{table}
 
 \subsection{DFD mức 2: tạo đặc trưng xét nghiệm P1}
-Tiến trình 3 (tạo đặc trưng) phải xử lý khối lượng dữ liệu lớn nhất. Hình~\ref{fig:dfd2} đi sâu vào nhánh xét nghiệm
-của tiến trình này; con số trên mỗi luồng là số dòng đo được khi chạy trên dữ liệu thật
-(\code{results/benchmark/funnel.json}).
+Trong chín tiến trình, tiến trình tạo đặc trưng phải xử lý nhiều dữ liệu nhất. Hình~\ref{fig:dfd2} vẽ chi tiết nhánh xét
+nghiệm của tiến trình này. Con số ghi trên mỗi luồng là số dòng đo được khi chạy trên dữ liệu thật, lấy từ tệp
+\code{results/benchmark/funnel.json}.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -159,20 +159,20 @@ của tiến trình này; con số trên mỗi luồng là số dòng đo đư�
 \caption{DFD mức 2 cho nhánh xét nghiệm của tiến trình 3 (P1)}\label{fig:dfd2}
 \end{figure}
 
-Hai quyết định giúp phễu này chạy hiệu quả. Thứ nhất, dữ liệu được lọc theo \code{itemid} trước khi join; do tệp Parquet
-được chia thư mục theo \code{itemid}, Spark chỉ cần đọc những thư mục cần thiết. Thứ hai, phép join với bảng cohort nhỏ
-được thực hiện bằng broadcast, nên Spark không phải xáo trộn (shuffle) bảng 61,94 triệu dòng. Nhờ vậy, toàn bộ phễu chỉ
+Phễu này chạy nhanh nhờ hai quyết định. Thứ nhất, dữ liệu được lọc theo \code{itemid} trước khi join. Vì tệp Parquet đã
+được chia thư mục theo \code{itemid} từ trước, Spark chỉ phải đọc đúng những thư mục cần thiết. Thứ hai, bảng cohort nhỏ
+được broadcast tới mọi executor, nên Spark không phải xáo trộn bảng 61,94 triệu dòng khi join. Kết quả là cả phễu chỉ
 mất 33,3 giây trên EC2 8 lõi.
 
-Các nhánh còn lại có cấu trúc tương tự: nhánh sinh hiệu lấy dữ liệu trong cửa sổ $[t^{\text{vào}}, t^{\text{vào}}+24\text{h}]$
-(chỉ có ở ICU), nhánh tiền sử chỉ dùng các lượt nhập viện đã kết thúc trước lượt hiện tại, và nhánh OMR lấy dữ liệu
-trong 365 ngày trước ngày nhập viện. Với P2 và P3, nhánh xét nghiệm lấy thêm cửa sổ 48 giờ cuối trước khi xuất viện
-(\code{dischtime}).
+Các nhánh còn lại được xây dựng theo cùng cách. Nhánh sinh hiệu lấy dữ liệu trong 24 giờ đầu, tức cửa sổ
+$[t^{\text{vào}}, t^{\text{vào}}+24\text{h}]$, và chỉ có ở bệnh nhân nằm ICU. Nhánh tiền sử chỉ dùng những lần nhập viện
+đã kết thúc trước lần hiện tại. Nhánh OMR lấy chỉ số ngoại trú trong 365 ngày trước khi nhập viện. Với P2 và P3, nhánh
+xét nghiệm lấy thêm 48 giờ cuối trước khi bệnh nhân ra viện.
 
-\subsection{Luồng lượt chạy huấn luyện và cổng chất lượng}
-Dữ liệu thật được xử lý theo bốn lượt nối tiếp nhau. Mỗi lượt kết thúc bằng một cổng kiểm tra tự động
-(\code{tools/check_results.py}), và lượt sau chỉ được chạy khi cổng của lượt trước đạt (Hình~\ref{fig:runs}). Cách làm
-này giúp phát hiện lỗi sớm, tránh mất nhiều giờ chạy lại trên dữ liệu thật.
+\subsection{Các lượt chạy và cổng chất lượng}
+Dữ liệu thật được xử lý qua bốn lượt nối tiếp nhau (Hình~\ref{fig:runs}). Cuối mỗi lượt, script \code{tools/check_results.py}
+kiểm tra kết quả, và lượt sau chỉ được chạy khi lượt trước đạt. Mỗi lượt trên dữ liệu thật mất vài giờ, nên cách làm
+này giúp nhóm phát hiện lỗi sớm thay vì phải chạy lại từ đầu.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -193,12 +193,13 @@ này giúp phát hiện lỗi sớm, tránh mất nhiều giờ chạy lại tr�
 \end{figure}
 
 \subsection{Sơ đồ tuần tự: dự đoán một ca}
-Hình~\ref{fig:seqpredict} mô tả điều xảy ra khi nhân viên y tế yêu cầu dự đoán cho một ca. Ứng dụng web gửi đặc trưng
-tới API; API lấy gói mô hình từ registry (trả lỗi 503 nếu gói chưa được nạp) và kiểm tra đầu vào (trả lỗi 422 nếu có
-trường lạ hoặc giá trị vô hạn). Gói mô hình sau đó thực hiện sáu bước: chuyển đầu vào về đúng lược đồ, đánh giá chất
-lượng đầu vào, tính xác suất đã hiệu chuẩn cùng độ lệch giữa năm mô hình fold, gắn cờ theo tám lý do, xác định mức nguy
-cơ và tập conformal, và cuối cùng tính các yếu tố SHAP. Dự đoán được lưu vào CSDL; nếu ca bị gắn cờ, hệ thống tạo thêm
-một ca duyệt ở trạng thái PENDING cùng một dòng nhật ký, tất cả trong cùng một giao dịch.
+Hình~\ref{fig:seqpredict} mô tả các bước khi nhân viên y tế yêu cầu dự đoán cho một bệnh nhân. Ứng dụng web gửi đặc trưng
+của ca bệnh tới API. API lấy gói mô hình từ registry, nếu gói chưa được nạp thì trả lỗi 503. Tiếp theo API kiểm tra đầu
+vào và trả lỗi 422 nếu có trường lạ hoặc giá trị vô hạn. Khi đầu vào hợp lệ, gói mô hình xử lý qua sáu bước: đưa dữ liệu
+về đúng lược đồ, đánh giá chất lượng đầu vào, tính xác suất đã hiệu chuẩn và độ lệch giữa năm mô hình fold, gắn cờ, xác
+định mức nguy cơ cùng tập conformal, và cuối cùng tính các yếu tố SHAP. Kết quả được lưu vào CSDL. Nếu ca bị gắn cờ, hệ
+thống tạo thêm một ca duyệt ở trạng thái chờ và ghi một dòng nhật ký. Tất cả các thao tác ghi này nằm trong cùng một
+giao dịch.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -227,11 +228,12 @@ một ca duyệt ở trạng thái PENDING cùng một dòng nhật ký, tất c
 \end{figure}
 
 \subsection{Sơ đồ tuần tự: danh sách ưu tiên đầu ca}
-Ở đầu ca trực, nhân viên y tế tải lên một tệp CSV chứa nhiều bệnh nhân và chọn năng lực xem, ví dụ 10\% (Hình~\ref{fig:seqworklist}).
-API loại bỏ các cột không thuộc lược đồ (như họ tên) và không lưu chúng. Cả lô được dự đoán một lần mà chưa cần giải
-thích, sau đó được sắp xếp theo mức ưu tiên rồi theo xác suất giảm dần. Chỉ $k$ ca đứng đầu, với $k$ bằng năng lực nhân
-với số ca, mới được tính SHAP và được đưa vào hàng đợi duyệt. Kết quả trả về gồm danh sách xếp hạng và bằng chứng từ tập
-test cho biết xem chừng ấy phần trăm ca thì bắt được bao nhiêu phần trăm ca có kết cục xấu.
+Đầu ca trực, điều dưỡng trưởng tải lên tệp CSV danh sách bệnh nhân và chọn tỷ lệ ca có thể xem, ví dụ 10\%
+(Hình~\ref{fig:seqworklist}). API bỏ các cột không có trong lược đồ, chẳng hạn họ tên, và không lưu lại các cột này. Cả
+danh sách được dự đoán một lần, chưa tính giải thích, rồi được sắp xếp theo mức ưu tiên và theo xác suất giảm dần. Chỉ
+$k$ ca đầu danh sách mới được tính SHAP và đưa vào hàng đợi, với $k$ bằng tỷ lệ đã chọn nhân với số ca. Cùng với danh
+sách, API trả về số liệu đo trên tập test cho biết nếu xem chừng ấy ca thì sẽ phát hiện được bao nhiêu phần trăm ca có
+kết cục xấu.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -255,11 +257,11 @@ test cho biết xem chừng ấy phần trăm ca thì bắt được bao nhiêu 
 \end{figure}
 
 \subsection{Sơ đồ tuần tự: ghi kết cục và giám sát}
-Sau khi kết cục thật của bệnh nhân được biết, quản trị viên tải lên tệp kết cục (Hình~\ref{fig:seqmon}). API ghi các kết
-cục này vào bảng \code{prediction_outcomes} và báo lại số dòng đã ghi cùng số dòng không khớp với dự đoán nào. Khi quản
-trị viên mở trang giám sát, API ghép dự đoán với kết cục theo từng cửa sổ thời gian, kiểm tra đủ số mẫu và số nhãn, rồi
-so sánh với mốc tham chiếu lưu trong gói mô hình: PSI so với ngưỡng null, AUC và O/E so với kết quả trên tập test. Từ đó
-hệ thống kết luận trạng thái dữ liệu, trạng thái mô hình và đưa ra một khuyến nghị bảo trì.
+Khi đã biết kết cục thật của bệnh nhân, quản trị viên tải tệp kết cục lên hệ thống (Hình~\ref{fig:seqmon}). API ghi kết
+cục vào bảng \code{prediction_outcomes} và báo lại số dòng đã ghi cùng số dòng không khớp với dự đoán nào. Khi quản trị
+viên mở trang giám sát, API ghép dự đoán với kết cục theo từng cửa sổ thời gian và kiểm tra xem đã đủ mẫu, đủ nhãn hay
+chưa. Sau đó API so sánh với các mốc lưu trong gói mô hình: PSI được so với ngưỡng null, còn AUC và O/E được so với kết
+quả trên tập test. Từ đó hệ thống đưa ra trạng thái của dữ liệu, trạng thái của mô hình và một khuyến nghị bảo trì.
 
 \begin{figure}[H]\centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
@@ -281,10 +283,10 @@ hệ thống kết luận trạng thái dữ liệu, trạng thái mô hình và
 \caption{Sơ đồ tuần tự ghi kết cục và giám sát}\label{fig:seqmon}
 \end{figure}
 
-\subsection{Máy trạng thái của ca review}
-Mỗi ca duyệt đi theo một vòng đời cố định, được định nghĩa bởi hằng \code{TRANSITIONS} trong \code{routers/reviews.py}
-(Hình~\ref{fig:statemachine}). Hệ thống không bao giờ tự đóng ca. Một yêu cầu chuyển trạng thái không hợp lệ sẽ bị từ
-chối với mã 409; việc đóng ca bắt buộc phải kèm quyết định của người duyệt; và mỗi lần chuyển trạng thái ghi đúng một
+\subsection{Vòng đời của ca duyệt}
+Mỗi ca duyệt đi qua các trạng thái cố định được định nghĩa bởi hằng \code{TRANSITIONS} trong \code{routers/reviews.py}
+(Hình~\ref{fig:statemachine}). Hệ thống không tự đóng ca. Nếu có yêu cầu chuyển sang một trạng thái không hợp lệ, API từ
+chối với mã 409. Muốn đóng ca, người duyệt bắt buộc phải ghi quyết định. Mỗi lần chuyển trạng thái được ghi đúng một
 dòng vào nhật ký kiểm toán.
 
 \begin{figure}[H]\centering
