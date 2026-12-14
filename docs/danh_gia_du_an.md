@@ -453,7 +453,7 @@ Kiểm tra ngày 13/12/2026: đọc toàn bộ code backend (≈ 1.300 dòng Pyt
 | 6. Nhóm con | 9,0 | 13 trục, giao nhau, Holm/BH, phân tích nguyên nhân (rủi ro cạnh tranh) | Sửa thiết kế nhãn P2 |
 | 7. Review | 8,5 | Conformal đạt phủ, kiểm định từng luật, năng lực, audit không sửa được; hàng đợi tổng còn rộng | Bỏ luật vô tác dụng, thử với bác sĩ |
 | Ứng dụng web | 9,0 | Chạy thật với mô hình V2 (17/17), danh sách ưu tiên theo năng lực đã kiểm chứng, đọc PDF, vòng giám sát có khuyến nghị bảo trì, audit chặn ở CSDL | Test giao diện tự động; thử với người dùng lâm sàng |
-| Báo cáo và trình bày | 9,0 | 28 trang, 38 slide, bảng sinh tự động, kịch bản demo Big Data chạy trên dữ liệu thật, nói thẳng thất bại | Rút gọn thông điệp mỗi slide |
+| Báo cáo và trình bày | 9,0 | 28 trang, 44 slide, bảng sinh tự động, kịch bản demo Big Data chạy trên dữ liệu thật, nói thẳng thất bại | Rút gọn thông điệp mỗi slide |
 | **Tổng** | **≈ 9,0** | | |
 
 **Nhận định cuối.** Điểm khác biệt của dự án không nằm ở con số AUC. Nó nằm ở chỗ **mỗi kết luận đều có phép kiểm tra có thể thất bại, và nhóm báo cáo cả những lần thất bại**:

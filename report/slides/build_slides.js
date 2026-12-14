@@ -30,7 +30,7 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 38;
+const TOTAL = 44;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -122,8 +122,8 @@ s.addNotes("Chào thầy cô. Nhóm 11 trình bày HeartGuard AI. Thông điệp
 // ==================================================== 2. Nội dung
 s = S("Nội dung trình bày");
 const agenda = [["01", "Bài toán và mục tiêu", "Ba câu hỏi nguy cơ; bóc tách thành 4 mảng; 4 mục tiêu nhóm tự đặt"], ["02", "Dữ liệu lớn và thiết kế pipeline", "MIMIC-IV, Spark Bronze → Silver → Gold, phễu và kiểu join, cổng chất lượng"],
-  ["03", "Giải pháp hiện có", "Thang điểm lâm sàng, mô hình học máy, sản phẩm thương mại và khoảng trống"], ["04", "Thiết kế của nhóm", "Kiến trúc tổng thể, các quyết định thiết kế, tám lớp kiểm chứng"],
-  ["05", "Kết quả và phát hiện", "Lỗi nào xảy ra thật, lớp nào bắt được; phát hiện \"thiếu = ổn\""], ["06", "Hệ thống, trọng tâm, kết luận", "Ứng dụng hai cổng, năm điểm nên nhớ, đóng góp, hạn chế"]];
+  ["03", "Giải pháp hiện có", "Thang điểm lâm sàng, mô hình học máy, sản phẩm thương mại và khoảng trống"], ["04", "Thiết kế của nhóm", "Tám lớp kiểm chứng, kiến trúc tổng thể, các quyết định thiết kế"],
+  ["05", "Triển khai và kết quả", "Từng lớp L1–L8 theo mảng A–D, lỗi nào xảy ra thật, phát hiện \"thiếu = ổn\", đo scale-out"], ["06", "Hệ thống, trọng tâm, kết luận", "Ứng dụng hai cổng, năm điểm nên nhớ, đóng góp, hạn chế"]];
 agenda.forEach(([no, h, b], i) => {
   const x = 0.55 + (i % 2) * 6.25, y = 1.2 + Math.floor(i / 2) * 1.75;
   rrect(s, x, y, 5.95, 1.45, K.tint, K.indigo, 0.75);
@@ -131,8 +131,32 @@ agenda.forEach(([no, h, b], i) => {
   T(s, b, { x: x + 0.2, y: y + 0.7, w: 5.6, h: 0.7, fontSize: 14, color: K.muted });
 });
 
+
+// ---------------- slide chuyển phần: nói rõ đang tới phần nào ----------------
+const divider = (k, sub) => {
+  const d = pres.addSlide({ masterName: "PLAIN" });
+  d.background = { color: K.white };
+  d.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: 4.6, h: 7.5, fill: { color: K.indigo }, line: { type: "none" }, objectName: id("dv") });
+  T(d, "PHẦN", { x: 0.3, y: 2.0, w: 4.0, h: 0.6, fontSize: 24, bold: true, color: "C7C6EC", align: "center", charSpacing: 6 });
+  T(d, agenda[k][0], { x: 0.3, y: 2.55, w: 4.0, h: 2.0, fontSize: 120, bold: true, color: K.white, align: "center", valign: "middle" });
+  T(d, (k + 1) + " / " + agenda.length, { x: 0.3, y: 4.6, w: 4.0, h: 0.5, fontSize: 16, color: "C7C6EC", align: "center" });
+  T(d, agenda[k][1], { x: 5.1, y: 1.0, w: 7.8, h: 0.9, fontSize: 36, bold: true, color: K.ink, valign: "middle" });
+  T(d, sub, { x: 5.1, y: 1.9, w: 7.8, h: 0.9, fontSize: 17, color: K.muted });
+  agenda.forEach(([no, h], i) => {
+    const y = 3.1 + i * 0.62, cur = i === k, done = i < k;
+    if (cur) rect(d, 5.0, y - 0.04, 7.9, 0.54, K.tint);
+    if (cur) rect(d, 5.0, y - 0.04, 0.08, 0.54, K.indigo);
+    T(d, [{ text: no + "   ", options: { bold: true } }, { text: h, options: { bold: cur } }, ...(done ? [{ text: "   ✓ đã trình bày", options: { fontSize: 12, color: K.muted } }] : [])],
+      { x: 5.2, y, w: 7.6, h: 0.46, fontSize: cur ? 19 : 16, color: cur ? K.indigo : (done ? K.muted : K.text), valign: "middle" });
+  });
+  d.addShape(pres.shapes.RECTANGLE, { x: 4.6, y: 7.22, w: W - 4.6, h: 0.28, fill: { color: K.indigo }, line: { type: "none" }, objectName: id("df") });
+  T(d, "Nhóm 11 · HeartGuard AI", { x: 4.8, y: 7.22, w: 4.0, h: 0.28, fontSize: 10, color: K.white, valign: "middle", margin: 0 });
+  d.addNotes("Chuyển sang phần " + agenda[k][0] + ": " + agenda[k][1] + ". " + sub);
+};
+divider(0, "Bác sĩ cần gì ở một mô hình nguy cơ, ba câu hỏi nhóm trả lời, cách nhóm bóc tách đề tài thành bốn mảng A–D.");
+
 // ==================================================== 3. Vấn đề
-s = S("AUC 0,845 vẫn chưa đủ để bác sĩ dùng");
+s = S("Phân tích bài toán: vì sao AUC 0,845 vẫn chưa đủ");
 T(s, "Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi. Ở mỗi lượt nhập viện, bác sĩ cần ước lượng sớm: bệnh nhân có tử vong trong viện không, có tái nhập viện trong 30 ngày không, có tử vong trong 90 ngày sau xuất viện không.", { x: 0.55, y: 1.1, w: 12.2, h: 1.0, fontSize: 17 });
 T(s, [{ text: "Một mô hình học máy có thể ước lượng các nguy cơ này từ bệnh án điện tử. Nhưng một con số AUC cao không nói gì về những thứ bác sĩ thật sự cần. Muốn dùng được, hệ thống phải thỏa mãn " }, { text: "ba yêu cầu", options: { bold: true } }, { text: ":" }], { x: 0.55, y: 2.15, w: 12.2, h: 0.8, fontSize: 17 });
 block(s, 0.55, 3.05, 3.9, 2.0, "1 · Con số đúng mức", "Bác sĩ đọc \"nguy cơ 30%\" chứ không đọc thứ hạng. Xác suất lệch mức dẫn tới quyết định sai dù AUC cao.", K.red, K.redTint);
@@ -142,7 +166,7 @@ takeaway(s, "Đề tài 4 không yêu cầu một mô hình tốt, mà yêu cầ
 s.addNotes("Nhấn mạnh: AUC đo khả năng xếp hạng. Nó không thấy xác suất lệch mức, không thấy lý do sai, không thấy nhóm bị kém, không thấy dữ liệu trôi.");
 
 // ==================================================== 4. Ba bài toán
-s = S("Ba câu hỏi, một cohort suy tim");
+s = S("Phân tích bài toán: ba câu hỏi trên một cohort suy tim");
 table(s, ["Bài toán", "Mốc dự đoán", "Lượt nhập viện", "Bệnh nhân", "Ca dương", "Tỷ lệ dương", "Đặc trưng"], [
   [{ text: "P1 · Tử vong trong viện", bold: true }, "admittime + 24 giờ", "73.768", "30.287", "3.588", { text: "4,86%", bold: true, color: K.red }, "114"],
   [{ text: "P2 · Tái nhập viện 30 ngày", bold: true }, "lúc xuất viện", "72.666", "27.870", "17.796", { text: "24,49%", bold: true }, "146"],
@@ -153,7 +177,7 @@ block(s, 6.8, 3.1, 5.95, 2.3, "Lớp dương hiếm → PR-AUC là chỉ số ch
 takeaway(s, "Ba bài toán dùng chung cohort, pipeline, bản chia tập và lớp độ tin cậy.", 5.75);
 
 // ==================================================== 4b. Nhóm bóc tách đề tài → triển khai → đạt được
-s = S("Nhóm bóc tách đề tài thành bốn mảng công việc");
+s = S("Bóc tách đề tài thành bốn mảng công việc");
 rrect(s, 0.55, 0.98, 12.2, 0.5, K.ink);
 T(s, [{ text: "Đề tài 4 · Trustworthy Heart Failure Risk Intelligence", options: { bold: true } }, { text: "   →   ba câu hỏi P1 · P2 · P3   →   bốn mảng, mỗi mảng có cách làm và con số đo được" }],
   { x: 0.7, y: 0.98, w: 11.9, h: 0.5, fontSize: 14, color: K.white, valign: "middle" });
@@ -162,22 +186,22 @@ const streams = [
     "Nạp 11 bảng MIMIC-IV · cohort suy tim và nhãn P1–P3 · đặc trưng chỉ lấy trước mốc dự đoán · kiểm tra chất lượng",
     "Spark Bronze → Silver → Gold trên S3 · lọc trước, join sau · cổng chất lượng và lineage",
     "606,6 tr dòng · Spark 8 core 3,51× · EMR 1 → 2 node 1,65× · pandas hết bộ nhớ",
-    "slide 7–9, 16–17, 29–30"],
+    "slide 9–11, 21–22, 34–35"],
   ["B · Mô hình và đánh giá", "Yêu cầu 2–3", K.orange, K.orangeTint,
     "Chọn mô hình nền · thang điểm lâm sàng để so · quy trình đánh giá không rò rỉ",
     "LR, XGBoost, LightGBM · so với GWTG-HF, HOSPITAL, LACE · CV 5 fold theo bệnh nhân, bootstrap, test mở 1 lần",
     "P1: PR-AUC 0,344 ≈ 7 lần tỷ lệ nền · O/E 1,00–1,02 ở cả ba bài",
-    "slide 18–22"],
+    "slide 23–26"],
   ["C · Độ tin cậy", "Yêu cầu 4–6", K.red, K.redTint,
     "Liệt kê 8 lỗi ẩn mà AUC không thấy → 8 lớp kiểm chứng, mỗi lớp là giả thuyết bác bỏ được",
     "Hiệu chuẩn · SHAP + 4 phép kiểm · 13 trục nhóm bệnh nhân · thử thiếu dữ liệu · PSI, phân loại miền",
     "5/8 lỗi xảy ra thật · tử vong P1 3,79% → 8,01% · \"thiếu = ổn\": O/E 1,78",
-    "slide 15, 23–26, 28"],
+    "slide 19, 27–31, 33"],
   ["D · Hệ thống và con người", "Yêu cầu 7", K.teal, K.tealTint,
     "Ca nguy cơ cao, tin cậy thấp phải có người xem · đưa kết quả vào sản phẩm · số web khớp báo cáo",
     "7 lý do gắn cờ, conformal, hàng đợi · FastAPI + PostgreSQL + React · triển khai EC2",
     "Xem 10% ca bắt 55% ca tử vong P1 · verify_deploy PASSED trên EC2",
-    "slide 27, 31–32"],
+    "slide 32, 37–38"],
 ];
 const rowsY = [2.42, 3.62, 4.82], rowsH = [1.15, 1.15, 0.9], labX = 0.55, labW = 1.35, colW4 = 2.62, gap4 = 0.1;
 [["Bóc tách thành", K.ink], ["Triển khai", K.ink], ["Đạt được", K.green]].forEach(([lab, c], r) => {
@@ -199,7 +223,7 @@ takeaway(s, "Bóc tách trước, rồi mỗi mảng đều đi đủ ba bước
 s.addNotes("Slide này trả lời: nhóm đã chia đề tài ra sao. Từ đề tài và ba câu hỏi, nhóm tách thành bốn mảng. Mảng A là phần Big Data, mảng B là mô hình và cách đánh giá, mảng C là độ tin cậy với tám lớp kiểm chứng, mảng D là đưa vào hệ thống có người xem lại. Mỗi cột đọc từ trên xuống: chia nhỏ thành gì, triển khai bằng gì, đạt được con số nào. Dòng cuối chỉ slide chi tiết của từng mảng phía sau.");
 
 // ==================================================== 4c. Mục tiêu nhóm tự đặt thêm
-s = S("Bốn mục tiêu nhóm tự đặt thêm, vượt yêu cầu đề bài");
+s = S("Bóc tách: bốn tiêu chí nhóm dùng để nghiệm thu mọi mảng");
 const goals = [
   ["1 · Big Data thật, không làm trên mẫu", "Chạy toàn bộ 11 bảng MIMIC-IV và đo khả năng mở rộng trên một máy lẫn trên cụm.", "pandas hết bộ nhớ sau 245 s · Spark 8 core 193 s · EMR 1 → 2 node 1,65×", K.indigo, K.tint],
   ["2 · Mỗi lớp tin cậy là giả thuyết bác bỏ được", "Đo từng lỗi ẩn trên dữ liệu thật và báo cả kết quả xấu, không chỉ báo điều đẹp.", "5/8 lỗi xảy ra thật · 2 luật review bị chứng minh vô tác dụng", K.red, K.redTint],
@@ -217,8 +241,10 @@ goals.forEach(([h, goal, res, c, tint], i) => {
 takeaway(s, "Đề bài hỏi \"làm được không\"; nhóm hỏi thêm \"có bằng chứng để tin không\".", 6.0);
 s.addNotes("Bốn mục tiêu này là cách nhóm tự nâng chuẩn. Mục tiêu 2 là trọng tâm: mỗi lớp kiểm chứng được viết như một giả thuyết có thể sai, và nhóm báo cả những lần giả thuyết bị bác bỏ.");
 
+divider(1, "Mảng A: MIMIC-IV lớn tới đâu, pipeline Spark ba tầng, và vì sao job được thiết kế lọc trước, join sau.");
+
 // ==================================================== 5. Dữ liệu lớn
-s = S("MIMIC-IV: dữ liệu lớn thật, phải xử lý phân tán");
+s = S("A · Phân tích dữ liệu: MIMIC-IV đủ lớn, phải xử lý phân tán");
 numStat(s, 0.55, 1.15, 3.0, "546.028", "lượt nhập viện", "223.452 bệnh nhân");
 numStat(s, 3.6, 1.15, 3.0, "10 GB", "csv.gz nén", "22 bảng hosp + 9 bảng icu");
 numStat(s, 6.65, 1.15, 3.0, bigM(FUN["labevents toàn bộ"]), "dòng labevents", "bảng lớn nhất cần lọc");
@@ -231,7 +257,7 @@ T(s, "Hai bảng lớn nhất: chartevents 3,3 GB nén, labevents 2,4 GB nén. T
 takeaway(s, "Mọi mô hình dùng chung dữ liệu, bản chia tập khoá sha256 và cùng một quy trình đánh giá.", 5.85);
 
 // ==================================================== 6. Pipeline
-s = S("Pipeline Spark Bronze → Silver → Gold trên S3");
+s = S("A · Triển khai pipeline Spark Bronze → Silver → Gold trên S3");
 const st = [["Bronze", "csv.gz gốc\nchỉ đọc", K.grey], ["Silver", "Parquet,\nschema cố định", K.indigo], ["Processed", "cohort +\nnhãn P1/P2/P3", K.indigo], ["Gold", "1 dòng / lượt,\nqua cổng PASSED", K.teal]];
 rrect(s, 0.55, 1.15, 12.2, 2.25, K.greyTint);
 st.forEach(([h, b, c], i) => {
@@ -247,7 +273,7 @@ block(s, 6.8, 3.65, 5.95, 2.4, "Cổng chất lượng trước khi ghi Gold", "
 takeaway(s, "Gold P1, P2, P3 trên dữ liệu thật đều qua cổng chất lượng; chạy lại trên tài khoản AWS mới cho cùng kết quả.", 6.35);
 
 // ==================================================== 6b. Thiết kế job Spark: phễu và join
-s = S("Phân tích thiết kế job Spark: lọc trước, join sau");
+s = S("A · Thiết kế job Spark: lọc trước, join sau");
 s.addChart(pres.charts.BAR, [{ name: "Triệu dòng", labels: ["labevents toàn bộ", "20 xét nghiệm dùng làm đặc trưng", "thuộc bệnh nhân cohort suy tim", "trong cửa sổ [−6h, +24h]"], values: [158.37, 61.94, 20.27, 2.59] }],
   { x: 0.55, y: 1.05, w: 6.5, h: 4.6, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.indigo], ...chartBase("Phễu labevents trên toàn bộ dữ liệu (triệu dòng)"), dataLabelFormatCode: "0.00", catAxisLabelFontSize: 12, valAxisMinVal: 0 });
 block(s, 7.3, 1.15, 5.45, 1.75, "Thứ tự phép biến đổi", "Lọc 20 itemid ngay khi đọc (đẩy điều kiện xuống Parquet) → join cohort → lọc cửa sổ thời gian → tổng hợp theo lượt. Chỉ 1,6% số dòng đi tới bước tạo đặc trưng.", K.indigo, K.tint, 13);
@@ -256,8 +282,10 @@ block(s, 7.3, 4.75, 5.45, 1.05, "Bài học đo đạc", "Ablation lần đầu 
 takeaway(s, "Thiết kế đúng thứ tự lọc và kiểu join quan trọng hơn thêm phần cứng.", 6.0);
 s.addNotes("Phễu cho thấy vì sao job chạy được: 158 triệu dòng labevents chỉ còn 2,6 triệu dòng thật sự cần. Broadcast bảng cohort nhỏ tránh shuffle bảng xét nghiệm lớn. Bằng chứng là physical plan trong results/benchmark/plans. Lần đo đầu bị sai vì tắt broadcast tự động nhưng code vẫn gọi broadcast tường minh — nhóm phát hiện nhờ đọc plan.");
 
+divider(2, "Thế giới đang làm gì: thang điểm, học máy, sản phẩm thương mại; từ đó thấy khoảng trống nhóm nhắm tới.");
+
 // ==================================================== 7. Thế giới
-s = S("Thế giới đang giải bài toán này theo ba hướng");
+s = S("Khảo sát: thế giới đang giải bài toán này theo ba hướng");
 block(s, 0.55, 1.15, 5.95, 1.75, "1 · Thang điểm lâm sàng", "GWTG-HF (tử vong trong viện, c ≈ 0,75), HOSPITAL (c ≈ 0,71), LACE (c ≈ 0,68): vài biến, hồi quy logistic, dễ tính bằng tay.", K.grey, K.greyTint);
 block(s, 0.55, 3.05, 5.95, 1.75, "2 · Học máy trên bệnh án điện tử", "Cây tăng cường, mạng sâu trên MIMIC/eICU. Tổng quan hệ thống: thường không hơn hồi quy logistic khi đánh giá chặt (Christodoulou 2019).", K.grey, K.greyTint);
 block(s, 6.8, 1.15, 5.95, 1.75, "3 · Sản phẩm trong bệnh án điện tử", "Epic Deterioration Index, Epic Sepsis Model triển khai ở hàng trăm bệnh viện. Kiểm định ngoài: Sepsis Model chỉ AUC 0,63 (Wong 2021).", K.grey, K.greyTint);
@@ -265,7 +293,7 @@ block(s, 6.8, 3.05, 5.95, 1.75, "Hướng dẫn báo cáo TRIPOD+AI (2024)", "Y�
 takeaway(s, "Mỗi hướng tối ưu một thứ: dễ dùng, điểm số, hoặc triển khai — ít ai kiểm chứng đủ độ tin cậy.", 5.2);
 
 // ==================================================== 8. Khoảng trống
-s = S("Điểm yếu của các giải pháp hiện có");
+s = S("Khảo sát: khoảng trống của các giải pháp hiện có");
 table(s, ["Hướng", "Hạn chế"], [
   ["Thang điểm lâm sàng", "Ít biến, phân biệt kém; không giải thích từng ca; không cập nhật theo thời gian"],
   ["Học máy trên EHR", [{ text: "Báo AUC, " }, { text: "ít báo hiệu chuẩn, nhóm con, drift" }].map((x) => x.text).join("") + "; thường chia tập theo lượt (rò rỉ bệnh nhân); pipeline một máy"],
@@ -275,8 +303,10 @@ block(s, 0.55, 3.25, 5.95, 2.0, "Khoảng trống 1 · Phương pháp", "Chưa a
 block(s, 6.8, 3.25, 5.95, 2.0, "Khoảng trống 2 · Triển khai", "Kiểm chứng làm một lần trong bài báo rồi thôi; không có pipeline phân tán, cổng chất lượng tự động và giám sát khi hệ thống đang chạy.", K.red, K.redTint);
 takeaway(s, "HeartGuard lấp hai khoảng trống: mỗi lỗi ẩn có một lớp kiểm chứng, chạy tự động mỗi lần.", 5.6);
 
+divider(3, "Từ khoảng trống tới thiết kế: tám lớp kiểm chứng, kiến trúc năm tầng, và các quyết định có phương án bị loại.");
+
 // ==================================================== 9. Hướng giải quyết
-s = S("Hướng giải quyết: tám lớp kiểm chứng quanh mô hình");
+s = S("Thiết kế giải pháp: tám lớp kiểm chứng quanh mô hình");
 const layers = [["L1", "Đọc đúng\ndữ liệu"], ["L2", "Chống\nrò rỉ"], ["L3", "So sánh\ncó kiểm định"], ["L4", "Hiệu\nchuẩn"], ["L5", "Giải thích\ncó kiểm chứng"], ["L6", "Nhóm\nbệnh nhân"], ["L7", "Giám sát\ndrift"], ["L8", "Người\nxem lại"]];
 rrect(s, 0.55, 1.15, 4.55, 2.1, K.greyTint); rrect(s, 5.3, 1.15, 7.45, 2.1, K.tealTint);
 layers.forEach(([c, t], i) => {
@@ -292,7 +322,7 @@ block(s, 6.8, 3.5, 5.95, 2.1, "Tự động mỗi lần chạy", "Cổng chất 
 takeaway(s, "Câu hỏi của mỗi lớp: lỗi này có xảy ra thật không, và AUC có thấy nó không?", 5.95);
 
 // ==================================================== 9b. Kiến trúc tổng thể
-s = S("Kiến trúc tổng thể: từ dữ liệu thô tới thẻ tin cậy");
+s = S("Thiết kế kiến trúc: từ dữ liệu thô tới thẻ tin cậy");
 const arch = [
   ["Lưu trữ", "Amazon S3", "Bronze csv.gz\nSilver Parquet\nGold theo phiên bản", K.grey],
   ["Xử lý", "Apache Spark", "EC2 local[n]\nhoặc cụm EMR (YARN)\nchỉ đổi HG_SPARK_MASTER", K.indigo],
@@ -325,7 +355,7 @@ takeaway(s, "Hai đường xuyên suốt: cổng chất lượng chặn lỗi tr
 s.addNotes("Đi từ trái sang phải theo luồng dữ liệu. Nhấn hai dải màu: dải cam là cổng chất lượng, chạy sau mỗi lượt; dải xanh là thư viện độ tin cậy dùng chung, nên xác suất, ngưỡng, SHAP và cờ review trên web giống hệt kết quả trong báo cáo.");
 
 // ==================================================== 9c. Quyết định thiết kế
-s = S("Các quyết định thiết kế quan trọng và lý do");
+s = S("Thiết kế: tám quyết định quan trọng và lý do");
 table(s, ["Quyết định", "Phương án bị loại", "Lý do / bằng chứng"], [
   [{ text: "Spark + Parquet trên S3", bold: true }, "pandas trên một máy", "pandas hết bộ nhớ sau 245 s; Parquet 6,2 GB → 3,5 GB, đọc theo cột"],
   [{ text: "Chia tập theo bệnh nhân, khoá sha256", bold: true }, "Chia theo lượt nhập viện", "Một bệnh nhân nhiều lượt sẽ rò rỉ giữa các tập; bản chia không đổi giữa các lượt chạy"],
@@ -340,7 +370,7 @@ takeaway(s, "Mỗi quyết định đều có một phương án bị loại và
 s.addNotes("Đây là phần phân tích thiết kế. Đọc theo hàng: nhóm chọn gì, bỏ gì, và vì sao. Ba hàng giữa (trọng số lớp, ngưỡng theo năng lực, conformal) là những quyết định nhóm đổi sau khi số liệu lượt đầu cho thấy phương án cũ sai.");
 
 // ==================================================== 10. Bảng giả thuyết
-s = S("Mỗi lớp là một giả thuyết về một lỗi ẩn");
+s = S("C · Bóc tách độ tin cậy: mỗi lớp là giả thuyết về một lỗi ẩn");
 table(s, ["Lớp", "Lỗi ẩn cần bắt", "AUC thấy?", "Cách kiểm chứng"], [
   [{ text: "L1", bold: true, color: K.indigo }, "Giá trị xét nghiệm bị đọc thành \"thiếu\"", { text: "Không", color: K.red }, "Tỷ lệ thiếu bất thường → đọc giá trị bị chặn (Dataset v1.1)"],
   [{ text: "L2", bold: true, color: K.indigo }, "Đặc trưng dùng thông tin tương lai", "Thấy quá tốt", "storetime ≤ mốc, lineage từng giá trị, hợp đồng cột cấm"],
@@ -353,8 +383,10 @@ table(s, ["Lớp", "Lỗi ẩn cần bắt", "AUC thấy?", "Cách kiểm chứn
 ], { colW: [0.7, 4.6, 1.4, 5.5], leftCols: [1, 2, 3], rowH: 0.47, size: 14 });
 takeaway(s, "Các slide tiếp theo: lỗi nào đã xảy ra thật trên MIMIC-IV và lớp nào bắt được.", 5.95);
 
+divider(4, "Đi qua từng lớp L1–L8 theo mảng A–D: triển khai thế nào, đo trên dữ liệu thật ra sao, lỗi nào xảy ra thật.");
+
 // ==================================================== 11. L1
-s = S("L1 · Đọc đúng dữ liệu: 31% phép đo troponin bị mất");
+s = S("A · L1 · Đọc đúng dữ liệu: 31% phép đo troponin bị mất");
 block(s, 0.55, 1.15, 6.1, 1.9, "Lỗi phát hiện", "Máy xét nghiệm trả chuỗi \"<0,01\" hoặc \">60\" khi giá trị nằm ngoài khoảng đo. Cột số rỗng → pipeline cũ coi là \"không làm xét nghiệm\".", K.red, K.redTint);
 block(s, 0.55, 3.2, 6.1, 2.05, "Cách xử lý", "Dataset v1.1 đọc chuỗi thành số bằng giới hạn khoảng đo, kèm cờ censored; kiểm tra lineage cập nhật để chấp nhận nguồn này. Có test tự động cho cả hai bước.");
 resultCard(s, 7.0, 1.15, 5.75, "TRÊN DỮ LIỆU THẬT (MIMIC-IV)", [["31,2%", "troponin T bị mất", K.red], ["99,9%", "eGFR thiếu", K.red], ["24.073", "phép đo khôi phục", K.green]], "Không chỉ số hiệu năng nào phát hiện", K.red);
@@ -362,7 +394,7 @@ note(s, "Thêm: INR 1.373 phép đo (1,4%), NT-proBNP 550 phép đo (2,3%) dạn
 takeaway(s, "Mô hình cũ vẫn \"chạy tốt\" vì học rằng thiếu troponin là một tín hiệu — chỉ nhìn dữ liệu bằng mắt lâm sàng mới thấy.", 5.6);
 
 // ==================================================== 12. L2
-s = S("L2 · Chống rò rỉ: cổng lineage chặn một lần ghi Gold sai");
+s = S("A · L2 · Chống rò rỉ: cổng lineage chặn một lần ghi Gold sai");
 block(s, 0.55, 1.15, 6.1, 2.0, "Ba lớp chặn", "1) Chỉ dùng phép đo có storetime ≤ mốc dự đoán. 2) Hợp đồng Gold cấm các cột hậu nghiệm (dischtime, deathtime, hospital_expire_flag). 3) Lineage: mỗi giá trị đặc trưng phải truy được nguồn.");
 block(s, 0.55, 3.3, 6.1, 1.95, "Sự cố thật ngày 29/11", "eGFR \">60\" được đọc ở bước tạo đặc trưng nhưng chưa ở bước lineage → uncovered_feature_values > 0 → kiểm tra FAILED, Gold không được ghi cho tới khi sửa.", K.orange, K.orangeTint);
 resultCard(s, 7.0, 1.15, 5.75, "CỔNG CHẤT LƯỢNG GOLD P1 v1.1", [["73.768", "dòng", K.text], ["3.588", "ca dương", K.text], ["0", "giá trị không có nguồn", K.green]], "PASSED sau khi sửa (lượt 29/11)", K.green);
@@ -370,7 +402,7 @@ note(s, "Ngoài ra: chia tập theo bệnh nhân; cổng B coi ROC-AUC > 0,95 l�
 takeaway(s, "Rò rỉ làm kết quả đẹp giả tạo — cổng tự động chặn nó trước khi mô hình kịp học.", 5.6);
 
 // ==================================================== 13. Bảng mô hình v1.1
-s = S("L3 · Chín cấu hình mô hình trên dữ liệu thật");
+s = S("B · L3 · Triển khai chín cấu hình mô hình trên dữ liệu thật");
 const strat = (c) => (/optuna/i.test(c) ? "Optuna 50 lượt" : /weighted|balanced/i.test(c) ? "trọng số lớp" : "mặc định");
 const nm = (m) => (m === "LogisticRegression" ? "Hồi quy logistic" : m);
 const PREV_VAL = 538 / 11129;
@@ -387,7 +419,7 @@ const best = MODELS[0];
 takeaway(s, best ? `PR-AUC kiểm định tốt nhất ${vn(best.pr)} = ${vn(best.pr / PREV_VAL, 1)} lần tỷ lệ nền; ba mô hình đã dò tham số chỉ cách nhau ${vn(best.pr - (MODELS[2] || best).pr, 2)}.` : "Số liệu mô hình: chờ kết quả.", 5.75);
 
 // ==================================================== 13b. Test mở một lần
-s = S("Tập kiểm tra mở đúng một lần: kết quả cuối của ba bài toán");
+s = S("B · Kết quả: tập kiểm tra mở đúng một lần cho ba bài toán");
 const trow = (t, label) => {
   const q = get(t);
   const x = q && q.test;
@@ -403,7 +435,7 @@ block(s, 6.8, 3.35, 5.95, 2.15, "Đọc kết quả", "O/E sát 1 ở cả ba b�
 takeaway(s, "Con số cuối được báo kèm khoảng tin cậy bootstrap theo bệnh nhân — và không chỉnh gì sau khi mở test.", 5.85);
 
 // ==================================================== 13c. So với thang điểm lâm sàng
-s = S("Mô hình hơn thang điểm bác sĩ đang dùng — trên cùng nhóm bệnh nhân");
+s = S("B · So sánh: mô hình hơn thang điểm bác sĩ đang dùng");
 const bl = [...((get("p1") || {}).baselines || []).map((b) => ["P1", b]), ...((get("p2") || {}).baselines || []).map((b) => ["P2", b])];
 const bname = (n) => n.replace("(đầy đủ, chỉ ca có sinh hiệu)", "đầy đủ (có sinh hiệu)").replace("(rút gọn, không sinh hiệu)", "rút gọn");
 table(s, ["Bài", "Thang điểm", "Phủ", "ROC-AUC thang điểm", "ROC-AUC mô hình", "PR-AUC thang điểm", "PR-AUC mô hình"],
@@ -416,7 +448,7 @@ note(s, "Bảng điểm đối chiếu bài gốc (Peterson 2010, Donzé 2013, v
 takeaway(s, "Mô hình \"phù hợp\" phải hơn công cụ bác sĩ đang dùng, không chỉ hơn đoán bừa.", 6.05);
 
 // ==================================================== 14. L3 kiểm định
-s = S("L3 · Hai mô hình cây sát nhau: chọn bằng kiểm định, không bằng một con số");
+s = S("B · L3 · Chọn mô hình bằng kiểm định, không bằng một con số");
 const top3 = MODELS.slice(0, 3);
 s.addChart(pres.charts.BAR, [{ name: "PR-AUC", labels: [...top3.map((m) => nm(m.model)), "Dummy"], values: [...top3.map((m) => m.pr), PREV_VAL] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.teal, K.teal, K.indigo, K.grey], ...chartBase("PR-AUC trên tập kiểm định P1 (v1.1)"), dataLabelFormatCode: "0.000", valAxisMinVal: 0, valAxisMaxVal: 0.4 });
@@ -430,7 +462,7 @@ block(s, 7.1, 3.25, 5.65, 2.4, "Kết quả kiểm định chéo (P1)", pp("p1")
 takeaway(s, "Cách nhau 0,002 trên một tập kiểm định chưa đủ kết luận; CV ghép cặp mới cho biết chênh lệch có vượt độ nhiễu không.", 5.95);
 
 // ==================================================== 15. L4 hiệu chuẩn
-s = S("L4 · Trọng số lớp làm xác suất sai gấp 2–4 lần");
+s = S("C · L4 · Hiệu chuẩn: trọng số lớp làm xác suất sai gấp 2–4 lần");
 s.addChart(pres.charts.BAR, [
   { name: "Trọng số lớp", labels: ["Hồi quy logistic", "LightGBM", "XGBoost"], values: [0.1578, 0.1120, 0.0791] },
   { name: "Không trọng số (Optuna)", labels: ["Hồi quy logistic", "LightGBM", "XGBoost"], values: [0.0394, 0.0386, 0.0387] },
@@ -446,7 +478,7 @@ block(s, 7.1, 3.15, 5.65, 2.5, "Cách xử lý", "Không dùng trọng số; ch�
 takeaway(s, "Tối ưu cho \"bắt nhiều ca\" làm hỏng con số mà bác sĩ đọc — hiệu chuẩn là bắt buộc.", 5.95);
 
 // ==================================================== 16. L5 SHAP
-s = S("L5 · Giải thích từng ca, và kiểm chứng chính lời giải thích");
+s = S("C · L5 · Giải thích từng ca và kiểm chứng lời giải thích");
 const sh = [["Đúng về toán", "nền + ΣSHAP = logit(p)", p1.shap_add != null ? `sai số < 10⁻⁵` : WAIT_B],
   ["Ổn định", "Spearman giữa 5 mô hình fold", p1.shap_spearman != null ? `${vn(p1.shap_spearman, 2)} · Jaccard ${vn(p1.shap_jaccard, 2)}` : WAIT_B],
   ["Trung thực", "che 5 yếu tố SHAP / che ngẫu nhiên", p1.deletion_k5 != null ? `${vn(p1.deletion_k5, 1)}×` : WAIT_B],
@@ -463,7 +495,7 @@ block(s, 6.95, 3.7, 5.8, 1.6, "Ba ca mẫu mỗi bài", "Dương bắt đúng, �
 takeaway(s, "Giải thích sai còn nguy hiểm hơn không giải thích — nên lời giải thích cũng phải qua kiểm định.", 5.75);
 
 // ==================================================== 17. L6 nhóm con
-s = S("L6 · Tốt trung bình chưa đủ: kiểm tra 13 nhóm bệnh nhân");
+s = S("C · L6 · Kiểm tra 13 nhóm bệnh nhân: tốt trung bình chưa đủ");
 const axes = ["Giới", "Nhóm tuổi (≥ 80)", "Giai đoạn", "Nằm ICU", "Suy tim chính/phụ", "Phiên bản ICD", "Loại nhập viện", "Có NT-proBNP", "Mức thiếu dữ liệu", "Chủng tộc", "Bảo hiểm", "Giới × tuổi", "Bảo hiểm × ICU"];
 axes.forEach((a, i) => {
   const x = 0.55 + (i % 4) * 1.6, y = 1.15 + Math.floor(i / 4) * 0.72;
@@ -481,7 +513,7 @@ block(s, 7.1, 3.65, 5.65, 1.65, "Cách đọc", "Mỗi nhóm có ROC-AUC, PR-AUC
 takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên một nhóm — phải đo từng nhóm, kèm khoảng tin cậy.", 5.75);
 
 // ==================================================== 17b. Độ bền khi thiếu dữ liệu
-s = S("Độ bền khi thiếu dữ liệu: mô hình học rằng \"thiếu = ổn\"");
+s = S("C · Phân tích độ bền khi thiếu dữ liệu: \"thiếu = ổn\"");
 resultCard(s, 0.55, 1.15, 6.1, "CHE XÉT NGHIỆM TRÊN P1 (DỮ LIỆU THẬT)", [
   ["−48%", "PR-AUC khi che ngẫu nhiên toàn bộ", K.orange],
   ["1,78", "O/E khi che phần tư xấu nhất", K.red],
@@ -494,7 +526,7 @@ takeaway(s, "Phát hiện nguy hiểm nhất của dự án: AUC tốt không b�
 s.addNotes("Đây là phát hiện mang tính nghiên cứu nhất. Che phần tư giá trị xấu nhất làm O/E lên 1,78, tức mô hình đánh giá thấp nguy cơ gần một nửa ở chính bệnh nhân nặng. Nguyên nhân nằm ở dữ liệu: ca thiếu xét nghiệm chính có tỷ lệ tử vong 2,5% so với 4,9% chung. Vì vậy nhóm giữ cờ thiếu xét nghiệm chính trong luật review vì lý do an toàn.");
 
 // ==================================================== 18. L7 drift
-s = S("L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
+s = S("C · L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
 s.addChart(pres.charts.LINE, [{ name: "Tỷ lệ tử vong P1 (%)", labels: ["2008–10", "2011–13", "2014–16", "2017–19", "2020–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 9, ...chartBase("Tỷ lệ tử vong P1 theo giai đoạn (%) · cỡ lô 34.553 → 5.117 lượt"), dataLabelFormatCode: "0.00", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
 block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)}; bỏ tiền sử, mã hành chính và ICD vẫn còn 0,96. Nhưng ROC-AUC P1 ở lô cuối vẫn 0,83: dữ liệu trôi mạnh, khả năng phân biệt không hỏng, chỉ hiệu chuẩn lệch.` : ""), K.indigo, K.tint, 14);
@@ -503,7 +535,7 @@ block(s, 7.1, 3.55, 5.65, 2.1, "Xử lý: 3 chiến lược bảo trì", "Huấn
 takeaway(s, "Mô hình huấn luyện một lần sẽ đánh giá thấp nguy cơ khi tỷ lệ tử vong tăng — phải giám sát và hiệu chỉnh lại.", 5.95);
 
 // ==================================================== 19. L8 review
-s = S("L8 · Máy không chắc thì người quyết");
+s = S("D · L8 · Máy không chắc thì người quyết");
 const rs = [["1", "Nguy cơ cao (≥ ngưỡng HIGH)", K.red], ["2", "Sát ngưỡng (75–100% ngưỡng)", K.orange], ["2", "5 mô hình fold bất đồng (> p90)", K.orange], ["2", "Thiếu nhiều dữ liệu (> p95)", K.orange], ["2", "≥ 3 đặc trưng ngoài phân phối", K.orange], ["3", "Giá trị ngoài khoảng sinh lý", K.grey], ["3", "Thiếu xét nghiệm chính", K.grey]];
 rs.forEach(([p, r, c], i) => {
   const y = 1.12 + i * 0.6;
@@ -523,7 +555,7 @@ block(s, 7.1, 3.65, 5.65, 1.65, "Phát hiện: luật nào thật sự bắt ca 
 takeaway(s, "Hàng đợi phải vừa sức người xem: chọn ngưỡng theo năng lực, và đo riêng từng luật xem nó có bắt đúng ca mô hình sai không.", 5.75);
 
 // ==================================================== 20. Tổng hợp lỗi
-s = S("Tám lớp, tám lỗi: AUC không thấy lỗi nào");
+s = S("C · Kết quả tổng hợp: tám lớp, AUC không thấy lỗi nào");
 table(s, ["Lớp", "Lỗi ẩn", "Đã xảy ra trên MIMIC-IV?", "Bằng chứng"], [
   ["L1 Dữ liệu", "Giá trị bị chặn đọc thành thiếu", { text: "Có", bold: true, color: K.red }, "31,2% troponin T, 99,9% eGFR"],
   ["L2 Rò rỉ", "Lineage lệch giữa hai bước", { text: "Có", bold: true, color: K.red }, "Cổng FAILED 29/11, Gold không được ghi"],
@@ -537,7 +569,7 @@ table(s, ["Lớp", "Lỗi ẩn", "Đã xảy ra trên MIMIC-IV?", "Bằng chứn
 takeaway(s, "Năm trong tám lỗi đã xảy ra thật trong dự án — mỗi lỗi đều bị một lớp bắt, không phải bởi AUC.", 5.95);
 
 // ==================================================== 21. Big data benchmark
-s = S("Spark mở rộng theo số core, pandas không nạp nổi");
+s = S("A · Kết quả đo: Spark mở rộng theo core, pandas không nạp nổi");
 const strong = get("strong");
 if (strong && Object.keys(strong).length) {
   const cores = Object.keys(strong).sort((a, b) => a - b);
@@ -557,7 +589,7 @@ block(s, 7.1, 3.65, 5.65, 2.0, "Ablation và weak scaling (đo lại, lượt V2
 takeaway(s, strong ? "Spark mở rộng theo số core (đo trên một máy, nên chung đĩa và mạng S3) còn pandas không nạp nổi bảng lớn." : "GĐ1: 77,1 s → 29,3 s khi tăng 1 → 3 core; số đầy đủ thay sau lượt C.", 5.95);
 
 // ==================================================== 21b. Scale-out trên cụm EMR + demo trực tiếp
-s = S("Scale-out: cùng job trên cụm Amazon EMR nhiều máy");
+s = S("A · Kết quả đo scale-out: cùng job trên cụm Amazon EMR");
 const emr = get("emr");
 if (emr && Object.keys(emr).length) {
   const ec = Object.keys(emr).map(Number).sort((a, b) => a - b);
@@ -573,15 +605,17 @@ block(s, 7.1, 3.65, 5.65, 2.0, "Demo trực tiếp: tools/demo_bigdata.sh", "Tr�
 takeaway(s, "Cùng mã nguồn chạy được từ laptop (dữ liệu giả) tới một máy 8 core và cụm nhiều máy: chỉ đổi HG_SPARK_MASTER.", 5.95);
 s.addNotes("Slide này trả lời câu hỏi: code có chạy phân tán thật không. Cùng job đặc trưng P1 chạy trên cụm EMR với 1 rồi 2 node; mỗi node một executor. Trong buổi demo, nhóm chạy tools/demo_bigdata.sh trên EC2 để thầy cô thấy job xử lý toàn bộ dữ liệu thật và Spark UI.");
 
+divider(5, "Mảng D trong sản phẩm, so với thế giới, năm điểm trọng tâm, đóng góp của nhóm và hạn chế.");
+
 // ==================================================== 22. Ứng dụng
-s = S("Ứng dụng web: một API, hai cổng");
+s = S("D · Triển khai ứng dụng web: một API, hai cổng");
 block(s, 0.55, 1.15, 5.95, 3.6, "Cổng người dùng /app · nhân viên y tế", "Nhập ca hoặc chọn ca demo cho P1, P2, P3 → thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, độ bất định, độ tin cậy kèm lý do, 5 yếu tố SHAP, trạng thái review.\nTrang Giải thích (ba ca mẫu), Kiểm tra đầu vào, Lịch sử.", K.indigo, K.tint);
 block(s, 6.8, 1.15, 5.95, 3.6, "Cổng quản trị /admin · khoá quản trị", "Hàng đợi review và nhật ký kiểm toán · dữ liệu & pipeline (phễu, manifest, benchmark) · danh mục mô hình · đánh giá (so sánh ghép cặp, hiệu chuẩn, nhóm con, thiếu dữ liệu) · drift · hệ thống.", K.teal, K.tealTint);
 note(s, "FastAPI + PostgreSQL + React, Docker Compose. Gói mô hình kiểm SHA256 khi nạp, không huấn luyện lại trong API; mỗi dự đoán lưu phiên bản mô hình. Hàng đợi chứa đầu vào ca bệnh nên khoá ở máy chủ.", 4.95);
 takeaway(s, "Cùng thư viện độ tin cậy với báo cáo: con số bác sĩ thấy chính là con số đã được kiểm chứng.", 5.95);
 
 // ==================================================== 22b. Dùng hằng ngày
-s = S("Dùng hằng ngày: danh sách ưu tiên, phiếu PDF, vòng giám sát");
+s = S("D · Triển khai cho khoa: danh sách ưu tiên, phiếu PDF, giám sát");
 block(s, 0.55, 1.15, 3.95, 3.1, "Danh sách ưu tiên đầu ca", "Khoa tải CSV danh sách bệnh nhân → nhận danh sách xếp hạng theo đúng hàng đợi đã kiểm chứng trên tập test. Chọn năng lực, ví dụ xem 20% số ca: với P1 bắt được 69,6% ca tử vong. Chỉ ca trong năng lực mới vào hàng đợi review.", K.indigo, K.tint, 14);
 block(s, 4.69, 1.15, 3.95, 3.1, "Đọc phiếu xét nghiệm PDF", "Lấy lớp chữ trong PDF, nhận tên chỉ số tiếng Việt/Anh, quy đổi đơn vị SI (creatinine µmol/L → mg/dL, urê → BUN). Mỗi giá trị kèm dòng gốc làm bằng chứng; chỉ điền sẵn form, người dùng kiểm tra rồi mới dự đoán. Không dùng mô hình ngôn ngữ.", K.teal, K.tealTint, 13);
 block(s, 8.83, 1.15, 3.92, 3.1, "Vòng giám sát khép kín", "Nhập kết cục thật bằng CSV → tính lại ROC-AUC, O/E theo cửa sổ → khuyến nghị việc cần làm: huấn luyện lại, hiệu chỉnh lại, hay thu thập thêm kết cục; mỗi khuyến nghị kèm bằng chứng từ 3 chiến lược bảo trì đã so ở V2.", K.orange, K.orangeTint, 13);
@@ -590,7 +624,7 @@ takeaway(s, "Mô hình chỉ có ích khi khớp nhịp làm việc của khoa: 
 s.addNotes("Ba chức năng biến dự đoán từng ca thành công cụ dùng mỗi ngày. Danh sách ưu tiên dùng đúng thứ tự đã kiểm chứng trên tập test, nên con số 'xem 20% bắt 69,6%' là số thật. PDF chỉ điền sẵn, bác sĩ vẫn kiểm tra. Vòng giám sát không tự huấn luyện lại chỉ vì drift dữ liệu, vì V2 cho thấy drift dữ liệu chưa chắc làm hỏng mô hình.");
 
 // ==================================================== 23. So với thế giới
-s = S("So với thế giới theo tiêu chí ứng dụng");
+s = S("Đánh giá: so với thế giới theo tiêu chí ứng dụng");
 const Y = { text: "Có", bold: true, color: K.green };
 table(s, ["Tiêu chí", "Thang điểm lâm sàng", "Học máy trên EHR", "Sản phẩm thương mại", "HeartGuard AI"], [
   ["Xác suất được hiệu chuẩn, báo cáo", "Khi xây dựng", "Ít báo", "Không công bố", Y],
@@ -605,7 +639,7 @@ table(s, ["Tiêu chí", "Thang điểm lâm sàng", "Học máy trên EHR", "S�
 takeaway(s, "HeartGuard không thắng bằng một con số AUC — mà ở chỗ mỗi tiêu chí tin cậy đều có bằng chứng đo được.", 5.95);
 
 // ==================================================== 23b. Trọng tâm của nhóm
-s = S("Trọng tâm của nhóm: năm điểm nên nhớ");
+s = S("Tổng kết: năm điểm trọng tâm của nhóm");
 const hl = [
   ["31,2%", "Chất lượng dữ liệu quyết định độ tin cậy", "Phép đo troponin T bị coi nhầm là thiếu vì giá trị dạng \"<0,01\". Mô hình vẫn \"chạy tốt\" nên không chỉ số nào thấy.", K.red],
   ["1,78", "Thiếu dữ liệu đánh lừa mô hình ở ca nặng", "O/E khi che phần tư xét nghiệm xấu nhất: mô hình học \"thiếu = ổn\" từ chính dữ liệu bệnh viện.", K.red],
@@ -625,7 +659,7 @@ takeaway(s, "Ba điểm đầu là phát hiện thực nghiệm; hai điểm cu�
 s.addNotes("Nếu thầy cô chỉ nhớ một slide thì là slide này. Mỗi con số là một phát hiện hoặc một bằng chứng trên dữ liệu thật. Ba điểm đầu không như kỳ vọng ban đầu, và chính vì vậy chúng có giá trị.");
 
 // ==================================================== 23c. Đóng góp: chuẩn và của nhóm
-s = S("Đóng góp: đâu là phương pháp chuẩn, đâu là thiết kế của nhóm");
+s = S("Tổng kết đóng góp: phương pháp chuẩn và thiết kế của nhóm");
 const bl2 = (arr) => arr.map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1, paraSpaceAfter: 4 } }));
 block(s, 0.55, 1.15, 5.95, 3.25, "Dùng phương pháp chuẩn (có trích dẫn)", bl2([
   "PR-AUC, Brier, O/E, slope, ECE, F1, net benefit",
@@ -650,7 +684,7 @@ takeaway(s, "Nhóm không phát minh thuật toán mới; đóng góp là quy tr
 s.addNotes("Nói thẳng ranh giới để tránh bị hỏi vặn: các công thức và thuật toán đều là chuẩn, có trích dẫn trong báo cáo. Phần của nhóm là cách ghép chúng thành quy trình, cách đặt ngưỡng, và các thí nghiệm cho ra phát hiện. Hướng nghiên cứu tiếp theo tự nhiên nhất là sửa lỗi \"thiếu = ổn\" và kiểm định trên eICU.");
 
 // ==================================================== 24. Hơn / kém
-s = S("HeartGuard hơn ở đâu, kém ở đâu");
+s = S("Đánh giá: HeartGuard hơn ở đâu, kém ở đâu");
 block(s, 0.55, 1.15, 5.95, 4.3, "Hơn ở đâu", [
   (p1.test ? `Test P1: PR-AUC ${vn(p1.test.pr)} [${vn(p1.test.pr_ci[0])}; ${vn(p1.test.pr_ci[1])}], ROC-AUC ${vn(p1.test.roc)}, O/E ${vn(p1.test.oe, 2)} — gấp ${vn(p1.test.pr / p1.prevalence, 1)} lần tỷ lệ nền.` : "PR-AUC kiểm định 0,322 trên P1, gấp 6,7 lần tỷ lệ nền."),
   "Phát hiện và sửa lỗi dữ liệu mà chỉ số không thấy (31,2% troponin).",
