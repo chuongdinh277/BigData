@@ -30,7 +30,7 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 44;
+const TOTAL = 46;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -186,22 +186,22 @@ const streams = [
     "Nạp 11 bảng MIMIC-IV · cohort suy tim và nhãn P1–P3 · đặc trưng chỉ lấy trước mốc dự đoán · kiểm tra chất lượng",
     "Spark Bronze → Silver → Gold trên S3 · lọc trước, join sau · cổng chất lượng và lineage",
     "606,6 tr dòng · Spark 8 core 3,51× · EMR 1 → 2 node 1,65× · pandas hết bộ nhớ",
-    "slide 9–11, 21–22, 34–35"],
+    "slide 9–11, 23–24, 36–37"],
   ["B · Mô hình và đánh giá", "Yêu cầu 2–3", K.orange, K.orangeTint,
     "Chọn mô hình nền · thang điểm lâm sàng để so · quy trình đánh giá không rò rỉ",
     "LR, XGBoost, LightGBM · so với GWTG-HF, HOSPITAL, LACE · CV 5 fold theo bệnh nhân, bootstrap, test mở 1 lần",
     "P1: PR-AUC 0,344 ≈ 7 lần tỷ lệ nền · O/E 1,00–1,02 ở cả ba bài",
-    "slide 23–26"],
+    "slide 25–28"],
   ["C · Độ tin cậy", "Yêu cầu 4–6", K.red, K.redTint,
     "Liệt kê 8 lỗi ẩn mà AUC không thấy → 8 lớp kiểm chứng, mỗi lớp là giả thuyết bác bỏ được",
     "Hiệu chuẩn · SHAP + 4 phép kiểm · 13 trục nhóm bệnh nhân · thử thiếu dữ liệu · PSI, phân loại miền",
     "5/8 lỗi xảy ra thật · tử vong P1 3,79% → 8,01% · \"thiếu = ổn\": O/E 1,78",
-    "slide 19, 27–31, 33"],
+    "slide 19, 29–33, 35"],
   ["D · Hệ thống và con người", "Yêu cầu 7", K.teal, K.tealTint,
     "Ca nguy cơ cao, tin cậy thấp phải có người xem · đưa kết quả vào sản phẩm · số web khớp báo cáo",
     "7 lý do gắn cờ, conformal, hàng đợi · FastAPI + PostgreSQL + React · triển khai EC2",
     "Xem 10% ca bắt 55% ca tử vong P1 · verify_deploy PASSED trên EC2",
-    "slide 32, 37–38"],
+    "slide 34, 39–40"],
 ];
 const rowsY = [2.42, 3.62, 4.82], rowsH = [1.15, 1.15, 0.9], labX = 0.55, labW = 1.35, colW4 = 2.62, gap4 = 0.1;
 [["Bóc tách thành", K.ink], ["Triển khai", K.ink], ["Đạt được", K.green]].forEach(([lab, c], r) => {
@@ -385,6 +385,36 @@ takeaway(s, "Các slide tiếp theo: lỗi nào đã xảy ra thật trên MIMIC
 
 divider(4, "Đi qua từng lớp L1–L8 theo mảng A–D: triển khai thế nào, đo trên dữ liệu thật ra sao, lỗi nào xảy ra thật.");
 
+// ==================================================== 10b. Đọc các con số (1): chỉ số mô hình
+s = S("Cách đọc các con số (1): chỉ số đánh giá mô hình");
+table(s, ["Chỉ số", "Là gì", "Đọc thế nào", "Ví dụ trong bài"], [
+  [{ text: "ROC-AUC", bold: true }, "Xác suất mô hình xếp một ca dương cao hơn một ca âm chọn ngẫu nhiên", "0,5 = đoán bừa · 1 = hoàn hảo", "P1 test 0,856"],
+  [{ text: "PR-AUC", bold: true }, "Độ chính xác trung bình khi bắt dần các ca dương; nhạy với lớp hiếm", "Đoán bừa = tỷ lệ nền (P1: 0,049)", "P1 test 0,344"],
+  [{ text: "Lift", bold: true }, "PR-AUC chia cho tỷ lệ nền", "Tốt hơn đoán bừa bao nhiêu lần", "P1 ≈ 7×, P2 ≈ 1,7×"],
+  [{ text: "F1", bold: true }, "Trung bình điều hoà của độ chính xác và độ nhạy tại một ngưỡng", "Đổi theo ngưỡng; chỉ để tham khảo", "Bảng 9 cấu hình"],
+  [{ text: "Brier", bold: true }, "Trung bình bình phương (xác suất − kết cục thật)", "Càng thấp càng tốt; phạt xác suất lệch mức", "P1 0,038; trọng số lớp 0,08–0,16"],
+  [{ text: "O/E", bold: true, color: K.red }, "Số ca xảy ra thật / tổng xác suất mô hình dự đoán", "1 = đúng mức · > 1 = đánh giá THẤP nguy cơ · < 1 = đánh giá quá", "Test 1,00–1,02 · che XN xấu 1,78"],
+  [{ text: "Slope, ECE", bold: true }, "Slope: độ dốc hiệu chuẩn · ECE: chênh trung bình giữa xác suất dự đoán và tỷ lệ thật", "Slope 1 lý tưởng (< 1: quá cực đoan) · ECE gần 0", "P1 slope 1,02 · ECE 0,003"],
+  [{ text: "CI 95%", bold: true }, "Lấy mẫu lại bệnh nhân nhiều lần (bootstrap), khoảng chứa 95% kết quả", "Khoảng hẹp = kết quả chắc chắn", "PR-AUC P1 [0,304; 0,388]"],
+], { colW: [1.5, 4.6, 3.6, 2.5], leftCols: [1, 2, 3], rowH: 0.52, size: 13 });
+takeaway(s, "PR-AUC trả lời \"bắt ca dương tốt không\"; O/E trả lời \"con số 30% có đúng là 30% không\" — hai câu hỏi khác nhau.", 5.95);
+s.addNotes("Slide tra cứu, nói nhanh. Hai chỉ số cần nhớ: PR-AUC vì lớp dương hiếm (P1 chỉ 4,86%), đoán bừa đã có ROC-AUC 0,5 nhưng PR-AUC chỉ 0,049; và O/E vì bác sĩ đọc xác suất. Nếu bị hỏi vì sao không dùng accuracy: đoán tất cả là sống đã đúng 95% ở P1, nên accuracy vô nghĩa.");
+
+// ==================================================== 10c. Đọc các con số (2): kiểm chứng và Big Data
+s = S("Cách đọc các con số (2): kiểm chứng độ tin cậy và Big Data");
+table(s, ["Chỉ số", "Là gì", "Đọc thế nào", "Ví dụ trong bài"], [
+  [{ text: "ΔPR-AUC ghép cặp", bold: true }, "Hiệu PR-AUC hai mô hình trên cùng bệnh nhân, kèm CI bootstrap", "CI không chứa 0 → hơn thật · chứa 0 → coi như bằng", "XGBoost − LightGBM +0,008 [0,004; 0,012]"],
+  [{ text: "Spearman, Jaccard", bold: true }, "Mức giống nhau của xếp hạng yếu tố SHAP giữa 5 mô hình fold", "1 = giống hệt", "0,97 · 0,71"],
+  [{ text: "Deletion", bold: true }, "Dự đoán đổi bao nhiêu khi che 5 yếu tố SHAP, so với che 5 yếu tố ngẫu nhiên", "> 1 = SHAP chỉ đúng yếu tố mô hình dựa vào", "6,1×"],
+  [{ text: "PSI · AUC miền", bold: true }, "PSI: độ lệch phân phối một đặc trưng · AUC miền: máy đoán được lượt thuộc giai đoạn nào", "PSI so với ngưỡng null theo cỡ lô · AUC miền 0,5 = không trôi", "AUC miền P1 0,99"],
+  [{ text: "Độ phủ conformal", bold: true }, "Tỷ lệ ca có kết cục thật nằm trong tập dự đoán", "Mục tiêu 90% ở MỖI lớp", "P1: 90% / 90%"],
+  [{ text: "Xem 10% bắt X%", bold: true }, "Xếp ca theo nguy cơ, xem 10% ca đầu: X% ca dương nằm trong đó", "Đoán bừa = 10%", "P1 55% ca tử vong"],
+  [{ text: "Speedup · hiệu suất", bold: true }, "Speedup = thời gian 1 đơn vị / thời gian n đơn vị · hiệu suất = speedup / n", "Lý tưởng: speedup = n, hiệu suất 100%", "8 core 3,51× (44%) · EMR 2 node 1,65× (83%)"],
+], { colW: [2.1, 4.3, 3.3, 2.5], leftCols: [1, 2, 3], rowH: 0.58, size: 13 });
+takeaway(s, "Mỗi lớp kiểm chứng có một con số và một mốc so sánh (0, 1, 90%, đoán bừa) — không con số nào đứng một mình.", 5.95);
+s.addNotes("Nếu bị hỏi vì sao speedup 8 core chỉ 3,51×: đo trên một máy nên các core chung đĩa và mạng S3; phần tuần tự khoảng 18% theo định luật Amdahl. Trên EMR mỗi node có đĩa và mạng riêng nên 2 node đạt hiệu suất 83%. Nếu bị hỏi conformal là gì: thay vì một nhãn, mô hình trả về tập nhãn có đảm bảo chứa nhãn đúng với xác suất 90%; tập có cả 0 và 1 nghĩa là mô hình không chắc, ca đó vào hàng đợi.");
+
+
 // ==================================================== 11. L1
 s = S("A · L1 · Đọc đúng dữ liệu: 31% phép đo troponin bị mất");
 block(s, 0.55, 1.15, 6.1, 1.9, "Lỗi phát hiện", "Máy xét nghiệm trả chuỗi \"<0,01\" hoặc \">60\" khi giá trị nằm ngoài khoảng đo. Cột số rỗng → pipeline cũ coi là \"không làm xét nghiệm\".", K.red, K.redTint);
@@ -454,12 +484,14 @@ s.addChart(pres.charts.BAR, [{ name: "PR-AUC", labels: [...top3.map((m) => nm(m.
   { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.teal, K.teal, K.indigo, K.grey], ...chartBase("PR-AUC trên tập kiểm định P1 (v1.1)"), dataLabelFormatCode: "0.000", valAxisMinVal: 0, valAxisMaxVal: 0.4 });
 const p1 = get("p1") || {};
 const pairs = Object.entries(p1.paired || {});
-block(s, 7.1, 1.15, 5.65, 1.95, "Luật chọn đặt trước", "Bootstrap ghép cặp theo bệnh nhân trên dự đoán ngoài fold (CV 5 fold): mô hình phức tạp hơn chỉ được chọn khi CI 95% của ΔPR-AUC không chứa 0.", K.indigo, K.tint, 14);
-const pairText = pairs.length ? pairs.map(([m, v]) => `${p1.reference} − ${nm(m)}: ${v.diff >= 0 ? "+" : ""}${vn(v.diff, 4)} [${vn(v.lo, 4)}; ${vn(v.hi, 4)}] ${v.sig ? "→ khác có ý nghĩa" : "→ không khác"}`).join("\n")
+block(s, 7.1, 1.05, 5.65, 1.9, "Luật chọn, ghi trước khi chạy", "So hai mô hình trên CÙNG bệnh nhân (CV 5 fold), lấy mẫu lại bệnh nhân để có CI 95% của hiệu PR-AUC. Chỉ chọn mô hình phức tạp hơn khi CI không chứa 0, tức chênh lệch lớn hơn dao động do ngẫu nhiên.", K.indigo, K.tint, 14);
+const pairText = pairs.length ? pairs.map(([m, v]) => `• ${p1.reference} hơn ${nm(m)} ${vn(v.diff, 3)}, CI [${vn(v.lo, 3)}; ${vn(v.hi, 3)}] ${v.sig ? "không chứa 0 → hơn thật" : "chứa 0 → coi như bằng"}`).join("\n")
   : `CV 5 fold và CI ghép cặp: ${WAIT_B}.`;
-const pp = (t) => { const q = get(t); return q ? `${t.toUpperCase()}: ${q.chosen}, PR-AUC CV ${vn(q.cv_pr)} ± ${vn(q.cv_pr_sd)} (lift ${vn(q.lift, 1)}×)` : ""; };
-block(s, 7.1, 3.25, 5.65, 2.4, "Kết quả kiểm định chéo (P1)", pp("p1") + "\n" + pairText + "\n" + [pp("p2"), pp("p3")].filter(Boolean).join("\n"), K.teal, K.tealTint, 12);
-takeaway(s, "Cách nhau 0,002 trên một tập kiểm định chưa đủ kết luận; CV ghép cặp mới cho biết chênh lệch có vượt độ nhiễu không.", 5.95);
+const pp = (t) => { const q = get(t); return q ? `• ${t.toUpperCase()} chọn ${q.chosen}: PR-AUC ${vn(q.cv_pr)} ± ${vn(q.cv_pr_sd)}, gấp ${vn(q.lift, 1)} lần đoán bừa` : ""; };
+block(s, 7.1, 3.1, 5.65, 2.65, "Kết quả CV 5 fold và cách đọc", pp("p1") + "\n" + pairText + "\n" + [pp("p2"), pp("p3")].filter(Boolean).join("\n") + "\n(± là độ lệch chuẩn giữa 5 fold)", K.teal, K.tealTint, 13);
+note(s, "Biểu đồ: PR-AUC trên một tập kiểm định. Dummy 0,048 = tỷ lệ nền, mức của đoán bừa.", 5.65, 0.55, 6.3);
+takeaway(s, "0,322 và 0,320 cách nhau 0,002 trên một tập: chưa đủ để kết luận — kiểm định ghép cặp mới cho thấy XGBoost hơn thật.", 6.05);
+s.addNotes("Nếu bị hỏi vì sao không chọn mô hình có số cao nhất: vì chênh 0,002 có thể chỉ do tập kiểm định tình cờ chứa ca dễ. Nhóm ghi luật chọn trước khi chạy để tránh chọn theo ý muốn. Kết quả CV ghép cặp: XGBoost hơn LightGBM 0,008 với CI [0,004; 0,012], không chứa 0, nên XGBoost được chọn cho P1. Nếu bị hỏi vì sao P2 chọn LightGBM: luật áp dụng giống nhau, P2 LightGBM có PR-AUC CV cao nhất.");
 
 // ==================================================== 15. L4 hiệu chuẩn
 s = S("C · L4 · Hiệu chuẩn: trọng số lớp làm xác suất sai gấp 2–4 lần");
@@ -479,15 +511,15 @@ takeaway(s, "Tối ưu cho \"bắt nhiều ca\" làm hỏng con số mà bác s�
 
 // ==================================================== 16. L5 SHAP
 s = S("C · L5 · Giải thích từng ca và kiểm chứng lời giải thích");
-const sh = [["Đúng về toán", "nền + ΣSHAP = logit(p)", p1.shap_add != null ? `sai số < 10⁻⁵` : WAIT_B],
-  ["Ổn định", "Spearman giữa 5 mô hình fold", p1.shap_spearman != null ? `${vn(p1.shap_spearman, 2)} · Jaccard ${vn(p1.shap_jaccard, 2)}` : WAIT_B],
-  ["Trung thực", "che 5 yếu tố SHAP / che ngẫu nhiên", p1.deletion_k5 != null ? `${vn(p1.deletion_k5, 1)}×` : WAIT_B],
-  ["Hợp lý lâm sàng", "chiều tác động khớp y văn", p1.plausible_n ? `${p1.plausible}/${p1.plausible_n} đúng chiều` : WAIT_B]];
+const sh = [["Đúng về toán", "Các đóng góp SHAP cộng lại đúng bằng dự đoán", p1.shap_add != null ? `sai số < 10⁻⁵` : WAIT_B],
+  ["Ổn định", "Xếp hạng yếu tố giống nhau giữa 5 mô hình fold (1 = giống hệt)", p1.shap_spearman != null ? `${vn(p1.shap_spearman, 2)} · Jaccard ${vn(p1.shap_jaccard, 2)}` : WAIT_B],
+  ["Trung thực", "Che 5 yếu tố SHAP làm dự đoán đổi gấp bao lần che ngẫu nhiên", p1.deletion_k5 != null ? `${vn(p1.deletion_k5, 1)}×` : WAIT_B],
+  ["Hợp lý lâm sàng", "Số đặc trưng có chiều tác động khớp y văn", p1.plausible_n ? `${p1.plausible}/${p1.plausible_n} đúng chiều` : WAIT_B]];
 sh.forEach(([h, d, v], i) => {
   const x = 0.55 + (i % 2) * 3.1, y = 1.15 + Math.floor(i / 2) * 2.15;
   rrect(s, x, y, 2.9, 1.95, K.tint, K.indigo, 0.75);
   T(s, h, { x: x + 0.12, y: y + 0.1, w: 2.66, h: 0.4, fontSize: 16, bold: true, color: K.indigo });
-  T(s, d, { x: x + 0.12, y: y + 0.5, w: 2.66, h: 0.6, fontSize: 13, color: K.muted });
+  T(s, d, { x: x + 0.12, y: y + 0.45, w: 2.66, h: 0.72, fontSize: 12, color: K.muted });
   T(s, v, { x: x + 0.12, y: y + 1.15, w: 2.66, h: 0.65, fontSize: 20, bold: true, color: v === WAIT_B ? K.muted : K.teal });
 });
 block(s, 6.95, 1.15, 5.8, 2.4, "Thẻ tin cậy cho mỗi dự đoán", "Xác suất đã hiệu chuẩn + vạch ngưỡng · mức nguy cơ · độ lệch giữa 5 mô hình fold · độ tin cậy kèm lý do · 5 yếu tố SHAP · trạng thái review · phiên bản mô hình.", K.teal, K.tealTint);
@@ -509,8 +541,9 @@ resultCard(s, 7.1, 1.15, 5.65, "CHÊNH LỆCH LỚN NHẤT (P1)", [
   [w1 ? vn(w1.before.oe_ratio, 2) : "—", "O/E nhóm kém nhất", K.red],
   [w1 ? vn(w1.after_group_recalibration.oe_ratio, 2) : "—", "sau hiệu chuẩn lại", K.green]],
   w1 ? `Kém nhất: ${ax(w1.attribute)} = ${w1.group}, n = ${fmtInt(w1.n)}` : `Số liệu nhóm con: ${WAIT_B}`, K.orange);
-block(s, 7.1, 3.65, 5.65, 1.65, "Cách đọc", "Mỗi nhóm có ROC-AUC, PR-AUC + lift, O/E, độ nhạy, FPR kèm CI bootstrap. Hiệu chuẩn lại theo nhóm sửa được lệch mức, không sửa được phân biệt kém.", K.indigo, K.tint, 14);
-takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên một nhóm — phải đo từng nhóm, kèm khoảng tin cậy.", 5.75);
+block(s, 7.1, 3.65, 5.65, 1.95, "Cách đọc", w1 ? `ΔROC-AUC ${vn(p1.gap_roc, 2)}: khả năng phân biệt chênh nhau giữa các ${ax(p1.gap_attr)}. Nhóm kém nhất có O/E ${vn(w1.before.oe_ratio, 2)}: số ca tử vong thật gấp ${vn(w1.before.oe_ratio, 2)} lần mô hình dự đoán. Hiệu chuẩn lại theo nhóm đưa về ${vn(w1.after_group_recalibration.oe_ratio, 2)}; nó sửa được lệch mức, không sửa được phân biệt kém.` : "Mỗi nhóm có ROC-AUC, PR-AUC + lift, O/E, độ nhạy, FPR kèm CI bootstrap.", K.indigo, K.tint, 13);
+takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên một nhóm — phải đo từng nhóm, kèm khoảng tin cậy.", 5.95);
+s.addNotes("Nhóm kém nhất được chọn theo luật ghi sẵn: lệch O/E lớn nhất trong các nhóm có ít nhất 100 lượt và 20 ca dương, để không chọn nhầm nhóm quá nhỏ. Nếu bị hỏi vì sao nhóm này lệch: tỷ lệ tử vong của nhóm 8,7% so với 4,9% chung, và thiếu dữ liệu 38% so với 28% chung. Chủng tộc và bảo hiểm chỉ dùng để kiểm tra, không làm đầu vào mô hình.");
 
 // ==================================================== 17b. Độ bền khi thiếu dữ liệu
 s = S("C · Phân tích độ bền khi thiếu dữ liệu: \"thiếu = ổn\"");
@@ -552,7 +585,9 @@ const q2 = get("p2") || {}; const c2 = (q2.capacity || {})["0.1"];
 block(s, 7.1, 3.65, 5.65, 1.65, "Phát hiện: luật nào thật sự bắt ca khó?", q2.conformal
   ? `Xét riêng từng lý do: OUT_OF_DISTRIBUTION không có tác dụng ở cả 3 bài, LOW_CONFIDENCE không có tác dụng ở P1. P2: ngưỡng F1 cảnh báo ${pctv(q2.high_flag_rate, 0)} lượt, conformal không loại được lớp nào ở ${pctv(q2.conformal.ambiguous, 0)} ca; xem 10% ca chỉ bắt ${pctv(q2.capq_10, 0)} ca tái nhập.`
   : "Vòng đời PENDING → IN_REVIEW → REVIEWED / ESCALATED, có nhật ký kiểm toán.", K.orange, K.orangeTint, 12);
-takeaway(s, "Hàng đợi phải vừa sức người xem: chọn ngưỡng theo năng lực, và đo riêng từng luật xem nó có bắt đúng ca mô hình sai không.", 5.75);
+note(s, "Đọc số: đoán bừa xem 10% ca chỉ bắt 10% ca tử vong; mô hình bắt 55%. Conformal phủ 90% ở cả lớp sống lẫn lớp tử vong, đúng mục tiêu.", 5.4, 7.1, 5.65);
+takeaway(s, "Hàng đợi phải vừa sức người xem; từng luật gắn cờ phải được đo xem có bắt đúng ca mô hình sai.", 5.95);
+s.addNotes("Nếu bị hỏi vì sao 51% ca bị gắn cờ mà vẫn nói vừa sức: con số 51% là khi bật mọi luật; sản phẩm dùng ngưỡng theo năng lực, ví dụ chỉ xem 10% ca đầu danh sách. Nếu bị hỏi luật \"không có tác dụng\" nghĩa là gì: với từng luật, nhóm tính Brier của các ca bị luật đó gắn cờ, chuẩn hoá theo tỷ lệ nền; lớn hơn 1 nghĩa là mô hình dự đoán kém ở các ca đó, tức luật bắt đúng ca khó. OUT_OF_DISTRIBUTION không vượt 1 ở cả ba bài nên được đề xuất hạ xuống cờ chất lượng dữ liệu.");
 
 // ==================================================== 20. Tổng hợp lỗi
 s = S("C · Kết quả tổng hợp: tám lớp, AUC không thấy lỗi nào");
