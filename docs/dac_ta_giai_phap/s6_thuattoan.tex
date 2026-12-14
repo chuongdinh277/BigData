@@ -1,0 +1,209 @@
+\section{Thuật toán}\label{sec:algo}
+
+Chương này đặc tả các thuật toán theo thứ tự chúng được dùng: chia dữ liệu, huấn luyện và chọn mô hình, hiệu chuẩn,
+giải thích, gắn cờ và hàng đợi, drift, độ bền khi thiếu dữ liệu, giám sát, đọc phiếu PDF. Ký hiệu chung: $y_i \in
+\{0,1\}$ là nhãn, $p_i$ là xác suất \emph{đã hiệu chuẩn}, $N$ là số lượt, $\bar y$ là tỷ lệ dương, $g_i$ là mã bệnh nhân.
+
+\begin{table}[H]\centering\small
+\caption{Tổng quan thuật toán và tham số chính}\label{tab:algsum}
+\begin{tabular}{|L{3.51cm}|L{5.07cm}|L{3.51cm}|L{2.53cm}|}
+\hline
+\textbf{Bước} & \textbf{Thuật toán} & \textbf{Tham số} & \textbf{Mã nguồn} \\\hline
+Chia tập & Chia theo bệnh nhân 70/15/15; \code{GroupKFold} 5 fold & seed 42; sha256 & \code{ml/common/split} \\\hline
+Mô hình & LR, XGBoost, LightGBM; Optuna TPE & 50 lượt, tối đa PR-AUC & \code{ml/models/} \\\hline
+Chọn mô hình & Bootstrap ghép cặp $\Delta$PR-AUC & 1.000 lần, CI 95\% & \code{evaluation} \\\hline
+Hiệu chuẩn & none / Platt / isotonic chọn bằng cross-fit & tiêu chí Brier, rồi ECE & \code{calibration} \\\hline
+Ngưỡng & HIGH = tối đa F1; MEDIUM = recall $\ge$ 0,80 & trên OOF đã hiệu chuẩn & \code{calibration} \\\hline
+Giải thích & TreeSHAP / SHAP tuyến tính + 4 kiểm tra & top-k 1--30, mặc định 10 & \code{explain} \\\hline
+Bất định & Độ lệch chuẩn 5 mô hình fold; conformal Mondrian & $\alpha = 0{,}1$ & \code{bundle}, \code{review} \\\hline
+Gắn cờ & 8 lý do, 3 mức ưu tiên; hàng đợi theo năng lực & 0,75; p90; p95; 3 đặc trưng & \code{review} \\\hline
+Drift & PSI + ngưỡng null; bộ phân loại miền; 3 chiến lược & 10 bin; phân vị 99\% & \code{drift} \\\hline
+Thiếu dữ liệu & Che MCAR, MNAR theo nhóm; 4 cách xử lý thiếu & 0--100\%, lặp 3 lần & \code{robustness} \\\hline
+Giám sát & Theo cửa sổ; z O/E; $\Delta$AUC; bảng quyết định & 30 mẫu, 30 nhãn, 10 ca dương & \code{monitoring} \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Chia tập theo bệnh nhân}
+Gọi $G$ là tập mã bệnh nhân. Với seed 42, $G$ được hoán vị ngẫu nhiên rồi cắt theo tỷ lệ 70/15/15 thành
+$G_{\text{train}}, G_{\text{val}}, G_{\text{test}}$; mỗi lượt nhập viện theo tập của bệnh nhân:
+\begin{equation}
+\text{tập}(i) = \text{tập}(g_i), \qquad G_{\text{train}} \cap G_{\text{val}} = G_{\text{train}} \cap G_{\text{test}} = G_{\text{val}} \cap G_{\text{test}} = \varnothing .
+\end{equation}
+Manifest được băm sha256 và khoá trong \code{configs/splits.yaml}; mọi script huấn luyện kiểm tra mã băm trước khi chạy
+và dừng nếu khác. Trên tập phát triển (train + val), \code{GroupKFold} 5 fold theo $g_i$ cho mỗi lượt đúng một dự
+đoán ngoài fold $\hat p^{\text{OOF}}_i$ từ mô hình không thấy bệnh nhân đó. Mọi phân tích độ tin cậy chạy trên OOF,
+nên tập test chỉ mở một lần ở lượt D và ghi \code{test_lock.json}.
+
+\subsection{Mô hình và chọn mô hình}
+\textbf{Ứng viên.} Dummy (tỷ lệ nền); thang điểm lâm sàng GWTG-HF (P1), HOSPITAL và LACE (P2); hồi quy logistic (chuẩn
+hoá, điền trung vị, kèm cờ thiếu), XGBoost và LightGBM (xử lý giá trị thiếu tự nhiên). Mỗi họ thử ba chiến lược: mặc
+định, trọng số lớp, và Optuna TPE 50 lượt tối đa PR-AUC trên validation.
+
+\textbf{Luật chọn đặt trước.} Với mô hình phức tạp hơn $A$ và mô hình đơn giản hơn $B$, ở lần lặp $b$ lấy mẫu lại bệnh
+nhân có hoàn lại thành $S_b$ và tính
+\begin{equation}
+\Delta_b = \mathrm{AP}_A(S_b) - \mathrm{AP}_B(S_b), \qquad b = 1, \ldots, 1000 .
+\end{equation}
+$A$ chỉ được chọn khi khoảng $[Q_{2,5\%}(\Delta), Q_{97,5\%}(\Delta)]$ không chứa 0. Lấy mẫu theo bệnh nhân (không theo
+lượt) vì các lượt của một bệnh nhân tương quan với nhau. Luật được ghi trước khi xem kết quả.
+
+\textbf{Không dùng trọng số lớp.} Trọng số lớp đẩy xác suất lên, làm Brier tăng 2--4 lần; vì hệ thống cần xác suất đúng
+mức, mọi mô hình cuối huấn luyện không trọng số và để bước hiệu chuẩn lo phần còn lại (AD5).
+
+\subsection{Chỉ số đánh giá}
+\begin{align}
+\mathrm{AP} &= \textstyle\sum_k (R_k - R_{k-1})\,P_k, \qquad \mathrm{lift} = \mathrm{AP}/\bar y, \\
+\mathrm{Brier} &= \tfrac{1}{N}\textstyle\sum_i (p_i - y_i)^2, \qquad \mathrm{O/E} = \textstyle\sum_i y_i \big/ \sum_i p_i, \\
+\mathrm{ECE} &= \textstyle\sum_{b=1}^{10} \tfrac{|S_b|}{N}\,\big|\bar y_{S_b} - \bar p_{S_b}\big|, \\
+\mathrm{NB}(p_t) &= \tfrac{\mathrm{TP}}{N} - \tfrac{\mathrm{FP}}{N}\cdot\tfrac{p_t}{1-p_t} .
+\end{align}
+Calibration slope $\beta$ và intercept $\alpha$ lấy từ hồi quy $\mathrm{logit}\,P(y=1) = \alpha + \beta\,\mathrm{logit}(p)$;
+$\beta < 1$ nghĩa là mô hình quá tự tin. Mọi chỉ số chính kèm CI 95\% bootstrap theo bệnh nhân (1.000 lần, seed 42).
+
+\subsection{Hiệu chuẩn và ngưỡng}
+\textbf{Cross-fit.} Với mỗi phương pháp $m \in \{\text{none}, \text{Platt}, \text{isotonic}\}$ và mỗi fold $k$, bộ hiệu
+chuẩn học trên OOF của các fold khác và áp vào fold $k$:
+\begin{equation}
+\tilde p_i = c_m^{(-k)}\big(\hat p^{\text{OOF}}_i\big), \quad i \in \text{fold } k; \qquad
+m^\star = \arg\min_m \big(\mathrm{Brier}(\tilde p),\ \mathrm{ECE}(\tilde p)\big).
+\end{equation}
+Platt là hồi quy logistic một biến trên $\mathrm{logit}(\hat p)$; isotonic là hồi quy đơn điệu từng khúc. Bộ hiệu chuẩn
+cuối học trên toàn bộ OOF và đóng gói cùng mô hình.
+
+\textbf{Ngưỡng.} Trên $\tilde p$: $t_{\text{HIGH}} = \arg\max_t F_1(t)$; $t_{\text{MED}}$ là ngưỡng lớn nhất vẫn có
+$\mathrm{recall}(t) \ge 0{,}80$. Mức nguy cơ là LOW nếu $p < t_{\text{MED}}$, MEDIUM nếu $t_{\text{MED}} \le p <
+t_{\text{HIGH}}$, HIGH nếu $p \ge t_{\text{HIGH}}$. Mỗi ngưỡng kèm tỷ lệ cảnh báo, độ nhạy, PPV và NNE $= 1/\mathrm{PPV}$.
+
+\subsection{Độ bất định của từng dự đoán}
+\textbf{Độ lệch giữa mô hình fold.} Năm mô hình fold $f_1, \ldots, f_5$ (cùng bộ hiệu chuẩn $c$) cho
+\begin{equation}
+u_i = \mathrm{std}\big(c(f_1(x_i)), \ldots, c(f_5(x_i))\big).
+\end{equation}
+\textbf{Conformal Mondrian (theo lớp).} Trên OOF đã hiệu chuẩn, điểm không phù hợp là $s_i = 1 - p_i$ nếu $y_i = 1$ và
+$s_i = p_i$ nếu $y_i = 0$. Với mỗi lớp $c$ có $n_c$ ca,
+\begin{equation}
+q_c = \mathrm{Quantile}_{\text{higher}}\Big(\{s_i : y_i = c\},\ \tfrac{\lceil (n_c+1)(1-\alpha)\rceil}{n_c}\Big), \qquad \alpha = 0{,}1 .
+\end{equation}
+Tập dự đoán của ca mới là $\Gamma(x) = \{1 : 1 - p \le q_1\} \cup \{0 : p \le q_0\}$. Khi $\Gamma = \{0, 1\}$, mô hình
+``không phân biệt được'' ở mức tin cậy 90\% và ca được gắn \code{CONFORMAL_AMBIGUOUS}. Hiệu chuẩn theo lớp bảo đảm phủ
+$\ge 1-\alpha$ riêng cho lớp hiếm (ca tử vong), điều mà conformal gộp không bảo đảm (AD8).
+
+\subsection{Giải thích từng bệnh nhân}
+SHAP được tính trên thang log-odds \emph{trước} hiệu chuẩn: TreeSHAP chính xác có sẵn trong XGBoost
+(\code{pred_contribs}) và LightGBM (\code{pred_contrib}); với hồi quy logistic, $\phi_j = \beta_j (x_j -
+\mathbb{E}[x_j])$ trên nền là mẫu train (\code{explainer_background.joblib}). Hiệu chuẩn là biến đổi đơn điệu nên không đổi thứ tự yếu tố. Các cột cùng một khái
+niệm (\code{creatinine_first}, \code{_min}, \code{_max}, \code{_last}, \code{_missing}) được gộp thành ``Creatinine''
+và gắn nhãn tiếng Việt. Bốn kiểm tra bắt buộc:
+\begin{enumerate}
+\item \nb{Tính cộng:} $\big|\phi_0 + \sum_j \phi_j - \mathrm{logit}(\hat p)\big| < 10^{-3}$.
+\item \nb{Ổn định:} Spearman và Jaccard của top-20 tầm quan trọng giữa 5 mô hình fold.
+\item \nb{Trung thực (deletion):} che $k$ yếu tố có $|\phi|$ lớn nhất phải làm dự đoán đổi nhiều hơn che $k$ yếu tố
+ngẫu nhiên; báo tỷ số hai mức thay đổi.
+\item \nb{Hợp lý lâm sàng:} chiều tác động của 41 cặp (khái niệm, chiều) được đối chiếu y văn.
+\end{enumerate}
+
+\subsection{Gắn cờ xem xét thủ công và hàng đợi theo năng lực}\label{sec:algreview}
+Luật được học từ tập phát triển (\code{build_rules}) và đóng gói trong \code{review_rules.json}.
+
+\begin{table}[H]\centering\small
+\caption{Tám lý do gắn cờ (\code{trustworthy_ai/review.py})}\label{tab:reasons}
+\begin{tabular}{|L{4.6cm}|L{8.0cm}|C{1.6cm}|}
+\hline
+\textbf{Lý do} & \textbf{Điều kiện} & \textbf{Ưu tiên} \\\hline
+\code{HIGH_RISK} & $p \ge t^{\text{queue}}_{\text{HIGH}}$ & 1 \\\hline
+\code{NEAR_THRESHOLD} & $0{,}75\, t^{\text{queue}}_{\text{HIGH}} \le p < t^{\text{queue}}_{\text{HIGH}}$ & 2 \\\hline
+\code{LOW_CONFIDENCE} & $u \ge$ phân vị 90\% của $u$ trên dev & 2 \\\hline
+\code{CONFORMAL_AMBIGUOUS} & $\Gamma(x) = \{0, 1\}$ & 2 \\\hline
+\code{MISSING_KEY_LAB:<lab>} & thiếu creatinine, BUN, natri, hemoglobin hoặc bạch cầu & 3 \\\hline
+\code{HIGH_MISSINGNESS} & tỷ lệ trường thiếu $>$ phân vị 95\% của dev & 3 \\\hline
+\code{OUT_OF_RANGE:<field>} & giá trị ngoài khoảng sinh lý (\code{configs/feature_items.yaml}) & 3 \\\hline
+\code{OUT_OF_DISTRIBUTION} & $\ge$ 3 đặc trưng số ngoài khoảng phân vị 0,5--99,5\% của dev & 3 \\\hline
+\end{tabular}
+\end{table}
+
+Mức ưu tiên của một ca là mức nhỏ nhất trong các lý do của nó (0 nếu không có lý do). \textbf{Ngưỡng hàng đợi theo năng
+lực:} nếu tỷ lệ ca dev có $p \ge t_{\text{HIGH}}$ vượt năng lực $\kappa$ thì
+\begin{equation}
+t^{\text{queue}}_{\text{HIGH}} = \mathrm{Quantile}\big(\{p_i\}_{\text{dev}},\ 1 - \kappa\big), \qquad \text{ngược lại } t^{\text{queue}}_{\text{HIGH}} = t_{\text{HIGH}} .
+\end{equation}
+\textbf{Hàng đợi:} với năng lực $\kappa$ (tỷ lệ ca xem được), các ca có cờ được xếp theo khoá (ưu tiên tăng dần, $p$ giảm
+dần) và lấy $k = \mathrm{round}(\kappa N)$ ca đầu. Danh sách ưu tiên đầu ca (FR8) dùng đúng thứ tự này, nên bằng chứng
+``xem $\kappa$ thì bắt được bao nhiêu \% ca dương'' đo trên test áp dụng được cho người dùng.
+
+\textbf{Kiểm chứng từng lý do.} Với mỗi lý do ``tin cậy thấp'' $r$, gọi $F_r$ là nhóm ca có lý do đó; lý do được coi là
+có tác dụng khi
+\begin{equation}
+\rho_r = \frac{\mathrm{Brier}(F_r) / [\bar y_{F_r}(1-\bar y_{F_r})]}{\mathrm{Brier}(\overline{F_r}) / [\bar y_{\overline{F_r}}(1-\bar y_{\overline{F_r}})]} > 1 ,
+\end{equation}
+tức mô hình sai nhiều hơn (sau khi chuẩn hoá theo tỷ lệ nền) ở nhóm bị gắn cờ.
+
+\subsection{Drift}
+\textbf{PSI} của một đặc trưng giữa lô tham chiếu (tỷ lệ $a_k$) và lô hiện tại ($b_k$) trên 10 bin phân vị của tham
+chiếu, giá trị thiếu là một bin riêng:
+\begin{equation}
+\mathrm{PSI} = \textstyle\sum_{k} (b_k - a_k) \ln\frac{b_k + \epsilon}{a_k + \epsilon}, \qquad \epsilon = 10^{-4}.
+\end{equation}
+\textbf{Ngưỡng null theo cỡ lô.} PSI của hai mẫu từ \emph{cùng} một phân phối vẫn dương và lớn hơn khi lô nhỏ. Ngưỡng
+null được mô phỏng: rút lô cỡ $n$ từ phân phối tham chiếu (đa thức với tỷ lệ $a_k$), tính PSI, lặp 300 lần, lấy phân vị
+99\%. Một đặc trưng ``lệch'' khi $\mathrm{PSI} > \max(\text{ngưỡng null}, 0{,}10)$ hoặc tỷ lệ thiếu đổi hơn 10 điểm
+phần trăm; ``lệch lớn'' khi $\mathrm{PSI} > \max(\text{ngưỡng null}, 0{,}25)$.
+
+\textbf{Bộ phân loại miền.} LightGBM phân biệt lô tham chiếu và lô hiện tại (CV 3 fold, tối đa 20.000 ca mỗi bên);
+ROC-AUC $\approx 0{,}5$ nghĩa là không drift đa biến; SHAP của nó chỉ ra nhóm đặc trưng trôi nhiều nhất.
+
+\textbf{Ba chiến lược bảo trì} so trên các giai đoạn \code{anchor_year_group} (huấn luyện trên hai giai đoạn đầu):
+(1) giữ nguyên; (2) hiệu chỉnh lại intercept trên lô mới, $\mathrm{logit}\,p' = \mathrm{logit}\,p + \delta$ với
+$\delta$ khớp O/E $= 1$; (3) huấn luyện lại với dữ liệu gần đây.
+
+\subsection{Độ bền khi thiếu dữ liệu}
+Với mỗi nhóm đặc trưng (xét nghiệm cơ bản, xét nghiệm tim, sinh hiệu, OMR, ngẫu nhiên) và tỷ lệ $r \in \{0; 0{,}1;
+0{,}25; 0{,}5; 0{,}75; 1\}$, mỗi cặp (lượt, đơn vị thông tin) bị che độc lập với xác suất $r$, lặp 3 lần, rồi đo PR-AUC và
+O/E. ``Che'' một xét nghiệm là gán rỗng mọi cột của nó \emph{và} bật cờ thiếu, đúng như bệnh nhân thật không được làm
+xét nghiệm. Ba cơ chế: MCAR (che ngẫu nhiên), MNAR (che ưu tiên giá trị xấu nhất, ví dụ creatinine cao), và che theo
+nhóm. Bốn cách xử lý thiếu được so bằng CV cùng fold, trên dữ liệu gốc và khi che 50\%: trung vị + cờ thiếu (cách
+đang dùng), trung vị bỏ cờ thiếu, để NaN cho mô hình cây tự chọn nhánh, và MICE (\code{IterativeImputer} 5 vòng) + cờ
+thiếu.
+
+\subsection{Giám sát sau triển khai}\label{sec:algmon}
+Dự đoán đã lưu được chia cửa sổ (theo lô 30 ca hoặc theo ngày). Mỗi cửa sổ có hai trạng thái:
+\begin{itemize}
+\item \nb{Dữ liệu} (không cần nhãn): dưới 30 ca → CHƯA ĐỦ MẪU; tỷ lệ đặc trưng lệch lớn $>$ 5\% hoặc PSI điểm dự đoán
+$>$ 0,25 → CẢNH BÁO; có lệch khác → THEO DÕI; còn lại ỔN ĐỊNH.
+\item \nb{Mô hình} (cần kết cục thật): dưới 30 ca có nhãn → CHƯA ĐỦ NHÃN. Kiểm định O/E bằng
+\begin{equation}
+z = \frac{\sum_i y_i - \sum_i p_i}{\sqrt{\sum_i p_i(1-p_i)}} ,
+\end{equation}
+$|z| > 3$ → CẢNH BÁO, $|z| > 2$ → THEO DÕI. Khi có ít nhất 10 ca dương: ROC-AUC giảm $>$ 0,10 so với mốc test → CẢNH
+BÁO, $>$ 0,05 → THEO DÕI; PR-AUC còn $<$ 50\% mốc → CẢNH BÁO, $<$ 75\% → THEO DÕI.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Bảng quyết định khuyến nghị bảo trì (\code{monitoring.recommend}, xét từ trên xuống)}\label{tab:recommend}
+\begin{tabular}{|L{6.6cm}|L{2.6cm}|C{1.4cm}|L{4.0cm}|}
+\hline
+\textbf{Điều kiện} & \textbf{Hành động} & \textbf{Mức} & \textbf{Lý do} \\\hline
+Mô hình CẢNH BÁO và ROC-AUC giảm $\ge$ 0,05 & \code{retrain} & HIGH & Hiệu chỉnh không sửa được thứ hạng \\\hline
+Mô hình CẢNH BÁO hoặc THEO DÕI & \code{recalibrate} & HIGH / MED & Rẻ nhất, không đổi thứ hạng \\\hline
+Dữ liệu CẢNH BÁO & \code{collect_outcomes} & MED & Drift dữ liệu chưa chắc làm hỏng mô hình \\\hline
+Dữ liệu THEO DÕI hoặc chưa đủ nhãn & \code{monitor} & LOW & Chưa cần can thiệp \\\hline
+Còn lại & \code{none} & LOW & Ổn định \\\hline
+\end{tabular}
+\end{table}
+
+Thứ tự này đến từ bằng chứng lượt V2: drift dữ liệu rất mạnh (AUC bộ phân loại miền 0,99) nhưng ROC-AUC của P1 giữ
+nguyên; cái lệch là mức xác suất (O/E 1,26 ở lô 2020--2022, hiệu chỉnh intercept đưa về 1,16, huấn luyện lại 1,20).
+Vì vậy hệ thống không khuyến nghị huấn luyện lại chỉ vì PSI, và ưu tiên hiệu chỉnh trước khi huấn luyện lại.
+
+\subsection{Đọc phiếu xét nghiệm PDF}
+Thuật toán có chủ đích đơn giản, xác định và kiểm chứng được (không dùng mô hình ngôn ngữ):
+\begin{enumerate}
+\item Lấy lớp chữ bằng \code{pypdf} ($\le$ 10 MB, $\le$ 30 trang); PDF scan không có chữ → báo lỗi rõ ràng.
+\item Chuẩn hoá từng dòng: chữ thường, bỏ dấu tiếng Việt.
+\item Dòng chứa tên một chỉ số (tiếng Việt, tiếng Anh, viết tắt; tên dài khớp trước) → lấy số đầu tiên sau tên; bỏ dòng
+có từ phủ định.
+\item Quy đổi đơn vị SI sang đơn vị của mô hình (creatinine $\mu$mol/L → mg/dL, urê mmol/L → BUN mg/dL, glucose mmol/L
+→ mg/dL, hemoglobin g/L → g/dL) và ghi chú mỗi lần quy đổi.
+\item Nhiều kết quả của cùng chỉ số → đầu, nhỏ nhất, lớn nhất, cuối theo thứ tự trong file.
+\item Trả giá trị kèm dòng gốc làm bằng chứng; chỉ điền sẵn form, người dùng phải kiểm tra rồi mới bấm dự đoán. PDF chỉ
+nằm trong bộ nhớ, không lưu.
+\end{enumerate}

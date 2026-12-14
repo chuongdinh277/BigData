@@ -1,0 +1,156 @@
+\section{Mô hình triển khai}\label{sec:deploy}
+
+\subsection{Sơ đồ triển khai}
+Hình~\ref{fig:deploy} là góc nhìn triển khai (UML deployment / arc42 mục 7): các nút vật lý, môi trường chạy, thành
+phần được đặt lên mỗi nút và kênh truyền giữa chúng. Toàn bộ hạ tầng nằm trong một tài khoản AWS, vùng
+\code{ap-southeast-2} (Sydney); bucket, EC2 và cụm EMR cùng vùng để không tốn phí truyền dữ liệu liên vùng.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize},
+  dnode/.style={draw, thick, fill=hggray, align=left, inner sep=6pt},
+  exe/.style={draw, fill=white, align=center, text width=#1, inner sep=3pt, rounded corners=1pt},
+  exe/.default=2.6cm]
+% trình duyệt
+\node[dnode, text width=3.0cm] (br) at (-1.0,0) {\textbf{«device»}\\\textbf{Máy người dùng}\\trình duyệt (Chrome, Edge)\\IP của nhóm};
+% EC2
+\node[exe=2.6cm] (web) at (5.4,0.9) {\textbf{«container» web}\\nginx + React build\\cổng 80 → host 8080};
+\node[exe=2.6cm] (api) at (5.4,-0.9) {\textbf{«container» api}\\FastAPI, Uvicorn\\cổng 8000 (nội bộ)};
+\node[exe=2.6cm] (db) at (8.6,-0.9) {\textbf{«container» db}\\PostgreSQL 16\\volume \code{pgdata}};
+\node[exe=2.6cm] (vol) at (8.6,0.9) {\textbf{«artifact»}\\\code{artifacts/} (cache gói)\\\code{results/} (chỉ đọc)};
+\node[exe=6.0cm] (spk) at (7.0,-2.7) {\textbf{«execution env» venv Python 3.12 + Java 17}\\PySpark \code{local[8]}, \code{ml/}, \code{trustworthy_ai/}\\chạy theo lượt trong tmux: \code{tools/run_batch.sh}};
+\begin{scope}[on background layer]
+\node[draw, very thick, fill=hggray!60, fit=(web)(api)(db)(vol)(spk), inner sep=22pt, label={[anchor=south west, font=\scriptsize\bfseries, align=left]north west:«device» EC2 m5.2xlarge · Ubuntu · 8 vCPU / 32 GB · EBS $\ge$ 100 GB}] (ec2) {};
+\node[draw, thick, fill=c4lib!40, fit=(web)(api)(db)(vol), inner sep=7pt, label={[anchor=south west, font=\scriptsize\bfseries]north west:«execution env» Docker Compose}] (dc) {};
+\end{scope}
+% S3
+\node[c4db=3.6cm, minimum height=2.6cm] (s3) at (14.4,-1.0) {\textbf{«device» Amazon S3}\\bucket riêng, SSE-S3, chặn truy cập công khai\\[2pt]\code{bronze/ silver/ processed/}\\\code{gold/ splits/ model-artifacts/}\\\code{emr/} (mã, log, kết quả đo)};
+% EMR
+\node[dnode, text width=3.6cm] (emr) at (14.4,-4.4) {\textbf{«device» Cụm Amazon EMR 7.14}\\master m4.xlarge\\2 × core m4.large\\YARN, Spark 3.5; \code{--auto-terminate}};
+% github
+\node[dnode, text width=3.0cm] (gh) at (0,-3.0) {\textbf{«device» GitHub}\\repo, Actions CI\\\code{results/} tổng hợp};
+% IAM
+\node[draw=gateor, fill=gateor!10, text width=3.0cm, align=left] (iam) at (0,-5.0) {\textbf{IAM Role của EC2}\\đọc \code{bronze/}; đọc, ghi tầng dẫn xuất và \code{model-artifacts/}; không access key};
+% kết nối
+\draw[arr] (br.east) -- node[lbl, above] {HTTP :8080} node[lbl, below] {Security Group: IP nhóm} (web.west);
+\draw[arr] (web) -- node[lbl, right] {/api → :8000} (api);
+\draw[arr] (api) -- node[lbl, above] {SQL :5432} (db);
+\draw[arr] (api.north east) -- (vol.south west);
+\draw[arr] (s3.west |- 0,-1.9) -- node[lbl, above, pos=0.35] {HTTPS (boto3): tải gói} (api.south |- 0,-1.9) -- (api.south);
+\draw[arr] (spk.east) -- node[lbl, above, sloped] {s3a: Parquet, gói} (s3.south west);
+\draw[arr] (emr) -- node[lbl, right] {EMRFS (s3://)} (s3);
+\draw[darr] (gh.east) -- node[lbl, above, sloped] {git pull / push} (spk.west);
+\draw[darr] (iam.east) -- ++(0.9,0) |- ($(ec2.south west)+(0.5,0)$);
+\end{tikzpicture}}
+\caption{Sơ đồ triển khai trên AWS (UML)}\label{fig:deploy}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Nút triển khai và cấu hình}\label{tab:nodes}
+\begin{tabular}{|L{2.99cm}|L{4.38cm}|L{7.57cm}|}
+\hline
+\textbf{Nút} & \textbf{Cấu hình} & \textbf{Vai trò} \\\hline
+EC2 & m5.2xlarge, 8 vCPU, 32 GB, EBS $\ge$ 100 GB, Ubuntu 22.04/24.04 & Chạy pipeline Spark \code{local[8]} và huấn luyện theo lượt; chạy ứng dụng (Docker Compose) \\\hline
+Amazon S3 & Một bucket riêng, mã hoá SSE-S3, chặn công khai & Data lake (Bronze → Gold), bản chia, gói mô hình, mã và kết quả EMR \\\hline
+Cụm EMR & EMR 7.14.0, Spark 3.5.8; master m4.xlarge; 2 core m4.large (2 vCPU, 8 GB) & Đo scale-out trên YARN; tự kết thúc sau bước đo; chi phí khoảng 0,6 USD/giờ \\\hline
+GitHub & Repo + Actions & Mã nguồn, CI, kết quả tổng hợp \\\hline
+Trình duyệt & Bất kỳ & Truy cập \code{http://<EC2>:8080}; chỉ IP của nhóm qua Security Group \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Môi trường}
+
+\begin{table}[H]\centering\small
+\caption{Ba môi trường chạy cùng một mã nguồn}\label{tab:envs}
+\begin{tabular}{|L{2.53cm}|L{3.70cm}|L{3.70cm}|L{4.68cm}|}
+\hline
+\textbf{Môi trường} & \textbf{Dữ liệu} & \textbf{Spark} & \textbf{Mục đích} \\\hline
+Máy cá nhân & MIMIC giả (\code{tools/make_synthetic_mimic.py}), gói demo & \code{local[*]}, Windows/Linux & Phát triển, kiểm thử, smoke test 15 phút \\\hline
+CI (GitHub Actions) & Dữ liệu giả, fixture & \code{local[2]} & Kiểm tra mỗi lần đẩy: lint, 187 test, build frontend và Docker \\\hline
+AWS (thật) & MIMIC-IV v3.1 trên S3 & \code{local[8]} trên EC2; YARN trên EMR & Lượt A--D, benchmark, ứng dụng trình diễn \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cấu hình}
+Mọi cấu hình đọc từ biến môi trường trong \code{.env} (mẫu \code{.env.example}); không có bí mật trong mã nguồn.
+
+\begin{longtable}{|L{4.58cm}|L{3.19cm}|L{7.17cm}|}
+\caption{Biến cấu hình}\label{tab:envvars}\\\hline
+\textbf{Biến} & \textbf{Mặc định} & \textbf{Ý nghĩa} \\\hline\endfirsthead
+\hline\textbf{Biến} & \textbf{Mặc định} & \textbf{Ý nghĩa} \\\hline\endhead
+\multicolumn{3}{|l|}{\textbf{Pipeline}} \\\hline
+\code{AWS_REGION} & \code{us-east-1} & Phải trùng vùng của bucket \\\hline
+\code{HG_BUCKET}, \code{HG_DATA_ROOT} & -- & Bucket dữ liệu; gốc dữ liệu (s3a:// trên EC2, s3:// trên EMR, thư mục trên máy cá nhân) \\\hline
+\code{HG_SPARK_MASTER} & \code{local[*]} & \code{local[8]}, \code{spark://...} hoặc \code{yarn} \\\hline
+\code{HG_DRIVER_MEMORY}, \code{HG_SHUFFLE_PARTITIONS} & -- & Bộ nhớ driver; số partition xáo trộn \\\hline
+\code{HG_HADOOP_AWS} & -- & Phiên bản gói hadoop-aws cho s3a \\\hline
+\multicolumn{3}{|l|}{\textbf{Ứng dụng}} \\\hline
+\code{POSTGRES_PASSWORD} & bắt buộc & Mật khẩu CSDL (compose dừng nếu thiếu) \\\hline
+\code{ADMIN_TOKEN} & bắt buộc & Khoá cổng quản trị \\\hline
+\code{REVIEWER_TOKENS} & trống & Khoá riêng người duyệt \code{tên:khoá,...}; nhật ký ghi đúng danh tính \\\hline
+\code{MODEL_SOURCE} & \code{local} & \code{s3}: tải gói từ \code{MODEL_S3_PREFIX} bằng IAM Role \\\hline
+\code{MODEL_VERSION_P1/P2/P3} & trống (mới nhất) & Ghim phiên bản gói từng bài \\\hline
+\code{TASKS} & \code{p1,p2,p3} & Bài toán bật \\\hline
+\code{WEB_PORT}, \code{CORS_ORIGINS} & \code{8080} & Cổng web; nguồn được phép gọi API \\\hline
+\code{RATE_LIMIT_PER_MIN} & 120 & Giới hạn lệnh ghi mỗi IP \\\hline
+\code{VERIFY_BUNDLE} & 1 & Kiểm SHA256 khi nạp gói \\\hline
+\end{longtable}
+
+\subsection{Quy trình triển khai và cập nhật mô hình}
+\begin{enumerate}
+\item \nb{Chuẩn bị máy (một lần):} tạo EC2 với IAM Role theo \code{deploy/aws/iam-policy.json}; Security Group chỉ mở
+22 và 8080 cho IP của nhóm; \code{bash deploy/ec2/bootstrap.sh}.
+\item \nb{Chạy dữ liệu và mô hình:} \code{bash tools/run_batch.sh A}, rồi B, D (C độc lập); sau mỗi lượt
+\code{tools/publish_results.sh} chạy cổng kiểm tra và đẩy \code{results/}.
+\item \nb{Triển khai ứng dụng:} \code{cp .env.example .env}, đặt mật khẩu, khoá, \code{MODEL_SOURCE=s3}; \code{make up};
+kiểm tra bằng \code{python tools/verify_deploy.py}.
+\item \nb{Cập nhật mô hình:} lượt D ghi gói mới vào \code{model-artifacts/<task>/<version>/}; đặt
+\code{MODEL_VERSION_<TASK>} và khởi động lại \code{api}. Gói cũ không bị xoá nên quay lui chỉ cần đổi lại biến.
+\item \nb{Dừng:} \code{bash deploy/ec2/ec2.sh stop} khi không dùng; volume \code{pgdata} và dữ liệu S3 giữ nguyên để
+chạy lại trình diễn.
+\end{enumerate}
+
+\subsection{Tích hợp liên tục}
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\node[st, text width=2.2cm] (push) at (0,0) {git push / PR};
+\node[art=3.6cm] (j1) at (4.2,1.3) {\textbf{Job 1 · Python}\\ruff; chặn dữ liệu thật; compileall; pytest 187 test; \code{verify_quality_demo.py}};
+\node[art=3.6cm] (j2) at (4.2,-0.2) {\textbf{Job 2 · Frontend}\\\code{npm ci}; typecheck + build};
+\node[art=3.6cm] (j3) at (4.2,-1.5) {\textbf{Job 3 · Docker}\\build ảnh api và web};
+\node[gate=2.4cm] (ok) at (8.6,0) {Tất cả xanh → được hợp nhất};
+\node[st, text width=2.8cm, fill=okgreen!15] (dep) at (12.4,0) {Triển khai thủ công trên EC2 (\code{make up})};
+\draw[arr] (push) -- (j1.west); \draw[arr] (push) -- (j2.west); \draw[arr] (push) -- (j3.west);
+\draw[arr] (j1.east) -- (ok); \draw[arr] (j2.east) -- (ok); \draw[arr] (j3.east) -- (ok);
+\draw[arr] (ok) -- (dep);
+\end{tikzpicture}}
+\caption{Đường ống CI (\code{.github/workflows/ci.yml})}\label{fig:ci}
+\end{figure}
+
+Triển khai lên EC2 được làm thủ công có chủ đích: máy chỉ bật khi cần (tiết kiệm chi phí) và mỗi lần đổi mô hình phải
+có người kiểm tra cổng D.
+
+\subsection{Bảo mật và tuân thủ}
+
+\begin{table}[H]\centering\small
+\caption{Biện pháp bảo mật theo lớp}\label{tab:security}
+\begin{tabular}{|L{3.0cm}|L{12cm}|}
+\hline
+\textbf{Lớp} & \textbf{Biện pháp} \\\hline
+Dữ liệu & Dữ liệu thật chỉ ở S3 riêng (SSE-S3, chặn công khai); kho mã chỉ chứa số liệu tổng hợp; ô dưới 10 ca bị che; CI chặn commit tệp dữ liệu thật; \code{publish_results.sh} quét cột định danh trước khi đẩy \\\hline
+Danh tính & IAM Role (không access key trên máy); quyền tối thiểu: Bronze chỉ đọc, chỉ ghi tầng dẫn xuất \\\hline
+Mạng & Security Group chỉ mở 22, 8080 cho IP của nhóm; CSDL không mở cổng ra ngoài; cổng Spark 7077/8081 chỉ trong VPC \\\hline
+Ứng dụng & Khoá quản trị, khoá riêng người duyệt (so sánh hằng thời gian \code{hmac.compare_digest}); giới hạn tần suất; kiểm tra lược đồ đầu vào; cột CSV không thuộc lược đồ bị bỏ; PDF chỉ đọc trong bộ nhớ \\\hline
+Toàn vẹn & Gói mô hình kiểm SHA256; nhật ký kiểm toán chỉ thêm, chặn bằng trigger CSDL; bản chia khoá sha256 \\\hline
+Sử dụng & Mọi phản hồi kèm ``Research prototype -- not for clinical use''; ca mẫu là dữ liệu giả \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Vận hành và chi phí}
+\begin{itemize}
+\item EC2 chỉ bật khi chạy lượt hoặc trình diễn; \code{SHUTDOWN=1} cho \code{run_batch.sh} tự tắt máy khi xong.
+\item Cụm EMR tạo bằng \code{--auto-terminate} và \code{ActionOnFailure=TERMINATE_CLUSTER}: cụm tự kết thúc sau bước đo
+hoặc khi lỗi; một lượt đo dưới một giờ, tổng chi phí EMR trong ngân sách 10 USD.
+\item Log mỗi lượt ở \code{reports/runs/<RUN_ID>/}; log EMR ở \code{s3://<bucket>/emr/logs/}.
+\item Sức khoẻ ứng dụng: \code{GET /api/v1/health}; healthcheck của PostgreSQL trong compose; \code{restart:
+unless-stopped} cho cả ba container.
+\end{itemize}

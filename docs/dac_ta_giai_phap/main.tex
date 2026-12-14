@@ -1,0 +1,186 @@
+% HeartGuard AI — TÀI LIỆU ĐẶC TẢ GIẢI PHÁP (Solution Specification), khổ A4 một cột theo mẫu báo cáo của trường.
+% Cấu trúc theo yêu cầu của đề (Problem · Requirements · Architecture · Data flows · Algorithms · Interfaces ·
+% Deployment model · Evaluation plan), trình bày theo thông lệ đặc tả kỹ thuật:
+%   ISO/IEC/IEEE 29148 (đặc tả yêu cầu: mã yêu cầu, mức ưu tiên, cách kiểm chứng, ma trận truy vết),
+%   ISO/IEC/IEEE 42010 và IEEE 1016 (mô tả kiến trúc theo các góc nhìn: ngữ cảnh, thành phần, phụ thuộc, tương tác, trạng thái),
+%   arc42 (ngữ cảnh, khối xây dựng, góc nhìn thời gian chạy, góc nhìn triển khai, quyết định kiến trúc),
+%   mô hình C4 (sơ đồ ngữ cảnh / container / component), DFD ký hiệu Gane–Sarson, UML (tuần tự, trạng thái, triển khai).
+% Biên dịch:  cd docs/dac_ta_giai_phap && xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[13pt,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{TeX Gyre Cursor}[Scale=0.92]
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\setstretch{1.3}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{3pt}
+\usepackage{graphicx}
+\usepackage{array,longtable,booktabs,multirow,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=1pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,shapes.multipart,backgrounds}
+\usepackage{float}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\usepackage{caption}
+\captionsetup{labelsep=colon,font=normalsize,skip=4pt}
+\captionsetup[table]{position=top}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---- tiêu đề theo mẫu: "3  YÊU CẦU" in hoa, mỗi chương sang trang mới
+\newcommand{\sectionbreak}{\clearpage}
+\titleformat{\section}{\normalfont\fontsize{20}{24}\bfseries}{\thesection}{0.6em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{30pt}{18pt}
+\titleformat{\subsection}{\normalfont\Large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\large\bfseries}{\thesubsubsection}{0.6em}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\numberwithin{equation}{section}
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH SÁCH HÌNH VẼ}
+\renewcommand{\listtablename}{DANH SÁCH BẢNG}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\cfttoctitlefont}{\fontsize{20}{24}\bfseries}
+\renewcommand{\cftloftitlefont}{\fontsize{20}{24}\bfseries}
+\renewcommand{\cftlottitlefont}{\fontsize{20}{24}\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecnumwidth}{2.2em}
+\setlength{\cftsubsecnumwidth}{3em}
+\setlength{\cftfignumwidth}{3em}
+\setlength{\cfttabnumwidth}{3em}
+
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\footnotesize HeartGuard AI · Tài liệu đặc tả giải pháp · v2.0}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% \code{...}: chữ đơn cách, ngắt dòng được sau / _ . - | ; giữ khoảng trắng bằng cách xử lý từng từ
+\urlstyle{tt}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-\do\|}
+\makeatletter
+\def\hg@end{\hg@end}
+\DeclareRobustCommand{\code}[1]{\hg@code#1 \hg@end}
+\def\hg@code#1 #2\hg@end{\nolinkurl{#1}\if\relax\detokenize{#2}\relax\else\ \hg@code#2\hg@end\fi}
+\makeatother
+\pdfstringdefDisableCommands{\def\code#1{\detokenize{#1}}}
+\newcommand{\nb}[1]{\textbf{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+
+% ---- màu
+\definecolor{hgblue}{HTML}{1F3A68}
+\definecolor{hggray}{HTML}{EEEEEE}
+\definecolor{c4person}{HTML}{08427B}
+\definecolor{c4sys}{HTML}{1168BD}
+\definecolor{c4cont}{HTML}{438DD5}
+\definecolor{c4comp}{HTML}{85BBF0}
+\definecolor{c4ext}{HTML}{8C8C8C}
+\definecolor{dfdproc}{HTML}{E8F0FA}
+\definecolor{dfdstore}{HTML}{FFF4E0}
+\definecolor{dfdent}{HTML}{EDEDED}
+\definecolor{okgreen}{HTML}{1E7B4B}
+\definecolor{warnred}{HTML}{B3261E}
+\definecolor{gateor}{HTML}{C9781A}
+\definecolor{c4lib}{HTML}{D6E6F7}
+
+% ---- ký hiệu sơ đồ
+\tikzset{
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  darr/.style={-{Stealth[length=2mm]}, semithick, dashed},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center},
+  % C4
+  c4p/.style={draw=c4person, fill=c4person, text=white, rounded corners=6pt, align=center, font=\scriptsize, text width=#1, inner sep=5pt},
+  c4p/.default=2.6cm,
+  c4s/.style={draw=c4sys, fill=c4sys, text=white, rounded corners=3pt, align=center, font=\scriptsize, text width=#1, inner sep=5pt},
+  c4s/.default=3.2cm,
+  c4c/.style={draw=c4sys, fill=c4cont, text=white, rounded corners=3pt, align=center, font=\scriptsize, text width=#1, inner sep=4pt},
+  c4c/.default=2.9cm,
+  c4k/.style={draw=c4cont, fill=c4comp, text=black, rounded corners=3pt, align=center, font=\scriptsize, text width=#1, inner sep=3pt},
+  c4k/.default=2.6cm,
+  c4x/.style={draw=c4ext, fill=c4ext, text=white, rounded corners=3pt, align=center, font=\scriptsize, text width=#1, inner sep=5pt},
+  c4x/.default=2.9cm,
+  c4db/.style={cylinder, shape border rotate=90, aspect=0.18, draw=c4sys, fill=c4cont, text=white, align=center, font=\scriptsize, text width=#1, inner sep=3pt},
+  c4db/.default=2.4cm,
+  bound/.style={draw=c4ext, dashed, rounded corners=4pt, inner sep=9pt},
+  % DFD Gane–Sarson: tiến trình = chữ nhật bo góc có ô số; kho = chữ nhật mở phải có ô mã; tác nhân = hình vuông bóng
+  ent/.style={draw, fill=dfdent, align=center, font=\scriptsize\bfseries, text width=#1, minimum height=0.9cm, inner sep=3pt,
+              double copy shadow={shadow xshift=2pt, shadow yshift=-2pt}},
+  ent/.default=2.3cm,
+  proc/.style={rectangle split, rectangle split parts=2, draw, rounded corners=4pt, fill=dfdproc, align=center,
+               font=\scriptsize, text width=#1, inner sep=3pt},
+  proc/.default=2.5cm,
+  % UML
+  life/.style={draw, fill=hggray, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=#1, inner sep=2pt},
+  life/.default=2.0cm,
+  msg/.style={-{Stealth[length=2mm]}, semithick},
+  ret/.style={-{Stealth[length=2mm,open]}, semithick, dashed},
+  st/.style={draw, rounded corners=7pt, fill=dfdproc, font=\scriptsize\bfseries, minimum width=2.4cm, minimum height=0.8cm, align=center},
+  node3d/.style={draw, fill=hggray, align=left, font=\scriptsize, inner sep=5pt},
+  art/.style={draw, fill=white, font=\scriptsize, align=center, inner sep=3pt, text width=#1},
+  art/.default=2.6cm,
+  gate/.style={draw=gateor, fill=gateor!12, align=center, font=\scriptsize\bfseries, text width=#1, inner sep=3pt},
+  gate/.default=3cm,
+}
+\usetikzlibrary{shadows}
+% kho dữ liệu Gane–Sarson: \dstore{tên node}{vị trí}{mã}{tên}
+\newcommand{\dstore}[4]{%
+  \node[draw=none, fill=dfdstore, minimum height=0.62cm, minimum width=3.1cm, font=\scriptsize, anchor=center, align=left] (#1) at #2 {\hspace{0.62cm}#4};
+  \draw ([xshift=0pt]#1.north east) -- (#1.north west) -- (#1.south west) -- (#1.south east);
+  \draw ([xshift=0.55cm]#1.north west) -- ([xshift=0.55cm]#1.south west);
+  \node[font=\scriptsize\bfseries] at ([xshift=0.28cm]#1.west) {#3};
+}
+
+\begin{document}
+\pagenumbering{gobble}
+\input{cover}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{3}
+\input{s0_kiemsoat}
+\clearpage
+{\setstretch{1.15}\tableofcontents}
+\clearpage
+{\setstretch{1.15}\listoffigures}
+\clearpage
+{\setstretch{1.15}\listoftables}
+
+\input{s1_gioithieu}
+\input{s2_vande}
+\input{s3_yeucau}
+\input{s4_kientruc}
+\input{s5_luongdulieu}
+\input{s6_thuattoan}
+\input{s7_giaodien}
+\input{s8_trienkhai}
+\input{s9_danhgia}
+\input{s10_phuluc}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+\nocite{*}
+\bibliographystyle{unsrt}
+\bibliography{spec_refs,../../report/refs}
+
+\end{document}

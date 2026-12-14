@@ -14,11 +14,11 @@ Môn Big Data (INT3229) · Subject 4 · Nhóm 11: Đinh Văn Quốc Chưởng (t
 | **Báo cáo IEEE** (hai cột, tiếng Việt) | [`report/HeartGuard_AI_BaoCao_Nhom11.pdf`](report/HeartGuard_AI_BaoCao_Nhom11.pdf). Mã nguồn: `report/main.tex` + `report/sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch: `cd report && latexmk -xelatex main.tex` |
 | **Slide** thuyết trình ~30 phút | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
 | **Demo** (Big Data + ứng dụng web) | Kịch bản 15 phút: [`docs/DEMO.md`](docs/DEMO.md). Demo Big Data trên dữ liệu thật: `HG_BUCKET=<bucket> bash tools/demo_bigdata.sh` |
-| Solution specification (8 mục) | [`docs/solution_specification.md`](docs/solution_specification.md) · quyết định chọn mô hình: [`docs/model_selection_decision.md`](docs/model_selection_decision.md) |
+| **Solution specification** (8 mục: vấn đề, yêu cầu, kiến trúc, luồng dữ liệu, thuật toán, giao diện, triển khai, kế hoạch đánh giá) | [`docs/dac_ta_giai_phap/DacTaGiaiPhap_HeartGuardAI.pdf`](docs/dac_ta_giai_phap/DacTaGiaiPhap_HeartGuardAI.pdf) (LaTeX, sơ đồ C4, DFD, UML; biên dịch: `cd docs/dac_ta_giai_phap && xelatex main && bibtex main && xelatex main && xelatex main`) · bản rút gọn: [`docs/solution_specification.md`](docs/solution_specification.md) · quyết định chọn mô hình: [`docs/model_selection_decision.md`](docs/model_selection_decision.md) |
 | Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, API, web hai cổng); kết quả thật trong `results/` |
 | `README.md` (build, deployment, configuration, operation, usage) | File này, mục 4–8 |
 
-Tài liệu phụ trong `docs/`: báo cáo chi tiết một cột theo mẫu của trường (`docs/bao_cao_chi_tiet/`), bản tự đánh giá
+Tài liệu phụ trong `docs/`: bản tự đánh giá
 dự án (`docs/danh_gia_du_an.md`), tài liệu phân vai (`docs/phan_vai/`).
 
 ## Kết quả chính (dữ liệu thật MIMIC-IV v3.1, Dataset v1.1)

@@ -1,0 +1,142 @@
+\section{Yêu cầu}\label{sec:req}
+
+Yêu cầu được viết theo ISO/IEC/IEEE 29148: mỗi yêu cầu có mã duy nhất, phát biểu kiểm chứng được, mức ưu tiên
+(MoSCoW: \textbf{M} phải có, \textbf{S} nên có, \textbf{C} có thì tốt), nguồn, và cách kiểm chứng (\textbf{T} kiểm thử
+tự động, \textbf{A} phân tích số liệu, \textbf{D} trình diễn, \textbf{I} kiểm tra tài liệu, mã).
+
+\subsection{Tác nhân và ca sử dụng}
+
+\begin{table}[H]\centering\small
+\caption{Tác nhân của hệ thống}\label{tab:actors}
+\begin{tabular}{|L{3.39cm}|L{7.57cm}|L{3.98cm}|}
+\hline
+\textbf{Tác nhân} & \textbf{Mục tiêu} & \textbf{Quyền truy cập} \\\hline
+Nhân viên y tế & Dự đoán nguy cơ cho một ca hoặc cả danh sách đầu ca; đọc lý do; kiểm tra đầu vào & Cổng \code{/app}, không cần khoá \\\hline
+Người duyệt & Xem ca bị gắn cờ, ghi quyết định & Khoá người duyệt hoặc khoá quản trị \\\hline
+Quản trị viên & Xem đánh giá, drift, dữ liệu, mô hình, nhật ký; ghi kết cục thật; nhận khuyến nghị bảo trì & Khoá quản trị \code{X-Admin-Token} \\\hline
+Kỹ sư dữ liệu, ML & Chạy pipeline và huấn luyện theo lượt, đóng gói, cập nhật phiên bản mô hình & Quyền IAM trên EC2, S3, EMR \\\hline
+Bộ lập lịch (hệ thống) & Tự gắn cờ ca, tự ghi nhật ký kiểm toán & Nội bộ API \\\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  uc/.style={ellipse, draw, fill=dfdproc, font=\scriptsize, align=center, minimum width=3.4cm, minimum height=0.75cm, inner sep=1pt},
+  actor/.style={font=\scriptsize\bfseries, align=center}]
+\newcommand{\stick}[2]{%
+  \begin{scope}[shift={#1}]
+  \draw (0,0.55) circle (0.14); \draw (0,0.41) -- (0,0.05); \draw (-0.22,0.3) -- (0.22,0.3);
+  \draw (0,0.05) -- (-0.16,-0.22); \draw (0,0.05) -- (0.16,-0.22);
+  \node[actor, below] at (0,-0.24) {#2};
+  \end{scope}}
+\draw[rounded corners=4pt, thick] (-4.3,-5.9) rectangle (4.3,4.3);
+\node[font=\small\bfseries] at (0,4.0) {HeartGuard AI};
+\node[uc] (u1) at (0,3.3) {UC1 Dự đoán một ca\\(thẻ tin cậy)};
+\node[uc] (u2) at (0,2.3) {UC2 Danh sách ưu tiên\\đầu ca (CSV)};
+\node[uc] (u3) at (0,1.3) {UC3 Đọc phiếu xét\\nghiệm PDF};
+\node[uc] (u4) at (0,0.3) {UC4 Kiểm tra đầu vào,\\xem giải thích};
+\node[uc] (u5) at (0,-0.8) {UC5 Duyệt ca trong\\hàng đợi};
+\node[uc] (u6) at (0,-1.8) {UC6 Ghi kết cục thật,\\xem giám sát};
+\node[uc] (u7) at (0,-2.8) {UC7 Xem đánh giá,\\drift, nhật ký};
+\node[uc] (u8) at (0,-3.9) {UC8 Chạy pipeline và\\huấn luyện (lượt A--D)};
+\node[uc] (u9) at (0,-5.0) {UC9 Cập nhật\\phiên bản mô hình};
+\stick{(-6.2,1.8)}{Nhân viên\\y tế}
+\stick{(6.2,-1.0)}{Người duyệt}
+\stick{(6.2,-2.9)}{Quản trị viên}
+\stick{(-6.2,-4.4)}{Kỹ sư dữ liệu, ML}
+\foreach \u in {u1,u2,u3,u4} \draw (-5.9,2.0) -- (\u.west);
+\draw (5.9,-0.8) -- (u5.east);
+\foreach \u in {u5,u6,u7,u9} \draw (5.9,-2.7) -- (\u.east);
+\foreach \u in {u8,u9} \draw (-5.9,-4.2) -- (\u.west);
+\draw[darr] (u2.east) to[bend left=35] node[lbl, right] {«include»} (u1.east);
+\draw[darr] (u3.east) to[bend left=35] node[lbl, right] {«extend»} (u1.east);
+\end{tikzpicture}
+\caption{Sơ đồ ca sử dụng (UML)}\label{fig:usecase}
+\end{figure}
+
+\subsection{Yêu cầu chức năng}\label{sec:fr}
+Bảy nhóm yêu cầu FR1--FR7 ứng với bảy mục tiêu của đề; FR8--FR10 là yêu cầu nhóm tự đặt để hệ thống dùng được trong
+thực tế.
+
+\begin{longtable}{|L{1.49cm}|L{8.55cm}|C{0.89cm}|L{2.09cm}|C{1.29cm}|}
+\caption{Yêu cầu chức năng}\label{tab:fr}\\\hline
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{Nguồn} & \textbf{Kiểm chứng} \\\hline\endfirsthead
+\hline\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{Nguồn} & \textbf{Kiểm chứng} \\\hline\endhead
+\multicolumn{5}{|l|}{\textbf{FR1 · Pipeline đặc trưng phân tán}} \\\hline
+FR1.1 & Hệ thống phải nạp 11 bảng MIMIC-IV từ csv.gz sang Parquet với schema khai báo trước, không suy luận kiểu & M & Mục tiêu 1 & T, D \\\hline
+FR1.2 & Hệ thống phải dựng cohort suy tim và nhãn P1, P2, P3 theo Bảng~\ref{tab:tasks}, kiểm tra chéo nhãn giữa \code{hospital_expire_flag}, \code{deathtime}, \code{dod} & M & Mục tiêu 1 & T, A \\\hline
+FR1.3 & Hệ thống phải tạo đặc trưng chỉ từ dữ liệu có \code{storetime} $\le$ mốc dự đoán & M & Mục tiêu 1 & T \\\hline
+FR1.4 & Hệ thống phải đọc giá trị bị chặn của máy xét nghiệm (``$<$0,01'', ``$>$60'') thành số kèm cờ & M & Lớp L1 & T, A \\\hline
+FR1.5 & Hệ thống chỉ được ghi Gold khi cổng chất lượng PASSED (khoá duy nhất, nhãn 0/1, không cột cấm, đúng hợp đồng, số dòng khớp cohort, lineage không còn giá trị thiếu nguồn) & M & Lớp L2 & T, D \\\hline
+FR1.6 & Cùng mã nguồn phải chạy được ở \code{local[n]}, cụm standalone và cụm EMR (YARN) chỉ bằng cấu hình & S & Mục tiêu 1 & D \\\hline
+\multicolumn{5}{|l|}{\textbf{FR2 · Mô hình nền}} \\\hline
+FR2.1 & Hệ thống phải huấn luyện ít nhất ba họ mô hình (hồi quy logistic, XGBoost, LightGBM) và mốc Dummy & M & Mục tiêu 2 & T, A \\\hline
+FR2.2 & Hệ thống phải so với thang điểm lâm sàng (GWTG-HF cho P1; HOSPITAL, LACE cho P2) trên cùng tập con & S & Mục tiêu 2 & A \\\hline
+FR2.3 & Mô hình phức tạp hơn chỉ được chọn khi hơn mô hình đơn giản có ý nghĩa thống kê (luật ghi trước) & M & Lớp L3 & A, I \\\hline
+\multicolumn{5}{|l|}{\textbf{FR3 · Đánh giá}} \\\hline
+FR3.1 & Hệ thống phải báo ROC-AUC, PR-AUC, F1, Brier và hiệu chuẩn (O/E, slope, ECE), kèm CI 95\% bootstrap theo bệnh nhân & M & Mục tiêu 3 & T, A \\\hline
+FR3.2 & Chia tập theo bệnh nhân, khoá bằng sha256; tập test chỉ được mở một lần và ghi \code{test_lock.json} & M & Mục tiêu 3 & T, I \\\hline
+FR3.3 & Hệ thống phải chọn phương pháp hiệu chuẩn (none, Platt, isotonic) bằng cross-fit trên dự đoán ngoài fold & M & Lớp L4 & A \\\hline
+\multicolumn{5}{|l|}{\textbf{FR4 · Giải thích từng bệnh nhân}} \\\hline
+FR4.1 & Mỗi dự đoán phải kèm top-k yếu tố SHAP, gộp theo khái niệm lâm sàng, nhãn tiếng Việt & M & Mục tiêu 4 & T, D \\\hline
+FR4.2 & Lời giải thích phải được kiểm chứng: tính cộng, ổn định giữa 5 fold, deletion so với ngẫu nhiên, hợp lý lâm sàng & S & Lớp L5 & A \\\hline
+\multicolumn{5}{|l|}{\textbf{FR5 · Drift}} \\\hline
+FR5.1 & Hệ thống phải đo drift dữ liệu bằng PSI từng đặc trưng với ngưỡng null theo cỡ lô, và bộ phân loại miền & M & Mục tiêu 5 & T, A \\\hline
+FR5.2 & Hệ thống phải đánh giá drift mô hình theo lô thời gian và so ba chiến lược bảo trì & M & Mục tiêu 5 & A \\\hline
+FR5.3 & API phải nhận một lô ca mới và trả trạng thái drift không cần nhãn & S & Mục tiêu 5 & T \\\hline
+\multicolumn{5}{|l|}{\textbf{FR6 · Nhất quán giữa nhóm bệnh nhân}} \\\hline
+FR6.1 & Hệ thống phải tính chỉ số trên ít nhất 10 trục nhóm (kể cả nhóm giao nhau) kèm CI, chỉ ra nhóm kém nhất và nguyên nhân & M & Mục tiêu 6 & T, A \\\hline
+FR6.2 & Hệ thống phải đo độ bền khi thiếu dữ liệu theo nhiều cơ chế che & S & Lớp C & A \\\hline
+\multicolumn{5}{|l|}{\textbf{FR7 · Xem xét thủ công}} \\\hline
+FR7.1 & Hệ thống phải gắn cờ ca theo luật định nghĩa rõ (Bảng~\ref{tab:reasons}) và đưa vào hàng đợi có mức ưu tiên & M & Mục tiêu 7 & T \\\hline
+FR7.2 & Ca review phải có vòng đời \code{PENDING → IN_REVIEW → REVIEWED | ESCALATED}; chuyển sai trả 409 & M & Mục tiêu 7 & T \\\hline
+FR7.3 & Mọi thay đổi trạng thái phải ghi nhật ký kiểm toán chỉ thêm, không sửa, không xoá (chặn ở CSDL) & M & Mục tiêu 7 & T \\\hline
+FR7.4 & Hệ thống phải chứng minh từng luật bắt đúng ca khó và chọn ngưỡng hàng đợi theo năng lực người xem & S & Lớp L8 & A \\\hline
+\multicolumn{5}{|l|}{\textbf{FR8--FR10 · Yêu cầu nhóm tự đặt}} \\\hline
+FR8 & Danh sách ưu tiên đầu ca: nhận CSV, xếp hạng đúng thứ tự hàng đợi đã kiểm chứng, chỉ ca trong năng lực vào hàng đợi; bỏ cột không thuộc lược đồ & S & Khoa lâm sàng & T, D \\\hline
+FR9 & Đọc phiếu xét nghiệm PDF có lớp chữ: nhận tên chỉ số Việt/Anh, quy đổi đơn vị SI, trả dòng gốc làm bằng chứng; chỉ điền sẵn form & C & Khoa lâm sàng & T, D \\\hline
+FR10 & Vòng giám sát: ghi kết cục thật, tính chỉ số theo cửa sổ, khuyến nghị giữ, hiệu chỉnh lại hay huấn luyện lại & S & Mục tiêu 5 & T, D \\\hline
+\end{longtable}
+
+\subsection{Yêu cầu phi chức năng}\label{sec:nfr}
+Yêu cầu phi chức năng được phân theo đặc tính chất lượng của ISO/IEC 25010.
+
+\begin{longtable}{|L{1.3cm}|L{2.6cm}|L{7.3cm}|L{3.2cm}|}
+\caption{Yêu cầu phi chức năng}\label{tab:nfr}\\\hline
+\textbf{Mã} & \textbf{Đặc tính} & \textbf{Yêu cầu đo được} & \textbf{Cách đáp ứng} \\\hline\endfirsthead
+\hline\textbf{Mã} & \textbf{Đặc tính} & \textbf{Yêu cầu đo được} & \textbf{Cách đáp ứng} \\\hline\endhead
+NFR1 & Tính đúng (không rò rỉ) & 0 giá trị đặc trưng không truy được nguồn hợp lệ; 0 cột cấm trong Gold; ROC-AUC $>$ 0,95 coi là nghi rò rỉ và chặn & Lineage, hợp đồng cột cấm, cổng B \\\hline
+NFR2 & Tái lập & Cùng mã và cấu hình cho cùng bản chia (sha256 khớp) và cùng số dòng Gold trên tài khoản AWS khác & Seed 42, sha256 khoá, manifest Gold \\\hline
+NFR3 & Đánh giá trung thực & Tập test mở đúng một lần; luật chọn mô hình ghi trước khi mở & \code{test_lock.json} \\\hline
+NFR4 & Bảo mật, riêng tư & S3 riêng tư, mã hoá SSE-S3; không access key trong mã; cổng 8080 chỉ mở cho IP của nhóm; ô $<$ 10 ca che & IAM Role, Security Group, CI chặn dữ liệu thật \\\hline
+NFR5 & Hiệu năng (thời gian) & Dự đoán kèm SHAP một ca $<$ 1 s trên CPU; job đặc trưng P1 toàn cohort $<$ 5 phút trên 8 core & Gói nạp một lần, Spark tối ưu \\\hline
+NFR6 & Khả năng mở rộng & Thời gian job giảm khi tăng core trên một máy và khi tăng node trên cụm & Benchmark strong, weak, EMR \\\hline
+NFR7 & Tin cậy vận hành & Bài nào thiếu gói mô hình thì tắt riêng bài đó (503), bài khác vẫn chạy; gói sai SHA256 không được nạp & Registry kiểm SHA256 \\\hline
+NFR8 & Truy vết & Mỗi dự đoán lưu phiên bản mô hình, đầu vào, thời điểm; mỗi thay đổi review có một dòng kiểm toán & Bảng \code{predictions}, \code{review_audit} \\\hline
+NFR9 & Chống lạm dụng & Tối đa 120 lệnh ghi mỗi phút mỗi IP (cấu hình được); vượt trả 429 & \code{ratelimit.py} \\\hline
+NFR10 & Bảo trì & Mã kiểm tra bằng ruff, 187 ca kiểm thử tự động, build frontend và Docker trong CI ở mỗi lần đẩy & GitHub Actions \\\hline
+NFR11 & Chi phí & EC2 dừng khi không chạy; cụm EMR tự kết thúc; tổng EMR $\le$ 10 USD & \code{SHUTDOWN=1}, \code{TERMINATE_CLUSTER} \\\hline
+NFR12 & Khả dụng (usability) & Nhãn tiếng Việt, đơn vị, khoảng hợp lệ cho mọi trường; cảnh báo khi giá trị ngoài khoảng & \texttt{GET /schema/\{task\}} \\\hline
+\end{longtable}
+
+\subsection{Ma trận truy vết}
+Bảng~\ref{tab:trace} nối mỗi nhóm yêu cầu với thành phần hiện thực, kiểm thử tự động và bằng chứng trên dữ liệu thật.
+
+\begin{longtable}{|L{1.3cm}|L{4.6cm}|L{3.9cm}|L{4.6cm}|}
+\caption{Ma trận truy vết yêu cầu → thành phần → kiểm thử → bằng chứng}\label{tab:trace}\\\hline
+\textbf{Yêu cầu} & \textbf{Thành phần} & \textbf{Kiểm thử} & \textbf{Bằng chứng} \\\hline\endfirsthead
+\hline\textbf{Yêu cầu} & \textbf{Thành phần} & \textbf{Kiểm thử} & \textbf{Bằng chứng} \\\hline\endhead
+FR1 & \code{data_spark/} (bronze\_to\_silver, cohort, labels, features, features\_discharge, quality, pipeline\_runner, scaling); \code{deploy/emr/} & \code{test_features.py}, \code{test_labels.py}, \code{test_quality.py}, \code{test_leakage.py}, \code{test_censored.py}, \code{test_pipeline_runner.py} & \code{results/data/p1_dataset_v1_1.json}; \code{results/benchmark/}; \code{emr_scaling.csv} \\\hline
+FR2 & \code{ml/models/}, \code{ml/baselines.py}, \code{ml/compare.py} & \code{test_xgboost.py}, \code{test_lightgbm.py}, \code{test_clinical_scores.py} & \code{results/models/comparison.md}; \code{results.json} (\code{model_comparison}, \code{baselines_dev}) \\\hline
+FR3 & \code{trustworthy_ai/evaluation.py}, \code{calibration.py}; \code{ml/common/split.py} & \code{test_trustworthy.py}, \code{test_trust_extra.py}, \code{test_experiments_common.py} & \code{results.json} (\code{cv}, \code{calibration}, \code{test}); \code{test_lock.json} \\\hline
+FR4 & \code{trustworthy_ai/explain.py}; \code{POST /explain} & \code{test_trustworthy.py}, \code{test_examples_worst_group.py} & \code{results.json} (\code{shap}) \\\hline
+FR5 & \code{trustworthy_ai/drift.py}; \code{POST /drift} & \code{test_trustworthy.py}, \code{test_trust_extra.py} & \code{results.json} (\code{drift}, \code{maintenance}) \\\hline
+FR6 & \code{trustworthy_ai/subgroup.py}, \code{robustness.py} & \code{test_trustworthy.py}, \code{test_trust_v2.py}, \code{test_examples_worst_group.py} & \code{results.json} (\code{subgroup_dev}, \code{worst_group_dev}, \code{robustness}) \\\hline
+FR7 & \code{trustworthy_ai/review.py}; \code{routers/reviews.py}; \code{db.py} & \code{test_api.py}, \code{test_trust_v2.py}, \code{test_trust_extra.py} & \code{results.json} (\code{review_dev}, \code{capacity_dev}) \\\hline
+FR8 & \code{routers/worklist.py} & \code{test_api.py} & Danh sách ưu tiên trên EC2 \\\hline
+FR9 & \code{pdf_extract.py}; \code{POST /extract} & \code{test_pdf_extract.py} & Trình diễn trên web \\\hline
+FR10 & \code{monitoring.py}; \code{routers/monitoring.py} & \code{test_monitoring.py} & Trang tổng quan quản trị \\\hline
+NFR1--3 & \code{quality.py}, \code{contracts/}, \code{configs/splits.yaml}, \code{tools/check_results.py} & \code{test_contracts.py}, \code{test_leakage.py} & Cổng A, B, D PASSED \\\hline
+NFR4, 7--9 & \code{backend/app/} (auth, registry, ratelimit, db) & \code{test_api.py} & \code{tools/verify_deploy.py} PASSED \\\hline
+NFR5, 6 & \code{data_spark/scaling.py}, \code{benchmark.py} & \code{test_local_mode.py} (chạy \code{local[n]}) & Bảng~\ref{tab:resbig} \\\hline
+\end{longtable}

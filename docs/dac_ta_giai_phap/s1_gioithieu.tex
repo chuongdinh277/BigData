@@ -1,0 +1,135 @@
+\section{Giới thiệu tài liệu}\label{sec:intro}
+
+\subsection{Mục đích}
+Tài liệu này đặc tả giải pháp HeartGuard AI ở mức đủ để một kỹ sư ngoài nhóm có thể hiểu, kiểm tra, vận hành và mở
+rộng hệ thống mà không cần đọc mã nguồn trước. Tài liệu trả lời tám câu hỏi mà đề bài yêu cầu một bản đặc tả giải pháp
+phải có: \emph{vấn đề} là gì, hệ thống phải đáp ứng \emph{yêu cầu} nào, \emph{kiến trúc} ra sao, \emph{dữ liệu chảy}
+qua hệ thống thế nào, dùng \emph{thuật toán} gì, các \emph{giao diện} giữa thành phần và với người dùng, \emph{mô hình
+triển khai}, và \emph{kế hoạch đánh giá}.
+
+Tài liệu \emph{không} thuật lại quá trình làm và kết quả thí nghiệm chi tiết; phần đó nằm trong báo cáo IEEE. Ở đây
+kết quả chỉ được dùng làm bằng chứng rằng một yêu cầu đã được đáp ứng (Chương~\ref{sec:eval}).
+
+\subsection{Phạm vi hệ thống}
+HeartGuard AI là hệ thống ước lượng nguy cơ cho bệnh nhân suy tim nhập viện, gồm bốn phân hệ:
+\begin{enumerate}
+\item \nb{Pipeline dữ liệu phân tán} (Apache Spark trên AWS) biến MIMIC-IV v3.1 thô thành bộ dữ liệu đặc trưng (Gold)
+cho ba bài toán, có cổng chất lượng và kiểm tra chống rò rỉ.
+\item \nb{Phân hệ học máy và độ tin cậy} huấn luyện, chọn, hiệu chuẩn mô hình, rồi kiểm chứng mô hình qua tám lớp
+(dữ liệu, rò rỉ, so sánh, hiệu chuẩn, giải thích, nhóm bệnh nhân, drift, xem xét thủ công) và đóng gói.
+\item \nb{Dịch vụ dự đoán} (FastAPI + PostgreSQL) phục vụ dự đoán từng ca và theo lô, hàng đợi xem xét có nhật ký kiểm
+toán, giám sát sau triển khai.
+\item \nb{Giao diện web hai cổng} (React) cho nhân viên y tế và cho quản trị viên, người duyệt.
+\end{enumerate}
+
+\subsection{Đối tượng đọc}
+
+\begin{table}[H]\centering\small
+\caption{Các bên liên quan và phần tài liệu nên đọc}\label{tab:readers}
+\begin{tabular}{|L{3.58cm}|L{6.37cm}|L{4.98cm}|}
+\hline
+\textbf{Bên liên quan} & \textbf{Mối quan tâm chính} & \textbf{Chương nên đọc} \\\hline
+Giảng viên, hội đồng & Đề tài đã được bóc tách và đáp ứng đầy đủ chưa; thiết kế có hợp lý không & \ref{sec:problem}, \ref{sec:req}, \ref{sec:arch}, \ref{sec:eval} \\\hline
+Kỹ sư dữ liệu & Các lớp dữ liệu, cách Spark xử lý, cổng chất lượng & \ref{sec:arch}, \ref{sec:flow}, \ref{sec:deploy} \\\hline
+Kỹ sư học máy & Mô hình, hiệu chuẩn, kiểm chứng độ tin cậy & \ref{sec:algo}, \ref{sec:eval} \\\hline
+Kỹ sư phần mềm, vận hành & API, CSDL, triển khai, cấu hình, giám sát & \ref{sec:iface}, \ref{sec:deploy} \\\hline
+Người dùng lâm sàng (giả định) & Đọc thẻ tin cậy, hàng đợi, giới hạn của hệ thống & \ref{sec:problem}, \ref{sec:iface} \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Chuẩn và thông lệ được áp dụng}
+Đề bài quy định tám nội dung, không quy định khuôn mẫu trình bày. Nhóm trình bày theo các thông lệ phổ biến của ngành
+thiết kế hệ thống (Bảng~\ref{tab:standards}), để mỗi nội dung có một hình thức mà kỹ sư đã quen đọc.
+
+\begin{table}[H]\centering\small
+\caption{Chuẩn và thông lệ được áp dụng trong tài liệu}\label{tab:standards}
+\begin{tabular}{|L{4.18cm}|L{6.57cm}|L{4.18cm}|}
+\hline
+\textbf{Chuẩn, thông lệ} & \textbf{Áp dụng vào} & \textbf{Vị trí} \\\hline
+ISO/IEC/IEEE 29148 & Yêu cầu có mã, mức ưu tiên, nguồn, cách kiểm chứng; ma trận truy vết & Chương~\ref{sec:req} \\\hline
+ISO/IEC 25010 & Phân loại yêu cầu phi chức năng theo đặc tính chất lượng & Mục~\ref{sec:nfr} \\\hline
+ISO/IEC/IEEE 42010, IEEE 1016 & Mô tả kiến trúc theo góc nhìn: ngữ cảnh, thành phần, phụ thuộc, tương tác, trạng thái & Chương~\ref{sec:arch}, \ref{sec:flow} \\\hline
+arc42 & Ngữ cảnh và phạm vi, khối xây dựng, góc nhìn thời gian chạy, góc nhìn triển khai, quyết định kiến trúc & Chương~\ref{sec:arch}, \ref{sec:flow}, \ref{sec:deploy} \\\hline
+Mô hình C4 & Sơ đồ ngữ cảnh (mức 1), container (mức 2), component (mức 3) & Hình~\ref{fig:c4ctx}, \ref{fig:c4cont}, \ref{fig:c4comp} \\\hline
+DFD ký hiệu Gane--Sarson & Sơ đồ luồng dữ liệu mức 0, 1, 2 & Chương~\ref{sec:flow} \\\hline
+UML 2 & Ca sử dụng, tuần tự, máy trạng thái, triển khai & Các chương~\ref{sec:req}--\ref{sec:deploy} \\\hline
+TRIPOD+AI (2024) & Nội dung bắt buộc khi báo cáo mô hình dự đoán lâm sàng & Chương~\ref{sec:eval} \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Quy ước ký hiệu trong sơ đồ}
+Hình~\ref{fig:legend} tóm tắt ký hiệu. Trong sơ đồ C4, màu thể hiện loại phần tử; mũi tên luôn ghi \emph{điều gì} được
+truyền và, khi cần, \emph{bằng giao thức gì}. Trong DFD, tiến trình đánh số theo mức (1, 2.1, 2.2\ldots), kho dữ liệu đánh
+mã D1, D2\ldots\ và mọi luồng đều có tên dữ liệu.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.35cm and 0.5cm]
+\node[c4p=2.3cm] (p) {\textbf{Người dùng}\\{[Person]}};
+\node[c4s=2.3cm, right=of p] (s) {\textbf{Hệ thống}\\{[Software System]}};
+\node[c4c=2.3cm, right=of s] (c) {\textbf{Container}\\{[Container: công nghệ]}};
+\node[c4k=2.3cm, right=of c] (k) {\textbf{Component}\\{[Component]}};
+\node[c4x=2.3cm, below=0.9cm of p] (x) {\textbf{Hệ thống ngoài}\\{[External]}};
+\node[c4db=2.0cm, right=of x] (d) {\textbf{Kho lưu trữ}\\{[Database]}};
+\node[ent=1.9cm, right=0.7cm of d] (e) {Tác nhân ngoài};
+\node[proc=2.1cm, right=0.7cm of e] (pr) {\textbf{2.1}\nodepart{second}Tiến trình};
+\dstore{ds}{($(pr.east)+(2.3,0)$)}{D4}{Kho dữ liệu};
+\node[font=\scriptsize, below=0.15cm of x] {C4};
+\node[font=\scriptsize, below=0.15cm of d] {C4};
+\node[font=\scriptsize, below=0.2cm of e] {DFD: tác nhân};
+\node[font=\scriptsize, below=0.15cm of pr] {DFD: tiến trình};
+\node[font=\scriptsize, below=0.25cm of ds] {DFD: kho dữ liệu};
+\draw[arr] ($(x.south)+(0,-0.9)$) -- ++(1.6,0) node[right, font=\scriptsize] {luồng dữ liệu / lời gọi đồng bộ};
+\draw[darr] ($(x.south)+(5.2,-0.9)$) -- ++(1.6,0) node[right, font=\scriptsize] {phản hồi / phụ thuộc gián tiếp};
+\node[gate=2.6cm] at ($(x.south)+(12.2,-0.9)$) {Cổng chất lượng};
+\end{tikzpicture}
+\caption{Ký hiệu dùng trong các sơ đồ của tài liệu}\label{fig:legend}
+\end{figure}
+
+\subsection{Thuật ngữ và chữ viết tắt}
+
+\begin{longtable}{|L{3.2cm}|L{11.8cm}|}
+\caption{Thuật ngữ và chữ viết tắt}\label{tab:glossary}\\\hline
+\textbf{Thuật ngữ} & \textbf{Định nghĩa} \\\hline\endfirsthead
+\hline\textbf{Thuật ngữ} & \textbf{Định nghĩa} \\\hline\endhead
+MIMIC-IV & Cơ sở dữ liệu bệnh án điện tử đã khử định danh của Beth Israel Deaconess Medical Center, phiên bản 3.1, cấp qua PhysioNet theo thoả thuận DUA \\\hline
+DUA & Data Use Agreement: thoả thuận sử dụng dữ liệu của PhysioNet; cấm chia sẻ dữ liệu, yêu cầu che ô nhỏ \\\hline
+Cohort & Tập lượt nhập viện của bệnh nhân suy tim $\ge$ 18 tuổi dùng cho cả ba bài toán \\\hline
+P1, P2, P3 & Ba bài toán: tử vong trong viện (mốc giờ 24), tái nhập viện 30 ngày, tử vong 90 ngày sau xuất viện \\\hline
+Mốc dự đoán & Thời điểm hệ thống đưa ra dự đoán; chỉ dữ liệu đã có trong hệ thống trước mốc này được dùng \\\hline
+Bronze, Silver, Gold & Ba tầng dữ liệu (kiến trúc medallion): thô, đã làm sạch và định kiểu, đặc trưng sẵn sàng huấn luyện \\\hline
+Lineage & Khả năng truy mỗi giá trị đặc trưng về phép đo nguồn hợp lệ; dùng để chống rò rỉ \\\hline
+Rò rỉ (leakage) & Đặc trưng chứa thông tin chỉ có sau mốc dự đoán, làm kết quả đẹp giả tạo \\\hline
+OOF & Out-of-fold: dự đoán cho mỗi ca bằng mô hình fold không thấy ca đó khi huấn luyện \\\hline
+CV & Kiểm định chéo (cross-validation), ở đây 5 fold theo bệnh nhân \\\hline
+PR-AUC, ROC-AUC & Diện tích dưới đường precision--recall và đường ROC \\\hline
+Lift & PR-AUC chia tỷ lệ nền: tốt hơn đoán bừa bao nhiêu lần \\\hline
+O/E & Tỷ số số ca xảy ra thật trên tổng xác suất dự đoán; 1 là đúng mức \\\hline
+ECE & Expected Calibration Error: chênh lệch trung bình giữa xác suất dự đoán và tỷ lệ thật theo nhóm xác suất \\\hline
+SHAP & Phân rã dự đoán thành đóng góp của từng đặc trưng (giá trị Shapley) \\\hline
+Conformal & Phương pháp trả về tập nhãn có đảm bảo chứa nhãn đúng với xác suất $1-\alpha$ \\\hline
+PSI & Population Stability Index: độ lệch phân phối một biến giữa hai tập \\\hline
+Drift & Sự thay đổi theo thời gian của dữ liệu đầu vào (drift dữ liệu) hoặc của quan hệ đầu vào--kết cục (drift mô hình) \\\hline
+Gói mô hình & Thư mục chứa mô hình, bộ hiệu chuẩn, mô hình fold, ngưỡng, luật review, tham chiếu drift và tổng kiểm SHA256 \\\hline
+Thẻ tin cậy & Kết quả trả cho người dùng: xác suất, mức nguy cơ, độ bất định, lý do gắn cờ, 5 yếu tố SHAP, phiên bản mô hình \\\hline
+EMR & Amazon Elastic MapReduce: dịch vụ cụm Spark được quản lý trên AWS \\\hline
+Lượt A, B, C, D & Bốn lượt chạy trên dữ liệu thật: dữ liệu, mô hình và độ tin cậy, benchmark, mở tập test \\\hline
+\end{longtable}
+
+\subsection{Cấu trúc tài liệu}
+Bảng~\ref{tab:docmap} ánh xạ tám nội dung đề bài yêu cầu tới các chương.
+
+\begin{table}[H]\centering\small
+\caption{Ánh xạ nội dung đề bài yêu cầu tới chương của tài liệu}\label{tab:docmap}
+\begin{tabular}{|L{3.58cm}|C{1.59cm}|L{9.76cm}|}
+\hline
+\textbf{Nội dung đề yêu cầu} & \textbf{Chương} & \textbf{Hình thức trình bày} \\\hline
+Problem & \ref{sec:problem} & Bối cảnh, bóc tách đề tài, ba bài toán PICOTS, sơ đồ ngữ cảnh C4 \\\hline
+Requirements & \ref{sec:req} & Ca sử dụng; yêu cầu chức năng và phi chức năng có mã; ma trận truy vết \\\hline
+Architecture & \ref{sec:arch} & Nguyên tắc, sơ đồ container và component C4, mô hình dữ liệu, bản ghi quyết định kiến trúc \\\hline
+Data flows & \ref{sec:flow} & DFD mức 0--2, sơ đồ tuần tự UML, máy trạng thái \\\hline
+Algorithms & \ref{sec:algo} & Công thức, tham số, giả mã cho từng thuật toán \\\hline
+Interfaces & \ref{sec:iface} & Hợp đồng dữ liệu, gói mô hình, API REST, giao diện người dùng, CLI \\\hline
+Deployment model & \ref{sec:deploy} & Sơ đồ triển khai UML trên AWS, cấu hình, quy trình triển khai, bảo mật \\\hline
+Evaluation plan & \ref{sec:eval} & Câu hỏi đánh giá, chỉ số, cổng chất lượng, tiêu chí chấp nhận, kết quả nghiệm thu \\\hline
+\end{tabular}
+\end{table}
