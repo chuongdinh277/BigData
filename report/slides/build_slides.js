@@ -30,7 +30,7 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 46;
+const TOTAL = 47;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -733,6 +733,20 @@ block(s, 6.8, 1.15, 5.95, 4.3, "Kém ở đâu", [
   "Người duyệt là thành viên nhóm, chưa thử với bác sĩ; chưa cấp phép.",
 ].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1, paraSpaceAfter: 6 } })), K.red, K.redTint, 15);
 takeaway(s, "Giá trị của HeartGuard: bằng chứng cho từng tiêu chí tin cậy, trên một pipeline dữ liệu lớn mở.", 5.75);
+
+// ==================================================== 24b. Phân chia công việc
+s = S("Phân chia công việc và mức độ hoàn thành");
+const G = (t) => ({ text: t, bold: true, color: K.green });
+table(s, ["Thành viên", "Vai trò", "Phụ trách", "Lớp", "Mảng", "Hoàn thành"], [
+  [{ text: "Đinh Văn Quốc Chưởng (trưởng nhóm)", bold: true }, "Lead Data Engineer", "Kiến trúc, hợp đồng dữ liệu, Silver → Gold, cổng chất lượng và lineage, chia tập, vận hành AWS, ghép báo cáo và slide", "L1, L2", "A", G("100%")],
+  [{ text: "Tôn Thiện Khoẻ", bold: true }, "AI Engineer", "Ba họ mô hình, Optuna, CV theo bệnh nhân, bootstrap ghép cặp, luật chọn, mở test một lần, đóng gói, SHAP", "L3, L5", "B, C", G("100%")],
+  [{ text: "Đặng Thái Hà", bold: true }, "Clinical Data Scientist", "Cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình review", "L4, L8", "B, C, D", G("100%")],
+  [{ text: "Bùi Anh Chiến", bold: true }, "MLOps và Trustworthy AI Engineer", "Nhóm con, drift, độ bền khi thiếu dữ liệu, API, PostgreSQL, web hai cổng, Docker", "L6, L7", "C, D", G("100%")],
+  [{ text: "Đoàn Thái Hùng", bold: true }, "Data Engineer", "Bronze lên S3, Bronze → Silver, quy mô bảng, phễu, benchmark scaling, so với pandas", "nền L1, L2", "A", G("100%")],
+], { colW: [2.4, 1.9, 4.8, 1.1, 0.8, 1.2], leftCols: [1, 2, 3, 4], rowH: 0.6, size: 13 });
+note(s, "Phần chung: các thành viên giao nhận qua sáu hợp đồng dữ liệu có kiểm tra tự động (Silver, Gold, bản chia tập, dự đoán ngoài fold, gói mô hình, results/).", 5.5);
+takeaway(s, "Mỗi người sở hữu trọn một mảng, từ mã nguồn tới con số tới phần trình bày — tất cả đã hoàn thành 100%.", 5.95);
+s.addNotes("Nhóm chia việc theo vai trò trong một đội dữ liệu thật, không chia theo thư mục: mỗi người giải thích được mảng của mình làm gì, làm thế nào, vì sao, con số thật là bao nhiêu. Các phần nối với nhau qua sáu hợp đồng giao nhận có kiểm tra tự động.");
 
 // ==================================================== 25. Kết luận
 s = S("Kết luận");
