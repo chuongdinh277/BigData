@@ -12,7 +12,7 @@
 #   2. Phễu thu gọn labevents 158 triệu → 2,6 triệu dòng và kế hoạch BroadcastHashJoin.
 #   3. CHẠY THẬT job đặc trưng P1 trên toàn bộ dữ liệu (Spark local[n]) → bảng Gold 73.768 dòng.
 #   4. Cổng chất lượng: đối chiếu số dòng/số ca dương đã kiểm chứng.
-#   5. Khả năng mở rộng: một máy 1–8 core và cụm EMR 1–3 node (số đã đo).
+#   5. Khả năng mở rộng: một máy 1–8 core và cụm EMR 1–2 node (số đã đo).
 # Bảng Gold demo ghi vào gold/p1/_demo rồi bị xoá ở cuối; bản Gold chính (v1_1) không bị đụng tới.
 set -euo pipefail
 cd "$(dirname "$0")/.."
