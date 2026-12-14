@@ -738,7 +738,7 @@ takeaway(s, "Giá trị của HeartGuard: bằng chứng cho từng tiêu chí t
 s = S("Phân chia công việc và mức độ hoàn thành");
 const G = (t) => ({ text: t, bold: true, color: K.green });
 table(s, ["Thành viên", "Vai trò", "Phụ trách", "Lớp", "Mảng", "Hoàn thành"], [
-  [{ text: "Đinh Văn Quốc Chưởng (trưởng nhóm)", bold: true }, "Lead Data Engineer", "Kiến trúc, hợp đồng dữ liệu, Silver → Gold, cổng chất lượng và lineage, chia tập, vận hành AWS, ghép báo cáo và slide", "L1, L2", "A", G("100%")],
+  [{ text: "Đinh Văn Quốc Chưởng (trưởng nhóm)", bold: true }, "Trưởng nhóm · Lead Data Engineer", "Giám sát toàn bộ dự án, báo cáo và slide; kiến trúc tổng thể, hợp đồng dữ liệu, Silver → Gold, cổng chất lượng và lineage, chia tập, vận hành AWS và EMR; duyệt kết quả cả bốn mảng", "L1, L2; duyệt L1–L8", "A, B, C, D", G("100%")],
   [{ text: "Tôn Thiện Khoẻ", bold: true }, "AI Engineer", "Ba họ mô hình, Optuna, CV theo bệnh nhân, bootstrap ghép cặp, luật chọn, mở test một lần, đóng gói, SHAP", "L3, L5", "B, C", G("100%")],
   [{ text: "Đặng Thái Hà", bold: true }, "Clinical Data Scientist", "Cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình review", "L4, L8", "B, C, D", G("100%")],
   [{ text: "Bùi Anh Chiến", bold: true }, "MLOps và Trustworthy AI Engineer", "Nhóm con, drift, độ bền khi thiếu dữ liệu, API, PostgreSQL, web hai cổng, Docker", "L6, L7", "C, D", G("100%")],
