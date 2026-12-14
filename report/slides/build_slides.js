@@ -121,7 +121,7 @@ s.addNotes("Chào thầy cô. Nhóm 11 trình bày HeartGuard AI. Thông điệp
 
 // ==================================================== 2. Nội dung
 s = S("Nội dung trình bày");
-const agenda = [["01", "Bài toán và mục tiêu", "Ba câu hỏi nguy cơ; 7 yêu cầu đề bài và 4 mục tiêu nhóm tự đặt"], ["02", "Dữ liệu lớn và thiết kế pipeline", "MIMIC-IV, Spark Bronze → Silver → Gold, phễu và kiểu join, cổng chất lượng"],
+const agenda = [["01", "Bài toán và mục tiêu", "Ba câu hỏi nguy cơ; bóc tách thành 4 mảng; 4 mục tiêu nhóm tự đặt"], ["02", "Dữ liệu lớn và thiết kế pipeline", "MIMIC-IV, Spark Bronze → Silver → Gold, phễu và kiểu join, cổng chất lượng"],
   ["03", "Giải pháp hiện có", "Thang điểm lâm sàng, mô hình học máy, sản phẩm thương mại và khoảng trống"], ["04", "Thiết kế của nhóm", "Kiến trúc tổng thể, các quyết định thiết kế, tám lớp kiểm chứng"],
   ["05", "Kết quả và phát hiện", "Lỗi nào xảy ra thật, lớp nào bắt được; phát hiện \"thiếu = ổn\""], ["06", "Hệ thống, trọng tâm, kết luận", "Ứng dụng hai cổng, năm điểm nên nhớ, đóng góp, hạn chế"]];
 agenda.forEach(([no, h, b], i) => {
@@ -152,19 +152,51 @@ block(s, 0.55, 3.1, 5.95, 2.3, "Chỉ dùng thông tin có trước mốc dự �
 block(s, 6.8, 3.1, 5.95, 2.3, "Lớp dương hiếm → PR-AUC là chỉ số chính", "P1 chỉ 4,86% dương: đoán bừa đã có ROC-AUC 0,5 nhưng PR-AUC chỉ 0,049. Mọi kết quả báo kèm lift = PR-AUC / tỷ lệ nền.", K.teal, K.tealTint);
 takeaway(s, "Ba bài toán dùng chung cohort, pipeline, bản chia tập và lớp độ tin cậy.", 5.75);
 
-// ==================================================== 4b. Mục tiêu đề bài → cách đáp ứng
-s = S("Bảy yêu cầu của đề bài và cách nhóm đáp ứng");
-table(s, ["#", "Đề bài yêu cầu", "Nhóm đáp ứng bằng", "Bằng chứng chính"], [
-  [{ text: "1", bold: true, color: K.indigo }, "Pipeline đặc trưng phân tán cho EHR", "Spark Bronze → Silver → Gold trên S3; cổng chất lượng và lineage", "606,6 triệu dòng; 8 core 3,51×; EMR 2 node 1,65×"],
-  [{ text: "2", bold: true, color: K.indigo }, "Mô hình nền phù hợp", "Hồi quy logistic, XGBoost, LightGBM; so với GWTG-HF, HOSPITAL, LACE", "Test P1: PR-AUC 0,344 ≈ 7 lần tỷ lệ nền"],
-  [{ text: "3", bold: true, color: K.indigo }, "ROC-AUC, PR-AUC, F1, hiệu chuẩn", "CV 5 fold theo bệnh nhân, bootstrap ghép cặp, test mở một lần", "O/E 1,00–1,02 ở cả ba bài"],
-  [{ text: "4", bold: true, color: K.teal }, "Giải thích từng bệnh nhân", "SHAP kèm 4 phép kiểm chứng: tính cộng, ổn định, deletion, lâm sàng", "Thẻ tin cậy: 5 yếu tố cho mỗi ca"],
-  [{ text: "5", bold: true, color: K.teal }, "Phát hiện drift dữ liệu và mô hình", "PSI + ngưỡng null, bộ phân loại miền, 3 chiến lược bảo trì", "Tử vong P1 3,79% → 8,01% trong 12 năm"],
-  [{ text: "6", bold: true, color: K.teal }, "Nhất quán giữa các nhóm bệnh nhân", "13 trục kể cả nhóm giao nhau, CI bootstrap, hiệu chuẩn lại theo nhóm", "Chỉ ra nhóm kém nhất và mức lệch"],
-  [{ text: "7", bold: true, color: K.teal }, "Người xem ca nguy cơ cao, tin cậy thấp", "7 lý do gắn cờ, conformal, hàng đợi theo năng lực, nhật ký kiểm toán", "Xem 10% ca bắt 55% ca tử vong P1"],
-], { colW: [0.5, 3.1, 4.6, 4.0], leftCols: [1, 2, 3], rowH: 0.56, size: 13 });
-takeaway(s, "Mỗi yêu cầu có một thành phần cụ thể và một con số đo trên dữ liệu thật — không yêu cầu nào chỉ dừng ở \"đã cài đặt\".", 5.95);
-s.addNotes("Slide này trả lời câu hỏi: nhóm đã làm đủ đề bài chưa. Cột cuối là bằng chứng, mỗi dòng sẽ có slide chi tiết phía sau. Yêu cầu 1 là phần Big Data, 2–3 là phần mô hình, 4–7 là phần độ tin cậy.");
+// ==================================================== 4b. Nhóm bóc tách đề tài → triển khai → đạt được
+s = S("Nhóm bóc tách đề tài thành bốn mảng công việc");
+rrect(s, 0.55, 0.98, 12.2, 0.5, K.ink);
+T(s, [{ text: "Đề tài 4 · Trustworthy Heart Failure Risk Intelligence", options: { bold: true } }, { text: "   →   ba câu hỏi P1 · P2 · P3   →   bốn mảng, mỗi mảng có cách làm và con số đo được" }],
+  { x: 0.7, y: 0.98, w: 11.9, h: 0.5, fontSize: 14, color: K.white, valign: "middle" });
+const streams = [
+  ["A · Dữ liệu lớn", "Yêu cầu 1", K.indigo, K.tint,
+    "Nạp 11 bảng MIMIC-IV · cohort suy tim và nhãn P1–P3 · đặc trưng chỉ lấy trước mốc dự đoán · kiểm tra chất lượng",
+    "Spark Bronze → Silver → Gold trên S3 · lọc trước, join sau · cổng chất lượng và lineage",
+    "606,6 tr dòng · Spark 8 core 3,51× · EMR 1 → 2 node 1,65× · pandas hết bộ nhớ",
+    "slide 7–9, 16–17, 29–30"],
+  ["B · Mô hình và đánh giá", "Yêu cầu 2–3", K.orange, K.orangeTint,
+    "Chọn mô hình nền · thang điểm lâm sàng để so · quy trình đánh giá không rò rỉ",
+    "LR, XGBoost, LightGBM · so với GWTG-HF, HOSPITAL, LACE · CV 5 fold theo bệnh nhân, bootstrap, test mở 1 lần",
+    "P1: PR-AUC 0,344 ≈ 7 lần tỷ lệ nền · O/E 1,00–1,02 ở cả ba bài",
+    "slide 18–22"],
+  ["C · Độ tin cậy", "Yêu cầu 4–6", K.red, K.redTint,
+    "Liệt kê 8 lỗi ẩn mà AUC không thấy → 8 lớp kiểm chứng, mỗi lớp là giả thuyết bác bỏ được",
+    "Hiệu chuẩn · SHAP + 4 phép kiểm · 13 trục nhóm bệnh nhân · thử thiếu dữ liệu · PSI, phân loại miền",
+    "5/8 lỗi xảy ra thật · tử vong P1 3,79% → 8,01% · \"thiếu = ổn\": O/E 1,78",
+    "slide 15, 23–26, 28"],
+  ["D · Hệ thống và con người", "Yêu cầu 7", K.teal, K.tealTint,
+    "Ca nguy cơ cao, tin cậy thấp phải có người xem · đưa kết quả vào sản phẩm · số web khớp báo cáo",
+    "7 lý do gắn cờ, conformal, hàng đợi · FastAPI + PostgreSQL + React · triển khai EC2",
+    "Xem 10% ca bắt 55% ca tử vong P1 · verify_deploy PASSED trên EC2",
+    "slide 27, 31–32"],
+];
+const rowsY = [2.42, 3.62, 4.82], rowsH = [1.15, 1.15, 0.9], labX = 0.55, labW = 1.35, colW4 = 2.62, gap4 = 0.1;
+[["Bóc tách thành", K.ink], ["Triển khai", K.ink], ["Đạt được", K.green]].forEach(([lab, c], r) => {
+  rect(s, labX, rowsY[r], labW, rowsH[r], K.greyTint);
+  T(s, lab, { x: labX, y: rowsY[r], w: labW, h: rowsH[r], fontSize: 14, bold: true, color: c, align: "center", valign: "middle" });
+});
+streams.forEach(([h, req, c, tint, bt, tk, dd, sl], i) => {
+  const x = labX + labW + 0.1 + i * (colW4 + gap4);
+  s.addShape(pres.shapes.DOWN_ARROW, { x: x + colW4 / 2 - 0.15, y: 1.52, w: 0.3, h: 0.22, fill: { color: K.line }, line: { type: "none" }, objectName: id("ar") });
+  rect(s, x, 1.78, colW4, 0.58, c);
+  T(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: req, options: { fontSize: 11 } }], { x: x + 0.08, y: 1.78, w: colW4 - 0.16, h: 0.58, fontSize: 14, color: K.white, valign: "middle", margin: 0 });
+  [bt, tk, dd].forEach((txt, r) => {
+    rect(s, x, rowsY[r], colW4, rowsH[r], r === 2 ? K.white : tint, r === 2 ? c : null);
+    T(s, txt, { x: x + 0.06, y: rowsY[r] + 0.02, w: colW4 - 0.12, h: rowsH[r] - 0.04, fontSize: 12, bold: r === 2, color: r === 2 ? c : K.text, valign: "middle" });
+  });
+  T(s, "Chi tiết: " + sl, { x, y: 5.76, w: colW4, h: 0.3, fontSize: 11, italic: true, color: K.muted, align: "center" });
+});
+takeaway(s, "Bóc tách trước, rồi mỗi mảng đều đi đủ ba bước: chia nhỏ → triển khai → đo bằng số trên dữ liệu thật.", 6.2);
+s.addNotes("Slide này trả lời: nhóm đã chia đề tài ra sao. Từ đề tài và ba câu hỏi, nhóm tách thành bốn mảng. Mảng A là phần Big Data, mảng B là mô hình và cách đánh giá, mảng C là độ tin cậy với tám lớp kiểm chứng, mảng D là đưa vào hệ thống có người xem lại. Mỗi cột đọc từ trên xuống: chia nhỏ thành gì, triển khai bằng gì, đạt được con số nào. Dòng cuối chỉ slide chi tiết của từng mảng phía sau.");
 
 // ==================================================== 4c. Mục tiêu nhóm tự đặt thêm
 s = S("Bốn mục tiêu nhóm tự đặt thêm, vượt yêu cầu đề bài");
