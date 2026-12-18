@@ -121,7 +121,7 @@ def cmd_scale_pandas(a) -> None:
         t = time.perf_counter(); p = profile_pandas(d, c, ref.edges); tp = time.perf_counter() - t
         t = time.perf_counter(); ch = mon.evaluate(p, m, bt); te = time.perf_counter() - t
         t = time.perf_counter(); hyp = diagnose(ch, p, ref, m); td = time.perf_counter() - t
-        t = time.perf_counter(); imp = impact(hyp[0], p, ref, model.importance, model.shift(d)); remediate(hyp[0]); ti = time.perf_counter() - t
+        t = time.perf_counter(); impact(hyp[0], p, ref, model.importance, model.shift(d)); remediate(hyp[0]); ti = time.perf_counter() - t
         rows_out.append({"rows": len(d), "profile_s": tp, "evaluate_s": te, "diagnose_s": td, "impact_s": ti,
                          "top_cause": hyp[0]["cause"], "n_checks": len(ch)})
         print(rows_out[-1])

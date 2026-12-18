@@ -17,7 +17,7 @@ import pandas as pd
 from observability.contract import ROOT, Contract
 from observability.diagnose import diagnose, impact, remediate
 from observability.incidents import Incident, IncidentLog
-from observability.monitor import PASS, Monitor, Reference, alerts, load_slos, psi_hist
+from observability.monitor import Monitor, Reference, alerts, load_slos, psi_hist
 from observability.profile import profile_pandas
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -245,7 +245,6 @@ def run_trial(sc: Scenario, ref: Reference, model: ScoreModel | None, slos: dict
     """warmup lô sạch → sự cố kéo dài `persist` lô. Trả sự cố (theo hệ của nhóm) và mốc phát hiện của mọi phương pháp."""
     c = ref.contract
     mon = Monitor(ref, slos)
-    rng = np.random.default_rng(seed)
     interval = pd.Timedelta(minutes=slos["batch"]["interval_minutes"])
     poll = pd.Timedelta(minutes=slos["batch"]["freshness_poll_minutes"])
     clean_alerts = []

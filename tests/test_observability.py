@@ -1,14 +1,13 @@
 """Module quan sát dữ liệu: hồ sơ, SLO, phát hiện, chẩn đoán, tác động, khắc phục — trên dữ liệu giả."""
 import copy
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from observability.contract import Contract, tasks_using
 from observability.diagnose import CAUSES, REMEDIATION, diagnose, impact, remediate
 from observability.incidents import Incident, IncidentLog
-from observability.monitor import PASS, Monitor, alerts, load_slos
+from observability.monitor import PASS, Monitor, load_slos
 from observability.profile import merge, profile_pandas
 from observability.simulate import SCENARIOS, build_reference, clean_batch, clean_stream, run_trial
 
