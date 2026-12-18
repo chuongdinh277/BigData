@@ -103,3 +103,5 @@ report/tuan/*.log
 report/tuan/*.out
 report/tuan/*.toc
 report/tuan/main.pdf
+# Gói nộp bài (tạo bằng git archive)
+/Nhom11_HeartGuardAI_NopBai.zip
