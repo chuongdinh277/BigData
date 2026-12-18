@@ -1,0 +1,28 @@
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Phát hiện, chẩn đoán và đối chứng theo kịch bản sự cố (10 lần gài mỗi kịch bản, lô 2.000 dòng mỗi giờ, dữ liệu giả)}\label{tab:obs_scenarios}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrlrr@{}}
+\toprule
+Sự cố gài vào & Trụ cột & Phát hiện & \multicolumn{1}{c}{MTTD (phút)} & \multicolumn{1}{c}{Top-1} & \multicolumn{1}{c}{MTTDiag (s)} & Mức & \multicolumn{1}{c}{B0} & \multicolumn{1}{c}{B1} \\
+\midrule
+Mất cột troponin & Lược đồ & 100\% & 0,0 & 100\% & 0,23 & HIGH & 100\% & 100\% \\
+Cột creatinine thành chuỗi & Lược đồ & 100\% & 0,0 & 100\% & 0,07 & HIGH & 0\% & 0\% \\
+Lọt cột dischtime & Lược đồ & 100\% & 0,0 & 100\% & 0,02 & HIGH & 100\% & 100\% \\
+Ghi trùng 10\% dòng & Khối lượng & 100\% & 0,0 & 100\% & 0,02 & HIGH & 100\% & 100\% \\
+Mất 55\% dòng & Khối lượng & 100\% & 0,0 & 100\% & 0,02 & HIGH & 0\% & 0\% \\
+Lô trễ 3 giờ & Tươi mới & 100\% & 35,0 & 100\% & 0,00 & MEDIUM & 0\% & 0\% \\
+Xử lý lại ảnh chụp cũ & Tươi mới & 100\% & 0,0 & 100\% & 0,02 & MEDIUM & 0\% & 0\% \\
+Lactate đọc lỗi $\rightarrow$ thiếu & Phân phối & 100\% & 0,0 & 100\% & 0,19 & HIGH & 0\% & 100\% \\
+Mất chartevents & Phân phối & 100\% & 0,0 & 100\% & 0,52 & HIGH & 0\% & 100\% \\
+Creatinine đổi sang µmol/L & Phân phối & 100\% & 0,0 & 100\% & 0,18 & HIGH & 0\% & 100\% \\
+Đổi case-mix mạnh & Phân phối & 100\% & 0,0 & 100\% & 0,19 & MEDIUM & 0\% & 100\% \\
+Tuổi +4 năm & Phân phối & 90\% & 133,3 & 89\% & 0,06 & MEDIUM & 0\% & 0\% \\
+Tỷ lệ kết cục $\times$2 & Phân phối & 100\% & 0,0 & 100\% & 0,02 & MEDIUM & 0\% & 0\% \\
+Tỷ lệ kết cục $\times$1,3 & Phân phối & 100\% & 60,0 & 100\% & 0,02 & MEDIUM & 0\% & 0\% \\
+Mốc dự đoán +48h & Nguồn gốc & 100\% & 0,0 & 100\% & 0,02 & HIGH & 100\% & 100\% \\
+Nhãn sai giá trị & Nguồn gốc & 100\% & 0,0 & 100\% & 0,02 & HIGH & 100\% & 100\% \\
+Bước validate lỗi & Pipeline & 100\% & 0,0 & 100\% & 0,02 & HIGH & 100\% & 100\% \\
+\bottomrule
+\end{tabular*}
+\par\vspace{2pt}{\footnotesize MTTD tính từ lúc lô lỗi đến (hoặc lúc lô lẽ ra phải đến) tới lúc có cảnh báo; 0,0 nghĩa là bắt ngay khi lô đến (khoảng 0,07 giây xử lý). MTTDiag tính từ cảnh báo tới lúc có nguyên nhân gốc, ước tính tác động và biện pháp khắc phục. B0, B1: tỷ lệ phát hiện của hai đối chứng.}
+\end{table*}

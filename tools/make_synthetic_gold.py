@@ -26,16 +26,11 @@ LAB_PARAMS = {"ntprobnp": (4000, 3000, .55), "creatinine": (1.5, .8, .05), "bun"
               "bilirubin": (1, .8, .45), "inr": (1.4, .5, .3)}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--rows", type=int, default=1000)
-    ap.add_argument("--out", default="sample_data/gold_p1_fake.csv")
-    ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--task", choices=["p1", "p2", "p3"], default="p1")
-    a = ap.parse_args()
-    rng = np.random.default_rng(a.seed)
-    schema = json.loads((ROOT / f"contracts/gold_schema_{a.task}.json").read_text(encoding="utf-8"))
-    n = a.rows
+def make_gold(task: str = "p1", rows: int = 1000, seed: int = 7) -> pd.DataFrame:
+    """Bảng Gold giả đúng hợp đồng của `task` (dùng lại cho benchmark observability)."""
+    rng = np.random.default_rng(seed)
+    schema = json.loads((ROOT / f"contracts/gold_schema_{task}.json").read_text(encoding="utf-8"))
+    n = rows
     df = pd.DataFrame({
         "subject_id": 10_000_000 + rng.integers(0, int(n * .7), n),
         "hadm_id": 20_000_000 + np.arange(n),
@@ -81,7 +76,7 @@ def main() -> None:
                         "spo2_min": (91, 4), "temp_max_c": (37.3, .6)}.items():
         df[c] = np.where(icu, rng.normal(mu, sd, n).round(1), np.nan)
     df["vitals_missing"] = (~icu).astype(int)
-    if a.task == "p1":
+    if task == "p1":
         df["label_mortality"] = (rng.random(n) < 1 / (1 + np.exp(-risk))).astype(int)
     else:  # mốc = xuất viện: thêm thông tin cả đợt nằm viện
         df["prediction_time"] = df["admittime"] + pd.to_timedelta(rng.gamma(2.0, 2.5, n) * 24 + 25, unit="h")
@@ -99,7 +94,7 @@ def main() -> None:
         df["n_lab_tests_stay"] = df.pop("n_lab_tests_24h") * 4
         r2 = (risk + .15 * df["n_prior_adm_365d"] + .08 * df["los_days"].clip(0, 20)
               + .4 * (df["discharge_location_group"] == "FACILITY") + .3 * df["dx_ckd"])
-        if a.task == "p2":
+        if task == "p2":
             df["label_readmit30"] = (rng.random(n) < 1 / (1 + np.exp(-(r2 + .55)))).astype(int)
         else:
             df["label_mort90"] = (rng.random(n) < 1 / (1 + np.exp(-(r2 - .6)))).astype(int)
@@ -113,7 +108,18 @@ def main() -> None:
     missing = set(expected) - set(df.columns)
     extra = set(df.columns) - set(expected)
     assert not missing and not extra, f"Lệch schema: thiếu {missing}, thừa {extra}"
-    df = df[expected]
+    return df[expected]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rows", type=int, default=1000)
+    ap.add_argument("--out", default="sample_data/gold_p1_fake.csv")
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--task", choices=["p1", "p2", "p3"], default="p1")
+    a = ap.parse_args()
+    schema = json.loads((ROOT / f"contracts/gold_schema_{a.task}.json").read_text(encoding="utf-8"))
+    df = make_gold(a.task, a.rows, a.seed)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(a.out, index=False)
     print(f"[OK] {len(df)} dòng × {df.shape[1]} cột, tỷ lệ dương {df[schema['label']].mean():.3f} → {a.out}")

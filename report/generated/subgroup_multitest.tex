@@ -1,17 +1,18 @@
 \begin{table*}[!t]
 \centering\footnotesize
 \caption{Cờ chênh lệch nhóm trước và sau hiệu chỉnh đa so sánh (Holm: FWER; BH: FDR)}\label{tab:subgroup_multitest}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lllrrrp{0.3\textwidth}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrr>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
 \toprule
-Bài & Kiểm định & Nhóm & Thô & Holm & BH & Còn ý nghĩa sau Holm \\
+Bài & Kiểm định & Nhóm & \multicolumn{1}{c}{Thô} & \multicolumn{1}{c}{Holm} & \multicolumn{1}{c}{BH} & Còn ý nghĩa sau Holm \\
 \midrule
 P1 & ROC-AUC khác phần còn lại & 46 & 2 & 0 & 0 & không có \\
-P1 & lệch hiệu chuẩn (O ≠ E) & 46 & 2 & 1 & 1 & chung\_toc = UNKNOWN \\
-P2 & ROC-AUC khác phần còn lại & 53 & 14 & 4 & 5 & nhom\_tuoi = 18-64, nhom\_tuoi = 80+, noi\_xuat\_vien = OTHER \\
-P2 & lệch hiệu chuẩn (O ≠ E) & 53 & 9 & 1 & 1 & chung\_toc = UNKNOWN \\
+ & lệch hiệu chuẩn (O $\neq$ E) & 46 & 2 & 1 & 1 & Chủng tộc = UNKNOWN \\
+\addlinespace[3pt]
+P2 & ROC-AUC khác phần còn lại & 53 & 14 & 4 & 5 & Nhóm tuổi = 18--64, Nhóm tuổi = 80+, Nơi xuất viện = OTHER \\
+ & lệch hiệu chuẩn (O $\neq$ E) & 53 & 9 & 1 & 1 & Chủng tộc = UNKNOWN \\
+\addlinespace[3pt]
 P3 & ROC-AUC khác phần còn lại & 51 & 8 & 0 & 0 & không có \\
-P3 & lệch hiệu chuẩn (O ≠ E) & 51 & 7 & 0 & 0 & không có \\
+ & lệch hiệu chuẩn (O $\neq$ E) & 51 & 7 & 0 & 0 & không có \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}

@@ -1,0 +1,64 @@
+% HeartGuard AI — Báo cáo tiến độ (cùng mẫu với báo cáo chi tiết report/chitiet).
+% Phần 1 tóm gọn: sec1_tomtat.tex (số liệu lấy từ report/chitiet).
+% Biên dịch:  xelatex main && xelatex main
+\input{preamble}
+
+\begin{document}
+\pagenumbering{gobble}
+% ---------------- Trang bìa (khung đôi, như báo cáo chi tiết) ----------------
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2.2pt] ($(current page.north west)+(2.4cm,-1.6cm)$) rectangle ($(current page.south east)+(-1.4cm,1.6cm)$);
+  \draw[line width=0.6pt] ($(current page.north west)+(2.6cm,-1.8cm)$) rectangle ($(current page.south east)+(-1.6cm,1.8cm)$);
+\end{tikzpicture}
+\begin{center}
+\setstretch{1.15}
+\vspace*{-0.6cm}
+{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\\[8pt]
+{\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI}\\[1.2cm]
+\includegraphics[width=4cm]{figures/uet_logo.png}\\[1.2cm]
+{\fontsize{24}{28}\bfseries BÁO CÁO TIẾN ĐỘ TUẦN}\\[1.0cm]
+{\bfseries Đề tài}\\[6pt]
+{\Large\bfseries HeartGuard AI: Hệ thống dự đoán nguy cơ đáng tin cậy\\ cho bệnh nhân suy tim trên MIMIC-IV}\\[6pt]
+{\itshape Trustworthy Heart Failure Risk Intelligence with a Distributed Spark Pipeline}\\[1.1cm]
+\begin{tabular}{@{}L{5.2cm}L{7.2cm}@{}}
+\textbf{Học phần:} & Kỹ thuật và công nghệ dữ liệu lớn (INT3229) \\
+\textbf{Nhóm thực hiện:} & Nhóm 11 \\
+\textbf{Trưởng nhóm:} & Đinh Văn Quốc Chưởng \\
+\textbf{Thành viên:} & Tôn Thiện Khoẻ, Đặng Thái Hà,\newline Bùi Anh Chiến, Đoàn Thái Hùng \\
+\textbf{Ngành:} & Công nghệ thông tin \\
+\end{tabular}
+\vfill
+{\large\bfseries HÀ NỘI -- 2026}
+\vspace*{0.3cm}
+\end{center}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{2}
+
+% =====================================================================
+\input{sec1_tomtat}
+\clearpage
+% =====================================================================
+\section{Tiến độ công việc và các bước tiếp theo}
+
+Phần kỹ thuật cốt lõi đã hoàn thành. Kế hoạch hoàn thiện:
+
+\begin{enumerate}
+  \item Trên EC2: chạy thử cổng chất lượng P1 với 1\% dữ liệu thật; triển khai web với gói mô hình thật rồi chạy công cụ kiểm chứng để lưu bằng chứng web dùng đúng mô hình đã chốt.
+  \item Hoàn thiện báo cáo LaTeX IEEE hai cột (từ 20 trang), bổ sung phần giám sát drift sau triển khai.
+  \item Cập nhật slide thuyết trình 30 phút (thêm phần drift trực tuyến, ghi chú người nói) và tổng duyệt.
+  \item Chốt phiên bản nộp: mã nguồn, README, đặc tả giải pháp, báo cáo, slide.
+\end{enumerate}
+
+% =====================================================================
+\section{Trở ngại và vấn đề kỹ thuật}
+
+\begin{itemize}
+  \item \textbf{Chỉ một người được chạy dữ liệu thật:} theo thỏa thuận PhysioNet, chỉ thành viên có chứng chỉ mới được xử lý MIMIC, nên mọi lượt chạy thật dồn vào một người và phải chạy tuần tự trên EC2.
+  \item \textbf{Chi phí và tài khoản AWS:} việc đổi tài khoản AWS giữa chừng buộc nhóm chạy lại toàn bộ pipeline, tốn thêm thời gian và chi phí.
+  \item \textbf{Nhãn đến muộn cho drift mô hình:} kết cục thật chỉ biết lúc ra viện (P1), sau 30 ngày (P2) hoặc 90 ngày (P3); chưa có nguồn nhãn tự động nên phần giám sát drift mô hình sau triển khai mới kiểm chứng được bằng dữ liệu mô phỏng.
+  \item \textbf{Chưa có kiểm định ngoài:} mô hình mới đánh giá trên MIMIC-IV (một bệnh viện); chưa có dữ liệu bệnh viện khác để khẳng định khả năng tổng quát hoá.
+\end{itemize}
+
+\end{document}

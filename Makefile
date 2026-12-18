@@ -86,6 +86,15 @@ open-test:  ## Mở test MỘT lần + tải gói mô hình lên S3 (sau khi nh�
 	$(PY) -m ml.trust.run --gold $(GOLD) --split $(SPLIT) --jobs $(JOBS) --open-test --upload
 
 # ---------------------------------------------------------------- chạy trên máy cá nhân (không AWS, xem tools/local/README.md)
+.PHONY: obs-incidents obs-scale obs
+obs-incidents:  ## Quan sát dữ liệu: gài 17 loại sự cố × 10 seed trên Gold giả → MTTD, MTTDiag, top-k, báo giả
+	$(PY) tools/observability_bench.py incidents --seeds $(or $(SEEDS),10)
+obs-scale:  ## Chi phí bộ giám sát: pandas theo cỡ lô; Spark local 1/2/4/6 lõi (TMP=thư mục tạm cho Parquet giả)
+	$(PY) tools/observability_bench.py scale-pandas
+	$(PY) tools/observability_bench.py scale-spark --tmp $(or $(TMP),/tmp/hg_obs) --cores 1 2 4 6 --millions 0.2 0.4 1 2 --repeats 1
+obs: obs-incidents obs-scale  ## Toàn bộ benchmark quan sát dữ liệu + hình → results/observability/
+	$(PY) tools/observability_bench.py figures
+
 .PHONY: local-smoke local-run report-assets
 local-smoke:  ## Thử cả chuỗi S→A→B→C→D→R trên MIMIC giả trong bản sao repo (~15 phút, cần WSL + Java 17)
 	bash tools/local/smoke_test.sh

@@ -1,14 +1,13 @@
 \begin{table*}[!t]
 \centering\footnotesize
 \caption{Hàng đợi xem xét thủ công trên dev (ngoài fold)}\label{tab:review}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrr}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Bài & \% gắn cờ & \% ca dương bắt & Tỷ lệ dương trong hàng & ngoài hàng & Brier tin cậy thấp & Brier còn lại \\
+Bài & \multicolumn{1}{c}{\% gắn cờ} & \multicolumn{1}{c}{\% ca dương bắt} & \multicolumn{1}{c}{Tỷ lệ dương trong hàng} & \multicolumn{1}{c}{ngoài hàng} & \multicolumn{1}{c}{Brier tin cậy thấp} & \multicolumn{1}{c}{Brier còn lại} \\
 \midrule
 P1 & 50,5\% & 91,2\% & 8,8\% & 0,9\% & 0,0690 & 0,0095 \\
 P2 & 81,9\% & 91,5\% & 27,3\% & 11,5\% & 0,1792 & 0,1384 \\
 P3 & 61,2\% & 91,6\% & 15,0\% & 2,2\% & 0,1122 & 0,0338 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}

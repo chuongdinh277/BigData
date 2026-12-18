@@ -101,6 +101,12 @@ FR7.4 & Hệ thống phải chứng minh từng luật bắt đúng ca khó và 
 FR8 & Danh sách ưu tiên đầu ca: nhận CSV, xếp hạng đúng thứ tự hàng đợi đã kiểm chứng, chỉ ca trong năng lực vào hàng đợi; bỏ cột không thuộc lược đồ & S & Khoa lâm sàng & T, D \\\hline
 FR9 & Đọc phiếu xét nghiệm PDF có lớp chữ: nhận tên chỉ số Việt/Anh, quy đổi đơn vị SI, trả dòng gốc làm bằng chứng; chỉ điền sẵn form & C & Khoa lâm sàng & T, D \\\hline
 FR10 & Vòng giám sát: ghi kết cục thật, tính chỉ số theo cửa sổ, khuyến nghị giữ, hiệu chỉnh lại hay huấn luyện lại & S & Mục tiêu 5 & T, D \\\hline
+\multicolumn{5}{|l|}{\textbf{FR11 · Giám sát sức khoẻ dữ liệu theo Data SLO}} \\\hline
+FR11.1 & Mỗi lô Gold phải được lập hồ sơ tổng hợp (không chứa dòng bệnh nhân) và kiểm tra theo sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc (lineage), sức khoẻ pipeline & M & Đề bài & T, A \\\hline
+FR11.2 & Ngưỡng của từng kiểm tra là một Data SLO khai báo trong \code{configs/data_slos.yaml}, sửa được không cần đổi mã & M & Đề bài & I \\\hline
+FR11.3 & Khi vi phạm SLO, hệ thống phải mở sự cố, xếp hạng nguyên nhân gốc và chỉ ra tầng pipeline nghi lỗi & M & Đề bài & T, A \\\hline
+FR11.4 & Hệ thống phải ước tính tác động xuôi dòng (bài toán, số dòng, thay đổi tỷ lệ cảnh báo), phân mức HIGH/MEDIUM/LOW, đề xuất khắc phục và chặn ghi Gold với lỗi định dạng & M & Đề bài & T, A \\\hline
+FR11.5 & Mọi mốc thời gian (xảy ra, phát hiện, chẩn đoán) phải ghi vào nhật ký sự cố để tính MTTD và MTTDiag & M & Đề bài & T \\\hline
 \end{longtable}
 
 \subsection{Yêu cầu phi chức năng}\label{sec:nfr}
@@ -123,6 +129,7 @@ NFR9 & Chống lạm dụng & Tối đa 120 lệnh ghi mỗi phút mỗi IP (c�
 NFR10 & Bảo trì & Mã kiểm tra bằng ruff, 187 ca kiểm thử tự động, build frontend và Docker trong CI ở mỗi lần đẩy & GitHub Actions \\\hline
 NFR11 & Chi phí & EC2 dừng khi không chạy; cụm EMR tự kết thúc; tổng EMR $\le$ 10 USD & \code{SHUTDOWN=1}, \code{TERMINATE_CLUSTER} \\\hline
 NFR12 & Khả dụng (usability) & Nhãn tiếng Việt, đơn vị, khoảng hợp lệ cho mọi trường; cảnh báo khi giá trị ngoài khoảng & \texttt{GET /schema/\{task\}} \\\hline
+NFR13 & Quan sát dữ liệu & Phát hiện $\ge$ 95\% sự cố gài sẵn; báo động giả $\le$ 1\% lô sạch; MTTD của lỗi định dạng bằng thời gian xử lý một lô; MTTDiag $<$ 1 s; chi phí lập hồ sơ tuyến tính theo số dòng & Hồ sơ cộng dồn, ngưỡng PSI family-wise, cửa sổ ba lô \\\hline
 \end{longtable}
 
 \subsection{Ma trận truy vết}
@@ -143,6 +150,7 @@ FR7 & \code{trustworthy_ai/review.py}; \code{routers/reviews.py}; \code{db.py} &
 FR8 & \code{routers/worklist.py} & \code{test_api.py} & Danh sách ưu tiên trên EC2 \\\hline
 FR9 & \code{pdf_extract.py}; \code{POST /extract} & \code{test_pdf_extract.py} & Trình diễn trên web \\\hline
 FR10 & \code{monitoring.py}; \code{routers/monitoring.py} & \code{test_monitoring.py} & Trang tổng quan quản trị \\\hline
+FR11, NFR13 & \code{observability/} (profile, contract, monitor, diagnose, incidents, simulate); \code{configs/data_slos.yaml}; \code{tools/observability_bench.py} & \code{test_observability.py} & \code{results/observability/}; Bảng~\ref{tab:resobs} \\\hline
 NFR1--3 & \code{quality.py}, \code{contracts/}, \code{configs/splits.yaml}, \code{tools/check_results.py} & \code{test_contracts.py}, \code{test_leakage.py} & Cổng A, B, D PASSED \\\hline
 NFR4, 7--9 & \code{backend/app/} (auth, registry, ratelimit, db) & \code{test_api.py} & \code{tools/verify_deploy.py} PASSED \\\hline
 NFR5, 6 & \code{data_spark/scaling.py}, \code{benchmark.py} & \code{test_local_mode.py} (chạy \code{local[n]}) & Bảng~\ref{tab:resbig} \\\hline

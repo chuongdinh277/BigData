@@ -283,6 +283,24 @@ quả trên tập test. Từ đó hệ thống đưa ra trạng thái của dữ
 \caption{Sơ đồ tuần tự ghi kết cục và giám sát}\label{fig:seqmon}
 \end{figure}
 
+\subsection{Luồng giám sát sức khoẻ dữ liệu theo lô}\label{sec:obsflow}
+Cổng chất lượng chỉ chạy một lần khi ghi Gold và chỉ trả lời đạt hay không đạt. Khi Gold được tạo lại định kỳ, module
+\code{observability/} xử lý mỗi lô mới theo năm bước, mọi mốc thời gian đều được ghi vào nhật ký sự cố:
+\begin{enumerate}
+\item \nb{Lập hồ sơ} (\code{profile.py}): tóm lô thành số dòng, khoá lặp, số ô thiếu, tổng, tổng bình phương, min, max,
+số giá trị ngoài khoảng sinh lý và histogram trên biên bin cố định của tham chiếu. Hồ sơ cộng dồn được, nên trên Spark mỗi
+partition tự lập hồ sơ con và driver chỉ cộng lại; cửa sổ ba lô là tổng ba hồ sơ.
+\item \nb{Kiểm tra theo SLO} (\code{monitor.py}, \code{contract.py}): so hồ sơ với Data SLO trong
+\code{configs/data_slos.yaml} theo sáu trụ cột. Kiểm tra độ tươi mới chạy mỗi 5 phút kể cả khi chưa có lô.
+\item \nb{Chẩn đoán} (\code{diagnose.py}): chấm điểm 18 giả thuyết nguyên nhân từ các kiểm tra vi phạm, xếp hạng và định vị
+tầng nghi lỗi (Bronze, Silver, cohort, features, Gold) bằng số dòng từng tầng trong manifest.
+\item \nb{Tác động và khắc phục} (\code{incidents.py}): dùng hợp đồng cột để biết cột hỏng thuộc bài toán nào, ước tính phần
+tầm quan trọng mô hình bị ảnh hưởng và thay đổi tỷ lệ cảnh báo khi chấm điểm lô bằng gói hiện hành; gắn mức nghiêm trọng,
+cờ chặn phát hành và danh sách việc cần làm.
+\item \nb{Quyết định:} lỗi lược đồ, rò rỉ, sai mốc thời gian, sai nhãn, đổi đơn vị hoặc mất dữ liệu sẽ chặn ghi Gold mới và
+API tiếp tục dùng gói mô hình cũ; dịch chuyển phân phối thật chỉ cảnh báo và chuyển sang vòng giám sát mô hình ở trên.
+\end{enumerate}
+
 \subsection{Vòng đời của ca duyệt}
 Mỗi ca duyệt đi qua các trạng thái cố định được định nghĩa bởi hằng \code{TRANSITIONS} trong \code{routers/reviews.py}
 (Hình~\ref{fig:statemachine}). Hệ thống không tự đóng ca. Nếu có yêu cầu chuyển sang một trạng thái không hợp lệ, API từ

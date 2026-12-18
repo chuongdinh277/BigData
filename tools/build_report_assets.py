@@ -22,20 +22,62 @@ TASKS = {"p1": "P1 · Tử vong trong viện", "p2": "P2 · Tái nhập viện 3
 DEMO_NOTE = ""
 
 
+# Mã nội bộ (không dấu, có gạch dưới) → nhãn tiếng Việt hiển thị trong bảng
+LABELS = {
+    # trục nhóm bệnh nhân
+    "gioi_tinh": "Giới tính", "nhom_tuoi": "Nhóm tuổi", "giai_doan": "Giai đoạn", "chung_toc": "Chủng tộc",
+    "bao_hiem": "Bảo hiểm", "bao_hiem_x_icu": "Bảo hiểm $\\times$ ICU", "gioi_x_tuoi": "Giới $\\times$ tuổi",
+    "loai_nhap_vien": "Loại nhập viện", "phien_ban_icd": "Phiên bản ICD", "muc_thieu_du_lieu": "Mức thiếu dữ liệu",
+    "suy_tim_chinh": "Suy tim chính/phụ", "co_ntprobnp": "Có đo NT-proBNP", "noi_xuat_vien": "Nơi xuất viện",
+    "icu_24h": "Nằm ICU 24 giờ đầu", "icu_trong_dot": "Nằm ICU trong lượt",
+    # kịch bản che dữ liệu
+    "mnar_xet_nghiem_xau": "Che giá trị xấu (MNAR)", "tat_ca_ngau_nhien": "Che ngẫu nhiên mọi nhóm",
+    "top5_shap": "Top-5 SHAP", "xet_nghiem_co_ban": "Xét nghiệm cơ bản", "xet_nghiem_dac_hieu": "Xét nghiệm đặc hiệu",
+    "sinh_hieu_icu": "Sinh hiệu ICU", "omr_ngoai_tru": "Đo lường ngoại trú", "tien_su": "Tiền sử",
+    # cách xử lý thiếu
+    "median_co": "Trung vị + cờ thiếu", "median_khong_co": "Trung vị, không cờ", "nan_goc": "Giữ NaN", "mice": "MICE",
+    # ablation Spark
+    "full": "Đầy đủ", "no_aqe": "Tắt AQE", "no_broadcast": "Tắt broadcast", "no_aqe_no_broadcast": "Tắt AQE và broadcast",
+    # bảo trì, hiệu chuẩn
+    "static": "Giữ nguyên", "recalibrate": "Hiệu chỉnh lại", "retrain": "Huấn luyện lại",
+    "none": "Không", "platt": "Platt", "isotonic": "Isotonic",
+}
+
+
 def esc(s) -> str:
+    import re
     s = str(s)
     if s == "LogisticRegression":
         s = "Hồi quy logistic"
     for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"),
                  ("$", r"\$"), ("×", r"$\times$"), ("≥", r"$\geq$"), ("≤", r"$\leq$"), ("→", r"$\rightarrow$"),
-                 ("−", "-"), ("<", r"$<$"), (">", r"$>$")):
+                 ("−", "$-$"), ("<", r"$<$"), (">", r"$>$"), ("≠", r"$\neq$")):
         s = s.replace(a, b)
+    s = re.sub(r"(\d) ?- ?(\d)", r"\1--\2", s)          # 2008 - 2010, 18-64 → gạch nối en
+    s = re.sub(r"\bICD(9|10)\b", r"ICD-\1", s)
     return s
+
+
+def lab(s) -> str:
+    """Nhãn hiển thị cho mã nội bộ; mã chưa có nhãn thì in bằng font máy."""
+    s = str(s)
+    if s in LABELS:
+        return LABELS[s]
+    if " = " in s:                                          # "chung_toc = UNKNOWN"
+        a, b = s.split(" = ", 1)
+        return f"{lab(a)} = {esc(b)}"
+    return code(s) if "_" in s else esc(s)
+
+
+def code(s) -> str:
+    """Tên cột, tên biến: font máy, cho phép xuống dòng sau dấu gạch dưới."""
+    return r"\texttt{" + esc(s) + "}"
 
 
 def vn(txt: str) -> str:
     """Kiểu số tiếng Việt: dấu phẩy thập phân, dấu chấm ngăn nghìn (12.345,67)."""
-    return txt.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+    out = txt.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+    return "$-$" + out[1:] if out.startswith("-") else out
 
 
 def f(v, d=3) -> str:
@@ -59,15 +101,49 @@ def pct(v, d=1) -> str:
 
 
 def table(name: str, caption: str, head: list[str], rows: list[list[str]], wide: bool = False, align: str | None = None,
-          note: str = "") -> None:
+          note: str = "", group: bool = True) -> None:
+    """Bảng kiểu IEEE: chú thích trên, booktabs, tiêu đề cột số căn giữa, số căn phải.
+
+    group=True: cột đầu lặp lại (P1, P1, …) chỉ in ở dòng đầu mỗi nhóm, các nhóm cách nhau một khoảng nhỏ.
+    wide=True: bảng hai cột trải đều đúng bề rộng trang.
+    """
+    import re
     env = "table*" if wide else "table"
-    align = align or ("l" + "r" * (len(head) - 1))
-    body = "\n".join(" & ".join(r) + r" \\" for r in rows)
+    def numeric(cell: str) -> bool:
+        t = re.sub(r"\\textbf\{|\\multicolumn\{1\}\{c\}\{|\\%|\$\\pm\$|\$\\times\$|\$-\$|[{}]", "", cell).strip()
+        return t in ("--", "") or bool(re.fullmatch(r"\[?[+\-]?[\d.,]+%?(\s*[±]?\s*\[?[+\-]?[\d.,]+%?[;]?\s*[+\-]?[\d.,]*\]?)*×?",
+                                                     t.replace(" ", "")))
+    if align is None:                                     # tự nhận: cột toàn số → căn phải, còn lại căn trái
+        align = "".join("r" if i and sum(numeric(r[i]) for r in rows) >= 0.7 * len(rows) else "l"
+                        for i in range(len(head)))
+    kinds = re.sub(r"\{[^{}]*\}", "", align)              # "lp{0.3\textwidth}r" → "lpr": kiểu từng cột
+    # cột p{...} căn trái, không dàn đều (tránh khoảng trắng lớn giữa các từ)
+    align = align.replace("p{", r">{\raggedright\arraybackslash}p{")
+    hdr = [(r"\multicolumn{1}{c}{" + h + "}") if i < len(kinds) and kinds[i] in "rc" else h for i, h in enumerate(head)]
+    # chỉ gộp khi cột đầu thật sự lặp lại (P1, P1, …, P2, …)
+    group = group and len(head) > 2 and len({r[0] for r in rows}) < len(rows)
+    lines, prev = [], None
+    for r in rows:
+        r = list(r)
+        if group and prev is not None:
+            if r[0] == prev:
+                r[0] = ""                                 # cùng bài toán: không in lại
+            else:
+                lines.append(r"\addlinespace[3pt]")       # sang bài toán mới: cách một khoảng
+                prev = r[0]
+        else:
+            prev = r[0]
+        lines.append(" & ".join(r) + r" \\")
+    body = "\n".join(lines)
     cap = caption + (DEMO_NOTE if DEMO_NOTE else "")
     note_tex = f"\n\\par\\vspace{{2pt}}{{\\footnotesize {note}}}" if note else ""
+    if wide and len(head) >= 7:            # bảng nhiều cột: trải đều bề rộng trang
+        tab_open = f"\\begin{{tabular*}}{{\\textwidth}}{{@{{\\extracolsep{{\\fill}}}}{align}@{{}}}}"
+        tab_close = "\\end{tabular*}"
+    else:
+        tab_open, tab_close = f"\\begin{{tabular}}{{{align}}}", "\\end{tabular}"
     tex = (f"\\begin{{{env}}}[!t]\n\\centering\\footnotesize\n\\caption{{{cap}}}\\label{{tab:{name}}}\n"
-           f"\\setlength{{\\tabcolsep}}{{3pt}}\n\\begin{{tabular}}{{{align}}}\n\\toprule\n"
-           f"{' & '.join(head)} \\\\\n\\midrule\n{body}\n\\bottomrule\n\\end{{tabular}}{note_tex}\n\\end{{{env}}}\n")
+           f"{tab_open}\n\\toprule\n{' & '.join(hdr)} \\\\\n\\midrule\n{body}\n\\bottomrule\n{tab_close}{note_tex}\n\\end{{{env}}}\n")
     (GEN / f"{name}.tex").write_text(tex, encoding="utf-8")
 
 
@@ -88,15 +164,14 @@ def data_tables() -> None:
         return
     table("cohort_funnel", "Phễu chọn cohort suy tim từ MIMIC-IV v3.1",
           ["Bước", "Điều kiện", "Bệnh nhân", "Lượt nhập viện"],
-          [[s["step"], esc(s["rule"]), f(s["patients"]), f(s["admissions"])] for s in v["cohort_funnel"]],
-          align="llrr")
+          [[s["step"], esc(s["rule"]), f(s["patients"]), f(s["admissions"])] for s in v["cohort_funnel"]])
     table("labels", "Ba bài toán dự đoán: quần thể và nhãn", ["Bài", "Mốc dự đoán", "Lượt", "Bệnh nhân", "Ca dương", "Tỷ lệ"],
           [[l["task"].upper(), esc(l["index_time"]), f(l["admissions"]), f(l["patients"]), f(l["positives"]),
-            pct(l["positive_rate"], 2)] for l in v["labels"]], align="llrrrr")
+            pct(l["positive_rate"], 2)] for l in v["labels"]])
     table("v11_fixes", "Lỗi đọc giá trị bị chặn của máy xét nghiệm, sửa ở Dataset v1.1",
           ["Vấn đề", "Bị ảnh hưởng", "Trên tổng", "Tỷ lệ"],
           [[esc(i["issue"]), f(i["affected"]), f(i["of"]), pct(i["share"]) if i["share"] is not None else "--"]
-           for i in v["data_issues_fixed_in_v1_1"]], align="p{0.5\\columnwidth}rrr")
+           for i in v["data_issues_fixed_in_v1_1"]], align="p{0.46\\columnwidth}rrr")
     table("year_groups", "Lô thời gian (anchor\\_year\\_group) của P1 và tỷ lệ tử vong",
           ["Giai đoạn", "Lượt", "Ca dương", "Tỷ lệ"],
           [[esc(r["group"]), f(r["n"]), f(r["positives"]), pct(r["rate"], 2)] for r in v["by_year_group_p1"]])
@@ -106,19 +181,19 @@ def data_tables() -> None:
           [[k, f(s[k]["patients"]), f(s[k]["rows"]), f(s[k]["positives"])] for k in ("train", "validation", "test")])
     miss = {k: x for k, x in v["missing_rate_p1"].items() if isinstance(x, (int, float))}
     table("missing_p1", "Tỷ lệ thiếu của các đặc trưng P1 (Dataset v1, trước sửa giá trị bị chặn)",
-          ["Đặc trưng", "Tỷ lệ thiếu"], [[esc(k), pct(x)] for k, x in sorted(miss.items(), key=lambda t: -t[1])])
+          ["Đặc trưng", "Tỷ lệ thiếu"], [[code(k), pct(x)] for k, x in sorted(miss.items(), key=lambda t: -t[1])])
 
 
 def feature_dictionary() -> None:
     """Từ điển 20 xét nghiệm + 7 sinh hiệu (từ cấu hình, không phải dữ liệu bệnh nhân)."""
     import yaml
     cfg = yaml.safe_load((ROOT / "configs/feature_items.yaml").read_text(encoding="utf-8"))
-    rows = [[esc(k), ", ".join(map(str, v["itemids"])), esc(v.get("unit_hint") or "--"),
+    rows = [[code(k), ", ".join(map(str, v["itemids"])), esc(v.get("unit_hint") or "--"),
              f"{v['valid_range'][0]}--{v['valid_range'][1]}", "first, min, max, last, missing"] for k, v in cfg["labs"].items()]
-    rows += [[esc(k), ", ".join(map(str, v["itemids"])), esc(v.get("output_unit") or v.get("unit_hint") or "--"),
-              f"{v['valid_range'][0]}--{v['valid_range'][1]}", esc(", ".join(v["feature_columns"]))] for k, v in cfg["vitals"].items()]
+    rows += [[code(k), ", ".join(map(str, v["itemids"])), esc(v.get("output_unit") or v.get("unit_hint") or "--"),
+              f"{v['valid_range'][0]}--{v['valid_range'][1]}", ", ".join(code(c) for c in v["feature_columns"])] for k, v in cfg["vitals"].items()]
     table("feature_dictionary", "Từ điển xét nghiệm (hosp/labevents) và sinh hiệu ICU (icu/chartevents) dùng làm đặc trưng",
-          ["Biến", "itemid", "Đơn vị", "Khoảng hợp lệ", "Cột đặc trưng"], rows, wide=True, align="lllll")
+          ["Biến", "itemid", "Đơn vị", "Khoảng hợp lệ", "Cột đặc trưng"], rows, wide=True, align=r"lllrp{0.36\textwidth}")
 
 
 def model_table() -> None:
@@ -134,10 +209,10 @@ def model_table() -> None:
     if not rows:
         return pending("model_comparison", "So sánh mô hình trên validation P1", "results/models/*.csv")
     rows.sort(key=lambda r: -float(r["pr_auc"]))
-    table("model_comparison", f"So sánh mô hình trên tập validation P1 (Dataset {esc(ver)}, chưa mở test)",
+    table("model_comparison", f"So sánh mô hình trên tập validation P1 (Dataset {ver.replace('_', '.')}, chưa mở test)",
           ["Lần chạy", "Mô hình", "PR-AUC", "ROC-AUC", "F1", "Brier"],
-          [[esc(r["case_id"]), esc(r["model"]), f(r["pr_auc"], 4), f(r["roc_auc"], 4), f(r["f1"], 4), f(r["brier"], 4)]
-           for r in rows], align="llrrrr", wide=True)
+          [[code(r["case_id"]), esc(r["model"]), f(r["pr_auc"], 4), f(r["roc_auc"], 4), f(r["f1"], 4), f(r["brier"], 4)]
+           for r in rows], wide=True)
 
 
 # ---------------------------------------------------------------- độ tin cậy (results.json từng bài)
@@ -167,7 +242,7 @@ def trust_tables(src: Path) -> None:
                          vn(f"{c['pr_auc_mean'] / prev:.1f}") + "$\\times$", f"{f(c['roc_auc_mean'])} $\\pm$ {f(c['roc_auc_sd'])}",
                          f(c["brier_mean"], 4)])
     table("cv", "CV 5 fold theo bệnh nhân trên train+validation (mô hình được chọn in đậm)",
-          ["Bài", "Mô hình", "PR-AUC", "Lift", "ROC-AUC", "Brier"], rows, wide=True, align="llrrrr")
+          ["Bài", "Mô hình", "PR-AUC", "Lift", "ROC-AUC", "Brier"], rows, wide=True)
     rows = []
     for t, r in have.items():
         mc = r.get("model_comparison") or {}
@@ -176,30 +251,30 @@ def trust_tables(src: Path) -> None:
             rows.append([t.upper(), esc(mc["reference"]), esc(m), vn(f"{d['diff']:+.4f}"),
                          "[" + vn(f"{d['ci95'][0]:+.4f}") + "; " + vn(f"{d['ci95'][1]:+.4f}") + "]", "có" if d["significant"] else "không"])
     table("paired", "Bootstrap ghép cặp theo bệnh nhân: $\\Delta$PR-AUC = mô hình CV tốt nhất $-$ mô hình so sánh",
-          ["Bài", "Tốt nhất", "So với", "$\\Delta$PR-AUC", "CI 95\\%", "Ý nghĩa"], rows, wide=True, align="llllrl")
+          ["Bài", "Tốt nhất", "So với", "$\\Delta$PR-AUC", "CI 95\\%", "Ý nghĩa"], rows, wide=True)
     rows = []
     for t, r in have.items():
         for b in r.get("baselines_dev") or []:
             rows.append([t.upper(), esc(b["baseline"]), pct(b.get("coverage")), f(b.get("roc_auc")), f(b.get("pr_auc")),
                          f(b.get("model_roc_auc_same_subset")), f(b.get("model_pr_auc_same_subset"))])
     table("baselines", "Mốc sàn và thang điểm lâm sàng so với mô hình trên cùng tập con (dev, ngoài fold)",
-          ["Bài", "Mốc", "Phủ", "ROC", "PR", "ROC mô hình", "PR mô hình"], rows, wide=True, align="llrrrrr")
+          ["Bài", "Mốc", "Phủ", "ROC", "PR", "ROC mô hình", "PR mô hình"], rows, wide=True)
     # hiệu chuẩn
     rows = []
     for t, r in have.items():
         ch = r["chosen_model"]
         cal = r["calibration"][ch]
         for meth, v in cal["comparison"].items():
-            name = (r"\textbf{" + meth + "}") if meth == cal["method"] else meth
+            name = (r"\textbf{" + lab(meth) + "}") if meth == cal["method"] else lab(meth)
             rows.append([t.upper(), name, f(v["brier"], 4), f(v["ece"], 4), f(v["calibration_slope"], 2), f(v["oe_ratio"], 2)])
     table("calibration", "Chọn phương pháp hiệu chuẩn bằng cross-fitting (phương pháp được chọn in đậm)",
           ["Bài", "Phương pháp", "Brier", "ECE", "Slope", "O/E"], rows)
     rows = []
     for t, r in have.items():
         th = r["thresholds"]
-        for k, lab in (("at_medium", "MEDIUM"), ("at_high", "HIGH")):
+        for k, level in (("at_medium", "MEDIUM"), ("at_high", "HIGH")):
             v = th[k]
-            rows.append([t.upper(), lab, f(v["threshold"], 3), pct(v["flag_rate"]), pct(v["recall"]), pct(v["precision"]),
+            rows.append([t.upper(), level, f(v["threshold"], 3), pct(v["flag_rate"]), pct(v["recall"]), pct(v["precision"]),
                          f(1 / v["precision"], 1) if v.get("precision") else "--"])
     table("thresholds", "Ngưỡng mức nguy cơ trên xác suất đã hiệu chuẩn (dev, ngoài fold)",
           ["Bài", "Mức", "Ngưỡng", "\\% cảnh báo", "Độ nhạy", "PPV", "NNE"], rows)
@@ -213,44 +288,43 @@ def trust_tables(src: Path) -> None:
                      f(s["fold_stability"]["jaccard_top20_mean"], 2), f(k5.get("ratio_shap_vs_random"), 1),
                      f"{ok}/{len(s.get('plausibility', []))}"])
     table("shap_checks", "Kiểm chứng giải thích SHAP", ["Bài", "Phương pháp", "Sai số cộng", "Spearman fold", "Jaccard top-20",
-                                                        "Deletion k=5", "Đúng chiều"], rows, wide=True)
+                                                        "Che top-5", "Đúng chiều"], rows, wide=True)
     for t, r in have.items():
         top = r["shap"]["top_features"][:12]
         table(f"shap_top_{t}", f"12 đặc trưng ảnh hưởng nhất ({esc(TASKS[t])}, mean |SHAP|)", ["Đặc trưng", "mean |SHAP|"],
-              [[esc(x["feature"]), f(x["mean_abs_shap"], 4)] for x in top])
+              [[code(x["feature"]), f(x["mean_abs_shap"], 4)] for x in top])
     # thiếu dữ liệu + độ nhạy
     rows = []
     for t, r in have.items():
         for x in r["robustness_dev"]:
             if abs(x["rate"] - 0.5) < 1e-9:
-                rows.append([t.upper(), esc(x["scenario"]), f(x["pr_auc"]), vn(f"{x['pr_auc_drop_pct']:.1f}") + "\\%", f(x["oe_ratio"], 2)])
+                rows.append([t.upper(), lab(x["scenario"]), f(x["pr_auc"]), vn(f"{x['pr_auc_drop_pct']:.1f}") + "\\%", f(x["oe_ratio"], 2)])
     table("robustness", "Che ngẫu nhiên 50\\% thông tin theo nhóm (dev, ngoài fold)", ["Bài", "Nhóm bị che", "PR-AUC", "Giảm", "O/E"], rows)
     rows = []
     for t, r in have.items():
         for x in r.get("sensitivity") or []:
-            rows.append([t.upper(), esc(x["code"]), r"\parbox[t]{0.42\textwidth}{" + esc(x["question"]) + "}", f(x.get("n")),
+            rows.append([t.upper(), esc(x["code"]), esc(x["question"]), f(x.get("n")),
                          f(x.get("pr_auc")), f(x.get("pr_auc_lift"), 2), f(x.get("oe_ratio"), 2)])
     table("sensitivity", "Phân tích độ nhạy theo giới hạn của dữ liệu (C0--C6)", ["Bài", "Mã", "Câu hỏi", "n", "PR-AUC", "Lift", "O/E"],
-          rows, wide=True, align="lllrrrr")
+          rows, wide=True, align=r"llp{0.5\textwidth}rrrr")
     # nhóm con
     rows = []
     for t, r in have.items():
         for x in r.get("fairness_test") or r.get("fairness_dev") or []:
-            rows.append([t.upper(), esc(x["attribute"]), str(x["n_groups"]), f(x["roc_auc_gap"]), pct(x["recall_gap"]),
+            rows.append([t.upper(), lab(x["attribute"]), str(x["n_groups"]), f(x["roc_auc_gap"]), pct(x["recall_gap"]),
                          f(x["oe_ratio_min"], 2), f(x["oe_ratio_max"], 2), esc(x["worst_roc_group"])])
     table("subgroup_gaps", "Chênh lệch giữa các nhóm bệnh nhân (lớn nhất $-$ nhỏ nhất)",
-          ["Bài", "Trục", "Nhóm", "$\\Delta$ROC", "$\\Delta$độ nhạy", "O/E min", "O/E max", "Nhóm ROC thấp nhất"], rows, wide=True,
-          align="lllrrrrl")
+          ["Bài", "Trục", "Nhóm", "$\\Delta$ROC", "$\\Delta$độ nhạy", "O/E min", "O/E max", "Nhóm ROC thấp nhất"], rows, wide=True)
     rows = []
     for t, r in have.items():
         w = r.get("worst_group_dev")
         if w:
             b, a = w["before"], w["after_group_recalibration"]
-            rows.append([t.upper(), esc(f"{w['attribute']} = {w['group']}"), f(w["n"]), f(b["oe_ratio"], 2), f(a["oe_ratio"], 2),
+            rows.append([t.upper(), lab(w["attribute"]) + " = " + esc(w["group"]), f(w["n"]), f(b["oe_ratio"], 2), f(a["oe_ratio"], 2),
                          f(b["ece"], 3), f(a["ece"], 3), f(w["causes"]["roc_auc_group"])])
     if rows:
         table("worst_group", "Nhóm hiệu chuẩn kém nhất: trước và sau hiệu chuẩn lại theo nhóm (cross-fit)",
-              ["Bài", "Nhóm", "n", "O/E trước", "O/E sau", "ECE trước", "ECE sau", "ROC nhóm"], rows, wide=True, align="llrrrrrr")
+              ["Bài", "Nhóm", "n", "O/E trước", "O/E sau", "ECE trước", "ECE sau", "ROC nhóm"], rows, wide=True)
     # nhóm con chi tiết (P1)
     r1 = have.get("p1")
     if r1:
@@ -259,16 +333,16 @@ def trust_tables(src: Path) -> None:
         for x in sg:
             ci = x.get("roc_auc_ci")
             roc = f"{f(x.get('roc_auc'))} {ci_(ci[0], ci[1])}" if ci else f(x.get("roc_auc"))
-            rows.append([esc(x["attribute"]), esc(x["group"]), f(x["n"]), f(x.get("n_pos")) if x.get("n_pos") is not None else "$<$10",
+            rows.append([lab(x["attribute"]), esc(x["group"]), f(x["n"]), f(x.get("n_pos")) if x.get("n_pos") is not None else "$<$10",
                          roc, f(x.get("pr_auc_lift"), 1), f(x.get("oe_ratio"), 2), pct(x.get("recall")), pct(x.get("fpr"))])
         table("subgroup_p1", r"Hiệu năng P1 theo từng nhóm bệnh nhân (CI 95\% bootstrap theo bệnh nhân)",
-              ["Trục", "Nhóm", "n", "Dương", "ROC-AUC [CI]", "Lift", "O/E", "Độ nhạy", "FPR"], rows, wide=True, align="llrrrrrrr")
+              ["Trục", "Nhóm", "n", "Dương", "ROC-AUC [CI]", "Lift", "O/E", "Độ nhạy", "FPR"], rows, wide=True)
         rows = []
         for per in r1["drift"]["periods"][1:]:
             dc = per.get("domain_classifier") or {}
-            top = ", ".join(t["feature"] for t in (dc.get("top_features") or [])[:4])
-            over = ", ".join((per.get("features_over_null") or [])[:4]) or "--"
-            rows.append([esc(per["period"]), f(dc.get("auc")), esc(over), esc(top)])
+            top = ", ".join(code(t["feature"]) for t in (dc.get("top_features") or [])[:4])
+            over = ", ".join(code(x) for x in (per.get("features_over_null") or [])[:4]) or "--"
+            rows.append([esc(per["period"]), f(dc.get("auc")), over, top])
         table("drift_features", "Đặc trưng trôi nhiều nhất theo lô (P1): vượt ngưỡng PSI null và quan trọng nhất với bộ phân loại miền",
               ["Giai đoạn", "AUC miền", "PSI vượt ngưỡng null", "Bộ phân loại miền dựa vào"], rows, wide=True,
               align=r"lrp{0.32\textwidth}p{0.36\textwidth}")
@@ -280,15 +354,14 @@ def trust_tables(src: Path) -> None:
             rows.append([t.upper(), esc(p["period"]), f(p["n"]), pct(p["positive_rate"]), f(p["oe_ratio"], 2),
                          str(p.get("n_features_over_null", "--")), f(dc) if dc else "tham chiếu", f(p["score_psi"]), esc(p["status"])])
     table("drift", "Drift dữ liệu theo lô thời gian (tham chiếu 2008--2010)",
-          ["Bài", "Giai đoạn", "n", "Tỷ lệ dương", "O/E", "\\#PSI>null", "AUC miền", "PSI điểm", "Trạng thái"], rows, wide=True,
-          align="llrrrrrrl")
+          ["Bài", "Giai đoạn", "n", "Tỷ lệ dương", "O/E", "\\#PSI>null", "AUC miền", "PSI điểm", "Trạng thái"], rows, wide=True)
     rows = []
     for t, r in have.items():
         m = r.get("maintenance") or {}
         for x in m.get("rows", []):
-            rows.append([t.upper(), esc(x["period"]), esc(x["strategy"]), f(x["pr_auc"]), f(x["roc_auc"]), f(x["oe_ratio"], 2), f(x["ece"], 3)])
+            rows.append([t.upper(), esc(x["period"]), lab(x["strategy"]), f(x["pr_auc"]), f(x["roc_auc"]), f(x["oe_ratio"], 2), f(x["ece"], 3)])
     table("maintenance", "Drift mô hình và 3 chiến lược bảo trì (huấn luyện 2008--2013, đánh giá các lô sau)",
-          ["Bài", "Giai đoạn", "Chiến lược", "PR-AUC", "ROC-AUC", "O/E", "ECE"], rows, wide=True, align="lllrrrr")
+          ["Bài", "Giai đoạn", "Chiến lược", "PR-AUC", "ROC-AUC", "O/E", "ECE"], rows, wide=True)
     # review
     rows = []
     for t, r in have.items():
@@ -325,7 +398,7 @@ def trust_tables(src: Path) -> None:
                          f(mm.get("oe_ratio"), 2)])
     if rows:
         table("test", "Kết quả trên tập test (mở một lần) kèm CI 95\\% bootstrap theo bệnh nhân",
-              ["Bài", "Mô hình", "PR-AUC [CI]", "ROC-AUC [CI]", "F1", "Brier", "O/E"], rows, wide=True, align="llrrrrr")
+              ["Bài", "Mô hình", "PR-AUC [CI]", "ROC-AUC [CI]", "F1", "Brier", "O/E"], rows, wide=True)
     else:
         pending("test", "Kết quả trên tập test", "lượt D (mở test một lần sau buổi họp chốt mô hình)")
     # hình
@@ -344,8 +417,8 @@ def bench_tables() -> None:
         gb = lambda x: vn(f"{x / 1e9:.2f}") if x else "--"  # noqa: E731
         table("table_sizes", "Quy mô các bảng MIMIC-IV v3.1 dùng trong pipeline",
               ["Bảng", "Mô-đun", "Số dòng", "Bronze (GB, nén)", "Silver (GB, Parquet)"],
-              [[esc(r["table"]), esc(r["module"]), f(r["rows"]), gb(r.get("bronze_gz_bytes")), gb(r.get("silver_parquet_bytes"))]
-               for r in sorted(sizes, key=lambda r: -(r["rows"] or 0))], align="llrrr", wide=True)
+              [[code(r["table"]), code(r["module"]), f(r["rows"]), gb(r.get("bronze_gz_bytes")), gb(r.get("silver_parquet_bytes"))]
+               for r in sorted(sizes, key=lambda r: -(r["rows"] or 0))], wide=True)
     else:
         pending("table_sizes", "Quy mô các bảng MIMIC-IV", r"results/benchmark/table\_sizes.json (lượt A)")
     fun = load(b / "funnel.json")
@@ -369,7 +442,7 @@ def bench_tables() -> None:
             full = ab.get("full")
             table("ablation", "Ablation các tối ưu của Spark (tắt broadcast = tắt cả ngưỡng tự động lẫn gợi ý trong code)",
                   ["Cấu hình", "Giây", "So với đầy đủ"],
-                  [[esc(k), f(v, 1), (vn(f"{v / full - 1:+.0%}").replace("%", "\\%") if full else "--")] for k, v in ab.items()])
+                  [[lab(k), f(v, 1), (vn(f"{v / full - 1:+.0%}").replace("%", "\\%") if full else "--")] for k, v in ab.items()])
         else:
             pending("ablation", "Ablation các tối ưu của Spark", "bash tools/run\\_batch.sh V2 (lượt đo cũ không hợp lệ)")
         wk = s[s["mode"] == "weak"].groupby(["cores", "frac"])["seconds"].median().reset_index()
@@ -410,12 +483,12 @@ def v2_tables(src: Path) -> None:
     rows = []
     for t, r in have.items():
         for c in (r.get("shap") or {}).get("contrary_explanations") or []:
-            rows.append([t.upper(), esc(c["feature"]), f(c["rho_marginal"], 2), f(c.get("rho_family_total_vs_worst"), 2),
+            rows.append([t.upper(), code(c["feature"]), f(c["rho_marginal"], 2), f(c.get("rho_family_total_vs_worst"), 2),
                          f(c.get("rho_conditional_on_worst"), 2), f(c.get("rho_shap_vs_worsening"), 2), esc(c["verdict"])])
     if rows:
         table("shap_contrary", "Giải thích các đặc trưng ngược chiều y văn: H1 chia điểm trong họ, H2 tín hiệu xu hướng, H3 chưa rõ",
               ["Bài", "Đặc trưng", "$\\rho$ biên", "$\\rho$ tổng họ", "$\\rho$ cố định xấu nhất", "$\\rho$ xấu đi", "KL"],
-              rows, wide=True, align="llrrrrl")
+              rows, wide=True)
     else:
         pending("shap_contrary", "Giải thích các đặc trưng ngược chiều y văn", why)
     rows = []
@@ -434,7 +507,7 @@ def v2_tables(src: Path) -> None:
     rows = []
     for t, r in have.items():
         for x in r.get("imputation_dev") or []:
-            rows.append([t.upper(), esc(x["strategy"]), str(x["n_features"]), f(x["pr_auc"]), f(x["roc_auc"]),
+            rows.append([t.upper(), lab(x["strategy"]), str(x["n_features"]), f(x["pr_auc"]), f(x["roc_auc"]),
                          f(x["pr_auc_masked"]), f(x["oe_ratio_masked"], 2)])
     if rows:
         table("imputation", "So sánh cách xử lý dữ liệu thiếu (CV cùng fold; cột phải: che ngẫu nhiên 50\\% thông tin)",
@@ -447,9 +520,9 @@ def v2_tables(src: Path) -> None:
         for sc in ("mnar_xet_nghiem_xau", "top5_shap", "tat_ca_ngau_nhien"):
             g = {round(x["rate"], 2): x for x in rob if x["scenario"] == sc}
             if g:
-                rows.append([t.upper(), esc(sc)] + [f(g[k]["pr_auc"]) if k in g else "--" for k in (0.0, 0.5, 1.0)]
+                rows.append([t.upper(), lab(sc)] + [f(g[k]["pr_auc"]) if k in g else "--" for k in (0.0, 0.5, 1.0)]
                             + [f(g[1.0]["oe_ratio"], 2) if 1.0 in g else "--"])
-    if any(r[1] == esc("mnar_xet_nghiem_xau") for r in rows):
+    if any(r[1] == lab("mnar_xet_nghiem_xau") for r in rows):
         table("missing_mechanisms", "PR-AUC theo cơ chế thiếu: MNAR (che giá trị xấu), top-5 SHAP, MCAR",
               ["Bài", "Kịch bản", "0\\%", "50\\%", "100\\%", "O/E 100\\%"], rows, wide=True)
     else:
@@ -461,7 +534,7 @@ def v2_tables(src: Path) -> None:
         for k in ("roc", "oe"):
             if k in sm:
                 rows.append([t.upper(), esc(sm[k]["label"]), str(sm["n_groups_tested"]), str(sm[k]["raw"]), str(sm[k]["holm"]),
-                             str(sm[k]["bh"]), esc(", ".join(sm[k]["significant_after_holm"][:3]) or "không có")])
+                             str(sm[k]["bh"]), ", ".join(lab(x) for x in sm[k]["significant_after_holm"][:3]) or "không có"])
     if rows:
         table("subgroup_multitest", "Cờ chênh lệch nhóm trước và sau hiệu chỉnh đa so sánh (Holm: FWER; BH: FDR)",
               ["Bài", "Kiểm định", "Nhóm", "Thô", "Holm", "BH", "Còn ý nghĩa sau Holm"], rows, wide=True,
@@ -498,6 +571,60 @@ def v2_tables(src: Path) -> None:
                "Bắt (10\\% năng lực)", "Bắt (15\\%)"], rows, wide=True)
     else:
         pending("conformal_review", "Conformal và hàng đợi theo năng lực review", why)
+
+
+# ---------------------------------------------------------------- quan sát dữ liệu (dữ liệu giả, gài sự cố)
+PILLAR_VN = {"freshness": "Tươi mới", "volume": "Khối lượng", "schema": "Lược đồ", "distribution": "Phân phối",
+             "lineage": "Nguồn gốc", "pipeline": "Pipeline"}
+
+
+def observability_tables() -> None:
+    o = ROOT / "results/observability"
+    s = load(o / "incidents_summary.json")
+    if not s:
+        for n, c in (("obs_scenarios", "Kết quả phát hiện và chẩn đoán theo kịch bản sự cố"),
+                     ("obs_methods", "So sánh với phương pháp đối chứng"), ("obs_scale", "Chi phí của bộ giám sát")):
+            pending(n, c, r"results/observability/ (tools/observability\_bench.py)")
+        return
+    ov = s["overall"]
+    rows = []
+    for r in s["scenarios"]:
+        rows.append([esc(r["label"]), PILLAR_VN[r["pillar"]], pct(r["detected"], 0),
+                     f(r["mttd_min"], 1) if r["mttd_min"] is not None else "--",
+                     pct(r["top1"], 0) if r["top1"] is not None else "--",
+                     f(r["mttdiag_s"], 2) if r["mttdiag_s"] is not None else "--",
+                     r.get("severity", "--"), pct(r["B0_gates_detected"], 0), pct(r["B1_gates_psi025_detected"], 0)])
+    table("obs_scenarios", f"Phát hiện, chẩn đoán và đối chứng theo kịch bản sự cố ({ov['seeds']} lần gài mỗi kịch bản, "
+          f"lô {f(ov['rows_per_batch'], 0)} dòng mỗi giờ, dữ liệu giả)",
+          ["Sự cố gài vào", "Trụ cột", "Phát hiện", "MTTD (phút)", "Top-1", "MTTDiag (s)", "Mức", "B0", "B1"],
+          rows, wide=True, align="lllrrrlrr", group=False,
+          note="MTTD tính từ lúc lô lỗi đến (hoặc lúc lô lẽ ra phải đến) tới lúc có cảnh báo; 0,0 nghĩa là bắt ngay khi lô đến "
+               "(khoảng 0,07 giây xử lý). MTTDiag tính từ cảnh báo tới "
+               "lúc có nguyên nhân gốc, ước tính tác động và biện pháp khắc phục. B0, B1: tỷ lệ phát hiện của hai đối chứng.")
+    m = ov["methods"]
+    rows = [[esc(v["label"]), pct(v["detected"], 1), f(v["mttd_min"], 1), pct(v["false_alarm_rate"], 1)] for v in m.values()]
+    table("obs_methods", f"Đối chứng: tỷ lệ phát hiện trên {ov['n_incidents']} sự cố và tỷ lệ báo động giả trên "
+          f"{f(ov['clean_batches'], 0)} lô sạch", ["Phương pháp", "Phát hiện", "MTTD (phút)", "Báo giả / lô"], rows,
+          align=r"p{0.36\columnwidth}rrr", group=False,
+          note="MTTD tính trên các sự cố mà phương pháp đó phát hiện được; phương pháp bắt thêm sự cố khó (dịch chuyển nhỏ, "
+               "lô trễ) nên có MTTD trung bình cao hơn.")
+    sp, sk = load(o / "scale_pandas.json"), load(o / "scale_spark.json")
+    rows = []
+    if sp:
+        for r in sp["results"]:
+            rows.append(["pandas, 1 tiến trình", f(int(r["rows"]), 0), f(r["profile_s"], 2),
+                         f(1000 * (r["evaluate_s"] + r["diagnose_s"] + r["impact_s"]), 0)])
+    if sk:
+        big = sorted({r["rows"] for r in sk["results"]})[-2:]          # hai cỡ lớn nhất; hình có đủ mọi điểm
+        for r in sorted((r for r in sk["results"] if r["rows"] in big), key=lambda x: (x["cores"], x["rows"])):
+            rows.append([f"Spark local[{r['cores']}]", f(int(r["rows"]), 0), f(r["seconds"], 1), "--"])
+    if rows:
+        table("obs_scale", "Chi phí của bộ giám sát theo cỡ lô: lập hồ sơ (một lượt quét); kiểm tra SLO, chẩn đoán và ước tính tác động",
+              ["Cấu hình", "Số dòng", "Hồ sơ (s)", "Chẩn đoán (ms)"], rows, align="lrrr", group=False)
+    dst = REPORT / "figures" / "observability"
+    dst.mkdir(parents=True, exist_ok=True)
+    for png in o.glob("*.png"):
+        shutil.copy2(png, dst / png.name)
 
 
 def slide_numbers(src: Path, demo: bool) -> None:
@@ -608,6 +735,7 @@ def main() -> None:
     feature_dictionary()
     model_table()
     bench_tables()
+    observability_tables()
     if a.demo:
         DEMO_NOTE = r" \textcolor{red}{[DỮ LIỆU GIẢ --- chỉ để thử bố cục]}"
     trust_tables(ROOT / ("artifacts/demo_results" if a.demo else "results/trust"))

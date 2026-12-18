@@ -88,3 +88,18 @@ docs/bao_cao_chi_tiet/build.out
 docs/bao_cao_chi_tiet/main.pdf
 report/generated/
 report/figures/
+# Đặc tả giải pháp và báo cáo tuần (LaTeX): chỉ giữ .tex, hình và PDF chính thức
+docs/dac_ta_giai_phap/*.aux
+docs/dac_ta_giai_phap/*.bbl
+docs/dac_ta_giai_phap/*.blg
+docs/dac_ta_giai_phap/*.log
+docs/dac_ta_giai_phap/*.lof
+docs/dac_ta_giai_phap/*.lot
+docs/dac_ta_giai_phap/*.out
+docs/dac_ta_giai_phap/*.toc
+docs/dac_ta_giai_phap/main.pdf
+report/tuan/*.aux
+report/tuan/*.log
+report/tuan/*.out
+report/tuan/*.toc
+report/tuan/main.pdf

@@ -11,11 +11,11 @@ Môn Big Data (INT3229) · Subject 4 · Nhóm 11: Đinh Văn Quốc Chưởng (t
 
 | Sản phẩm (theo đề) | Ở đâu |
 |---|---|
-| **Báo cáo IEEE** (hai cột, tiếng Việt) | [`report/HeartGuard_AI_BaoCao_Nhom11.pdf`](report/HeartGuard_AI_BaoCao_Nhom11.pdf). Mã nguồn: `report/main.tex` + `report/sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch: `cd report && latexmk -xelatex main.tex` |
-| **Slide** thuyết trình ~20 phút, 20 slide theo bảy mục tiêu | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
+| **Báo cáo IEEE** (hai cột, tiếng Việt, 36 trang, bảy chương theo cấu trúc của đề) | [`report/HeartGuard_AI_BaoCao_Nhom11.pdf`](report/HeartGuard_AI_BaoCao_Nhom11.pdf). Mã nguồn: `report/main.tex` + `report/sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch: `cd report && latexmk -xelatex main.tex` |
+| **Slide** thuyết trình ~30 phút, 26 slide theo bảy chương của cấu trúc báo cáo | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
 | **Demo** (Big Data + ứng dụng web) | Kịch bản 15 phút: [`docs/DEMO.md`](docs/DEMO.md). Demo Big Data trên dữ liệu thật: `HG_BUCKET=<bucket> bash tools/demo_bigdata.sh` |
 | **Solution specification** (8 mục: vấn đề, yêu cầu, kiến trúc, luồng dữ liệu, thuật toán, giao diện, triển khai, kế hoạch đánh giá) | [`docs/dac_ta_giai_phap/DacTaGiaiPhap_HeartGuardAI.pdf`](docs/dac_ta_giai_phap/DacTaGiaiPhap_HeartGuardAI.pdf) (LaTeX, sơ đồ C4, DFD, UML; biên dịch: `cd docs/dac_ta_giai_phap && xelatex main && bibtex main && xelatex main && xelatex main`) · bản rút gọn: [`docs/solution_specification.md`](docs/solution_specification.md) · quyết định chọn mô hình: [`docs/model_selection_decision.md`](docs/model_selection_decision.md) |
-| Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, API, web hai cổng); kết quả thật trong `results/` |
+| Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, **module quan sát dữ liệu `observability/`**, API, web hai cổng); kết quả thật trong `results/`, kết quả giám sát dữ liệu (dữ liệu giả) trong `results/observability/` |
 | `README.md` (build, deployment, configuration, operation, usage) | File này, mục 4–8 |
 
 Tài liệu phụ trong `docs/`: bản tự đánh giá
@@ -62,6 +62,7 @@ Cohort: 80,746 lượt nhập viện, 31,423 bệnh nhân ≥ 18 tuổi có mã 
 | Subgroup consistency | `trustworthy_ai/subgroup.py` | 13 trục (kể cả giao nhau), CI, recall/FPR gap |
 | Data drift + model drift | `trustworthy_ai/drift.py`, `POST /drift/{task}` | PSI + ngưỡng null, bộ phân loại miền, drift ICD-9→10, 3 chiến lược bảo trì |
 | Human review (high-risk / low-confidence) | `trustworthy_ai/review.py`, `backend/app/routers/reviews.py` | 7 lý do gắn cờ, vòng đời + nhật ký, risk–coverage |
+| Data observability: freshness, volume, distribution, schema, lineage, pipeline health, Data SLO; phát hiện, ước tính tác động, đề xuất khắc phục; MTTD, MTTDiag, khả năng mở rộng | `observability/`, `configs/data_slos.yaml`, `tools/observability_bench.py` | 170 sự cố gài vào Gold giả: phát hiện 99,4%, chẩn đoán đúng 99,4%, MTTDiag 0,10 s, báo giả 0,2% (mục 8) |
 
 ## 2. Kiến trúc
 
@@ -104,13 +105,15 @@ ml/                 Học máy
   trust/run.py        CV, hiệu chuẩn, SHAP, thiếu dữ liệu, nhóm phụ, drift, review, mở test 1 lần, đóng gói
   trust/report.py     báo cáo Markdown + 15 hình
 trustworthy_ai/     Thư viện độ tin cậy dùng chung cho đánh giá offline và API
+observability/      Quan sát dữ liệu: contract (nguồn gốc cột) · profile (hồ sơ lô, pandas/Spark) · monitor (SLO 6 trụ cột)
+                      diagnose (nguyên nhân, tầng lỗi, tác động, khắc phục) · incidents (MTTD, MTTDiag) · simulate (gài sự cố)
 backend/app/        FastAPI: main · config · db (SQLAlchemy) · registry (nạp gói) · ratelimit · pdf_extract
                       routers/{predict,reviews,system,admin,monitoring,worklist}
 frontend/           React + TypeScript (Vite) · nginx.conf · Dockerfile
 deploy/             docker-compose.yml · spark/{cluster.sh,spark-defaults.conf} · emr/{bootstrap.sh,run_scaling.sh}
                     ec2/{bootstrap.sh,ec2.sh} · aws/iam-policy.json
 notebooks/          01–09: mỗi phần một notebook để chạy và đọc số liệu
-results/            Số liệu tổng hợp được commit: data/ · models/ (GĐ4) · trust/<task>/ · benchmark/
+results/            Số liệu tổng hợp được commit: data/ · models/ (GĐ4) · trust/<task>/ · benchmark/ · observability/ (dữ liệu giả)
 tools/              Dữ liệu giả, gói mô hình demo, demo Big Data (demo_bigdata.sh), kiểm chứng triển khai, sinh bảng báo cáo
 tests/              pytest: Spark ETL, chống rò rỉ, ML, độ tin cậy, API
 report/             Báo cáo IEEE (main.tex, sections/, PDF) và slide (PPTX + slides/build_slides.js)
@@ -206,6 +209,7 @@ bash tools/run_batch.sh SABC            # chạy thật, qua đêm (trong tmux)
 | `configs/feature_items.yaml` | itemid, đơn vị chủ đạo và khoảng sinh lý của 20 xét nghiệm, 7 sinh hiệu |
 | `configs/splits.yaml` | sha256 bản chia tập đã khóa; mọi thí nghiệm kiểm tra khi nạp |
 | `contracts/gold_schema_*.json` | Cột Gold được phép, cột cấm (chống rò rỉ), nhãn, cột chỉ dùng phân nhóm |
+| `configs/data_slos.yaml` | Data SLO của sáu trụ cột (độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc, pipeline), chu kỳ lô, cửa sổ trượt, ngưỡng PSI null |
 | `deploy/spark/spark-defaults.conf` | Tham số Spark khuyến nghị cho EC2 |
 
 ## 7. Operation
@@ -284,6 +288,32 @@ curl -s -X POST localhost:8000/api/v1/predict/p1 -H 'Content-Type: application/j
 - *Drift mô hình* cần kết cục thật, đến muộn (P1 lúc ra viện, P2 sau 30 ngày, P3 sau 90 ngày). Khi đủ 30 ca có nhãn: O/E kèm kiểm định z (|z| > 2 theo dõi, > 3 cảnh báo); khi đủ 10 ca dương: ROC-AUC giảm > 0,05 / 0,10, PR-AUC dưới 75% / 50% mức nền dev OOF.
 - Xem thử trên máy cá nhân (gói demo, CSDL demo): `make simulate-drift` gửi 6 lô × 200 ca giả, lệch từ lô 4 (creatinine tăng, NT-proBNP mất dần, tỷ lệ tử vong thật tăng), lô cuối chưa có nhãn. Kết quả mong đợi: lô 1–3 ỔN ĐỊNH; lô 4–5 drift mô hình CẢNH BÁO; lô 5–6 drift dữ liệu CẢNH BÁO; lô 6 chỉ đo được drift dữ liệu. Script từ chối chạy khi gói đang phục vụ là gói thật.
 
+**Giám sát dữ liệu theo Data SLO (MTTD, MTTDiag)** — chạy trên máy cá nhân, chỉ dữ liệu giả:
+
+```bash
+make obs-incidents      # gài 17 loại sự cố × 10 seed vào luồng Gold giả mỗi giờ → results/observability/incidents_*.json
+make obs-scale TMP=/tmp/hg_obs   # chi phí: pandas theo cỡ lô; Spark local 1/2/4/6 lõi với 0,2–2 triệu dòng
+make obs                # cả hai + hình; sau đó make report-assets để đưa vào báo cáo
+```
+
+Mỗi lô Gold được tóm thành một *hồ sơ* cộng dồn được (đếm, tổng, min/max, histogram; không chứa dòng bệnh nhân), kiểm tra theo `configs/data_slos.yaml`, rồi nếu có vi phạm thì `diagnose` xếp hạng 18 nguyên nhân (ví dụ đổi đơn vị: tỷ số trung bình khớp hệ số 88,4 của creatinine), định vị tầng lỗi qua số dòng từng tầng trong manifest, ước tính bài toán, đặc trưng và số ca bị ảnh hưởng, và đưa ra việc cần làm. Dùng trong mã:
+
+```python
+from observability import Contract, Monitor, Reference
+from observability.monitor import load_slos
+from observability.profile import profile_pandas          # hoặc profile_spark(sdf, contract, ref.edges)
+from observability.diagnose import diagnose, impact, remediate
+c, slos = Contract.load("p1"), load_slos()
+ref = Reference.fit(clean_batches, c, slos, sizes=[2000, 6000])   # các lô sạch làm tham chiếu
+mon = Monitor(ref, slos)
+prof = profile_pandas(batch, c, ref.edges)
+checks = mon.evaluate(prof, manifest, batch_time)
+hyp = diagnose(checks, prof, ref, manifest)
+if hyp: print(hyp[0]["title"], impact(hyp[0], prof, ref), remediate(hyp[0]))
+```
+
+Kết quả (máy i7-8750H, lô 2.000 dòng mỗi giờ, 170 sự cố): phát hiện 99,4% (cổng chất lượng sẵn có 35,3%, thêm PSI > 0,25 được 58,8%); 14/17 kịch bản bắt ngay khi lô đến (~0,07 s); lô trễ bắt sau 35 phút (= SLO 30 + chu kỳ 5); MTTDiag 0,10 s; nguyên nhân đúng ở vị trí đầu 99,4%; 1/510 lô sạch báo nhầm. Lập hồ sơ một lô cỡ Gold P1 (~79 nghìn dòng) mất 0,38 s trên pandas. Đây là kết quả mô phỏng với sự cố do nhóm tự thiết kế, chưa phải sự cố thật.
+
 **Notebook học từng phần** (`jupyter lab notebooks/`): `01` dữ liệu–cohort–nhãn · `02` đặc trưng–chất lượng · `03` mô hình–so sánh · `04` hiệu chuẩn–review · `05` SHAP · `06` thiếu dữ liệu–nhóm phụ · `07` drift · `08` benchmark Big Data · `09` hệ thống–API. Mặc định đọc kết quả demo; trên EC2 đặt `REAL = True`.
 
 ## 9. Kiểm thử
@@ -292,6 +322,7 @@ curl -s -X POST localhost:8000/api/v1/predict/p1 -H 'Content-Type: application/j
 |---|---|
 | `make test` | Toàn bộ: Spark ETL đầu–cuối trên MIMIC giả (cohort, nhãn, đặc trưng, rò rỉ có gài lỗi), ML, độ tin cậy, API. Lần chạy gần nhất (Linux, Java 17): 187/187 đạt |
 | `make test-fast` | Không cần Spark: ML, độ tin cậy, API |
+| `pytest tests/test_observability.py` | Module quan sát dữ liệu: hồ sơ gộp được, không báo giả trên lô sạch, 16 kịch bản sự cố được phát hiện và chẩn đoán đúng, tác động, hồ sơ Spark khớp pandas (26 test) |
 | `make verify-deploy URL=…` | Ứng dụng đang chạy với ba gói mô hình thật: 17/17 kiểm tra đạt (`results/deploy_check/`) |
 | `make demo-bigdata` | Demo Big Data trên dữ liệu thật trong S3 (EC2), chỉ in số tổng hợp |
 | CI (`.github/workflows/ci.yml`) | Python + Java 17 trên Ubuntu; chặn file dữ liệu bị commit nhầm; build frontend; build 2 Docker image |

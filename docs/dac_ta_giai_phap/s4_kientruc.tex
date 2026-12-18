@@ -135,6 +135,7 @@ Mã nguồn được chia thư mục theo phân hệ. Bảng~\ref{tab:modules} c
 \code{frontend/src/} & \code{pages/} (10 trang người dùng và quản trị), \code{pages/admin/} (4 trang), \code{components/} (khung cổng, ngữ cảnh bài toán, giám sát trực tiếp) \\\hline
 \code{configs/}, \code{contracts/} & Cấu hình dữ liệu, 20 xét nghiệm và sinh hiệu, mã ICD suy tim, sha256 bản chia; lược đồ Gold P1--P3, hợp đồng API \\\hline
 \code{deploy/} & Docker Compose, khởi tạo EC2, cụm Spark standalone, cụm EMR, chính sách IAM \\\hline
+\code{observability/} & Giám sát sức khoẻ dữ liệu: \code{profile} (hồ sơ cộng dồn, pandas và Spark), \code{contract} (Data SLO), \code{monitor} (kiểm tra sáu trụ cột), \code{diagnose} (nguyên nhân gốc), \code{incidents} (tác động, khắc phục, nhật ký sự cố), \code{simulate} (gài sự cố để đánh giá) \\\hline
 \code{tools/} & Kiểm tra kết quả, đếm giá trị bị chặn, tạo dữ liệu giả, gói demo, kiểm tra bản triển khai, chạy lượt \\\hline
 \code{tests/} & 187 ca kiểm thử (pytest) \\\hline
 \end{tabular}

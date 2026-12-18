@@ -5,7 +5,7 @@ công cụ nào kiểm tra. Nhóm chốt toàn bộ kế hoạch trước khi m�
 khi nghiệm thu.
 
 \subsection{Câu hỏi đánh giá và chỉ số}
-Dựa trên bảy mục tiêu của đề bài và yêu cầu về xử lý dữ liệu lớn, nhóm đặt ra chín câu hỏi đánh giá. Bảng~\ref{tab:evalq}
+Dựa trên bảy mục tiêu của đề bài và yêu cầu về xử lý dữ liệu lớn, nhóm đặt ra mười câu hỏi đánh giá. Bảng~\ref{tab:evalq}
 ghi chỉ số và cách đo cho từng câu hỏi.
 
 \begin{longtable}{|C{0.88cm}|L{4.51cm}|L{5.10cm}|L{4.12cm}|}
@@ -21,6 +21,7 @@ Q6 & Có nhóm bệnh nhân bị thiệt không? & Chỉ số theo 13 trục kè
 Q7 & Mô hình bền khi thiếu dữ liệu và theo thời gian không? & PR-AUC, O/E theo mức che; PSI, AUC miền; O/E theo lô & Test (che); \code{anchor_year_group} \\\hline
 Q8 & Hàng đợi có bắt đúng ca khó với năng lực có hạn không? & Tỷ lệ cờ; \% ca dương bắt được ở năng lực $\kappa$; $\rho_r$ từng lý do; độ phủ conformal & OOF dev; test \\\hline
 Q9 & Hệ thống chạy đúng đầu-cuối không? & Test tự động đạt; kiểm tra triển khai đạt; độ trễ dự đoán & CI; \code{verify_deploy.py} trên EC2 \\\hline
+Q10 & Sự cố dữ liệu có được phát hiện, chẩn đoán nhanh và đúng không? & Tỷ lệ phát hiện; báo động giả; MTTD; MTTDiag; top-1 nguyên nhân; chi phí theo số dòng và số lõi & 17 kịch bản × 10 seed gài vào luồng Gold giả (\code{tools/observability_bench.py}); so với B0 cổng hiện có và B1 = B0 + PSI 0,25 \\\hline
 \end{longtable}
 
 \subsection{Quy trình đánh giá và cổng chất lượng}
@@ -91,7 +92,7 @@ chất lượng dữ liệu. Lý do \code{CONFORMAL_AMBIGUOUS} được bổ sun
 
 \subsection{Kết quả đã đạt}
 Bảng~\ref{tab:restest} trình bày kết quả của ba mô hình trên tập test. Bảng~\ref{tab:resbig} tổng hợp các phép đo về xử
-lý dữ liệu lớn, và Bảng~\ref{tab:restrust} tóm tắt kết quả của tám lớp kiểm chứng độ tin cậy.
+lý dữ liệu lớn, và Bảng~\ref{tab:restrust} tóm tắt kết quả của tám lớp kiểm chứng độ tin cậy. Bảng~\ref{tab:resobs} là kết quả của module giám sát sức khoẻ dữ liệu.
 
 \begin{table}[H]\centering\small
 \caption{Kết quả trên tập test (mở một lần, CI 95\% bootstrap theo bệnh nhân)}\label{tab:restest}
@@ -131,6 +132,20 @@ L5 Giải thích & Spearman 0,97; Jaccard 0,71; deletion 6,1× ngẫu nhiên; 35
 L6 Nhóm con & Chênh ROC lớn nhất 0,110 (giai đoạn); nhóm kém nhất bảo hiểm Other × không ICU (n = 529): O/E 1,48 → 1,00 sau hiệu chỉnh riêng \\\hline
 L7 Drift, thiếu & AUC miền 0,99; tử vong 3,79\% → 8,01\%; giữ nguyên O/E 1,26 ở lô cuối; che 100\% xét nghiệm then chốt: PR-AUC $-$48\%; các cách điền khác nhau $\le$ 0,005 \\\hline
 L8 Review & Hàng đợi 50\% lượt chứa 91\% ca tử vong; năng lực 10\% bắt 55\%; P2: ngưỡng F1 cho hàng đợi 82\% → chọn theo năng lực \\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Kết quả giám sát sức khoẻ dữ liệu (\code{results/observability/}, dữ liệu giả)}\label{tab:resobs}
+\begin{tabular}{|L{5.0cm}|L{10cm}|}
+\hline
+\textbf{Phép đo} & \textbf{Kết quả} \\\hline
+Phát hiện (170 sự cố, 17 kịch bản) & 169/170 (99,4\%); B0 cổng hiện có 35,3\%; B1 = B0 + PSI 0,25: 58,8\%; không cửa sổ trượt 92,4\% \\\hline
+Báo động giả (510 lô sạch) & 1 lô (0,2\%) \\\hline
+Nguyên nhân gốc xếp đầu đúng & 168/169 sự cố đã phát hiện \\\hline
+MTTD & Trung bình 12,7 phút; trung vị gần 0 (14/17 kịch bản bắt ngay ở lô lỗi, khoảng 0,07 s); lô trễ 35,0 phút; tuổi tăng 4 năm 133 phút \\\hline
+MTTDiag & Trung bình 0,10 s; phân vị 95\% 0,46 s \\\hline
+Chi phí, mở rộng & pandas: 0,38 s cho 78.834 dòng, tuyến tính; Spark 2,01 triệu dòng: 215,2 → 125,8 → 95,4 s ở 1/2/4 lõi \\\hline
 \end{tabular}
 \end{table}
 

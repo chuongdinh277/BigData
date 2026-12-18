@@ -244,6 +244,31 @@ gian, bộ phân loại miền đạt AUC 0,99, nhưng ROC-AUC của P1 gần nh
 1,26 ở giai đoạn 2020--2022. Hiệu chỉnh hệ số chặn đưa O/E về 1,16, còn huấn luyện lại chỉ đưa về 1,20. Vì vậy hệ thống
 không khuyến nghị huấn luyện lại chỉ vì PSI cao, và luôn đề xuất hiệu chỉnh trước.
 
+\subsection{Phát hiện và chẩn đoán sự cố dữ liệu}\label{sec:algobs}
+\nb{Sáu trụ cột và Data SLO.} Độ tươi mới: lô trễ quá hạn + 30 phút, hoặc ca mới nhất cũ hơn 48 giờ. Khối lượng: số dòng
+lệch trung vị tham chiếu quá 25\% (cảnh báo) hoặc 40\% (lỗi), khoá chính lặp bằng 0. Lược đồ: đủ cột của hợp đồng, đúng kiểu,
+không cột cấm. Phân phối: tỷ lệ thiếu tăng quá 15 điểm \%, tỷ lệ ngoài khoảng sinh lý tăng quá 2 điểm \%, PSI vượt ngưỡng
+null, tỷ lệ kết cục lệch quá $4\sigma$. Nguồn gốc: \code{prediction_time} = \code{admittime} + 24 giờ, nhãn chỉ nhận 0/1,
+lineage đủ. Sức khoẻ pipeline: manifest trạng thái OK, không bước lỗi, bước quá 900 giây là cảnh báo.
+
+\nb{Ngưỡng PSI kiểm soát báo động giả trên cả lô.} Gold có khoảng 115 cột số, nên ngưỡng riêng 1\% mỗi cột sẽ làm hầu hết
+lô có cột vượt ngưỡng do ngẫu nhiên. Nhóm dùng thống kê max kiểu Westfall--Young: lấy $B=200$ cặp mẫu rời nhau cỡ $n$ từ dữ
+liệu tham chiếu, chuẩn hoá PSI của cột $j$ bằng trung vị null $m_j$, rồi
+\begin{equation}
+T = Q_{0,99}\Big(\max_j \mathrm{PSI}_j^{(b)}/m_j\Big), \qquad \tau_j = T\, m_j .
+\end{equation}
+Khi không có drift, xác suất có ít nhất một cột vượt $\tau_j$ xấp xỉ 1\%. Ngưỡng được tính riêng cho cỡ một lô và cỡ cửa
+sổ ba lô.
+
+\nb{Chẩn đoán bằng luật có bằng chứng.} Ví dụ: thiếu tăng ở một họ cột là lỗi đọc giá trị, ở nhiều họ cùng nguồn là mất bảng
+nguồn hoặc join hỏng; giá trị ngoài khoảng và tỷ số trung bình mới/cũ khớp hệ số đổi đơn vị đã biết (creatinine 88,4;
+glucose 0,0555) là đổi đơn vị ở Silver; số dòng Gold giảm thì tìm tầng đầu tiên lệch trong manifest; PSI vượt ngưỡng không
+do lỗi định dạng là dịch chuyển phân phối thật. Thời gian phát hiện và chẩn đoán được định nghĩa
+\begin{equation}
+\mathrm{MTTD} = \overline{t^{\mathrm{det}} - t^{\mathrm{occ}}}, \qquad \mathrm{MTTDiag} = \overline{t^{\mathrm{diag}} - t^{\mathrm{det}}},
+\end{equation}
+với $t^{\mathrm{occ}}$ là lúc lô lỗi đến (hoặc lẽ ra phải đến).
+
 \subsection{Đọc phiếu xét nghiệm PDF}
 Để nhân viên y tế không phải gõ tay từng chỉ số, hệ thống có thể đọc phiếu xét nghiệm dạng PDF và điền sẵn vào biểu mẫu.
 Nhóm cố ý không dùng mô hình ngôn ngữ mà dùng các quy tắc đơn giản, để kết quả luôn giống nhau với cùng một tệp và dễ kiểm

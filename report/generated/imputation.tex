@@ -1,23 +1,24 @@
 \begin{table*}[!t]
 \centering\footnotesize
 \caption{So sánh cách xử lý dữ liệu thiếu (CV cùng fold; cột phải: che ngẫu nhiên 50\% thông tin)}\label{tab:imputation}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrr}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
-Bài & Cách & Số đặc trưng & PR-AUC & ROC-AUC & PR che 50\% & O/E che 50\% \\
+Bài & Cách & \multicolumn{1}{c}{Số đặc trưng} & \multicolumn{1}{c}{PR-AUC} & \multicolumn{1}{c}{ROC-AUC} & \multicolumn{1}{c}{PR che 50\%} & \multicolumn{1}{c}{O/E che 50\%} \\
 \midrule
-P1 & median\_co & 114 & 0,307 & 0,842 & 0,244 & 1,46 \\
-P1 & median\_khong\_co & 93 & 0,308 & 0,843 & 0,255 & 1,42 \\
-P1 & nan\_goc & 114 & 0,309 & 0,843 & 0,237 & 1,29 \\
-P1 & mice & 114 & 0,306 & 0,843 & 0,250 & 1,38 \\
-P2 & median\_co & 146 & 0,426 & 0,680 & 0,421 & 1,12 \\
-P2 & median\_khong\_co & 125 & 0,426 & 0,680 & 0,421 & 1,12 \\
-P2 & nan\_goc & 146 & 0,427 & 0,681 & 0,419 & 1,09 \\
-P2 & mice & 146 & 0,425 & 0,679 & 0,421 & 1,06 \\
-P3 & median\_co & 146 & 0,343 & 0,803 & 0,288 & 1,34 \\
-P3 & median\_khong\_co & 125 & 0,343 & 0,803 & 0,290 & 1,33 \\
-P3 & nan\_goc & 146 & 0,348 & 0,804 & 0,291 & 1,11 \\
-P3 & mice & 146 & 0,341 & 0,802 & 0,298 & 1,26 \\
+P1 & Trung vị + cờ thiếu & 114 & 0,307 & 0,842 & 0,244 & 1,46 \\
+ & Trung vị, không cờ & 93 & 0,308 & 0,843 & 0,255 & 1,42 \\
+ & Giữ NaN & 114 & 0,309 & 0,843 & 0,237 & 1,29 \\
+ & MICE & 114 & 0,306 & 0,843 & 0,250 & 1,38 \\
+\addlinespace[3pt]
+P2 & Trung vị + cờ thiếu & 146 & 0,426 & 0,680 & 0,421 & 1,12 \\
+ & Trung vị, không cờ & 125 & 0,426 & 0,680 & 0,421 & 1,12 \\
+ & Giữ NaN & 146 & 0,427 & 0,681 & 0,419 & 1,09 \\
+ & MICE & 146 & 0,425 & 0,679 & 0,421 & 1,06 \\
+\addlinespace[3pt]
+P3 & Trung vị + cờ thiếu & 146 & 0,343 & 0,803 & 0,288 & 1,34 \\
+ & Trung vị, không cờ & 125 & 0,343 & 0,803 & 0,290 & 1,33 \\
+ & Giữ NaN & 146 & 0,348 & 0,804 & 0,291 & 1,11 \\
+ & MICE & 146 & 0,341 & 0,802 & 0,298 & 1,26 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
