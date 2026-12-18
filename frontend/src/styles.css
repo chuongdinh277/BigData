@@ -140,7 +140,8 @@ ul.plain { margin: 4px 0 0; padding-left: 16px; font-size: 12.5px; line-height: 
 .timeline small { color: var(--muted); font-family: var(--mono); }
 
 .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 12.5px; }
-.err { background: var(--high-soft); color: var(--high); padding: 7px 10px; border: 1px solid #f5b5b5; font-size: 12.5px; margin-bottom: 10px; }
+.demo-note { background: var(--mid-soft); color: var(--mid); padding: 7px 10px; border: 1px solid currentColor; font-size: 12.5px; margin-bottom: 10px; line-height: 1.5; }
+.err {background: var(--high-soft); color: var(--high); padding: 7px 10px; border: 1px solid #f5b5b5; font-size: 12.5px; margin-bottom: 10px; }
 .note { background: var(--info-soft); color: #1e3a8a; padding: 7px 10px; border: 1px solid #c7d6fb; font-size: 12.5px; }
 .figs img { width: 100%; border: 1px solid var(--border); background: #fff; display: block; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 96vw); background: var(--bg); border-left: 2px solid #111827; padding: 14px 16px; overflow-y: auto; z-index: 20; }

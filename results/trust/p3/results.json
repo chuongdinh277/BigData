@@ -2,8 +2,8 @@
   "task": "p3",
   "task_name": "P3 — tử vong 90 ngày sau xuất viện (mốc xuất viện)",
   "label": "label_mort90",
-  "run_id": "20261203T100555Z",
-  "git_commit": "d1c1ebb",
+  "run_id": "20261212T174249Z",
+  "git_commit": "f4920db",
   "data_version": "v1_1",
   "split_version": "v1_1",
   "split_sha256": "4acc53d11e41d25bd7b35ba6b41fac10e70f41d7f3c16b8e42db4da5455f172d",
@@ -21,7 +21,7 @@
       "roc_auc_mean": 0.803430207654746,
       "roc_auc_sd": 0.0038909967912663,
       "brier_mean": 0.07748692115451597,
-      "seconds": 25.922730991998833,
+      "seconds": 26.144178667999768,
       "per_fold": [
         {
           "fold": 0,
@@ -90,7 +90,7 @@
       "roc_auc_mean": 0.799843648267282,
       "roc_auc_sd": 0.004652630101690185,
       "brier_mean": 0.0779382898744716,
-      "seconds": 13.513221055996837,
+      "seconds": 13.812145847000465,
       "per_fold": [
         {
           "fold": 0,
@@ -160,7 +160,7 @@
       "roc_auc_mean": 0.7926819845819748,
       "roc_auc_sd": 0.0043722828634758385,
       "brier_mean": 0.07877005678343117,
-      "seconds": 82.40112250799939,
+      "seconds": 79.74746806199983,
       "per_fold": [
         {
           "fold": 0,
@@ -1161,7 +1161,7 @@
     {
       "code": "C4",
       "question": "Tính xuất viện về hospice là tử vong (P1')",
-      "note": "cần nhãn mới ở data_spark.labels (--hospice-as-death), chạy lại Gold; chưa thực hiện trong lần này"
+      "note": "Gold riêng với nhãn data_spark.labels --hospice-as-death (run_batch.sh C4); kết quả ở results/trust/p1_c4/"
     },
     {
       "code": "C6",
@@ -1927,6 +1927,78 @@
         "rationale": "Huyết áp tâm thu thấp, nguy cơ sốc tim"
       }
     ],
+    "contrary_explanations": [
+      {
+        "feature": "creatinine_first",
+        "concept": "creatinine",
+        "expected": "↑ nguy cơ",
+        "rho_marginal": -0.44829592419575887,
+        "family_columns": 4,
+        "worst_column": "creatinine_max",
+        "rho_family_total_vs_worst": -0.22232327015654557,
+        "rho_feature_vs_worst_value": 0.9297413729281926,
+        "rho_conditional_on_worst": -0.36727956384421634,
+        "rho_shap_vs_worsening": 0.03393975977671115,
+        "verdict": "H3",
+        "explanation": "Chưa giải thích được bằng dữ liệu; cần bác sĩ xem và thử ràng buộc đơn điệu."
+      },
+      {
+        "feature": "creatinine_max",
+        "concept": "creatinine",
+        "expected": "↑ nguy cơ",
+        "rho_marginal": -0.4425877177543525,
+        "family_columns": 4,
+        "worst_column": "creatinine_first",
+        "rho_family_total_vs_worst": -0.24514707587044862,
+        "rho_feature_vs_worst_value": 0.9297413729281925,
+        "rho_conditional_on_worst": -0.3541249864878097,
+        "rho_shap_vs_worsening": 0.11831546679291412,
+        "verdict": "H3",
+        "explanation": "Chưa giải thích được bằng dữ liệu; cần bác sĩ xem và thử ràng buộc đơn điệu."
+      },
+      {
+        "feature": "bicarbonate_first",
+        "concept": "bicarbonate",
+        "expected": "↓ nguy cơ",
+        "rho_marginal": 0.7725250933575404,
+        "family_columns": 4,
+        "worst_column": "bicarbonate_min",
+        "rho_family_total_vs_worst": 0.03553277173563011,
+        "rho_feature_vs_worst_value": 0.8126017087546998,
+        "rho_conditional_on_worst": 0.596197612610324,
+        "rho_shap_vs_worsening": 0.26749324662587765,
+        "verdict": "H2",
+        "explanation": "Tổng cả họ chưa rõ chiều, nhưng SHAP của bicarbonate_first tăng theo mức xấu đi trong cửa sổ (ρ=+0.27): cột này mã hóa xu hướng thay vì mức tuyệt đối."
+      },
+      {
+        "feature": "wbc_first",
+        "concept": "wbc",
+        "expected": "↑ nguy cơ",
+        "rho_marginal": -0.5320936456287227,
+        "family_columns": 4,
+        "worst_column": "wbc_max",
+        "rho_family_total_vs_worst": 0.5563473728531515,
+        "rho_feature_vs_worst_value": 0.809673080880803,
+        "rho_conditional_on_worst": -0.41152940453002196,
+        "rho_shap_vs_worsening": 0.12666144441059146,
+        "verdict": "H1",
+        "explanation": "Tổng tác động cả họ wbc đúng chiều (ρ=+0.56); chiều ngược của wbc_first là do mô hình chia điểm giữa các cột tương quan (ρ với wbc_max = +0.81), không phải tác động lâm sàng ngược."
+      },
+      {
+        "feature": "lactate_last",
+        "concept": "lactate",
+        "expected": "↑ nguy cơ",
+        "rho_marginal": -0.7835517897353466,
+        "family_columns": 4,
+        "worst_column": "lactate_max",
+        "rho_family_total_vs_worst": 0.5356593153678388,
+        "rho_feature_vs_worst_value": 0.7241596589450223,
+        "rho_conditional_on_worst": -0.462408697398103,
+        "rho_shap_vs_worsening": -0.03876869155554412,
+        "verdict": "H1",
+        "explanation": "Tổng tác động cả họ lactate đúng chiều (ρ=+0.54); chiều ngược của lactate_last là do mô hình chia điểm giữa các cột tương quan (ρ với lactate_max = +0.72), không phải tác động lâm sàng ngược."
+      }
+    ],
     "deletion_curve": [
       {
         "k": 1,
@@ -2141,9 +2213,131 @@
           }
         ]
       }
-    ]
+    ],
+    "monotone_experiment": {
+      "available": true,
+      "n_constrained_columns": 53,
+      "base": {
+        "n": 63883,
+        "positive_rate": 0.10048056603478234,
+        "roc_auc": 0.8032906876332112,
+        "pr_auc": 0.34309181377371023,
+        "brier": 0.07748689804420875,
+        "brier_skill": 0.1426944169131632
+      },
+      "monotone": {
+        "n": 63883,
+        "positive_rate": 0.10048056603478234,
+        "roc_auc": 0.8003804835472411,
+        "pr_auc": 0.3355905989350096,
+        "brier": 0.07794027907925996,
+        "brier_skill": 0.1376782644741621
+      },
+      "diff_monotone_minus_base": {
+        "pr_auc": {
+          "diff": -0.007501214838700643,
+          "ci95": [
+            -0.01078097161005694,
+            -0.0038282699682194933
+          ],
+          "significant": true,
+          "p_two_sided": 0.0
+        },
+        "roc_auc": {
+          "diff": -0.0029102040859700917,
+          "ci95": [
+            -0.004026736840717579,
+            -0.0015375058837705934
+          ],
+          "significant": true,
+          "p_two_sided": 0.0
+        },
+        "brier": {
+          "diff": 0.00045338103505121463,
+          "ci95": [
+            0.0002549982230110576,
+            0.0006111501429152412
+          ],
+          "significant": true,
+          "p_two_sided": 0.0
+        }
+      }
+    }
   },
+  "robustness_top5_units": [
+    "lab:rdw",
+    "lab:albumin",
+    "lab:chloride",
+    "lab:wbc",
+    "lab:platelet"
+  ],
   "robustness_dev": [
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.0,
+      "roc_auc": 0.8032906876332112,
+      "pr_auc": 0.34309181377371023,
+      "brier": 0.07748255146394513,
+      "ece": 0.003490009206321792,
+      "oe_ratio": 1.0,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.1,
+      "roc_auc": 0.8009703252164856,
+      "pr_auc": 0.3361343283664408,
+      "brier": 0.07791802233816804,
+      "ece": 0.005386388411428997,
+      "oe_ratio": 1.0419164439181594,
+      "pr_auc_drop_pct": 2.0278785817543055,
+      "roc_auc_drop": 0.0023203624167256187
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.25,
+      "roc_auc": 0.796875224451957,
+      "pr_auc": 0.3274664625669572,
+      "brier": 0.0785912256211581,
+      "ece": 0.010879197181987918,
+      "oe_ratio": 1.1074654669769268,
+      "pr_auc_drop_pct": 4.554276895996967,
+      "roc_auc_drop": 0.0064154631812541885
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.5,
+      "roc_auc": 0.7892030354475098,
+      "pr_auc": 0.3096885222923454,
+      "brier": 0.0801353638342146,
+      "ece": 0.01970202510219676,
+      "oe_ratio": 1.233102550621805,
+      "pr_auc_drop_pct": 9.735962835707978,
+      "roc_auc_drop": 0.014087652185701405
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.75,
+      "roc_auc": 0.7823853028495306,
+      "pr_auc": 0.29536968810878167,
+      "brier": 0.08170314517910753,
+      "ece": 0.027996318242349577,
+      "oe_ratio": 1.3774358969490226,
+      "pr_auc_drop_pct": 13.909432912440224,
+      "roc_auc_drop": 0.020905384783680647
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 1.0,
+      "roc_auc": 0.7744467165955898,
+      "pr_auc": 0.2804099107440209,
+      "brier": 0.08346850465581228,
+      "ece": 0.03564721088997282,
+      "oe_ratio": 1.545561304682306,
+      "pr_auc_drop_pct": 18.269716884306618,
+      "roc_auc_drop": 0.028843971037621374
+    },
     {
       "scenario": "omr_ngoai_tru",
       "rate": 0.0,
@@ -2343,6 +2537,72 @@
       "roc_auc_drop": 0.07122502750463888
     },
     {
+      "scenario": "top5_shap",
+      "rate": 0.0,
+      "roc_auc": 0.8032906876332112,
+      "pr_auc": 0.34309181377371023,
+      "brier": 0.07748255146394513,
+      "ece": 0.003490009206321792,
+      "oe_ratio": 1.0,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.1,
+      "roc_auc": 0.8005163141451116,
+      "pr_auc": 0.3366199782390377,
+      "brier": 0.07788944945663508,
+      "ece": 0.004579483484277727,
+      "oe_ratio": 1.0334245661567307,
+      "pr_auc_drop_pct": 1.886327587792891,
+      "roc_auc_drop": 0.002774373488099613
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.25,
+      "roc_auc": 0.7956186621951625,
+      "pr_auc": 0.32833976187771174,
+      "brier": 0.07851956576530729,
+      "ece": 0.00886318998327574,
+      "oe_ratio": 1.0840898191042099,
+      "pr_auc_drop_pct": 4.299738817355858,
+      "roc_auc_drop": 0.00767202543804868
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.5,
+      "roc_auc": 0.7881216509960659,
+      "pr_auc": 0.3148275581632505,
+      "brier": 0.07968578422166771,
+      "ece": 0.0158387674246365,
+      "oe_ratio": 1.178065969667765,
+      "pr_auc_drop_pct": 8.238102594048403,
+      "roc_auc_drop": 0.015169036637145306
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.75,
+      "roc_auc": 0.7805664960088968,
+      "pr_auc": 0.30344941773091955,
+      "brier": 0.08080113124309664,
+      "ece": 0.02222202136619504,
+      "oe_ratio": 1.2791736484645195,
+      "pr_auc_drop_pct": 11.554456985364636,
+      "roc_auc_drop": 0.022724191624314383
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 1.0,
+      "roc_auc": 0.7727046964977221,
+      "pr_auc": 0.29215833830613547,
+      "brier": 0.08201076732584996,
+      "ece": 0.02823178230683825,
+      "oe_ratio": 1.3889580870599716,
+      "pr_auc_drop_pct": 14.845435951196572,
+      "roc_auc_drop": 0.0305859911354891
+    },
+    {
       "scenario": "xet_nghiem_co_ban",
       "rate": 0.0,
       "roc_auc": 0.8032906876332112,
@@ -2473,6 +2733,52 @@
       "oe_ratio": 1.2249106484159265,
       "pr_auc_drop_pct": 8.401188355819954,
       "roc_auc_drop": 0.013635114115594926
+    }
+  ],
+  "imputation_dev": [
+    {
+      "strategy": "median_co",
+      "n_features": 146,
+      "pr_auc": 0.34309181377371023,
+      "roc_auc": 0.8032906876332112,
+      "brier": 0.07748689804420875,
+      "pr_auc_masked": 0.2883610421746544,
+      "roc_auc_masked": 0.7746645165511157,
+      "oe_ratio_masked": 1.3356469194900422,
+      "mask_rate": 0.5
+    },
+    {
+      "strategy": "median_khong_co",
+      "n_features": 125,
+      "pr_auc": 0.34296861481235297,
+      "roc_auc": 0.8029020864030951,
+      "brier": 0.07749634936904133,
+      "pr_auc_masked": 0.2896210673160837,
+      "roc_auc_masked": 0.7746240555558677,
+      "oe_ratio_masked": 1.3315225945388283,
+      "mask_rate": 0.5
+    },
+    {
+      "strategy": "nan_goc",
+      "n_features": 146,
+      "pr_auc": 0.34812712173811944,
+      "roc_auc": 0.8041156519336249,
+      "brier": 0.07724908476822906,
+      "pr_auc_masked": 0.2912382824943338,
+      "roc_auc_masked": 0.7731774716171453,
+      "oe_ratio_masked": 1.1142553441032683,
+      "mask_rate": 0.5
+    },
+    {
+      "strategy": "mice",
+      "n_features": 146,
+      "pr_auc": 0.3414444015293972,
+      "roc_auc": 0.8018327755917958,
+      "brier": 0.07759727731147614,
+      "pr_auc_masked": 0.2978648147801876,
+      "roc_auc_masked": 0.779585482586772,
+      "oe_ratio_masked": 1.2562979172854611,
+      "mask_rate": 0.5
     }
   ],
   "subgroup_dev": [
@@ -4499,6 +4805,851 @@
       "worst_roc_group": "Chẩn đoán phụ"
     }
   ],
+  "subgroup_tests_dev": {
+    "tests": [
+      {
+        "attribute": "gioi_tinh",
+        "group": "Nam",
+        "n": 33966,
+        "roc_auc_group": 0.8111749275902145,
+        "roc_auc_rest": 0.793402369791543,
+        "roc_auc_diff": 0.017772557798671484,
+        "p_roc": 0.009074992628413985,
+        "oe_ratio": 1.0223539051725894,
+        "p_oe": 0.13002565091027618,
+        "p_roc_holm": 0.37207469776497337,
+        "p_roc_bh": 0.03266997346229034,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3510692574577457
+      },
+      {
+        "attribute": "gioi_tinh",
+        "group": "Nữ",
+        "n": 29917,
+        "roc_auc_group": 0.793402369791543,
+        "roc_auc_rest": 0.8111749275902145,
+        "roc_auc_diff": -0.017772557798671484,
+        "p_roc": 0.009074992628413985,
+        "oe_ratio": 0.9734173288677023,
+        "p_oe": 0.1019676890288005,
+        "p_roc_holm": 0.37207469776497337,
+        "p_roc_bh": 0.03266997346229034,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3059030670864015
+      },
+      {
+        "attribute": "nhom_tuoi",
+        "group": "18-64",
+        "n": 16301,
+        "roc_auc_group": 0.8142216709958885,
+        "roc_auc_rest": 0.7871078303542669,
+        "roc_auc_diff": 0.02711384064162159,
+        "p_roc": 0.006270950499118088,
+        "oe_ratio": 0.9843296332117764,
+        "p_oe": 0.621922200526313,
+        "p_roc_holm": 0.2633799209629597,
+        "p_roc_bh": 0.026048563611721292,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.7810185774051372
+      },
+      {
+        "attribute": "nhom_tuoi",
+        "group": "65-79",
+        "n": 24367,
+        "roc_auc_group": 0.7937493915414547,
+        "roc_auc_rest": 0.8065405327953397,
+        "roc_auc_diff": -0.012791141253884919,
+        "p_roc": 0.07590565421667404,
+        "oe_ratio": 0.9923771678764297,
+        "p_oe": 0.6898103745583528,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.20745634454966894,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8277724494700234
+      },
+      {
+        "attribute": "nhom_tuoi",
+        "group": "80+",
+        "n": 23215,
+        "roc_auc_group": 0.7664226473341088,
+        "roc_auc_rest": 0.8074006733547053,
+        "roc_auc_diff": -0.040978026020596525,
+        "p_roc": 3.7023838778329813e-09,
+        "oe_ratio": 1.008253690908987,
+        "p_oe": 0.5732191455571046,
+        "p_roc_holm": 1.8882157776948205e-07,
+        "p_roc_bh": 4.998218235074525e-08,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.7738458465020913
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2008 - 2010",
+        "n": 30817,
+        "roc_auc_group": 0.8037697400137817,
+        "roc_auc_rest": 0.8026288931507464,
+        "roc_auc_diff": 0.001140846863035283,
+        "p_roc": 0.8660768023164429,
+        "oe_ratio": 1.002581647275353,
+        "p_oe": 0.87048205941119,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9503410896957674,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9303936272255661
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2011 - 2013",
+        "n": 12143,
+        "roc_auc_group": 0.8098882999874031,
+        "roc_auc_rest": 0.8016711281153486,
+        "roc_auc_diff": 0.008217171872054507,
+        "p_roc": 0.33499502102264644,
+        "oe_ratio": 1.0300253164130442,
+        "p_oe": 0.2383398647626418,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6237838322490658,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.45965545347080916
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2014 - 2016",
+        "n": 9673,
+        "roc_auc_group": 0.7977984916912709,
+        "roc_auc_rest": 0.8041885496558309,
+        "roc_auc_diff": -0.0063900579645599365,
+        "p_roc": 0.502777000772598,
+        "oe_ratio": 0.965118325924826,
+        "p_oe": 0.20728231428393518,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.45965545347080916
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2017 - 2019",
+        "n": 7268,
+        "roc_auc_group": 0.7968085792729696,
+        "roc_auc_rest": 0.8040772432041028,
+        "roc_auc_diff": -0.007268663931133235,
+        "p_roc": 0.5058975347667849,
+        "oe_ratio": 0.93311487822688,
+        "p_oe": 0.035662326413627675,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.19257656263358947
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2020 - 2022",
+        "n": 3982,
+        "roc_auc_group": 0.8030824899742266,
+        "roc_auc_rest": 0.8031782436623108,
+        "roc_auc_diff": -9.575368808423246e-05,
+        "p_roc": 0.9942109905198782,
+        "oe_ratio": 1.096144010817465,
+        "p_oe": 0.024807636977912145,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9942109905198782,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.14884582186747286
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "ASIAN",
+        "n": 1360,
+        "roc_auc_group": 0.820994965946106,
+        "roc_auc_rest": 0.8030156190481449,
+        "roc_auc_diff": 0.0179793468979611,
+        "p_roc": 0.43574897214633335,
+        "oe_ratio": 0.8118158641159604,
+        "p_oe": 0.005308287236377762,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 0.26010607458251034,
+        "p_oe_bh": 0.047774585127399856
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "BLACK",
+        "n": 11245,
+        "roc_auc_group": 0.8087136177479051,
+        "roc_auc_rest": 0.8001876459663444,
+        "roc_auc_diff": 0.00852597178156067,
+        "p_roc": 0.3945974520957862,
+        "oe_ratio": 0.9062806023360279,
+        "p_oe": 0.0015929753872256497,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6873633036507244,
+        "p_oe_holm": 0.08442769552295944,
+        "p_oe_bh": 0.031337589712129375
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "HISPANIC",
+        "n": 3016,
+        "roc_auc_group": 0.8010634028892456,
+        "roc_auc_rest": 0.8020054128383549,
+        "roc_auc_diff": -0.0009420099491093126,
+        "p_roc": 0.9643056834532473,
+        "oe_ratio": 0.8060837120509772,
+        "p_oe": 0.001974229833858729,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9825001303108557,
+        "p_oe_holm": 0.10265995136065391,
+        "p_oe_bh": 0.031337589712129375
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "OTHER",
+        "n": 2226,
+        "roc_auc_group": 0.8161131260644615,
+        "roc_auc_rest": 0.8027179283549292,
+        "roc_auc_diff": 0.013395197709532347,
+        "p_roc": 0.48161739566025685,
+        "oe_ratio": 0.992006697213161,
+        "p_oe": 0.8984829759032529,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9303936272255661
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "UNKNOWN",
+        "n": 2075,
+        "roc_auc_group": 0.7966243526588355,
+        "roc_auc_rest": 0.8034670240877968,
+        "roc_auc_diff": -0.006842671428961333,
+        "p_roc": 0.7257291275473308,
+        "oe_ratio": 0.908946610646927,
+        "p_oe": 0.11674054555273981,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8906675656262696,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3317889189393658
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "WHITE",
+        "n": 43961,
+        "roc_auc_group": 0.7968554181868339,
+        "roc_auc_rest": 0.8106017648824109,
+        "roc_auc_diff": -0.01374634669557695,
+        "p_roc": 0.08067746732487124,
+        "oe_ratio": 1.0372725549790378,
+        "p_oe": 0.0033057451683948546,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.20745634454966894,
+        "p_oe_holm": 0.16528725841974273,
+        "p_oe_bh": 0.035702047818664435
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Medicaid",
+        "n": 7750,
+        "roc_auc_group": 0.8073718145045111,
+        "roc_auc_rest": 0.7988712270800149,
+        "roc_auc_diff": 0.00850058742449622,
+        "p_roc": 0.5273759046866754,
+        "oe_ratio": 0.8396690585538029,
+        "p_oe": 7.348216694455445e-05,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 0.003968037015005941,
+        "p_oe_bh": 0.003968037015005941
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Medicare",
+        "n": 46888,
+        "roc_auc_group": 0.7860320383958217,
+        "roc_auc_rest": 0.8327586317571332,
+        "roc_auc_diff": -0.046726593361311464,
+        "p_roc": 1.5539684725696896e-07,
+        "oe_ratio": 1.0092344057107994,
+        "p_oe": 0.43659489154217357,
+        "p_roc_holm": 7.769842362848448e-06,
+        "p_roc_bh": 1.678285950375265e-06,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.652775326231413
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Other",
+        "n": 695,
+        "roc_auc_group": 0.8685249431750208,
+        "roc_auc_rest": 0.8024556888213621,
+        "roc_auc_diff": 0.06606925435365874,
+        "p_roc": 0.04187588797581566,
+        "oe_ratio": 1.1292711524025885,
+        "p_oe": 0.32594375355433236,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.12562766392744698,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5500300841229359
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Private",
+        "n": 8365,
+        "roc_auc_group": 0.8494303033076531,
+        "roc_auc_rest": 0.7949415369809725,
+        "roc_auc_diff": 0.05448876632668065,
+        "p_roc": 1.7074242868412337e-06,
+        "oe_ratio": 1.0482502255886228,
+        "p_oe": 0.23744989855905196,
+        "p_roc_holm": 8.366379005522045e-05,
+        "p_roc_bh": 1.5366818581571103e-05,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.45965545347080916
+      },
+      {
+        "attribute": "phien_ban_icd",
+        "group": "ICD10",
+        "n": 33726,
+        "roc_auc_group": 0.8038895976291281,
+        "roc_auc_rest": 0.8024356840627765,
+        "roc_auc_diff": 0.0014539135663516056,
+        "p_roc": 0.8297474181832486,
+        "oe_ratio": 0.9720671550591247,
+        "p_oe": 0.06421333655509479,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9463774874917216,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.26988991961178904
+      },
+      {
+        "attribute": "phien_ban_icd",
+        "group": "ICD9",
+        "n": 30155,
+        "roc_auc_group": 0.8024322658387314,
+        "roc_auc_rest": 0.8038921396330173,
+        "roc_auc_diff": -0.0014598737942859152,
+        "p_roc": 0.8290604036446225,
+        "oe_ratio": 1.0304385158291156,
+        "p_oe": 0.05484252503707497,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9463774874917216,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.2692269410910953
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "ELECTIVE",
+        "n": 3873,
+        "roc_auc_group": 0.8013316674184573,
+        "roc_auc_rest": 0.7987736272962614,
+        "roc_auc_diff": 0.002558040122195848,
+        "p_roc": 0.9129495607757935,
+        "oe_ratio": 0.8625626531601365,
+        "p_oe": 0.06997146064009345,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.966652476115546,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.26988991961178904
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "EMERGENCY",
+        "n": 30170,
+        "roc_auc_group": 0.7952101843188668,
+        "roc_auc_rest": 0.8071818809721935,
+        "roc_auc_diff": -0.011971696653326647,
+        "p_roc": 0.07833024226930864,
+        "oe_ratio": 1.0124539246559054,
+        "p_oe": 0.4002694114722213,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.20745634454966894,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.6175585205571414
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "OBSERVATION",
+        "n": 23405,
+        "roc_auc_group": 0.797688392577062,
+        "roc_auc_rest": 0.8035410144371496,
+        "roc_auc_diff": -0.0058526218600876145,
+        "p_roc": 0.42527381655162677,
+        "oe_ratio": 0.9899497044983037,
+        "p_oe": 0.6127401392996412,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.7810185774051372
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "URGENT",
+        "n": 6435,
+        "roc_auc_group": 0.7942460420667147,
+        "roc_auc_rest": 0.8034601725793152,
+        "roc_auc_diff": -0.00921413051260056,
+        "p_roc": 0.37282432745057825,
+        "oe_ratio": 0.9967232887146044,
+        "p_oe": 0.9131641156102778,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6710837894110409,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9303936272255661
+      },
+      {
+        "attribute": "icu_trong_dot",
+        "group": "Có ICU",
+        "n": 15725,
+        "roc_auc_group": 0.7972523988510225,
+        "roc_auc_rest": 0.7998855166007963,
+        "roc_auc_diff": -0.0026331177497738167,
+        "p_roc": 0.7168496269758214,
+        "oe_ratio": 0.9814001821299775,
+        "p_oe": 0.30542741516894556,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8906675656262696,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5320348522297761
+      },
+      {
+        "attribute": "icu_trong_dot",
+        "group": "Không ICU",
+        "n": 48158,
+        "roc_auc_group": 0.7998855166007963,
+        "roc_auc_rest": 0.7972523988510225,
+        "roc_auc_diff": 0.0026331177497738167,
+        "p_roc": 0.7168496269758214,
+        "oe_ratio": 1.009263798371042,
+        "p_oe": 0.4980119483191797,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8906675656262696,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.689555005365018
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "FACILITY",
+        "n": 18647,
+        "roc_auc_group": 0.7574706852025914,
+        "roc_auc_rest": 0.7857369945782251,
+        "roc_auc_diff": -0.02826630937563368,
+        "p_roc": 7.444732061651381e-05,
+        "oe_ratio": 0.99952309130177,
+        "p_oe": 0.9734683892862198,
+        "p_roc_holm": 0.0035734713895926628,
+        "p_roc_bh": 0.0005743079018988208,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9734683892862198
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "HOME",
+        "n": 15466,
+        "roc_auc_group": 0.773611807509759,
+        "roc_auc_rest": 0.7854989180267524,
+        "roc_auc_diff": -0.011887110516993427,
+        "p_roc": 0.3337162012581194,
+        "oe_ratio": 0.9622374153415448,
+        "p_oe": 0.3376219009294872,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6237838322490658,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5519826833535733
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "HOME_HEALTH",
+        "n": 20345,
+        "roc_auc_group": 0.7573857427582348,
+        "roc_auc_rest": 0.8200263459227443,
+        "roc_auc_diff": -0.06264060316450948,
+        "p_roc": 4.753514648758257e-16,
+        "oe_ratio": 0.9931194570018286,
+        "p_oe": 0.7411738877108531,
+        "p_roc_holm": 2.5668979103294586e-14,
+        "p_roc_bh": 2.5668979103294586e-14,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8338206236747098
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "OTHER",
+        "n": 1031,
+        "roc_auc_group": 0.7322255291005291,
+        "roc_auc_rest": 0.8044685391177834,
+        "roc_auc_diff": -0.0722430100172543,
+        "p_roc": 0.0053348630036226434,
+        "oe_ratio": 1.1280945118015717,
+        "p_oe": 0.10095830818020617,
+        "p_roc_holm": 0.22939910915577366,
+        "p_roc_bh": 0.024006883516301897,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3059030670864015
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "UNKNOWN",
+        "n": 8394,
+        "roc_auc_group": 0.7897338319756705,
+        "roc_auc_rest": 0.7996397335644411,
+        "roc_auc_diff": -0.009905901588770583,
+        "p_roc": 0.4653924508032815,
+        "oe_ratio": 1.0479885271469904,
+        "p_oe": 0.29860916661196,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5320348522297761
+      },
+      {
+        "attribute": "suy_tim_chinh",
+        "group": "Chẩn đoán chính",
+        "n": 12232,
+        "roc_auc_group": 0.8046209489225254,
+        "roc_auc_rest": 0.8029148799097328,
+        "roc_auc_diff": 0.001706069012792688,
+        "p_roc": 0.8412244333259747,
+        "oe_ratio": 0.9735059925166368,
+        "p_oe": 0.2758821989299004,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9463774874917216,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5137116807660215
+      },
+      {
+        "attribute": "suy_tim_chinh",
+        "group": "Chẩn đoán phụ",
+        "n": 51651,
+        "roc_auc_group": 0.8029148799097328,
+        "roc_auc_rest": 0.8046209489225254,
+        "roc_auc_diff": -0.001706069012792688,
+        "p_roc": 0.8412244333259747,
+        "oe_ratio": 1.0063702649662913,
+        "p_oe": 0.6026661713792003,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9463774874917216,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.7810185774051372
+      },
+      {
+        "attribute": "co_ntprobnp",
+        "group": "Có NT-proBNP",
+        "n": 22331,
+        "roc_auc_group": 0.7996999826123978,
+        "roc_auc_rest": 0.8041464654595831,
+        "roc_auc_diff": -0.004446482847185296,
+        "p_roc": 0.523400615526877,
+        "oe_ratio": 0.9790448610897079,
+        "p_oe": 0.2226435634948909,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.45965545347080916
+      },
+      {
+        "attribute": "co_ntprobnp",
+        "group": "Không có",
+        "n": 41552,
+        "roc_auc_group": 0.8041464654595831,
+        "roc_auc_rest": 0.7996999826123978,
+        "roc_auc_diff": 0.004446482847185296,
+        "p_roc": 0.523400615526877,
+        "oe_ratio": 1.0133035357513083,
+        "p_oe": 0.3475446524818795,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7119574713270118,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5519826833535733
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nam × 18-64",
+        "n": 10023,
+        "roc_auc_group": 0.8118852308399706,
+        "roc_auc_rest": 0.7946334624073262,
+        "roc_auc_diff": 0.01725176843264431,
+        "p_roc": 0.16542894910715733,
+        "oe_ratio": 0.9693477090772805,
+        "p_oe": 0.4523144202915975,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.38839840225158684,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.652775326231413
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nam × 65-79",
+        "n": 13458,
+        "roc_auc_group": 0.794765774738267,
+        "roc_auc_rest": 0.8053738145357726,
+        "roc_auc_diff": -0.010608039797505575,
+        "p_roc": 0.21059172865795261,
+        "oe_ratio": 1.0413608942145878,
+        "p_oe": 0.09745239274628445,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.42118345731590523,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3059030670864015
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nam × 80+",
+        "n": 10485,
+        "roc_auc_group": 0.7722520848107743,
+        "roc_auc_rest": 0.8021445569530979,
+        "roc_auc_diff": -0.0298924721423236,
+        "p_roc": 0.00017467965111029796,
+        "oe_ratio": 1.0241168552592217,
+        "p_oe": 0.23741576410174003,
+        "p_roc_holm": 0.008209943602184005,
+        "p_roc_bh": 0.0011790876449945112,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.45965545347080916
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nữ × 18-64",
+        "n": 6278,
+        "roc_auc_group": 0.8174012334164278,
+        "roc_auc_rest": 0.7986948363403259,
+        "roc_auc_diff": 0.01870639707610189,
+        "p_roc": 0.20872180740272084,
+        "oe_ratio": 1.0077158424483978,
+        "p_oe": 0.8790243665517254,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.42118345731590523,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9303936272255661
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nữ × 65-79",
+        "n": 10909,
+        "roc_auc_group": 0.7903352052479872,
+        "roc_auc_rest": 0.8040122467514489,
+        "roc_auc_diff": -0.013677041503461718,
+        "p_roc": 0.176245015887028,
+        "oe_ratio": 0.925294507889294,
+        "p_oe": 0.011791931389252122,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.396551285745813,
+        "p_oe_holm": 0.5542207752948497,
+        "p_oe_bh": 0.07959553687745183
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nữ × 80+",
+        "n": 12730,
+        "roc_auc_group": 0.758401496450331,
+        "roc_auc_rest": 0.8119301969357107,
+        "roc_auc_diff": -0.05352870048537972,
+        "p_roc": 2.7164709684759825e-11,
+        "oe_ratio": 0.9925906333703046,
+        "p_oe": 0.7244258902672615,
+        "p_roc_holm": 1.4397296132922707e-09,
+        "p_roc_bh": 7.334471614885153e-10,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8338206236747098
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicaid × Có ICU",
+        "n": 1764,
+        "roc_auc_group": 0.8065833212892036,
+        "roc_auc_rest": 0.8030747050230559,
+        "roc_auc_diff": 0.003508616266147735,
+        "p_roc": 0.8799454534220068,
+        "oe_ratio": 0.8236278571079549,
+        "p_oe": 0.009990249875617158,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9503410896957674,
+        "p_oe_holm": 0.4795319940296236,
+        "p_oe_bh": 0.07706764189761808
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicaid × Không ICU",
+        "n": 5986,
+        "roc_auc_group": 0.8003440455198688,
+        "roc_auc_rest": 0.7992087926562991,
+        "roc_auc_diff": 0.0011352528635697468,
+        "p_roc": 0.9445162563774843,
+        "oe_ratio": 0.8475461020729127,
+        "p_oe": 0.002321302941639213,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9808438046996952,
+        "p_oe_holm": 0.11838645002359988,
+        "p_oe_bh": 0.031337589712129375
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicare × Có ICU",
+        "n": 11277,
+        "roc_auc_group": 0.77692834401875,
+        "roc_auc_rest": 0.8023630377881632,
+        "roc_auc_diff": -0.025434693769413208,
+        "p_roc": 0.0011998198302835736,
+        "oe_ratio": 0.9853616016678556,
+        "p_oe": 0.45936041475543876,
+        "p_roc_holm": 0.05279207253247724,
+        "p_roc_bh": 0.005890024621392089,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.652775326231413
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicare × Không ICU",
+        "n": 35611,
+        "roc_auc_group": 0.7828881510298351,
+        "roc_auc_rest": 0.8274424386115733,
+        "roc_auc_diff": -0.04455428758173818,
+        "p_roc": 4.087131499283034e-11,
+        "oe_ratio": 1.021314508741017,
+        "p_oe": 0.15010516111134778,
+        "p_roc_holm": 2.125308379627178e-09,
+        "p_roc_bh": 7.356836698709462e-10,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3859847000006086
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Other × Có ICU",
+        "n": 214,
+        "roc_auc_group": 0.7626157061809495,
+        "roc_auc_rest": 0.8033416934667884,
+        "roc_auc_diff": -0.04072598728583887,
+        "p_roc": 0.5572807645186213,
+        "oe_ratio": 0.976541795429253,
+        "p_oe": 0.9110049102809198,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.7339795435123305,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9303936272255661
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Other × Không ICU",
+        "n": 481,
+        "roc_auc_group": 0.9167841127482383,
+        "roc_auc_rest": 0.8023359274664265,
+        "roc_auc_diff": 0.11444818528181189,
+        "p_roc": 0.00046563760744937154,
+        "oe_ratio": 1.2221084087270013,
+        "p_oe": 0.1882531076287398,
+        "p_roc_holm": 0.02141932994267109,
+        "p_roc_bh": 0.0027938256446962293,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.44198555704138914
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Private × Có ICU",
+        "n": 2385,
+        "roc_auc_group": 0.8466704817165951,
+        "roc_auc_rest": 0.8014493544183138,
+        "roc_auc_diff": 0.045221127298281316,
+        "p_roc": 0.009908566825315776,
+        "oe_ratio": 1.0873392119115504,
+        "p_oe": 0.17246317501549002,
+        "p_roc_holm": 0.3864341061873153,
+        "p_roc_bh": 0.033441413035440744,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.42331870231074825
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Private × Không ICU",
+        "n": 5980,
+        "roc_auc_group": 0.8457670253484509,
+        "roc_auc_rest": 0.797185934878443,
+        "roc_auc_diff": 0.048581090470007915,
+        "p_roc": 0.0008323320998337121,
+        "oe_ratio": 1.0232838228033518,
+        "p_oe": 0.660351992092109,
+        "p_roc_holm": 0.037454944492517045,
+        "p_roc_bh": 0.004494593339102046,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8104319902948611
+      },
+      {
+        "attribute": "muc_thieu_du_lieu",
+        "group": "Thiếu nhiều",
+        "n": 21295,
+        "roc_auc_group": 0.8063259396177347,
+        "roc_auc_rest": 0.7945001856354971,
+        "roc_auc_diff": 0.011825753982237619,
+        "p_roc": 0.14114511843586255,
+        "oe_ratio": 1.0083530829253706,
+        "p_oe": 0.728912688336411,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.34644710888802627,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8338206236747098
+      },
+      {
+        "attribute": "muc_thieu_du_lieu",
+        "group": "Thiếu vừa",
+        "n": 21294,
+        "roc_auc_group": 0.7969330685060791,
+        "roc_auc_rest": 0.8064086148379052,
+        "roc_auc_diff": -0.009475546331826012,
+        "p_roc": 0.18752856419226804,
+        "oe_ratio": 1.0337507804887214,
+        "p_oe": 0.08056284711849257,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.405061698655299,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.29002624962657325
+      },
+      {
+        "attribute": "muc_thieu_du_lieu",
+        "group": "Thiếu ít",
+        "n": 21294,
+        "roc_auc_group": 0.7892397800537744,
+        "roc_auc_rest": 0.8047312482501721,
+        "roc_auc_diff": -0.015491468196397684,
+        "p_roc": 0.024987764296856067,
+        "oe_ratio": 0.9709934685417596,
+        "p_oe": 0.06676048543991309,
+        "p_roc_holm": 0.9495350432805305,
+        "p_roc_bh": 0.07937289835471927,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.26988991961178904
+      }
+    ],
+    "summary": {
+      "n_groups_tested": 54,
+      "alpha": 0.05,
+      "roc": {
+        "label": "ROC-AUC khác phần còn lại",
+        "raw": 18,
+        "holm": 10,
+        "bh": 16,
+        "significant_after_holm": [
+          "nhom_tuoi = 80+",
+          "bao_hiem = Medicare",
+          "bao_hiem = Private",
+          "noi_xuat_vien = FACILITY",
+          "noi_xuat_vien = HOME_HEALTH",
+          "gioi_x_tuoi = Nam × 80+",
+          "gioi_x_tuoi = Nữ × 80+",
+          "bao_hiem_x_icu = Medicare × Không ICU",
+          "bao_hiem_x_icu = Other × Không ICU",
+          "bao_hiem_x_icu = Private × Không ICU"
+        ]
+      },
+      "oe": {
+        "label": "lệch hiệu chuẩn (O ≠ E)",
+        "raw": 10,
+        "holm": 1,
+        "bh": 6,
+        "significant_after_holm": [
+          "bao_hiem = Medicaid"
+        ]
+      }
+    }
+  },
   "worst_group_dev": {
     "attribute": "chung_toc",
     "group": "HISPANIC",
@@ -5017,6 +6168,30 @@
               "gain_share": 0.0204871751422252
             }
           ]
+        },
+        "drift_attribution": {
+          "full": 0.7410408918718603,
+          "without_unbounded_history": 0.7265503294078892,
+          "without_history_and_coding": 0.7073736720744462,
+          "dropped": {
+            "tien_su_khong_gioi_han": [
+              "n_prior_hf_adm",
+              "days_since_last_discharge",
+              "first_admission"
+            ],
+            "ma_hoa_hanh_chinh_va_icd": [
+              "admission_location_group",
+              "admission_type_group",
+              "hx_ckd",
+              "hx_diabetes",
+              "hx_afib",
+              "hx_copd",
+              "hx_hypertension",
+              "hx_cad",
+              "hx_prior_mi",
+              "hx_stroke"
+            ]
+          }
         }
       },
       {
@@ -5293,6 +6468,30 @@
               "gain_share": 0.02054967674938587
             }
           ]
+        },
+        "drift_attribution": {
+          "full": 0.8758595368551638,
+          "without_unbounded_history": 0.8511519849064405,
+          "without_history_and_coding": 0.8128357386539853,
+          "dropped": {
+            "tien_su_khong_gioi_han": [
+              "n_prior_hf_adm",
+              "days_since_last_discharge",
+              "first_admission"
+            ],
+            "ma_hoa_hanh_chinh_va_icd": [
+              "admission_location_group",
+              "admission_type_group",
+              "hx_ckd",
+              "hx_diabetes",
+              "hx_afib",
+              "hx_copd",
+              "hx_hypertension",
+              "hx_cad",
+              "hx_prior_mi",
+              "hx_stroke"
+            ]
+          }
         }
       },
       {
@@ -5569,6 +6768,30 @@
               "gain_share": 0.014240435549696739
             }
           ]
+        },
+        "drift_attribution": {
+          "full": 0.9585719592735278,
+          "without_unbounded_history": 0.9425347688497522,
+          "without_history_and_coding": 0.9100680035773252,
+          "dropped": {
+            "tien_su_khong_gioi_han": [
+              "n_prior_hf_adm",
+              "days_since_last_discharge",
+              "first_admission"
+            ],
+            "ma_hoa_hanh_chinh_va_icd": [
+              "admission_location_group",
+              "admission_type_group",
+              "hx_ckd",
+              "hx_diabetes",
+              "hx_afib",
+              "hx_copd",
+              "hx_hypertension",
+              "hx_cad",
+              "hx_prior_mi",
+              "hx_stroke"
+            ]
+          }
         }
       },
       {
@@ -5845,6 +7068,30 @@
               "gain_share": 0.01752978082957763
             }
           ]
+        },
+        "drift_attribution": {
+          "full": 0.9898235560020091,
+          "without_unbounded_history": 0.9832519085886489,
+          "without_history_and_coding": 0.9588804871923655,
+          "dropped": {
+            "tien_su_khong_gioi_han": [
+              "n_prior_hf_adm",
+              "days_since_last_discharge",
+              "first_admission"
+            ],
+            "ma_hoa_hanh_chinh_va_icd": [
+              "admission_location_group",
+              "admission_type_group",
+              "hx_ckd",
+              "hx_diabetes",
+              "hx_afib",
+              "hx_copd",
+              "hx_hypertension",
+              "hx_cad",
+              "hx_prior_mi",
+              "hx_stroke"
+            ]
+          }
         }
       }
     ],
@@ -5982,6 +7229,132 @@
       "ICD10": 33726,
       "ICD9": 30155,
       "MIXED": 2
+    }
+  },
+  "history_window_check": {
+    "by_period": [
+      {
+        "period": "2008 - 2010",
+        "n": 30817,
+        "n_prior_hf_adm_mean": 4.589577181425836,
+        "days_since_last_discharge_mean": 295.3317603350644,
+        "days_since_last_discharge_median": 73.61319444444445,
+        "days_since_last_discharge_observed_share": 0.8602070285881169,
+        "first_admission_mean": 0.13979297141188304,
+        "n_prior_adm_365d_mean": 2.2719278320407565
+      },
+      {
+        "period": "2011 - 2013",
+        "n": 12143,
+        "n_prior_hf_adm_mean": 2.546734744297126,
+        "days_since_last_discharge_mean": 387.7465688976612,
+        "days_since_last_discharge_median": 103.30555555555556,
+        "days_since_last_discharge_observed_share": 0.7718850366466277,
+        "first_admission_mean": 0.2281149633533723,
+        "n_prior_adm_365d_mean": 1.4444535946635921
+      },
+      {
+        "period": "2014 - 2016",
+        "n": 9673,
+        "n_prior_hf_adm_mean": 2.058099865605293,
+        "days_since_last_discharge_mean": 317.9223482430729,
+        "days_since_last_discharge_median": 87.34930555555556,
+        "days_since_last_discharge_observed_share": 0.7018505117336917,
+        "first_admission_mean": 0.29814948826630827,
+        "n_prior_adm_365d_mean": 1.3719631965264136
+      },
+      {
+        "period": "2017 - 2019",
+        "n": 7268,
+        "n_prior_hf_adm_mean": 1.3264997248211337,
+        "days_since_last_discharge_mean": 215.77611871924373,
+        "days_since_last_discharge_median": 64.07256944444444,
+        "days_since_last_discharge_observed_share": 0.5902586681342873,
+        "first_admission_mean": 0.4097413318657127,
+        "n_prior_adm_365d_mean": 1.1323610346725372
+      },
+      {
+        "period": "2020 - 2022",
+        "n": 3982,
+        "n_prior_hf_adm_mean": 0.577850326469111,
+        "days_since_last_discharge_mean": 103.5224363091415,
+        "days_since_last_discharge_median": 39.235416666666666,
+        "days_since_last_discharge_observed_share": 0.3910095429432446,
+        "first_admission_mean": 0.6089904570567554,
+        "n_prior_adm_365d_mean": 0.6680060271220493
+      }
+    ],
+    "relative_change_first_to_last": {
+      "n_prior_hf_adm": -0.874095084661025,
+      "days_since_last_discharge": -0.649470696305431,
+      "first_admission": 3.3563739357284192,
+      "n_prior_adm_365d": -0.7059739232464909
+    },
+    "verdict": "không ủng hộ giả thuyết cửa sổ nhìn lại (hai nhóm thay đổi tương đương): drift tiền sử là thật"
+  },
+  "category_shift": {
+    "admission_location_group": {
+      "available": true,
+      "feature": "admission_location_group",
+      "new_categories": [],
+      "vanished_categories": [
+        "EMERGENCY_ROOM"
+      ],
+      "largest_changes": [
+        {
+          "category": "EMERGENCY_ROOM",
+          "ref": 0.5954830126229029,
+          "cur": 0.0
+        },
+        {
+          "category": "TRANSFER",
+          "ref": 0.09975013791089334,
+          "cur": 0.44424912104470116
+        },
+        {
+          "category": "REFERRAL",
+          "ref": 0.27731446928643283,
+          "cur": 0.5517327975891512
+        },
+        {
+          "category": "OTHER",
+          "ref": 0.02709543433818996,
+          "cur": 0.0037669512807634357
+        },
+        {
+          "category": "UNKNOWN",
+          "ref": 0.00035694584158094556,
+          "cur": 0.00025113008538422905
+        }
+      ]
+    },
+    "admission_type_group": {
+      "available": true,
+      "feature": "admission_type_group",
+      "new_categories": [],
+      "vanished_categories": [],
+      "largest_changes": [
+        {
+          "category": "EMERGENCY",
+          "ref": 0.5840607456923127,
+          "cur": 0.31793068809643393
+        },
+        {
+          "category": "OBSERVATION",
+          "ref": 0.29175455105948017,
+          "cur": 0.47714716223003517
+        },
+        {
+          "category": "URGENT",
+          "ref": 0.0727520524385891,
+          "cur": 0.1185334003013561
+        },
+        {
+          "category": "ELECTIVE",
+          "ref": 0.05143265080961807,
+          "cur": 0.08638874937217479
+        }
+      ]
     }
   },
   "maintenance": {
@@ -6237,33 +7610,38 @@
   },
   "review_dev": {
     "n": 63883,
-    "flagged_share": 0.3195842399386378,
-    "flagged_n": 20416,
-    "deaths_captured_share": 0.75229786571117,
-    "death_rate_in_queue": 0.2365301724137931,
-    "death_rate_not_flagged": 0.0365794740837877,
-    "quality_only_share": 0.082791979086768,
+    "flagged_share": 0.6117589969162375,
+    "flagged_n": 39081,
+    "deaths_captured_share": 0.915874746845303,
+    "death_rate_in_queue": 0.15043115580461094,
+    "death_rate_not_flagged": 0.02177243770663656,
+    "quality_only_share": 0.05430239656872721,
     "priority_counts": {
-      "0": 43467,
-      "1": 9823,
-      "2": 5304,
-      "3": 5289
+      "0": 24802,
+      "1": 9583,
+      "2": 26029,
+      "3": 3469
     },
     "by_reason": {
       "HIGH_RISK": {
-        "share": 0.15376547751357952,
-        "n": 9823,
-        "death_rate": 0.3247480403135498
+        "share": 0.15000860948922248,
+        "n": 9583,
+        "death_rate": 0.32714181362830014
       },
       "NEAR_THRESHOLD": {
-        "share": 0.07087957672620258,
-        "n": 4528,
-        "death_rate": 0.16607773851590105
+        "share": 0.07004993503749041,
+        "n": 4475,
+        "death_rate": 0.16960893854748604
       },
       "LOW_CONFIDENCE": {
         "share": 0.10001095753173771,
         "n": 6389,
         "death_rate": 0.5919549225230866
+      },
+      "CONFORMAL_AMBIGUOUS": {
+        "share": 0.42081617957829154,
+        "n": 26883,
+        "death_rate": 0.10523379087155452
       },
       "MISSING_KEY_LAB": {
         "share": 0.035361520279260525,
@@ -6289,26 +7667,147 @@
   },
   "confidence_validation_dev": {
     "low_confidence": {
-      "n": 16113,
-      "share": 0.25222672698526993,
-      "positive_rate": 0.264134549742444,
-      "brier": 0.18073067081607846,
-      "roc_auc": 0.718786154921968,
-      "ece": 0.08529207642806756,
-      "abs_obs_minus_exp": 0.0743976323752096
+      "n": 35584,
+      "share": 0.5570182990780019,
+      "positive_rate": 0.15068570143884893,
+      "brier": 0.11220513207024235,
+      "roc_auc": 0.7574514241757581,
+      "ece": 0.016952579624873447,
+      "abs_obs_minus_exp": 0.015746436766644112
     },
     "confident": {
-      "n": 47770,
-      "share": 0.7477732730147301,
-      "positive_rate": 0.04527946409880678,
-      "brier": 0.04267122879845481,
-      "roc_auc": 0.7052152968909915,
-      "ece": 0.025249796428786643,
-      "abs_obs_minus_exp": 0.025123204444149623
+      "n": 28299,
+      "share": 0.442981700921998,
+      "positive_rate": 0.037351143149934624,
+      "brier": 0.0338460892248544,
+      "roc_auc": 0.7807146666859295,
+      "ece": 0.01987533203457837,
+      "abs_obs_minus_exp": 0.01984832085019045
     },
-    "brier_scaled_ratio_lowconf_vs_confident": 0.9419994054059759,
-    "roc_auc_gap_confident_minus_lowconf": -0.013570858030976463
+    "brier_scaled_ratio_lowconf_vs_confident": 0.9313985212752369,
+    "roc_auc_gap_confident_minus_lowconf": 0.023263242510171422
   },
+  "confidence_by_reason_dev": [
+    {
+      "reason": "LOW_CONFIDENCE",
+      "n": 6389,
+      "share": 0.10001095753173771,
+      "positive_rate": 0.5919549225230866,
+      "roc_auc_flagged": 0.30858961462620366,
+      "roc_auc_rest": 0.7010058468355159,
+      "brier_scaled_ratio": 1.5945122335252881,
+      "works": true
+    },
+    {
+      "reason": "NEAR_THRESHOLD",
+      "n": 4475,
+      "share": 0.07004993503749041,
+      "positive_rate": 0.16960893854748604,
+      "roc_auc_flagged": 0.5165957913009441,
+      "roc_auc_rest": 0.8128146850595279,
+      "brier_scaled_ratio": 1.1850320414845947,
+      "works": true
+    },
+    {
+      "reason": "MISSING_KEY_LAB",
+      "n": 2259,
+      "share": 0.035361520279260525,
+      "positive_rate": 0.03187250996015936,
+      "roc_auc_flagged": 0.8096834832088604,
+      "roc_auc_rest": 0.8006663827429946,
+      "brier_scaled_ratio": 1.1003393291045784,
+      "works": true
+    },
+    {
+      "reason": "HIGH_MISSINGNESS",
+      "n": 2347,
+      "share": 0.0367390385548581,
+      "positive_rate": 0.03238176395398381,
+      "roc_auc_flagged": 0.8098565436047185,
+      "roc_auc_rest": 0.8006573890330161,
+      "brier_scaled_ratio": 1.103389063316922,
+      "works": true
+    },
+    {
+      "reason": "OUT_OF_RANGE",
+      "n": 0,
+      "share": 0.0,
+      "note": "không đủ dữ liệu"
+    },
+    {
+      "reason": "OUT_OF_DISTRIBUTION",
+      "n": 5058,
+      "share": 0.07917599361332436,
+      "positive_rate": 0.17022538552787664,
+      "roc_auc_flagged": 0.7992783961332925,
+      "roc_auc_rest": 0.7997410834916643,
+      "brier_scaled_ratio": 0.952493808825413,
+      "works": false
+    },
+    {
+      "reason": "CONFORMAL_AMBIGUOUS",
+      "n": 26883,
+      "share": 0.42081617957829154,
+      "positive_rate": 0.10523379087155452,
+      "roc_auc_flagged": 0.6283558029546046,
+      "roc_auc_rest": 0.8695166993352614,
+      "brier_scaled_ratio": 1.2870726700673614,
+      "works": true
+    }
+  ],
+  "conformal_dev": {
+    "alpha": 0.1,
+    "coverage_class0": 0.9000417652791313,
+    "coverage_class1": 0.9002959962610999,
+    "target_coverage": 0.9,
+    "share_ambiguous": 0.42081617957829154,
+    "share_empty": 0.0,
+    "share_singleton": 0.5791838204217085,
+    "singleton_error_rate": 0.17254054054054055,
+    "positive_rate_ambiguous": 0.10523379087155452,
+    "band": [
+      0.047463164362674615,
+      0.20685136538772725
+    ]
+  },
+  "capacity_queue_dev": [
+    {
+      "capacity": 0.05,
+      "n_reviewed": 3194,
+      "flagged_share": 0.6117589969162375,
+      "positives_captured_share": 0.22635924598847174,
+      "positive_rate_reviewed": 0.4549154664996869,
+      "positive_rate_not_reviewed": 0.08182701972350838,
+      "overflow_flagged_not_reviewed": 35887
+    },
+    {
+      "capacity": 0.1,
+      "n_reviewed": 6388,
+      "flagged_share": 0.6117589969162375,
+      "positives_captured_share": 0.37046268889235084,
+      "positive_rate_reviewed": 0.3722604884157796,
+      "positive_rate_not_reviewed": 0.07028437255413514,
+      "overflow_flagged_not_reviewed": 32693
+    },
+    {
+      "capacity": 0.15,
+      "n_reviewed": 9582,
+      "flagged_share": 0.6117589969162375,
+      "positives_captured_share": 0.48839383081476867,
+      "positive_rate_reviewed": 0.3271759549154665,
+      "positive_rate_not_reviewed": 0.06047770759286201,
+      "overflow_flagged_not_reviewed": 29499
+    },
+    {
+      "capacity": 0.2,
+      "n_reviewed": 12777,
+      "flagged_share": 0.6117589969162375,
+      "positives_captured_share": 0.5747001090512541,
+      "positive_rate_reviewed": 0.28872192220396026,
+      "positive_rate_not_reviewed": 0.05341838531679255,
+      "overflow_flagged_not_reviewed": 26304
+    }
+  ],
   "risk_coverage_dev": [
     {
       "coverage": 1.0,
@@ -6400,8 +7899,10 @@
     }
   ],
   "review_rules_summary": {
-    "high_risk_threshold": 0.1916375965662874,
-    "near_threshold_lower": 0.14372819742471554,
+    "high_risk_threshold": 0.19495351450301415,
+    "high_risk_threshold_source": "phân vị 85% (giới hạn năng lực review 15% số ca)",
+    "high_risk_capacity": 0.15,
+    "near_threshold_lower": 0.14621513587726062,
     "std_cutoff": 0.03819129611728673,
     "std_quantile": 0.9,
     "missing_fraction_cutoff": 0.44,
@@ -6412,7 +7913,36 @@
       "hemoglobin",
       "wbc"
     ],
-    "ood_min_features": 3
+    "ood_min_features": 3,
+    "conformal": {
+      "alpha": 0.1,
+      "q0": 0.20685136538772725,
+      "n0": 57464,
+      "q1": 0.9525368356373254,
+      "n1": 6419,
+      "include1_if_p_at_least": 0.047463164362674615,
+      "include0_if_p_at_most": 0.20685136538772725
+    },
+    "high_risk_flag_share_dev": 0.15000860948922248
+  },
+  "addendum_consistency": {
+    "pr_auc": {
+      "previous": 0.3528169790923246,
+      "now": 0.3528169790923246
+    },
+    "roc_auc": {
+      "previous": 0.8016514227642275,
+      "now": 0.8016514227642275
+    },
+    "brier": {
+      "previous": 0.0777330659864228,
+      "now": 0.0777330659864228
+    },
+    "oe_ratio": {
+      "previous": 1.000811249761121,
+      "now": 1.000811249761121
+    },
+    "max_abs_pr_auc_diff": 0.0
   },
   "test": {
     "rows": 11402,
@@ -6751,33 +8281,38 @@
   },
   "review_test": {
     "n": 11402,
-    "flagged_share": 0.3088054727240835,
-    "flagged_n": 3521,
-    "deaths_captured_share": 0.6475694444444444,
-    "death_rate_in_queue": 0.21187162737858564,
-    "death_rate_not_flagged": 0.0515163050374318,
-    "quality_only_share": 0.08209086125241186,
+    "flagged_share": 0.6198912471496228,
+    "flagged_n": 7068,
+    "deaths_captured_share": 0.9192708333333334,
+    "death_rate_in_queue": 0.149830220713073,
+    "death_rate_not_flagged": 0.021458237194277804,
+    "quality_only_share": 0.051306788282757414,
     "priority_counts": {
-      "0": 7881,
-      "1": 1766,
-      "2": 819,
-      "3": 936
+      "0": 4334,
+      "1": 1723,
+      "2": 4760,
+      "3": 585
     },
     "by_reason": {
       "HIGH_RISK": {
-        "share": 0.15488510787581125,
-        "n": 1766,
-        "death_rate": 0.31766704416761044
+        "share": 0.15111383967724962,
+        "n": 1723,
+        "death_rate": 0.3203714451538015
       },
       "NEAR_THRESHOLD": {
-        "share": 0.06972460971759341,
-        "n": 795,
-        "death_rate": 0.17861635220125785
+        "share": 0.06928609015962112,
+        "n": 790,
+        "death_rate": 0.18354430379746836
       },
       "LOW_CONFIDENCE": {
         "share": 0.07419750920891072,
         "n": 846,
         "death_rate": 0.35106382978723405
+      },
+      "CONFORMAL_AMBIGUOUS": {
+        "share": 0.4308893176635678,
+        "n": 4913,
+        "death_rate": 0.10889476898025646
       },
       "MISSING_KEY_LAB": {
         "share": 0.03131029643922119,
@@ -6803,26 +8338,147 @@
   },
   "confidence_validation_test": {
     "low_confidence": {
-      "n": 2645,
-      "share": 0.23197684616733907,
-      "positive_rate": 0.19281663516068054,
-      "brier": 0.13090008257521268,
-      "roc_auc": 0.767810993249759,
-      "ece": 0.016008365807393878,
-      "abs_obs_minus_exp": 0.00490994410441839
+      "n": 6332,
+      "share": 0.5553411682161025,
+      "positive_rate": 0.13534428300694884,
+      "brier": 0.10357303731046248,
+      "roc_auc": 0.7338844754186581,
+      "ece": 0.009125553835759354,
+      "abs_obs_minus_exp": 0.004271082808384924
     },
     "confident": {
-      "n": 8757,
-      "share": 0.768023153832661,
-      "positive_rate": 0.07331277834874957,
-      "brier": 0.061674283426487966,
-      "roc_auc": 0.7733993239702639,
-      "ece": 0.0069598052147945046,
-      "abs_obs_minus_exp": 0.0013763846041074668
+      "n": 5070,
+      "share": 0.44465883178389753,
+      "positive_rate": 0.05818540433925049,
+      "brier": 0.04546113335845055,
+      "roc_auc": 0.8390636258762979,
+      "ece": 0.009761587259645843,
+      "abs_obs_minus_exp": 0.0051500382967802
     },
-    "brier_scaled_ratio_lowconf_vs_confident": 0.9264712743035345,
-    "roc_auc_gap_confident_minus_lowconf": 0.005588330720504908
+    "brier_scaled_ratio_lowconf_vs_confident": 1.0668486053702122,
+    "roc_auc_gap_confident_minus_lowconf": 0.10517915045763981
   },
+  "confidence_by_reason_test": [
+    {
+      "reason": "LOW_CONFIDENCE",
+      "n": 846,
+      "share": 0.07419750920891072,
+      "positive_rate": 0.35106382978723405,
+      "roc_auc_flagged": 0.6660840340257462,
+      "roc_auc_rest": 0.7784242415474139,
+      "brier_scaled_ratio": 1.0096141623478445,
+      "works": true
+    },
+    {
+      "reason": "NEAR_THRESHOLD",
+      "n": 790,
+      "share": 0.06928609015962112,
+      "positive_rate": 0.18354430379746836,
+      "roc_auc_flagged": 0.48054530874097834,
+      "roc_auc_rest": 0.8107730012763338,
+      "brier_scaled_ratio": 1.1934442466376234,
+      "works": true
+    },
+    {
+      "reason": "MISSING_KEY_LAB",
+      "n": 357,
+      "share": 0.03131029643922119,
+      "positive_rate": 0.03361344537815126,
+      "roc_auc_flagged": 0.7821256038647344,
+      "roc_auc_rest": 0.8002701984643588,
+      "brier_scaled_ratio": 1.1531242651068085,
+      "works": true
+    },
+    {
+      "reason": "HIGH_MISSINGNESS",
+      "n": 382,
+      "share": 0.03350289422908262,
+      "positive_rate": 0.028795811518324606,
+      "roc_auc_flagged": 0.7730948296986033,
+      "roc_auc_rest": 0.79960564016537,
+      "brier_scaled_ratio": 1.1606982848542733,
+      "works": true
+    },
+    {
+      "reason": "OUT_OF_RANGE",
+      "n": 0,
+      "share": 0.0,
+      "note": "không đủ dữ liệu"
+    },
+    {
+      "reason": "OUT_OF_DISTRIBUTION",
+      "n": 962,
+      "share": 0.08437116295386775,
+      "positive_rate": 0.18503118503118504,
+      "roc_auc_flagged": 0.8339543682641595,
+      "roc_auc_rest": 0.7912917342560926,
+      "brier_scaled_ratio": 0.8833992293948997,
+      "works": false
+    },
+    {
+      "reason": "CONFORMAL_AMBIGUOUS",
+      "n": 4913,
+      "share": 0.4308893176635678,
+      "positive_rate": 0.10889476898025646,
+      "roc_auc_flagged": 0.6296725769885964,
+      "roc_auc_rest": 0.8720055401233886,
+      "brier_scaled_ratio": 1.3028472812650005,
+      "works": true
+    }
+  ],
+  "conformal_test": {
+    "alpha": 0.1,
+    "coverage_class0": 0.8970731707317073,
+    "coverage_class1": 0.9114583333333334,
+    "target_coverage": 0.9,
+    "share_ambiguous": 0.4308893176635678,
+    "share_empty": 0.0,
+    "share_singleton": 0.5691106823364322,
+    "singleton_error_rate": 0.17830174140853752,
+    "positive_rate_ambiguous": 0.10889476898025646,
+    "band": [
+      0.047463164362674615,
+      0.20685136538772725
+    ]
+  },
+  "capacity_queue_test": [
+    {
+      "capacity": 0.05,
+      "n_reviewed": 570,
+      "flagged_share": 0.6198912471496228,
+      "positives_captured_share": 0.2326388888888889,
+      "positive_rate_reviewed": 0.47017543859649125,
+      "positive_rate_not_reviewed": 0.08161004431314624,
+      "overflow_flagged_not_reviewed": 6498
+    },
+    {
+      "capacity": 0.1,
+      "n_reviewed": 1140,
+      "flagged_share": 0.6198912471496228,
+      "positives_captured_share": 0.3637152777777778,
+      "positive_rate_reviewed": 0.3675438596491228,
+      "positive_rate_not_reviewed": 0.07142857142857142,
+      "overflow_flagged_not_reviewed": 5928
+    },
+    {
+      "capacity": 0.15,
+      "n_reviewed": 1710,
+      "flagged_share": 0.6198912471496228,
+      "positives_captured_share": 0.4756944444444444,
+      "positive_rate_reviewed": 0.32046783625730996,
+      "positive_rate_not_reviewed": 0.062319438712340074,
+      "overflow_flagged_not_reviewed": 5358
+    },
+    {
+      "capacity": 0.2,
+      "n_reviewed": 2280,
+      "flagged_share": 0.6198912471496228,
+      "positives_captured_share": 0.5677083333333334,
+      "positive_rate_reviewed": 0.2868421052631579,
+      "positive_rate_not_reviewed": 0.05459329094496821,
+      "overflow_flagged_not_reviewed": 4788
+    }
+  ],
   "risk_coverage_test": [
     {
       "coverage": 1.0,
@@ -9209,7 +10865,860 @@
       "worst_roc_group": "Chẩn đoán phụ"
     }
   ],
+  "subgroup_tests_test": {
+    "tests": [
+      {
+        "attribute": "gioi_tinh",
+        "group": "Nam",
+        "n": 5969,
+        "roc_auc_group": 0.8090360205088182,
+        "roc_auc_rest": 0.7924452988556883,
+        "roc_auc_diff": 0.016590721653129914,
+        "p_roc": 0.3022568147848932,
+        "oe_ratio": 1.0110900675176768,
+        "p_oe": 0.7518814553184061,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8113209238962922,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8998616333794567
+      },
+      {
+        "attribute": "gioi_tinh",
+        "group": "Nữ",
+        "n": 5433,
+        "roc_auc_group": 0.7924452988556883,
+        "roc_auc_rest": 0.8090360205088182,
+        "roc_auc_diff": -0.016590721653129914,
+        "p_roc": 0.3022568147848932,
+        "oe_ratio": 0.9890522699400042,
+        "p_oe": 0.7748029741546107,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8113209238962922,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8998616333794567
+      },
+      {
+        "attribute": "nhom_tuoi",
+        "group": "18-64",
+        "n": 2916,
+        "roc_auc_group": 0.7988623761003674,
+        "roc_auc_rest": 0.7935135996254657,
+        "roc_auc_diff": 0.0053487764749016176,
+        "p_roc": 0.8131505334893735,
+        "oe_ratio": 1.0926583905972358,
+        "p_oe": 0.2096254994900233,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "nhom_tuoi",
+        "group": "65-79",
+        "n": 4396,
+        "roc_auc_group": 0.799531746916578,
+        "roc_auc_rest": 0.8015567310554814,
+        "roc_auc_diff": -0.0020249841389033962,
+        "p_roc": 0.9043680424354371,
+        "oe_ratio": 0.9986656512921596,
+        "p_oe": 0.9761523137307989,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9412810237593325,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9778277947400613
+      },
+      {
+        "attribute": "nhom_tuoi",
+        "group": "80+",
+        "n": 4090,
+        "roc_auc_group": 0.7760016846110488,
+        "roc_auc_rest": 0.8024711081031096,
+        "roc_auc_diff": -0.02646942349206083,
+        "p_roc": 0.10544471841845231,
+        "oe_ratio": 0.9786884324094314,
+        "p_oe": 0.5433678431773177,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.4136677414877744,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2008 - 2010",
+        "n": 5544,
+        "roc_auc_group": 0.7978296270114122,
+        "roc_auc_rest": 0.805300018928639,
+        "roc_auc_diff": -0.00747039191722676,
+        "p_roc": 0.6405921524648994,
+        "oe_ratio": 1.022206433768078,
+        "p_oe": 0.5477599621449227,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2011 - 2013",
+        "n": 2139,
+        "roc_auc_group": 0.7926122902867089,
+        "roc_auc_rest": 0.803766781149482,
+        "roc_auc_diff": -0.011154490862773092,
+        "p_roc": 0.5910660580910809,
+        "oe_ratio": 0.9983354866636913,
+        "p_oe": 0.9778277947400613,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9778277947400613
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2014 - 2016",
+        "n": 1668,
+        "roc_auc_group": 0.8274226795432224,
+        "roc_auc_rest": 0.7974059564328105,
+        "roc_auc_diff": 0.030016723110411814,
+        "p_roc": 0.17995446397913728,
+        "oe_ratio": 0.9309977328928545,
+        "p_oe": 0.30368109512492825,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6237013474041223,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.7039879932441518
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2017 - 2019",
+        "n": 1272,
+        "roc_auc_group": 0.8093610093610094,
+        "roc_auc_rest": 0.8007063391522123,
+        "roc_auc_diff": 0.008654670208797066,
+        "p_roc": 0.7405638883399088,
+        "oe_ratio": 0.9630509970119892,
+        "p_oe": 0.645990236900668,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.854819522912033
+      },
+      {
+        "attribute": "giai_doan",
+        "group": "2020 - 2022",
+        "n": 779,
+        "roc_auc_group": 0.7886841840330212,
+        "roc_auc_rest": 0.8026247570369233,
+        "roc_auc_diff": -0.013940573003902057,
+        "p_roc": 0.6538416210075464,
+        "oe_ratio": 1.0601929319590078,
+        "p_oe": 0.5336656048757156,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "ASIAN",
+        "n": 201,
+        "roc_auc_group": 0.8128531073446329,
+        "roc_auc_rest": 0.8015244037673916,
+        "roc_auc_diff": 0.01132870357724125,
+        "p_roc": 0.8376543040722256,
+        "oe_ratio": 0.974831614946057,
+        "p_oe": 0.881691720369831,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9264176192438689
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "BLACK",
+        "n": 2064,
+        "roc_auc_group": 0.8362920168067227,
+        "roc_auc_rest": 0.7939029852044247,
+        "roc_auc_diff": 0.04238903160229801,
+        "p_roc": 0.052113436433342715,
+        "oe_ratio": 0.8960172125421166,
+        "p_oe": 0.11691648225512107,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.2939456664185313,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.4968950495842645
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "HISPANIC",
+        "n": 574,
+        "roc_auc_group": 0.7767530088958661,
+        "roc_auc_rest": 0.8003985589095591,
+        "roc_auc_diff": -0.023645550013693062,
+        "p_roc": 0.6570156109807588,
+        "oe_ratio": 0.7297026876995419,
+        "p_oe": 0.0647912070386851,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3202441588414531
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "OTHER",
+        "n": 465,
+        "roc_auc_group": 0.8301662707838481,
+        "roc_auc_rest": 0.8005562997289757,
+        "roc_auc_diff": 0.029609971054872397,
+        "p_roc": 0.4551674660797024,
+        "oe_ratio": 0.9139211143798343,
+        "p_oe": 0.4920481494186909,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "UNKNOWN",
+        "n": 366,
+        "roc_auc_group": 0.782755705832629,
+        "roc_auc_rest": 0.8025090547709525,
+        "roc_auc_diff": -0.01975334893832348,
+        "p_roc": 0.7103332503505864,
+        "oe_ratio": 0.7069236459785426,
+        "p_oe": 0.03763265682128079,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8835852626312172,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3198775829808867
+      },
+      {
+        "attribute": "chung_toc",
+        "group": "WHITE",
+        "n": 7732,
+        "roc_auc_group": 0.7897921970502616,
+        "roc_auc_rest": 0.8240549320732428,
+        "roc_auc_diff": -0.03426273502298116,
+        "p_roc": 0.05763640518010418,
+        "oe_ratio": 1.0562767536241122,
+        "p_oe": 0.06530077145980821,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.2939456664185313,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3202441588414531
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Medicaid",
+        "n": 1364,
+        "roc_auc_group": 0.757141365266126,
+        "roc_auc_rest": 0.8072054996139397,
+        "roc_auc_diff": -0.05006413434781376,
+        "p_roc": 0.07452090840476497,
+        "oe_ratio": 1.2045299223413848,
+        "p_oe": 0.02819106507783197,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.3167138607202511,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3198775829808867
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Medicare",
+        "n": 8324,
+        "roc_auc_group": 0.8019013953336289,
+        "roc_auc_rest": 0.7921502066551651,
+        "roc_auc_diff": 0.009751188678463807,
+        "p_roc": 0.6309204263696535,
+        "oe_ratio": 0.9671429897910194,
+        "p_oe": 0.24311468437015105,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5904213763275097
+      },
+      {
+        "attribute": "bao_hiem",
+        "group": "Private",
+        "n": 1561,
+        "roc_auc_group": 0.8164926081649261,
+        "roc_auc_rest": 0.7973657462582362,
+        "roc_auc_diff": 0.019126861906689885,
+        "p_roc": 0.4862030666105116,
+        "oe_ratio": 1.1218163993803314,
+        "p_oe": 0.20121215950202298,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "phien_ban_icd",
+        "group": "ICD10",
+        "n": 6028,
+        "roc_auc_group": 0.79494917139014,
+        "roc_auc_rest": 0.807998058500085,
+        "roc_auc_diff": -0.013048887109945007,
+        "p_roc": 0.41503270125896863,
+        "oe_ratio": 0.9348188780658039,
+        "p_oe": 0.06907226955403889,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3202441588414531
+      },
+      {
+        "attribute": "phien_ban_icd",
+        "group": "ICD9",
+        "n": 5374,
+        "roc_auc_group": 0.807998058500085,
+        "roc_auc_rest": 0.79494917139014,
+        "roc_auc_diff": 0.013048887109945007,
+        "p_roc": 0.41503270125896863,
+        "oe_ratio": 1.0729609414064414,
+        "p_oe": 0.05070570095271176,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3202441588414531
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "ELECTIVE",
+        "n": 639,
+        "roc_auc_group": 0.8954072029112812,
+        "roc_auc_rest": 0.7955894899597853,
+        "roc_auc_diff": 0.09981771295149588,
+        "p_roc": 0.018164261317122666,
+        "oe_ratio": 0.9747306580433143,
+        "p_oe": 0.890087516528423,
+        "p_roc_holm": 0.871884543221888,
+        "p_roc_bh": 0.201478982077652,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9264176192438689
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "EMERGENCY",
+        "n": 5415,
+        "roc_auc_group": 0.7950152486848688,
+        "roc_auc_rest": 0.8027364234642397,
+        "roc_auc_diff": -0.007721174779370843,
+        "p_roc": 0.6340292197949068,
+        "oe_ratio": 1.0744364296196813,
+        "p_oe": 0.03421424951976581,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3198775829808867
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "OBSERVATION",
+        "n": 4221,
+        "roc_auc_group": 0.7900951227172791,
+        "roc_auc_rest": 0.8033272172537985,
+        "roc_auc_diff": -0.013232094536519412,
+        "p_roc": 0.4530169542654179,
+        "oe_ratio": 0.9369456938545592,
+        "p_oe": 0.17420404002794954,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "loai_nhap_vien",
+        "group": "URGENT",
+        "n": 1127,
+        "roc_auc_group": 0.7844961616946846,
+        "roc_auc_rest": 0.8034767010849332,
+        "roc_auc_diff": -0.018980539390248574,
+        "p_roc": 0.4749545814303351,
+        "oe_ratio": 0.8555904650304088,
+        "p_oe": 0.044766852710129465,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3202441588414531
+      },
+      {
+        "attribute": "icu_trong_dot",
+        "group": "Có ICU",
+        "n": 2843,
+        "roc_auc_group": 0.7710345083261368,
+        "roc_auc_rest": 0.8099274719826004,
+        "roc_auc_diff": -0.03889296365646355,
+        "p_roc": 0.027653977932226743,
+        "oe_ratio": 0.9734481585713938,
+        "p_oe": 0.5447959051815006,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.201478982077652,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "icu_trong_dot",
+        "group": "Không ICU",
+        "n": 8559,
+        "roc_auc_group": 0.8099274719826004,
+        "roc_auc_rest": 0.7710345083261368,
+        "roc_auc_diff": 0.03889296365646355,
+        "p_roc": 0.027653977932226743,
+        "oe_ratio": 1.0143558295231292,
+        "p_oe": 0.6536855175209664,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.201478982077652,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.854819522912033
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "FACILITY",
+        "n": 3330,
+        "roc_auc_group": 0.7393067935728372,
+        "roc_auc_rest": 0.7940500074232668,
+        "roc_auc_diff": -0.05474321385042957,
+        "p_roc": 0.001212668662798965,
+        "oe_ratio": 1.0103799044336863,
+        "p_oe": 0.7624591660936775,
+        "p_roc_holm": 0.061846101802747216,
+        "p_roc_bh": 0.061846101802747216,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8998616333794567
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "HOME",
+        "n": 2692,
+        "roc_auc_group": 0.766748366013072,
+        "roc_auc_rest": 0.7860599822273402,
+        "roc_auc_diff": -0.019311616214268246,
+        "p_roc": 0.4965700900570721,
+        "oe_ratio": 1.0704064904202049,
+        "p_oe": 0.45933396679404237,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "HOME_HEALTH",
+        "n": 3671,
+        "roc_auc_group": 0.7620644104515073,
+        "roc_auc_rest": 0.8160957000206697,
+        "roc_auc_diff": -0.054031289569162366,
+        "p_roc": 0.0028100498184590508,
+        "oe_ratio": 0.9800558739693791,
+        "p_oe": 0.6789885062516868,
+        "p_roc_holm": 0.14050249092295253,
+        "p_roc_bh": 0.0716562703707058,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8657103454709006
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "OTHER",
+        "n": 162,
+        "roc_auc_group": 0.8648175182481751,
+        "roc_auc_rest": 0.8003293923298491,
+        "roc_auc_diff": 0.06448812591832598,
+        "p_roc": 0.18344157276591833,
+        "oe_ratio": 1.2914086097808273,
+        "p_oe": 0.1369531456905202,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6237013474041223,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "noi_xuat_vien",
+        "group": "UNKNOWN",
+        "n": 1547,
+        "roc_auc_group": 0.8129703066060548,
+        "roc_auc_rest": 0.7946386714573133,
+        "roc_auc_diff": 0.018331635148741587,
+        "p_roc": 0.5735413850928377,
+        "oe_ratio": 0.8629399436878631,
+        "p_oe": 0.1883423588958817,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "suy_tim_chinh",
+        "group": "Chẩn đoán chính",
+        "n": 2116,
+        "roc_auc_group": 0.8090439177547193,
+        "roc_auc_rest": 0.8001764713405655,
+        "roc_auc_diff": 0.008867446414153823,
+        "p_roc": 0.6683436966506549,
+        "oe_ratio": 0.9207040634837054,
+        "p_oe": 0.17516811172279756,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "suy_tim_chinh",
+        "group": "Chẩn đoán phụ",
+        "n": 9286,
+        "roc_auc_group": 0.8001764713405655,
+        "roc_auc_rest": 0.8090439177547193,
+        "roc_auc_diff": -0.008867446414153823,
+        "p_roc": 0.6683436966506549,
+        "oe_ratio": 1.0200229248140147,
+        "p_oe": 0.48741805958290074,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "co_ntprobnp",
+        "group": "Có NT-proBNP",
+        "n": 3946,
+        "roc_auc_group": 0.8032933431803329,
+        "roc_auc_rest": 0.8000362333113391,
+        "roc_auc_diff": 0.003257109868993746,
+        "p_roc": 0.8440262523285977,
+        "oe_ratio": 0.970282684461534,
+        "p_oe": 0.4723967308567797,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "co_ntprobnp",
+        "group": "Không có",
+        "n": 7456,
+        "roc_auc_group": 0.8000362333113391,
+        "roc_auc_rest": 0.8032933431803329,
+        "roc_auc_diff": -0.003257109868993746,
+        "p_roc": 0.8440262523285977,
+        "oe_ratio": 1.0197791583746314,
+        "p_oe": 0.5505668352139608,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nam × 18-64",
+        "n": 1816,
+        "roc_auc_group": 0.7955803518494249,
+        "roc_auc_rest": 0.7959049812665273,
+        "roc_auc_diff": -0.0003246294171024289,
+        "p_roc": 0.9911803444525386,
+        "oe_ratio": 0.9755199990899315,
+        "p_oe": 0.7933920377359492,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9911803444525386,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8998616333794567
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nam × 65-79",
+        "n": 2369,
+        "roc_auc_group": 0.793163346990603,
+        "roc_auc_rest": 0.8037019358917933,
+        "roc_auc_diff": -0.010538588901190304,
+        "p_roc": 0.5974752213070493,
+        "oe_ratio": 1.0105290431347738,
+        "p_oe": 0.8541508584990678,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9264176192438689
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nam × 80+",
+        "n": 1784,
+        "roc_auc_group": 0.7844204403822186,
+        "roc_auc_rest": 0.7983978371079189,
+        "roc_auc_diff": -0.013977396725700308,
+        "p_roc": 0.46290079611591584,
+        "oe_ratio": 1.0235246972688132,
+        "p_oe": 0.6397267457644917,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.854819522912033
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nữ × 18-64",
+        "n": 1100,
+        "roc_auc_group": 0.8026536585365853,
+        "roc_auc_rest": 0.8008673093230467,
+        "roc_auc_diff": 0.001786349213538596,
+        "p_roc": 0.9557280120152846,
+        "oe_ratio": 1.2838139093221321,
+        "p_oe": 0.01849827669835934,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.9748425722555902,
+        "p_oe_holm": 0.924913834917967,
+        "p_oe_bh": 0.3198775829808867
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nữ × 65-79",
+        "n": 2027,
+        "roc_auc_group": 0.8047486296849958,
+        "roc_auc_rest": 0.7997671844164219,
+        "roc_auc_diff": 0.004981445268573914,
+        "p_roc": 0.8286058754679398,
+        "oe_ratio": 0.981419406370408,
+        "p_oe": 0.7939955588642265,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8998616333794567
+      },
+      {
+        "attribute": "gioi_x_tuoi",
+        "group": "Nữ × 80+",
+        "n": 2306,
+        "roc_auc_group": 0.7653287479071451,
+        "roc_auc_rest": 0.8089301034408616,
+        "roc_auc_diff": -0.04360135553371647,
+        "p_roc": 0.02213297678887737,
+        "oe_ratio": 0.9385438259196653,
+        "p_oe": 0.20898762643746982,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.201478982077652,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicaid × Có ICU",
+        "n": 365,
+        "roc_auc_group": 0.6852937167779746,
+        "roc_auc_rest": 0.8065593827063156,
+        "roc_auc_diff": -0.12126566592834098,
+        "p_roc": 0.008741890715770707,
+        "oe_ratio": 1.36548853794395,
+        "p_oe": 0.01779800959502071,
+        "p_roc_holm": 0.42835264507276466,
+        "p_roc_bh": 0.148612142168102,
+        "p_oe_holm": 0.9076984893460562,
+        "p_oe_bh": 0.3198775829808867
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicaid × Không ICU",
+        "n": 999,
+        "roc_auc_group": 0.7829671185912421,
+        "roc_auc_rest": 0.8017922318785444,
+        "roc_auc_diff": -0.018825113287302297,
+        "p_roc": 0.5841885760241471,
+        "oe_ratio": 1.1167695468593402,
+        "p_oe": 0.3178872211807737,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.7048803600095418
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicare × Có ICU",
+        "n": 1997,
+        "roc_auc_group": 0.7657677312486112,
+        "roc_auc_rest": 0.8060950295665464,
+        "roc_auc_diff": -0.040327298317935245,
+        "p_roc": 0.036594857123396426,
+        "oe_ratio": 0.9370477260437657,
+        "p_oe": 0.19145333919588614,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.23329221416165222,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.5345450236995594
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Medicare × Không ICU",
+        "n": 6327,
+        "roc_auc_group": 0.811616653902388,
+        "roc_auc_rest": 0.7921914400512828,
+        "roc_auc_diff": 0.019425213851105183,
+        "p_roc": 0.22763771368478425,
+        "oe_ratio": 0.981516906015743,
+        "p_oe": 0.5936875007135647,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6829131410543527,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.84105729267755
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Private × Có ICU",
+        "n": 430,
+        "roc_auc_group": 0.8433988196297194,
+        "roc_auc_rest": 0.7998476134728597,
+        "roc_auc_diff": 0.0435512061568597,
+        "p_roc": 0.33782790420816655,
+        "oe_ratio": 0.9000971990213189,
+        "p_oe": 0.5073361412507621,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "bao_hiem_x_icu",
+        "group": "Private × Không ICU",
+        "n": 1131,
+        "roc_auc_group": 0.8093038912077555,
+        "roc_auc_rest": 0.79956173991687,
+        "roc_auc_diff": 0.009742151290885515,
+        "p_roc": 0.7667879032202883,
+        "oe_ratio": 1.2591777626978922,
+        "p_oe": 0.03499914084648177,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8967778930991351,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.3198775829808867
+      },
+      {
+        "attribute": "muc_thieu_du_lieu",
+        "group": "Thiếu nhiều",
+        "n": 3801,
+        "roc_auc_group": 0.8129541942237133,
+        "roc_auc_rest": 0.790210203909255,
+        "roc_auc_diff": 0.022743990314458284,
+        "p_roc": 0.22587672687972893,
+        "oe_ratio": 0.9873308830513764,
+        "p_oe": 0.8208136586818982,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.6829131410543527,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.9100325346255828
+      },
+      {
+        "attribute": "muc_thieu_du_lieu",
+        "group": "Thiếu vừa",
+        "n": 3800,
+        "roc_auc_group": 0.7796763427098589,
+        "roc_auc_rest": 0.8112667808369497,
+        "roc_auc_diff": -0.031590438127090836,
+        "p_roc": 0.07220572411840226,
+        "oe_ratio": 0.9688989672401617,
+        "p_oe": 0.4994108417717791,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.3167138607202511,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      },
+      {
+        "attribute": "muc_thieu_du_lieu",
+        "group": "Thiếu ít",
+        "n": 3801,
+        "roc_auc_group": 0.7900803516321245,
+        "roc_auc_rest": 0.7969662317222683,
+        "roc_auc_diff": -0.006885880090143792,
+        "p_roc": 0.6730263645380457,
+        "oe_ratio": 1.0307919004040915,
+        "p_oe": 0.4124226502606849,
+        "p_roc_holm": 1.0,
+        "p_roc_bh": 0.8581086147860082,
+        "p_oe_holm": 1.0,
+        "p_oe_bh": 0.8022545313117714
+      }
+    ],
+    "summary": {
+      "n_groups_tested": 51,
+      "alpha": 0.05,
+      "roc": {
+        "label": "ROC-AUC khác phần còn lại",
+        "raw": 8,
+        "holm": 0,
+        "bh": 0,
+        "significant_after_holm": []
+      },
+      "oe": {
+        "label": "lệch hiệu chuẩn (O ≠ E)",
+        "raw": 7,
+        "holm": 0,
+        "bh": 0,
+        "significant_after_holm": []
+      }
+    }
+  },
   "robustness_test": [
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.0,
+      "roc_auc": 0.8016514227642275,
+      "pr_auc": 0.3528169790923246,
+      "brier": 0.0777330659864228,
+      "ece": 0.005667447593483841,
+      "oe_ratio": 1.000811249761121,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.1,
+      "roc_auc": 0.7984023966802168,
+      "pr_auc": 0.34204792240893145,
+      "brier": 0.07836941128212323,
+      "ece": 0.006827734180817022,
+      "oe_ratio": 1.0454262624300152,
+      "pr_auc_drop_pct": 3.0523068110549056,
+      "roc_auc_drop": 0.0032490260840106755
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.25,
+      "roc_auc": 0.7933599395889793,
+      "pr_auc": 0.33332448040632534,
+      "brier": 0.07905934389184317,
+      "ece": 0.01140824137306929,
+      "oe_ratio": 1.1106247173039583,
+      "pr_auc_drop_pct": 5.524818770385343,
+      "roc_auc_drop": 0.008291483175248193
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.5,
+      "roc_auc": 0.7872330482158988,
+      "pr_auc": 0.3086989229242978,
+      "brier": 0.08073280591987057,
+      "ece": 0.020421537296895328,
+      "oe_ratio": 1.2389308189885242,
+      "pr_auc_drop_pct": 12.50451616062448,
+      "roc_auc_drop": 0.014418374548328727
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 0.75,
+      "roc_auc": 0.7779806063685637,
+      "pr_auc": 0.29142861211051896,
+      "brier": 0.08255865242701077,
+      "ece": 0.02904755697326458,
+      "oe_ratio": 1.389260563582073,
+      "pr_auc_drop_pct": 17.399493397323617,
+      "roc_auc_drop": 0.02367081639566382
+    },
+    {
+      "scenario": "mnar_xet_nghiem_xau",
+      "rate": 1.0,
+      "roc_auc": 0.7679255589430894,
+      "pr_auc": 0.27325996126342433,
+      "brier": 0.08448723614248817,
+      "ece": 0.03669895100097465,
+      "oe_ratio": 1.5561460107704954,
+      "pr_auc_drop_pct": 22.54908990876029,
+      "roc_auc_drop": 0.03372586382113807
+    },
     {
       "scenario": "omr_ngoai_tru",
       "rate": 0.0,
@@ -9409,6 +11918,72 @@
       "roc_auc_drop": 0.0748214346205962
     },
     {
+      "scenario": "top5_shap",
+      "rate": 0.0,
+      "roc_auc": 0.8016514227642275,
+      "pr_auc": 0.3528169790923246,
+      "brier": 0.0777330659864228,
+      "ece": 0.005667447593483841,
+      "oe_ratio": 1.000811249761121,
+      "pr_auc_drop_pct": 0.0,
+      "roc_auc_drop": 0.0
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.1,
+      "roc_auc": 0.798192694218609,
+      "pr_auc": 0.3455472405986942,
+      "brier": 0.0781928388518807,
+      "ece": 0.006016603547144033,
+      "oe_ratio": 1.0363837928254613,
+      "pr_auc_drop_pct": 2.0604843089844893,
+      "roc_auc_drop": 0.0034587285456185723
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.25,
+      "roc_auc": 0.792475002822945,
+      "pr_auc": 0.32716760615162627,
+      "brier": 0.07934394898021457,
+      "ece": 0.010055373302499985,
+      "oe_ratio": 1.0932947768071737,
+      "pr_auc_drop_pct": 7.2698805501609565,
+      "roc_auc_drop": 0.009176419941282488
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.5,
+      "roc_auc": 0.7853372572267391,
+      "pr_auc": 0.31152851703545953,
+      "brier": 0.08049923262001119,
+      "ece": 0.01700242941997307,
+      "oe_ratio": 1.1879090571088737,
+      "pr_auc_drop_pct": 11.702515611092734,
+      "roc_auc_drop": 0.016314165537488434
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 0.75,
+      "roc_auc": 0.7770359078590786,
+      "pr_auc": 0.2947182331471306,
+      "brier": 0.08185155360330833,
+      "ece": 0.023491069858723772,
+      "oe_ratio": 1.29042893206795,
+      "pr_auc_drop_pct": 16.467106003419087,
+      "roc_auc_drop": 0.024615514905148905
+    },
+    {
+      "scenario": "top5_shap",
+      "rate": 1.0,
+      "roc_auc": 0.7669866192411924,
+      "pr_auc": 0.2780885411496746,
+      "brier": 0.08327679874870987,
+      "ece": 0.029497466774476167,
+      "oe_ratio": 1.4056937432056722,
+      "pr_auc_drop_pct": 21.1805106814588,
+      "roc_auc_drop": 0.03466480352303514
+    },
+    {
       "scenario": "xet_nghiem_co_ban",
       "rate": 0.0,
       "roc_auc": 0.8016514227642275,
@@ -9541,7 +12116,7 @@
       "roc_auc_drop": 0.015236195799457897
     }
   ],
-  "model_version": "p3-xgboost-20261203-d1c1ebb",
-  "bundle_dir": "/home/ubuntu/HeartGuard-AI/artifacts/models/p3/p3-xgboost-20261203-d1c1ebb",
-  "bundle_s3": "s3://hg-mimic-8057/model-artifacts/p3/p3-xgboost-20261203-d1c1ebb/"
+  "model_version": "p3-xgboost-20261212-f4920db",
+  "bundle_dir": "/home/ubuntu/HeartGuard-AI/artifacts/models/p3/p3-xgboost-20261212-f4920db",
+  "bundle_s3": "s3://hg-mimic-8057/model-artifacts/p3/p3-xgboost-20261212-f4920db/"
 }

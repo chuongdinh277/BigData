@@ -1,0 +1,77 @@
+\section{Giới thiệu}\label{sec:intro}
+
+\subsection{Mục đích và phạm vi}
+Tài liệu này đặc tả giải pháp HeartGuard AI mà Nhóm 11 xây dựng cho Đề tài 4 của học phần Kỹ thuật và công nghệ dữ
+liệu lớn. Nội dung bám theo tám mục mà đề bài yêu cầu với một bản đặc tả giải pháp: vấn đề, yêu cầu, kiến trúc, luồng
+dữ liệu, thuật toán, giao diện, mô hình triển khai và kế hoạch đánh giá. Nhóm viết tài liệu với mong muốn một người ngoài
+nhóm đọc xong có thể hiểu hệ thống hoạt động ra sao, tự triển khai lại và kiểm tra được các kết quả mà nhóm đưa ra.
+
+HeartGuard AI dự đoán nguy cơ tử vong và tái nhập viện cho bệnh nhân suy tim, đồng thời cho người dùng biết khi nào có
+thể tin vào dự đoán và khi nào cần xem lại. Hệ thống gồm bốn phân hệ:
+\begin{enumerate}
+\item \nb{Pipeline dữ liệu:} dùng Apache Spark trên AWS để biến dữ liệu MIMIC-IV thô thành bộ đặc trưng cho ba bài
+toán, có kiểm tra chất lượng và chống rò rỉ thông tin.
+\item \nb{Học máy và độ tin cậy:} huấn luyện, chọn và hiệu chuẩn mô hình, kiểm chứng mô hình qua tám lớp rồi đóng gói
+để triển khai.
+\item \nb{Dịch vụ dự đoán:} API viết bằng FastAPI, lưu dữ liệu vào PostgreSQL, quản lý hàng đợi duyệt ca và giám sát mô
+hình sau khi triển khai.
+\item \nb{Ứng dụng web:} viết bằng React, gồm một cổng cho nhân viên y tế và một cổng cho người duyệt và quản trị viên.
+\end{enumerate}
+
+Quá trình thực nghiệm và phân tích kết quả được trình bày chi tiết trong báo cáo IEEE của nhóm. Ở tài liệu này, kết quả
+chỉ được nhắc tới khi cần chứng minh một yêu cầu đã được đáp ứng.
+
+\subsection{Cách trình bày}
+Đề bài không quy định khuôn mẫu cho bản đặc tả, nên nhóm tham khảo các chuẩn thường dùng trong thiết kế hệ thống. Phần
+yêu cầu được viết theo ISO/IEC/IEEE 29148, trong đó mỗi yêu cầu có mã riêng và cách kiểm chứng. Phần kiến trúc dùng mô
+hình C4 và khung arc42. Luồng dữ liệu được vẽ bằng sơ đồ DFD theo ký hiệu Gane--Sarson, còn các tương tác lúc hệ thống
+chạy được vẽ bằng sơ đồ UML. Hình~\ref{fig:legend} tóm tắt các ký hiệu dùng trong tài liệu; thuật ngữ và chữ viết tắt
+được giải thích ở Phụ lục~\ref{sec:glossary}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.35cm and 0.5cm]
+\node[c4p=2.3cm] (p) {\textbf{Người dùng}\\{[Person]}};
+\node[c4s=2.3cm, right=of p] (s) {\textbf{Hệ thống}\\{[Software System]}};
+\node[c4c=2.3cm, right=of s] (c) {\textbf{Container}\\{[Container: công nghệ]}};
+\node[c4k=2.3cm, right=of c] (k) {\textbf{Component}\\{[Component]}};
+\node[c4x=2.3cm, below=0.9cm of p] (x) {\textbf{Hệ thống ngoài}\\{[External]}};
+\node[c4db=2.0cm, right=of x] (d) {\textbf{Kho lưu trữ}\\{[Database]}};
+\node[ent=1.9cm, right=0.7cm of d] (e) {Tác nhân ngoài};
+\node[proc=2.1cm, right=0.7cm of e] (pr) {\textbf{2.1}\nodepart{second}Tiến trình};
+\dstore{ds}{($(pr.east)+(2.3,0)$)}{D4}{Kho dữ liệu};
+\node[font=\scriptsize, below=0.15cm of x] {C4};
+\node[font=\scriptsize, below=0.15cm of d] {C4};
+\node[font=\scriptsize, below=0.2cm of e] {DFD: tác nhân};
+\node[font=\scriptsize, below=0.15cm of pr] {DFD: tiến trình};
+\node[font=\scriptsize, below=0.25cm of ds] {DFD: kho dữ liệu};
+\draw[arr] ($(x.south)+(0,-0.9)$) -- ++(1.6,0) node[right, font=\scriptsize] {luồng dữ liệu / lời gọi đồng bộ};
+\draw[darr] ($(x.south)+(5.2,-0.9)$) -- ++(1.6,0) node[right, font=\scriptsize] {phản hồi / phụ thuộc gián tiếp};
+\node[gate=2.6cm] at ($(x.south)+(12.2,-0.9)$) {Cổng chất lượng};
+\end{tikzpicture}
+\caption{Ký hiệu dùng trong các sơ đồ của tài liệu}\label{fig:legend}
+\end{figure}
+
+\subsection{Cấu trúc tài liệu}
+Phần còn lại của tài liệu gồm chín chương và phụ lục.
+
+\textbf{Chương 2 -- Mô tả vấn đề.} Trình bày bối cảnh, phát biểu bài toán, cách nhóm chia đề tài thành bốn mảng việc và
+đặc tả ba bài toán dự đoán.
+
+\textbf{Chương 3 -- Yêu cầu.} Xác định tác nhân, ca sử dụng, các yêu cầu chức năng và phi chức năng, cùng ma trận truy
+vết từ yêu cầu tới mã nguồn và kiểm thử.
+
+\textbf{Chương 4 -- Kiến trúc.} Trình bày nguyên tắc thiết kế, các thành phần của hệ thống, mô hình dữ liệu và những
+quyết định kiến trúc quan trọng.
+
+\textbf{Chương 5 -- Luồng dữ liệu.} Mô tả dữ liệu đi qua hệ thống, từ tệp thô cho đến kết quả hiển thị cho người dùng.
+
+\textbf{Chương 6 -- Thuật toán.} Trình bày công thức và tham số của các thuật toán chính.
+
+\textbf{Chương 7 -- Giao diện.} Đặc tả hợp đồng dữ liệu, gói mô hình, API và giao diện người dùng.
+
+\textbf{Chương 8 -- Mô hình triển khai.} Mô tả cách hệ thống được đặt trên AWS, cấu hình, quy trình triển khai và bảo
+mật.
+
+\textbf{Chương 9 -- Kế hoạch đánh giá.} Nêu câu hỏi đánh giá, tiêu chí chấp nhận và kết quả nghiệm thu.
+
+\textbf{Chương 10 -- Kết luận.} Tổng kết kết quả, hạn chế và hướng phát triển.

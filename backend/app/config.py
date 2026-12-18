@@ -33,6 +33,10 @@ class Settings:
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080"))
     # Khoá cổng quản trị (header X-Admin-Token); trống = không khoá (chỉ dùng trên máy cá nhân/test)
     admin_token: str = field(default_factory=lambda: os.getenv("ADMIN_TOKEN", ""))
+    # Khoá RIÊNG từng người duyệt "ten:khoa,ten2:khoa2": nhật ký review ghi đúng người đã xác thực, không tin tên
+    # do trình duyệt gửi lên. Trống = chỉ có khoá chung ADMIN_TOKEN (tên người duyệt khi đó là tự khai).
+    reviewer_tokens: dict = field(default_factory=lambda: {
+        k.strip(): v.strip() for k, _, v in (x.partition(":") for x in _list("REVIEWER_TOKENS", "")) if k.strip() and v.strip()})
     verify_bundle: bool = field(default_factory=lambda: os.getenv("VERIFY_BUNDLE", "1") == "1")
 
 

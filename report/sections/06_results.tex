@@ -1,0 +1,512 @@
+\section{Kết quả và đánh giá (Results and Evaluation)}\label{sec:results}
+Mọi bảng trong chương này được sinh tự động từ \texttt{results/} bằng \texttt{tools/build\_report\_assets.py}, không chép tay
+số liệu. Số liệu là của Dataset v1.1 trên MIMIC-IV v3.1 thật.
+
+\subsection{Kết quả triển khai và thực nghiệm}
+\textbf{Pipeline.}
+Pipeline đã chạy trên toàn bộ MIMIC-IV v3.1 thật. Gold P1 Dataset v1.1 có 73.768 dòng, 3.588 ca dương (4,86\%) và
+124 cột (114 đặc trưng), qua toàn bộ kiểm tra chất lượng và lineage; Gold P2, P3 và bản chia tập của chúng được tạo
+trong cùng lượt và khoá sha256. Cửa sổ $[-6\text{h}, +24\text{h}]$ của P1 chứa 2.588.878 phép đo xét nghiệm (Dataset v1.1; bản v1 chỉ có
+2.388.844 vì bỏ các giá trị bị chặn), được lọc từ 158.374.764 dòng \texttt{labevents}. Kết quả benchmark ở Bảng~\ref{tab:funnel}, \ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
+
+\textbf{Dữ liệu được đọc đúng.} Bảng~\ref{tab:missing_p1} cho tỷ lệ thiếu của các xét nghiệm P1 và
+Bảng~\ref{tab:v11_fixes} cho số phép đo được khôi phục khi đọc giá trị bị chặn.
+
+\gen{missing_p1}
+\gen{v11_fixes}
+
+\textbf{Hệ thống.} Ứng dụng đã được triển khai bằng Docker trên EC2 với ba gói mô hình thật nạp từ S3 và qua 17/17 kiểm tra
+đầu--cuối; bộ kiểm thử tự động đạt 187/187 test (mục~\ref{sec:system}). Kết quả trên tập test, mở đúng một lần, ở
+Bảng~\ref{tab:test}.
+
+\gen{test}
+
+\subsubsection{Lỗi ẩn nào đã thật sự xảy ra}\label{sec:failures}
+Bảng~\ref{tab:layer_results} trả lời câu hỏi trung tâm của dự án. Năm trong tám lỗi ẩn đã \emph{thật sự xảy ra} trong
+quá trình làm dự án trên MIMIC-IV, và mỗi lỗi bị một lớp kiểm chứng bắt --- không phải bởi AUC:
+\begin{itemize}
+\item \textbf{L1}: 24.073/77.209 phép đo troponin T (31,2\%) bị đọc thành ``thiếu''; eGFR ngoại trú thiếu 99,9\%. Mô hình
+vẫn đạt AUC tốt vì học rằng ``thiếu troponin'' là một tín hiệu.
+\item \textbf{L2}: ở lượt chạy 29/11, bước lineage chưa đọc eGFR ``$>$60'' như bước tạo đặc trưng; kiểm tra báo
+\texttt{uncovered\_feature\_values} $>$ 0 và Gold không được ghi cho tới khi sửa.
+\item \textbf{L3}: trên validation hai mô hình cây tốt nhất cách nhau 0,002 PR-AUC (Bảng~\ref{tab:model_comparison}) --- nhỏ hơn
+độ dao động giữa các fold ($\pm$0,016). Chỉ kiểm định chéo ghép cặp mới cho biết: trên P1, $\Delta$PR-AUC(XGBoost$-$LightGBM) $=+0{,}0079$
+với CI không chứa 0; trên P2 hai mô hình ngang nhau ($\Delta=-0{,}0002$, CI chứa 0).
+\item \textbf{L4}: dùng trọng số lớp làm Brier tăng 2--4 lần (0,039 $\rightarrow$ 0,079--0,158) và PR-AUC còn giảm
+(Bảng~\ref{tab:brier_weight}).
+\item \textbf{L7}: tỷ lệ tử vong P1 tăng từ 3,79\% (2008--2010) lên 8,01\% (2020--2022); hệ mã đổi từ ICD-9 sang ICD-10 năm 2015.
+\end{itemize}
+Hai lớp L5 (giải thích) và L6 (nhóm con) là kiểm chứng chủ động: kết quả ở các bảng của mục~\ref{sec:trust}. Lớp L8
+(xem xét thủ công) bắt được \emph{một phần} lỗi của chính nó: khi đánh giá từng lý do riêng lẻ, cờ LOW\_CONFIDENCE ở P1 và cờ
+OUT\_OF\_DISTRIBUTION ở cả ba bài hoá ra chủ yếu gom ca có nguy cơ nền cao, không gom ca mô hình kém (Brier chuẩn hoá
+0,88--0,97). Cờ conformal được thêm vào để thay thế, và đạt độ phủ cam kết 90\% trên test.
+
+\begin{table}[!t]\centering\footnotesize
+\caption{Trọng số lớp và xác suất: tập kiểm định P1, Dataset v1.1}\label{tab:brier_weight}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Brier} & \multicolumn{2}{c}{PR-AUC} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Mô hình & \multicolumn{1}{c}{trọng số} & \multicolumn{1}{c}{không} & \multicolumn{1}{c}{trọng số} & \multicolumn{1}{c}{không} \\
+\midrule
+Hồi quy logistic & 0,1578 & 0,0394 & 0,2874 & 0,3019 \\
+LightGBM & 0,1120 & 0,0387 & 0,2712 & 0,3199 \\
+XGBoost & 0,0791 & 0,0386 & 0,2196 & 0,3222 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}{\footnotesize ``Không'' = bản dò tham số bằng Optuna, không dùng trọng số lớp.}
+\end{table}
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Tám lớp, tám lỗi: lỗi nào đã xảy ra thật trên MIMIC-IV và bằng chứng}\label{tab:layer_results}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}}
+\toprule
+Lớp & Lỗi ẩn & Đã xảy ra? & Bằng chứng \\
+\midrule
+L1 Dữ liệu & Giá trị bị chặn đọc thành thiếu & \textbf{Có} & 31,2\% troponin T, 99,9\% eGFR (Bảng~\ref{tab:v11_fixes}) \\
+L2 Rò rỉ & Lineage lệch giữa hai bước & \textbf{Có} & Cổng FAILED 29/11, Gold không được ghi \\
+L3 So sánh & Chênh lệch nhỏ giữa mô hình & \textbf{Có} & XGBoost $-$ LightGBM: $\Delta$PR-AUC CV $+0{,}0079$ (Bảng~\ref{tab:paired}) \\
+L4 Hiệu chuẩn & Xác suất lệch mức & \textbf{Có} & Brier $\times$2--4 khi dùng trọng số lớp (Bảng~\ref{tab:brier_weight}) \\
+L5 Giải thích & Lý do sai, không ổn định & Kiểm chứng & Bảng~\ref{tab:shap_checks} \\
+L6 Nhóm con & Kém ở một nhóm & Kiểm chứng & Bảng~\ref{tab:subgroup_gaps}, \ref{tab:worst_group} \\
+L7 Drift & Tỷ lệ bệnh và hệ mã trôi & \textbf{Có} & Tử vong 3,79\% $\rightarrow$ 8,01\%; ICD-9 $\rightarrow$ ICD-10 (Bảng~\ref{tab:year_groups}, \ref{tab:drift}) \\
+L8 Review & Luật ``tin cậy thấp'' không bắt ca khó & \textbf{Một phần} & LOW\_CONFIDENCE ở P1 và OOD ở cả ba bài có Brier chuẩn hoá $<1$; conformal sửa được (Bảng~\ref{tab:review}, \ref{tab:conformal_review}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Bảng~\ref{tab:trace} truy vết từng mục tiêu của đề tới thành phần và bằng chứng.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Truy vết bảy mục tiêu của đề tới thành phần hệ thống và bằng chứng}\label{tab:trace}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
+\toprule
+Mục tiêu & Thành phần & Bằng chứng \\
+\midrule
+1. Pipeline phân tán & \texttt{data\_spark/} (Bronze--Silver--Gold, quality, lineage) & Gold 3 bài, manifest, benchmark, physical plan \\
+2. Mô hình nền phù hợp & \texttt{ml/models/}, \texttt{ml/baselines.py} & CV 5 fold, bootstrap ghép cặp, GWTG-HF/HOSPITAL/LACE \\
+3. ROC-AUC, PR-AUC, F1, hiệu chuẩn & \texttt{trustworthy\_ai/evaluation.py, calibration.py} & CI 95\%, O/E, slope, ECE, DCA, test 1 lần \\
+4. Giải thích từng bệnh nhân & \texttt{trustworthy\_ai/explain.py}, API, thẻ tin cậy & Tính cộng, ổn định, đường cong xoá, hợp lý lâm sàng, ca mẫu \\
+5. Drift dữ liệu và mô hình & \texttt{trustworthy\_ai/drift.py}, \texttt{POST /drift} & PSI + ngưỡng null, AUC miền, drift ICD, 3 chiến lược bảo trì \\
+6. Nhất quán giữa nhóm & \texttt{trustworthy\_ai/subgroup.py} & 13 trục kèm CI, chênh lệch, nhóm kém nhất \\
+7. Xem xét thủ công & \texttt{trustworthy\_ai/review.py}, hàng đợi + kiểm toán & 7 lý do, risk--coverage, năng lực review \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Đánh giá hiệu năng xử lý dữ liệu (Performance Evaluation)}\label{sec:perf}
+\textbf{Nạp dữ liệu.} Bảng~\ref{tab:ingest} cho thời gian chuyển Bronze $\rightarrow$ Silver của các bảng lớn trên EC2 với 8
+core. Toàn bộ 10 bảng mất 1.918,5\,s (khoảng 32 phút); hai bảng lớn chiếm 94\% thời gian. Thông lượng đạt 282--347 nghìn
+dòng/giây với csv.gz. Bước này chỉ chạy một lần; Silver dạng Parquet nhỏ hơn Bronze (\texttt{labevents} 2,59 $\rightarrow$
+1,04\,GB, \texttt{chartevents} 3,50 $\rightarrow$ 2,23\,GB) và cho phép mọi lượt sau chỉ đọc các cột cần.
+
+\begin{table}[!t]\centering\footnotesize
+\caption{Thời gian và thông lượng Bronze $\rightarrow$ Silver (EC2, 8 core)}\label{tab:ingest}
+\begin{tabular}{lrrr}
+\toprule
+Bảng & \multicolumn{1}{c}{Số dòng} & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Nghìn dòng/s} \\
+\midrule
+\texttt{chartevents} & 432.997.491 & 1.247,7 & 347,0 \\
+\texttt{labevents} & 158.374.764 & 561,9 & 281,9 \\
+\texttt{omr} & 7.753.027 & 35,4 & 219,0 \\
+\texttt{diagnoses\_icd} & 6.364.488 & 30,7 & 207,3 \\
+\texttt{admissions} & 546.028 & 14,8 & 36,9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Thu gọn dữ liệu.} Bảng~\ref{tab:funnel} cho phễu \texttt{labevents}: lọc sớm theo 20 \texttt{itemid} bỏ 61\% số
+dòng ngay khi đọc, lọc theo cohort và cửa sổ thời gian còn 2,59 triệu dòng, tức 1,6\% bảng gốc. Đây là lý do job đặc trưng
+P1 chỉ mất khoảng 3 phút trên 8 core dù đọc toàn bộ bảng.
+
+\gen{funnel}
+
+\textbf{So với pandas.} Cùng máy 32\,GB, pandas nạp toàn bộ \texttt{labevents} bị hệ điều hành dừng vì hết bộ nhớ sau
+244,9\,s (mã $-9$), trong khi Spark xử lý trọn job đặc trưng P1 --- gồm đọc \texttt{labevents} --- trong 193,4\,s với 8 core.
+Với khối lượng này, xử lý trong bộ nhớ một tiến trình không khả thi; pandas chỉ được dùng cho bảng Gold đã thu gọn.
+
+\textbf{Tối ưu Spark.} Bảng~\ref{tab:ablation} cho kết quả ablation: broadcast join là tối ưu đáng giá nhất (tắt làm job chậm
+28\%), còn AQE không có tác dụng trên một máy. Physical plan xác nhận phép join cửa sổ đổi từ \texttt{BroadcastHashJoin} sang
+\texttt{SortMergeJoin} kèm \texttt{Exchange} khi tắt broadcast.
+
+\gen{ablation}
+
+\textbf{Phát hiện và chẩn đoán sự cố dữ liệu (E5).} Bảng~\ref{tab:obs_scenarios} cho kết quả từng kịch bản, Bảng~\ref{tab:obs_methods}
+và Hình~\ref{fig:obs_detect} so với hai đối chứng. Trên 170 sự cố gài vào, module phát hiện 169 (99,4\%) và xếp đúng nguyên
+nhân gốc ở vị trí đầu cho 168 trong 169 sự cố đã phát hiện. Chỉ 1 trong 510 lô sạch bị cảnh báo nhầm (0,2\%), khớp mục tiêu
+khoảng 1\% của ngưỡng PSI family-wise. Ở 14 trên 17 kịch bản, sự cố bị bắt ngay khi lô lỗi đến. MTTD khi đó chỉ là thời gian
+lập hồ sơ và kiểm tra một lô 2.000 dòng, khoảng 0,07\,giây, nên trung vị thời gian phát hiện trên toàn bộ sự cố gần bằng 0.
+Ba kịch bản còn lại chậm hơn vì những lý do khác nhau:
+\begin{itemize}
+\item \emph{Lô trễ}: 35,0 phút, đúng bằng dung sai SLO 30 phút cộng chu kỳ kiểm tra 5 phút. Ở trụ cột độ tươi mới, MTTD do
+SLO quyết định chứ không do tốc độ tính toán; muốn phát hiện sớm hơn thì phải siết SLO.
+\item \emph{Tỷ lệ kết cục tăng 1,3 lần}: trung bình 60 phút. Một lô đơn lẻ chỉ bắt được 7 trên 10 lần; ba lần còn lại được
+cửa sổ ba lô bắt ở lô thứ hai hoặc thứ ba.
+\item \emph{Tuổi tăng 4 năm}: không lô đơn lẻ nào bắt được, cửa sổ trượt bắt 9 trên 10 lần, trung bình sau 133 phút. Đây là
+lý do MTTD trung bình chung lên 12,7 phút. Một lần bị chẩn đoán thành ``tỷ lệ kết cục thay đổi'': bộ sinh dữ liệu giả gắn tuổi
+với nguy cơ tử vong, nên khi tuổi tăng thì tỷ lệ tử vong cũng tăng thật, và cả hai giả thuyết đều đúng.
+\end{itemize}
+
+Cổng chất lượng hiện có (B0) chỉ bắt 35,3\% sự cố, gồm mất cột, cột cấm, ghi trùng, sai mốc dự đoán, nhãn sai và bước
+pipeline lỗi. Nó bỏ sót mọi lỗi giá trị, đổi kiểu, mất dữ liệu ở tầng cohort (vì cổng chỉ so Gold với cohort, mà cohort cũng
+đã mất dữ liệu), lô trễ và mọi dịch chuyển phân phối. Thêm PSI quy ước 0,25 (B1) nâng lên 58,8\%: bắt được lỗi giá trị thô
+(đổi đơn vị, đọc lỗi, mất bảng nguồn, case-mix mạnh) nhưng vẫn bỏ sót đổi kiểu, mất dữ liệu, độ tươi mới, thay đổi tỷ lệ kết cục
+và dịch chuyển nhỏ. Bản đề xuất không có cửa sổ trượt đạt 92,4\%; cửa sổ thêm 7 điểm phần trăm, đổi lại một báo động giả.
+
+\textbf{Thời gian chẩn đoán và độ chính xác của ước tính tác động.} MTTDiag trung bình 0,10\,giây, phân vị 95\% là 0,46\,giây.
+Phần lớn thời gian dành cho việc chấm điểm lô bằng mô hình để ước tính thay đổi tỷ lệ cảnh báo; bản thân các luật chẩn đoán
+chạy dưới 1\,ms. Chẩn đoán còn định vị đúng tầng: mất dữ liệu được quy về tầng cohort nhờ so số dòng từng tầng trong manifest,
+đổi đơn vị được quy về Silver. Nhờ có bản sạch song sinh trong mô phỏng, nhóm so được ước tính tác động với tác động thật.
+Với mất dữ liệu, module ước tính 56,9\% ca bị mất dự đoán, thực tế là 55,0\%. Với lỗi giá trị, số dòng bị ảnh hưởng chỉ là
+\emph{cận trên}: đọc lỗi lactate chạm 24,0\% số dòng nhưng chỉ 3,4\% bệnh nhân đổi cờ cảnh báo; đổi đơn vị creatinine chạm
+91,0\% số dòng nhưng chỉ 3,4\% đổi cờ, vì đa số giá trị hỏng không đẩy bệnh nhân qua ngưỡng. Với case-mix mạnh, thay đổi tỷ lệ
+cảnh báo mà module ước tính (+4,4 điểm \%) gần với tỷ lệ đổi cờ thật (4,9\%). Vì vậy quyết định chặn phát hành dựa vào loại
+nguyên nhân (lỗi định dạng luôn chặn), còn ước tính tác động dùng để xếp ưu tiên xử lý.
+
+\gen{obs_scenarios}
+\gen{obs_methods}
+\fig{observability/detection_by_method.png}{Tỷ lệ phát hiện theo kịch bản sự cố của hai đối chứng và hệ đề xuất (10 lần gài mỗi kịch bản, dữ liệu giả).}{obs_detect}
+
+\subsection{Khả năng mở rộng và hiệu quả sử dụng tài nguyên (Scalability and Resource Efficiency)}
+\subsubsection{Mở rộng trong một máy}
+\textbf{Kết quả đo lại} (mỗi cấu hình 3 lần, độ lệch giữa các lần dưới 3\%). \emph{Strong scaling}: 678,7\,s với 1 core
+còn 193,4\,s với 8 core, tức speedup 3,51 và hiệu suất 44\%; khớp định luật Amdahl với phần tuần tự khoảng 18\% (dự báo
+2,6 lần ở 4 core, đo được 2,7). \emph{Weak scaling}: bản lấy mẫu 25\% có đúng 39,3 triệu dòng \texttt{labevents} (24,8\%
+của 158,4 triệu) và 20.034 lượt cohort, nên tải mỗi core thật sự không đổi; thời gian tăng từ 116\,s (2 core, 25\%) lên
+138\,s (4 core, 50\%) và 192\,s (8 core, 100\%), hiệu suất weak 84\% rồi 61\%. Hai con số 192\,s của weak scaling và 193\,s
+của strong scaling ở cùng cấu hình (8 core, toàn bộ dữ liệu) là phép kiểm tra chéo cho thấy phép đo lặp lại được. Hiệu suất
+giảm khi thêm core vì 8 core trên \emph{một} máy dùng chung băng thông đọc S3, bộ nhớ và đĩa shuffle; định luật Gustafson
+chỉ đúng khi tài nguyên I/O tăng cùng số core, tức trên cụm nhiều máy. \emph{Ablation}: tắt broadcast thật sự làm job chậm
+28\% (253,4\,s so với 198,2\,s), vì bảng cohort không còn được phát tới mọi luồng và phép join cửa sổ thời gian chuyển sang
+\texttt{SortMergeJoin} kèm shuffle cả hai phía. Tắt AQE không làm chậm (193,9\,s, $-2$\%, nằm trong độ nhiễu): với một máy,
+số partition shuffle đã đặt tay bằng 3 lần số core và dữ liệu không lệch, nên AQE không còn gì để tối ưu; lợi ích của AQE
+(gộp partition, tách partition lệch, đổi sang broadcast lúc chạy) chỉ xuất hiện trên cụm với dữ liệu lệch. Khi đã tắt
+broadcast, tắt thêm AQE lại nhanh hơn một chút (241,9\,s so với 253,4\,s); giả thuyết của nhóm là AQE thêm bước thu thống
+kê giữa các stage mà không có quyết định nào để đổi, nhưng khác biệt 5\% này chưa được kiểm chứng bằng physical plan. Kết luận vận hành: broadcast join là tối ưu đáng giá nhất của pipeline này, còn AQE chỉ
+nên bật mặc định cho an toàn khi chạy trên cụm.
+
+\gen{strong_scaling}
+\gen{weak_scaling}
+\fig{benchmark/scaling.png}{Strong và weak scaling của job đặc trưng P1.}{scaling}
+
+\subsubsection{Mở rộng ra cụm Amazon EMR}\label{sec:emr}
+\textbf{Kết quả} (Bảng~\ref{tab:emr_scaling}). Một node mất 445,1\,s, hai node mất 269,3\,s (trung vị; độ lệch giữa hai
+lần dưới 6\%), tức speedup 1,65 và hiệu suất 83\%. Trên một máy, bước tương ứng 2 $\rightarrow$ 4 core chỉ đạt 1,56
+(391,3 $\rightarrow$ 250,2\,s, hiệu suất 78\%). Thêm máy mở rộng tốt hơn thêm core trong cùng máy, đúng như dự đoán: mỗi node
+mang theo băng thông S3, bộ nhớ và đĩa shuffle riêng. Với chỉ hai điểm đo, đây là bằng chứng định hướng, chưa đủ để ước
+lượng phần tuần tự trên cụm. Một node m4.large chậm hơn 2 core của m5.2xlarge (445 so với 391\,s) vì thế hệ CPU cũ hơn và
+executor phải đọc S3 qua mạng. Lượt đo cũng để lại một bài học vận hành: với master m4.large, driver mất liên lạc với
+executor sau vài phút và bước đo bị dừng, vì các dịch vụ của EMR (YARN, HDFS, giám sát) chỉ chừa khoảng 2\,GB trống trên
+node 8\,GB, ít hơn bộ nhớ driver cần. Đổi master sang m4.xlarge thì chạy ổn định. Hạn mức 16 vCPU của tài khoản (máy chủ
+web đã dùng 8) giới hạn cụm ở hai node core.
+
+\gen{emr_scaling}
+
+\subsubsection{Chi phí và khả năng mở rộng của bộ giám sát dữ liệu}
+Bảng~\ref{tab:obs_scale} và Hình~\ref{fig:obs_scaling} cho chi phí của bộ giám sát. Trên pandas một tiến trình, lập hồ sơ
+một lô cỡ Gold P1 (78.834 dòng) mất 0,38\,giây và tăng tuyến tính (1,19\,giây với 213.736 dòng). Các kiểm tra SLO chỉ đọc
+hồ sơ nên mất khoảng 2\,ms và không phụ thuộc số dòng; phần chẩn đoán, ước tính tác động và đề xuất khắc phục mất 0,2--1,3\,giây,
+chủ yếu do chấm điểm lô bằng mô hình. Với Gold hiện tại, giám sát mỗi lô tốn chưa tới 2\,giây trên một máy.
+
+Trên Spark, nhóm đo đường \texttt{rdd.mapPartitions} vì Arrow của Spark 3.5 không chạy với Java 22 trên máy đo; đường
+\texttt{mapInPandas} dùng Arrow (mặc định trên EC2 và EMR với Java 17) chưa được đo. Với 2,01 triệu dòng, thời gian giảm từ
+215,2\,s (1 lõi) xuống 125,8\,s (2 lõi) và 95,4\,s (4 lõi), tức tăng tốc 1,71 và 2,26 lần; 6 lõi không nhanh hơn 4 lõi vì
+máy chỉ có 6 lõi vật lý dùng chung với driver và hệ điều hành. Ở cỡ dữ liệu này, pandas nhanh hơn Spark khoảng 10 lần (0,91
+triệu dòng: 4,7\,s so với 44,5\,s ở 4 lõi), vì đường RDD phải tuần tự hoá từng dòng sang Python. Kết luận vận hành: Gold dưới
+vài triệu dòng nên giám sát bằng pandas ngay sau khi ghi; đường Spark dành cho bảng không vừa bộ nhớ một máy (ví dụ giám sát
+Silver), và nên chạy bằng Arrow trên Java 17.
+
+\gen{obs_scale}
+\fig{observability/scaling.png}{Thời gian lập hồ sơ theo số dòng (trái) và tăng tốc theo số lõi với 2,01 triệu dòng (phải); Spark local mode, đường RDD, dữ liệu giả.}{obs_scaling}
+
+\subsubsection{Hiệu quả tài nguyên và chi phí}
+Tài nguyên tính toán chỉ tồn tại trong lúc chạy: EC2 bật theo lượt và tự tắt khi xong (\texttt{SHUTDOWN=1}), cụm EMR tự kết
+thúc khi bước đo xong hoặc lỗi, nên tổng chi phí mọi lần tạo cụm EMR dưới 3~USD. Dữ liệu nằm trên S3 nên tắt máy không mất gì.
+Hiệu suất 44\% ở 8 core cho thấy với một máy, cấu hình 4 core (hiệu suất 68\%, 250\,s) là điểm cân bằng tốt giữa thời gian và
+tài nguyên; muốn nhanh hơn nữa nên thêm máy thay vì thêm core, vì mỗi node mang theo băng thông S3 và đĩa shuffle riêng (hiệu
+suất 83\% với hai node). Phần huấn luyện và độ tin cậy chạy trên bảng Gold vài chục MB nên không phải nút thắt.
+
+\subsection{Đánh giá chất lượng kết quả phân tích dữ liệu (Analytics Quality)}
+\subsubsection{Mô hình và khả năng phân biệt}
+Bảng~\ref{tab:model_comparison} là kết quả trên tập validation P1 của Dataset v1.1. Hai mô hình cây đã dò tham số đạt
+PR-AUC 0,322 (XGBoost) và 0,320 (LightGBM), ROC-AUC 0,846 và 0,846, hơn hồi quy logistic (PR-AUC 0,302; ROC-AUC 0,834) và
+gấp khoảng 6,7 lần tỷ lệ nền 0,048. Trọng số lớp làm giảm PR-AUC và làm hỏng hiệu chuẩn (Brier tăng từ 0,039 lên 0,08--0,16),
+nên các bản tốt nhất đều không dùng trọng số. Chênh lệch giữa hai mô hình cây trên một tập validation chỉ 0,002 --- nhỏ
+đến mức không thể kết luận --- nên nhóm dùng kiểm định chéo ghép cặp. Trên P1, XGBoost hơn LightGBM $+0{,}0079$ PR-AUC và hơn
+hồi quy logistic $+0{,}0137$, cả hai có CI 95\% không chứa 0. Trên P2, LightGBM và XGBoost ngang nhau
+($\Delta = -0{,}0002$, CI chứa 0) nên chọn mô hình có PR-AUC CV cao hơn; LightGBM hơn hồi quy logistic $+0{,}0068$ có ý nghĩa.
+Trên P3, XGBoost hơn LightGBM $+0{,}0069$ và hơn hồi quy logistic $+0{,}0198$. Mô hình cuối: XGBoost cho P1 và P3, LightGBM cho P2.
+Kết quả kiểm định chéo, so sánh ghép cặp và mốc lâm sàng ở Bảng~\ref{tab:cv}--\ref{tab:baselines}; kết quả cuối trên tập
+test --- mở đúng một lần --- ở Bảng~\ref{tab:test}: PR-AUC 0,344 (P1), 0,415 (P2), 0,353 (P3) và ROC-AUC 0,856, 0,681, 0,802.
+
+\gen{model_comparison}
+\gen{cv}
+\gen{paired}
+\fig{p1/cv_pr_auc.png}{PR-AUC từng fold của các mô hình (P1).}{cvp1}
+\fig{p1/learning_curve.png}{Learning curve P1: PR-AUC theo tỷ lệ dữ liệu huấn luyện --- nối câu chuyện dữ liệu lớn với học máy.}{lcp1}
+
+\subsubsection{Hiệu chuẩn}
+\textbf{Hiệu chuẩn} (Bảng~\ref{tab:calibration}). Khi không dùng trọng số lớp, P1 và P2 đã hiệu chuẩn tốt ngay (O/E 1,02 và 1,00;
+slope 1,02) nên phương pháp được chọn bằng cross-fit là ``không hiệu chỉnh''; P3 chọn Platt, đưa slope từ 1,04 về 1,00. Trên tập test,
+O/E là 1,01, 1,02 và 1,00.
+
+\gen{calibration}
+\gen{thresholds}
+\fig{p1/reliability.png}{Đường cong hiệu chuẩn P1 trước và sau hiệu chuẩn (dev, ngoài fold).}{relp1}
+\fig{p1/decision_curve.png}{Đường cong quyết định P1: lợi ích ròng của mô hình so với ``cảnh báo tất cả'' và ``không cảnh báo''.}{dcap1}
+
+\subsubsection{Giải thích}
+\textbf{Kết quả.} Trong 12 cột ngược chiều của ba bài, 7 được H1 giải thích: tổng SHAP của cả họ đúng chiều y văn (ví dụ
+họ bạch cầu ở P1, $\rho=+0{,}83$), còn cột lẻ ngược chiều chỉ vì tương quan rất mạnh với cột anh em (\texttt{wbc\_first}
+với \texttt{wbc\_max}, $\rho=+0{,}94$). \texttt{bicarbonate\_first} ở cả ba bài mang tín hiệu xu hướng (H2): cố định giá trị
+xấu nhất, bicarbonate đầu càng ``tốt'' thì mức tụt trong cửa sổ càng lớn, và SHAP tăng theo mức tụt ($\rho$ từ 0,26 đến
+0,32). Còn lại \texttt{creatinine\_first} (P1, P3) và \texttt{creatinine\_max} (P3) chưa giải thích được (H3): kể cả khi
+cố định giá trị xấu nhất, creatinine đầu cao vẫn đi với nguy cơ \emph{thấp} hơn. Giả thuyết lâm sàng cần bác sĩ xác nhận là
+bệnh thận mạn ổn định (creatinine cao nền, được theo dõi sát) khác với tổn thương thận cấp. Thí nghiệm ràng buộc đơn điệu
+trả lời câu hỏi triển khai: ép chiều làm PR-AUC giảm \emph{có ý nghĩa} ở P1 ($-0{,}005$, CI $[-0{,}009; -0{,}001]$) và P3
+($-0{,}008$, CI $[-0{,}011; -0{,}004]$), nhưng không đổi ở P2 ($-0{,}001$, CI chứa 0). Vậy chiều ``ngược'' ở P1 và P3 mang
+thông tin thật và nhóm giữ mô hình không ràng buộc, kèm cảnh báo trên giao diện; với P2 có thể dùng bản ràng buộc để lời
+giải thích luôn đúng chiều y văn mà không mất hiệu năng.
+
+\gen{shap_checks}
+\gen{shap_contrary}
+\gen{monotone}
+\gen{shap_top_p1}
+\fig{p1/shap_families.png}{Tầm quan trọng SHAP gộp theo khái niệm lâm sàng (P1).}{shapfam}
+\fig{p1/deletion_curve.png}{Đường cong xoá: che theo thứ tự SHAP so với che ngẫu nhiên.}{deletion}
+
+\subsubsection{Độ bền khi thiếu dữ liệu}
+\textbf{Kết quả.} (1) \emph{P2 gần như không bị ảnh hưởng}: che toàn bộ thông tin một cách ngẫu nhiên chỉ làm PR-AUC giảm
+từ 0,415 xuống 0,393, vì mô hình P2 dựa chủ yếu vào tiền sử nhập viện chứ không vào xét nghiệm. P1 và P3 nhạy hơn nhiều:
+che ngẫu nhiên 100\% làm PR-AUC P1 giảm 48\% (0,344 $\rightarrow$ 0,180). (2) \emph{MNAR nhẹ hơn MCAR về PR-AUC nhưng nguy
+hiểm về hiệu chuẩn}: che phần tư xấu nhất của xét nghiệm ở P1 làm PR-AUC giảm 20\% và O/E lên 1,78, tức mô hình đánh giá
+\emph{thấp} nguy cơ gần một nửa đúng ở những bệnh nhân nặng nhất. Lý do: trên dữ liệu thật, thiếu xét nghiệm thường xảy ra
+ở bệnh nhân nhẹ (ở P1, nhóm có cờ thiếu xét nghiệm chính có tỷ lệ tử vong 2,5\% so với 4,9\% chung), nên mô hình học rằng
+``thiếu = ổn''. Khi thiếu xảy ra vì lý do khác (máy hỏng, chuyển viện, chưa kịp trả kết quả), quy tắc này thành sai. Đây là
+lý do cờ MISSING\_KEY\_LAB phải luôn đưa ca vào hàng đợi, kể cả khi số đo Brier (mục dưới) không cho thấy nó bắt ca khó.
+(3) \emph{Cách xử lý thiếu gần như không quan trọng trên dữ liệu đủ}: bốn cách cách nhau không quá 0,005 PR-AUC ở cả ba bài;
+MICE không hơn median dù chậm hơn nhiều. Khác biệt chỉ lộ ra khi che 50\%: để NaN cho cây tự xử lý cho O/E gần 1 nhất ở
+P1 (1,29 so với 1,46) và P3 (1,11 so với 1,34), còn bỏ cờ \texttt{\_missing} lại cho PR-AUC cao hơn ở P1 (0,255 so với
+0,244) vì mô hình bớt dựa vào ``hành vi đo''. Nhóm giữ median kèm cờ để thống nhất với API phục vụ, và ghi nhận NaN gốc là
+lựa chọn tốt hơn nếu ưu tiên hiệu chuẩn khi dữ liệu thiếu nặng.
+
+\gen{robustness}
+\gen{missing_mechanisms}
+\gen{imputation}
+\gen{sensitivity}
+\fig{p1/robustness.png}{Suy giảm PR-AUC khi che ngẫu nhiên từng nhóm thông tin (P1).}{robust}
+
+\subsubsection{Nhóm bệnh nhân}
+\textbf{Kết quả.} Hiệu chỉnh đa so sánh loại phần lớn các cờ: 42 kết quả ``có ý nghĩa'' thô trên ba bài chỉ còn 6 sau Holm.
+P3 không còn chênh lệch nào; lô 2020--2022 của P1 (ROC-AUC 0,789, cờ thô) cũng không còn ý nghĩa vì lô chỉ có 63 ca tử vong
+trên test. Các chênh lệch còn lại đều có lời giải thích. (i) \emph{Chủng tộc ``UNKNOWN''} lệch hiệu chuẩn ở cả P1 (O/E 1,48)
+lẫn P2 (O/E 0,43), theo hai chiều ngược nhau. Nhóm này có tỷ lệ tử vong trong viện 16,9\%, gấp 3,4 lần chung: chủng tộc thường
+chưa kịp ghi ở bệnh nhân nặng tử vong sớm, nên ``UNKNOWN'' là dấu vết của mức độ nặng và quy trình ghi chép, không phải một
+nhóm dân số. Ở P2, bệnh nhân tử vong sau xuất viện không thể tái nhập (rủi ro cạnh tranh), nên mô hình đánh giá cao nguy cơ tái
+nhập. Đây là giới hạn của thiết kế nhãn P2 hơn là thiên lệch của mô hình. (ii) \emph{Tuổi ở P2}: ROC-AUC giảm dần theo tuổi
+(0,717 ở 18--64, 0,649 ở $\ge$80), và người rất cao tuổi cũng là nhóm có nhiều rủi ro cạnh tranh tử vong nhất. (iii)
+\emph{Nơi xuất viện ``OTHER''} của P2 chỉ có 60 lượt, ROC-AUC 0,37; con số này cần đọc như cảnh báo dữ liệu ít, không phải
+kết luận về một nhóm bệnh nhân.
+
+\gen{subgroup_gaps}
+\gen{subgroup_multitest}
+\gen{worst_group}
+\fig{p1/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P1).}{sgroc}
+
+\subsubsection{Drift}
+\textbf{Kết quả.} Giả thuyết cửa sổ nhìn lại \emph{bị bác bỏ}: từ lô đầu tới lô cuối, đặc trưng không giới hạn
+(\texttt{n\_prior\_hf\_adm} $-87$\%) và đặc trưng cửa sổ cố định (\texttt{n\_prior\_adm\_365d} $-70$\%) giảm gần như nhau, và
+đều \emph{giảm} chứ không tăng. Tỷ lệ lượt là lần nhập viện đầu tiên tăng 343\% (gấp 4,4 lần). Nhóm diễn giải đây là đặc điểm của chính
+MIMIC-IV: \texttt{anchor\_year\_group} gắn theo bệnh nhân, nên bệnh nhân xếp vào lô muộn phần lớn mới xuất hiện gần đây và
+có ít lịch sử trong cơ sở dữ liệu. Biến này vì vậy đo ``bệnh nhân mới với hệ thống'' nhiều hơn đo thay đổi lâm sàng. Đổi
+danh mục \emph{được xác nhận}: giá trị \texttt{EMERGENCY\_ROOM} của nơi nhập viện biến mất ở các lô sau, nên PSI 5,96 của
+\texttt{admission\_location\_group} là thay đổi cách mã hoá. Tuy vậy, hai nhóm nguyên nhân này chỉ giải thích được một phần
+nhỏ: bỏ cả tiền sử lẫn mã hành chính và ICD, AUC miền của lô 2020--2022 chỉ giảm từ 0,99 xuống 0,96 ở cả ba bài. Phần còn
+lại là drift thật của xét nghiệm, sinh hiệu và mẫu thiếu dữ liệu. Điều đáng chú ý là drift dữ liệu rất mạnh \emph{không} kéo
+theo mất khả năng phân biệt ở P1 và P3: mô hình huấn luyện trên 2008--2013 vẫn đạt ROC-AUC 0,833 (P1) và 0,801 (P3) ở lô
+2020--2022, chỉ hiệu chuẩn bị lệch (O/E P1 1,26). P2 thì suy giảm thật (ROC-AUC 0,673 $\rightarrow$ 0,628, O/E 0,76), vì tỷ
+lệ tái nhập giảm từ 28\% xuống 17\% trong khi mô hình phụ thuộc mạnh vào tiền sử, đúng nhóm đặc trưng trôi nhiều nhất. Bài
+học vận hành: AUC miền gần 1 là tín hiệu để \emph{kiểm tra}, không phải bằng chứng mô hình hỏng; quyết định bảo trì phải dựa
+trên O/E và PR-AUC khi nhãn về.
+
+\gen{drift}
+\gen{drift_attribution}
+\gen{drift_features}
+\gen{maintenance}
+\fig{p1/drift.png}{Drift theo giai đoạn: tỷ lệ dương, O/E và PSI điểm (P1).}{driftfig}
+\fig{p1/maintenance.png}{Ba chiến lược bảo trì: O/E và PR-AUC theo lô (P1).}{maint}
+
+\subsubsection{Xem xét thủ công}
+\textbf{Kết quả của bản vá.} \emph{Conformal đạt đúng cam kết}: trên test, độ phủ lớp 0 và lớp 1 lần lượt là 90,0/89,8\%
+(P1), 90,1/90,5\% (P2), 89,7/91,1\% (P3) với mục tiêu 90\%, kể cả lớp dương hiếm, và không có tập rỗng. Cờ
+CONFORMAL\_AMBIGUOUS bắt đúng ca khó: Brier chuẩn hoá 1,33, 1,19 và 1,30, ROC-AUC trong nhóm cờ chỉ 0,60--0,63 so với
+0,76--0,91 ở phần còn lại. Nhưng cờ này \emph{quá rộng}: 33\%, 64\% và 43\% số ca có tập $\{0,1\}$. Riêng P2 là bằng chứng
+định lượng rằng mô hình tái nhập viện chưa đủ phân biệt cho phần lớn bệnh nhân ở mức phủ 90\%. \emph{Đánh giá từng lý do riêng
+lẻ} cho kết luận rõ hơn tổng thể: NEAR\_THRESHOLD và CONFORMAL\_AMBIGUOUS có tác dụng ở cả ba bài; LOW\_CONFIDENCE có tác dụng
+ở P2, P3 (Brier chuẩn hoá 1,00--1,01, vừa đủ) nhưng không ở P1 (0,95); OUT\_OF\_DISTRIBUTION \emph{không} có tác dụng ở bài nào
+(0,88--0,97). Hai lý do thiếu dữ liệu chỉ có tác dụng ở P3, nhưng vẫn được giữ vì lý do an toàn đã nêu ở phần độ bền.
+\emph{Hàng đợi theo năng lực} biến hàng đợi không khả thi thành danh sách làm việc được: với năng lực xem 10\% số ca, người duyệt
+bắt được 55\% ca tử vong P1 (tỷ lệ dương trong phần xem 27\%, gấp 5,5 lần nền) và 36\% ca tử vong 90 ngày P3; P2 chỉ bắt được
+20\%, nhất quán với khả năng phân biệt hạn chế của bài này. Ngưỡng HIGH\_RISK của hàng đợi P2 và P3 đã tự nâng lên phân vị 85\%
+(0,363 và 0,195) vì ngưỡng F1 vượt năng lực 15\%.
+
+\gen{review}
+\gen{capacity}
+\gen{conformal_review}
+\fig{p1/risk_coverage.png}{Risk--coverage: chất lượng phần dự đoán máy tự xử lý khi chuyển dần ca bất định cho người.}{riskcov}
+
+\subsubsection{Chi tiết P2 và P3}
+Các bảng ở phần chính gộp ba bài toán. Hình~\ref{fig:relp2}--\ref{fig:sgp3} là các hình tương ứng của P2 và P3.
+
+Bảng~\ref{tab:subgroup_p1} liệt kê đầy đủ từng nhóm của P1.
+
+\gen{subgroup_p1}
+\gen{shap_top_p2}
+\gen{shap_top_p3}
+\fig{p2/reliability.png}{Đường cong hiệu chuẩn P2.}{relp2}
+\fig{p3/reliability.png}{Đường cong hiệu chuẩn P3.}{relp3}
+\fig{p2/shap_families.png}{Tầm quan trọng SHAP theo khái niệm (P2).}{shapp2}
+\fig{p3/shap_families.png}{Tầm quan trọng SHAP theo khái niệm (P3).}{shapp3}
+\fig{p2/drift.png}{Drift theo giai đoạn (P2).}{driftp2}
+\fig{p3/drift.png}{Drift theo giai đoạn (P3).}{driftp3}
+\fig{p2/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân (P2).}{sgp2}
+\fig{p3/subgroup_roc.png}{ROC-AUC theo nhóm bệnh nhân (P3).}{sgp3}
+\fig{p1/drift_psi.png}{PSI các đặc trưng trôi nhiều nhất theo giai đoạn, so với ngưỡng null (P1).}{psip1}
+\fig{p1/shap_top20.png}{20 đặc trưng SHAP lớn nhất (P1).}{shaptop}
+
+\subsection{So sánh với các phương pháp và giải pháp tiên tiến hiện có (State-of-the-Art Comparison)}\label{sec:sota}
+Nhóm so sánh ở hai mức. \emph{Mức thứ nhất} là đối chứng trực tiếp trên \emph{cùng} dữ liệu, cùng tập con bệnh nhân với các
+thang điểm lâm sàng đang được dùng trong thực hành --- đây là so sánh công bằng duy nhất có thể làm, vì các nghiên cứu khác
+dùng cohort, mốc dự đoán và định nghĩa nhãn khác.
+\textbf{So với thang điểm lâm sàng} (Bảng~\ref{tab:baselines}, cùng tập con bệnh nhân mà thang điểm tính được). P1: trên 18\%
+lượt có đủ sinh hiệu, GWTG-HF đầy đủ đạt ROC-AUC 0,656 và PR-AUC 0,189, mô hình đạt 0,776 và 0,365; trên 92\% lượt tính được bản
+rút gọn, GWTG-HF đạt 0,629 và 0,071 so với 0,836 và 0,276. P2: HOSPITAL (5/7 biến) đạt ROC-AUC 0,643, PR-AUC 0,365; LACE đạt 0,607,
+0,320; mô hình trên cùng tập con đạt 0,680 và 0,426--0,431. Như vậy mô hình hơn thang điểm đang dùng ở cả hai bài, nhưng với P2
+khoảng cách nhỏ --- đúng với y văn rằng tái nhập viện khó dự đoán từ bệnh án.
+
+\gen{baselines}
+
+\emph{Mức thứ hai} là đặt kết quả cạnh số liệu đã công bố (Bảng~\ref{tab:sota}). Các con số công bố chỉ để tham khảo vì khác
+quần thể và cách đánh giá; tuy vậy chúng cho thấy (i) mô hình P1 vượt mức ROC-AUC khoảng 0,75 của GWTG-HF trên dữ liệu gốc của
+thang điểm, và (ii) P2 nằm trong khoảng 0,60--0,72 thường gặp của bài toán tái nhập viện, nghĩa là giới hạn của P2 nằm ở bản
+chất bài toán hơn là ở phương pháp. Về hạ tầng dữ liệu, các pipeline MIMIC phổ biến như MIMIC-Extract chạy trên một máy chủ
+PostgreSQL; HeartGuard AI đọc thẳng csv.gz trên S3 bằng Spark, mở rộng được ra nhiều máy, và thêm kiểm tra lineage từng giá trị
+trước khi ghi Gold. Đúng như lưu ý của đề, mục tiêu không phải vượt mọi kết quả đã công bố, mà là có đối chứng phù
+hợp và đánh giá được ưu, nhược điểm.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{So sánh với các giải pháp hiện có}\label{tab:sota}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
+\toprule
+Giải pháp & Dữ liệu và bài toán & ROC-AUC & Ghi chú \\
+\midrule
+\multicolumn{4}{l}{\textit{Tử vong trong viện}} \\
+GWTG-HF~\cite{peterson2010gwtg} & Dữ liệu gốc của thang điểm & $\approx$0,75 & Số công bố; 7 biến \\
+GWTG-HF tái tạo & MIMIC-IV, cùng tập con & 0,629--0,656 & Bảng~\ref{tab:baselines}; bản đầy đủ chỉ tính được cho 18\% lượt \\
+\textbf{HeartGuard AI P1} & MIMIC-IV, test mở một lần & \textbf{0,856} & PR-AUC 0,344, O/E 1,01; kèm giải thích, nhóm con, drift, review \\
+\addlinespace[3pt]
+\multicolumn{4}{l}{\textit{Tái nhập viện 30 ngày}} \\
+HOSPITAL~\cite{donze2013hospital}, LACE~\cite{vanwalraven2010lace} & Kiểm định ngoài (y văn) & 0,60--0,72 & Số công bố \\
+HOSPITAL, LACE tái tạo & MIMIC-IV, cùng tập con & 0,607--0,643 & Bảng~\ref{tab:baselines} \\
+\textbf{HeartGuard AI P2} & MIMIC-IV, test mở một lần & \textbf{0,681} & PR-AUC 0,415, O/E 1,02 \\
+\addlinespace[3pt]
+\multicolumn{4}{l}{\textit{Hạ tầng xử lý dữ liệu}} \\
+pandas một máy & \texttt{labevents} 158 triệu dòng & -- & Hết bộ nhớ sau 244,9\,s trên máy 32\,GB \\
+MIMIC-Extract~\cite{wang2020mimicextract} & MIMIC-III, PostgreSQL & -- & Một máy chủ PostgreSQL \\
+\textbf{HeartGuard AI} & MIMIC-IV, Spark trên S3 & -- & 193\,s với 8 core; speedup 1,65 với 2 node EMR; lineage từng giá trị \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Ưu điểm.} Vượt thang điểm lâm sàng ở cả hai bài có thang điểm; hiệu chuẩn tốt ngay (O/E 1,00--1,02 trên test); mọi
+khẳng định kèm CI theo bệnh nhân; độ tin cậy được kiểm chứng bằng số đo chứ không chỉ mô tả. \textbf{Nhược điểm.} P2 chỉ hơn
+thang điểm một khoảng nhỏ; chưa kiểm định ngoài; scale-out mới có hai điểm đo; chưa so với mô hình chuỗi thời gian sâu (vốn
+cần dữ liệu ICU dày đặc mà 77\% lượt P1 không có).
+
+\subsection{Thảo luận kết quả, hạn chế và khả năng ứng dụng thực tiễn (Discussion and Limitations)}\label{sec:discussion}
+\subsubsection{Bài học rút ra}
+\textbf{Chất lượng dữ liệu quyết định độ tin cậy.} Lỗi đọc giá trị bị chặn khiến 31,2\% phép đo troponin T bị coi là
+thiếu. Mô hình vẫn ``chạy tốt'' với lỗi này --- nó học rằng thiếu troponin là một tín hiệu --- nên không chỉ số hiệu
+năng nào phát hiện được. Chỉ việc nhìn tỷ lệ thiếu bằng con mắt lâm sàng mới tìm ra. Tương tự, kiểm tra lineage đã chặn
+một lần ghi Gold sai. Bài học là kiểm tra dữ liệu phải là cổng bắt buộc của pipeline, không phải bước tuỳ chọn.
+
+\textbf{Hiệu chuẩn quan trọng ngang khả năng phân biệt.} Trọng số lớp tăng nhẹ độ nhạy tại một ngưỡng nhưng làm Brier
+tăng 2--4 lần: xác suất ``30\%'' khi đó không còn nghĩa là 30\%. Với một hệ thống hiển thị con số cho bác sĩ, đây là
+lỗi nghiêm trọng hơn mất vài phần nghìn PR-AUC.
+
+\textbf{Mô hình phức tạp phải chứng minh giá trị.} Chênh lệch giữa các mô hình cây và hồi quy logistic nhỏ; luật chọn
+đặt trước và bootstrap ghép cặp giúp nhóm không chọn mô hình phức tạp chỉ vì con số lớn hơn một chút.
+
+\textbf{Drift là có thật.} Tỷ lệ tử vong P1 tăng gấp đôi trong 12 năm và hệ mã đổi năm 2015. Một mô hình huấn luyện một
+lần rồi dùng mãi sẽ lệch mức nguy cơ; hiệu chỉnh lại intercept là biện pháp rẻ và hiệu quả cho drift tỷ lệ nền.
+
+\subsubsection{Phát hiện ngoài dự kiến}
+Nhóm báo cáo thẳng các kết quả không đẹp, vì chúng là một phần của độ tin cậy. (1) \textbf{Ablation Spark lượt đầu đo sai}:
+``tắt broadcast'' chỉ đặt ngưỡng tự động bằng $-1$, trong khi code gọi \texttt{F.broadcast} tường minh, nên join vẫn là broadcast
+và thời gian không đổi (194,6 s so với 194,1 s). Physical plan của phép join riêng lẻ trong phễu labevents vẫn cho thấy khác biệt
+(\texttt{BroadcastHashJoin} khi bật, \texttt{SortMergeJoin} và \texttt{Exchange} khi tắt). Lượt đo lại tắt cả hai nơi
+(mục~\ref{sec:pipeline}); weak scaling lượt đầu cũng sai vì vẫn quét toàn bộ labevents và được đo lại trên dữ liệu đầu vào
+đã lấy mẫu. Lượt đo lại cho thấy broadcast thật sự tiết kiệm 28\% thời gian, còn AQE không có tác dụng trên một máy. Bài học:
+một ablation cho kết quả ``không đổi'' phải được kiểm tra bằng physical plan trước khi kết luận tối ưu đó vô dụng.
+(2) \textbf{Drift đa biến rất mạnh nhưng không làm hỏng mô hình}: AUC của bộ phân loại miền giữa lô 2008--2010 và lô 2020--2022
+lên tới 0,99 ở cả ba bài, và chỉ giảm về 0,96 sau khi bỏ tiền sử, mã hành chính và ICD. Vậy mà ROC-AUC của P1 và P3 ở lô cuối
+gần như không đổi; chỉ hiệu chuẩn lệch. Một hệ thống cảnh báo chỉ dựa trên drift dữ liệu sẽ báo động liên tục mà không phân
+biệt được drift vô hại với drift làm hỏng mô hình. (3) \textbf{Hàng đợi review của P2 quá lớn}: ngưỡng tối đa F1 của P2
+(0,225) gần bằng tỷ lệ nền nên 45\% lượt bị gắn ``nguy cơ cao'' và 82\% vào hàng đợi --- không khả thi cho người xem. Bộ dự đoán
+conformal xác nhận điều này một cách độc lập: ở mức phủ 90\%, mô hình không loại được lớp nào cho 64\% bệnh nhân P2. Ngưỡng
+phải đặt theo năng lực xem (Bảng~\ref{tab:capacity}); với năng lực 10\%, hàng đợi P2 chỉ bắt được 20\% ca tái nhập.
+(4) \textbf{Hai luật review không có tác dụng}: OUT\_OF\_DISTRIBUTION ở cả ba bài và LOW\_CONFIDENCE ở P1 có Brier chuẩn hoá dưới
+1, tức chúng gom ca nguy cơ cao chứ không gom ca mô hình sai. Chỉ đánh giá từng lý do riêng lẻ mới thấy điều này; số đo gộp
+(Brier nhóm cờ gấp 7 lần nhóm còn lại) che mất nó. (5) \textbf{Mô hình đánh giá thấp nguy cơ khi thiếu xét nghiệm xấu}: che phần
+tư xấu nhất của xét nghiệm làm O/E của P1 lên 1,78, vì trên dữ liệu thật ``thiếu xét nghiệm'' đi cùng bệnh nhân nhẹ. (6)
+\textbf{Ràng buộc đơn điệu có giá}: ép mọi xét nghiệm theo chiều y văn làm PR-AUC giảm có ý nghĩa ở P1 và P3, nên ``giải thích
+luôn đúng chiều'' và ``hiệu năng tối đa'' là hai mục tiêu xung đột thật; \texttt{creatinine\_first} vẫn chưa được giải thích. (7) \textbf{Strong scaling bị chặn ở 3,5 lần với 8 core}
+(hiệu suất 44\%, phần tuần tự ước tính 18\%), và weak scaling chỉ đạt hiệu suất 61\% ở 8 core, vì các core cùng một máy
+dùng chung đĩa và đường truyền S3. Cụm EMR hai node cho hiệu suất 83\% so với 78\% của bước 2 $\rightarrow$ 4 core trên một máy (Mục~\ref{sec:emr}), nhưng mới có hai điểm đo.
+
+\subsubsection{Hạn chế}
+\begin{itemize}
+\item Dữ liệu một trung tâm (BIDMC, Boston), chưa kiểm định ngoài; kết quả có thể không chuyển sang bệnh viện Việt Nam.
+\item Cohort chọn bằng mã ICD gán lúc xuất viện; phân tích C2 (chỉ ca đã biết suy tim từ trước) kiểm tra ảnh hưởng này.
+\item P2 chỉ thấy tái nhập tại cùng bệnh viện; \texttt{dod} ngoài viện phụ thuộc hồ sơ tử vong của tiểu bang.
+\item Sinh hiệu chỉ có ở ca ICU (77\% thiếu); một số phép đo thiếu \texttt{storetime} (phân tích C6).
+\item \texttt{anchor\_year\_group} là khoảng 3 năm gắn theo bệnh nhân, nên lô thời gian chỉ gần đúng.
+\item Thang điểm lâm sàng là bản xấp xỉ do thiếu một số biến; SHAP mô tả mô hình, không phải quan hệ nhân quả.
+\item Người duyệt ca trong thử nghiệm là thành viên nhóm, chưa phải bác sĩ; khoá quản trị là kiểm soát truy cập tối
+thiểu, chưa phải xác thực theo từng người dùng.
+\item MTTD và MTTDiag đo trên luồng lô \emph{mô phỏng} với dữ liệu giả và sự cố gài sẵn, chưa đo trên sự cố thật của một luồng
+dữ liệu bệnh viện; đường Spark của bộ giám sát mới đo ở local mode trên một máy cá nhân.
+\end{itemize}
+
+\subsubsection{Các mối đe doạ đến tính hợp lệ}
+\textbf{Rò rỉ thời gian}: được kiểm soát bằng \texttt{storetime} $\le$ mốc dự đoán và kiểm tra lineage từng giá trị;
+tuy vậy các cờ bệnh nền lấy từ lượt trước phụ thuộc mã ICD gán lúc xuất viện của lượt đó (hợp lệ vì lượt đó đã kết
+thúc). \textbf{Rò rỉ giữa các tập}: loại trừ bằng chia theo bệnh nhân. \textbf{Chọn mô hình quá khớp validation}:
+Optuna tối ưu trên validation nên điểm validation lạc quan; kiểm định chéo 5 lần, luật chọn đặt trước và tập test mở
+một lần giới hạn ảnh hưởng này. \textbf{Nhiều phép so sánh nhóm con}: với 13 trục và hàng chục nhóm, một vài chênh
+lệch sẽ xuất hiện do ngẫu nhiên. Nhóm hiệu chỉnh p bằng Holm và BH: 42 cờ thô trên ba bài chỉ còn 6 sau Holm, và chỉ
+những chênh lệch này được diễn giải. \textbf{Rủi ro cạnh tranh}: nhãn P2 không tính tử vong sau xuất viện, nên nhóm có tử
+vong cao như chủng tộc không ghi (O/E 0,43) bị mô hình đánh giá cao nguy cơ tái nhập, và khả năng phân biệt của P2 giảm dần
+theo tuổi (ROC-AUC 0,72 ở 18--64, 0,65 ở $\ge$80); mô hình đa trạng thái hoặc nhãn kết
+hợp ``tái nhập hoặc tử vong'' là hướng sửa. \textbf{Drift do cỡ
+mẫu}: PSI tăng khi lô nhỏ ngay cả khi không có thay đổi thật; ngưỡng null bootstrap theo cỡ lô khắc phục điều này.
+\textbf{Sự cố gài do chính nhóm thiết kế}: cùng một nhóm viết bộ gài sự cố và luật chẩn đoán, nên độ đúng chẩn đoán 99\% là cận
+trên, chỉ cho biết các luật nhận đúng những loại lỗi đã được nghĩ tới. Ba biện pháp hạn chế thiên lệch này: ngưỡng PSI và tỷ lệ
+báo động giả đo trên lô sạch riêng, kết quả của hai kịch bản ``nhẹ'' được báo cáo kể cả khi bỏ sót hoặc chẩn đoán nhầm, và
+đối chứng B0, B1 chạy trên cùng các lô.
+
+\subsubsection{Đạo đức và quyền riêng tư}
+Dữ liệu được dùng đúng thoả thuận sử dụng dữ liệu của PhysioNet: chỉ thành viên đã được cấp quyền truy cập, lưu trên S3 riêng tư có mã hoá,
+không đưa vào công cụ AI trực tuyến; kho mã chỉ chứa số liệu tổng hợp với ô nhỏ được che. Chủng tộc và bảo hiểm chỉ
+dùng để \emph{kiểm tra} công bằng, không làm đầu vào. Hệ thống là nguyên mẫu nghiên cứu, mọi màn hình ghi rõ không dùng
+cho quyết định lâm sàng, và mọi ca bất định đều được chuyển cho người.
+
+\subsubsection{Khả năng ứng dụng thực tiễn}
+Ở dạng hiện tại, hệ thống phù hợp nhất cho hai việc. (1) \emph{Danh sách ưu tiên đầu ca} cho P1: với năng lực xem 10--20\%
+số ca, người duyệt bắt được 55--70\% số ca tử vong trên tập test. (2)
+\emph{Giám sát mô hình sau triển khai}: vòng PSI, nhập kết cục và khuyến nghị bảo trì chạy được với dữ liệu của bất kỳ bệnh
+viện nào có cùng lược đồ. Để dùng tại một bệnh viện Việt Nam cần: ánh xạ mã xét nghiệm và đơn vị sang lược đồ đặc trưng (hàm
+đọc PDF đã hỗ trợ đơn vị SI thường gặp), kiểm định ngoài và hiệu chỉnh lại intercept trên dữ liệu địa phương, xác thực người
+dùng theo vai trò, và một nghiên cứu với bác sĩ thật về tính hữu ích của thẻ tin cậy. P2 chưa nên dùng để ra quyết định riêng
+lẻ; dự đoán conformal cho thấy ở mức phủ 90\% mô hình không loại được lớp nào cho 64\% bệnh nhân.

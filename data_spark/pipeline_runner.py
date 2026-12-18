@@ -4,9 +4,14 @@ Thứ tự chạy (mỗi bước là một tiến trình riêng, dùng đúng CL
 
     cohort   (Hùng)   python -m data_spark.cohort        → <processed>/cohort
     labels   (Hà)     python -m data_spark.labels        → <processed>/labels/p1   (nếu module đã có)
-    features (Khoẻ)   python -m data_spark.features      → <gold>/p1/<version>
-    validate (Chưởng) đọc Gold + cohort, chạy quality (Chiến) + kiểm tra chéo
-                      → manifest.json (S3, cạnh Gold) + results/data/dataset_v1.md
+    features (Khoẻ)   python -m data_spark.features      → <gold>/p1/<version>_staging  (bản tạm)
+    validate (Chưởng) đọc Gold tạm + cohort, chạy quality (Chiến) + kiểm tra chéo
+                      PASSED → chuyển bản tạm thành <gold>/p1/<version>; FAILED → Gold chính thức KHÔNG bị đụng
+                      → _manifest.json (cạnh Gold) + results/data/dataset_v1.md
+
+Cổng chất lượng: Gold P1 chỉ xuất hiện ở <gold>/p1/<version> khi đã PASSED (giống P2/P3, nơi
+features_discharge.py kiểm tra trước khi ghi). Chạy riêng `--steps validate` khi không có bản tạm thì
+kiểm tra lại Gold chính thức tại chỗ, không chuyển gì.
 
 Nhãn P1: nếu có parquet nhãn của Hà (--labels) thì features dùng nhãn đó; nếu không,
 features tạm dùng hospital_expire_flag và manifest ghi rõ `label_source` là tạm thời.
@@ -56,6 +61,7 @@ def resolve_paths(cfg: dict, version: str, sample_frac: float | None,
         "labels_default": f"{processed}/labels/p1",
         "lineage": f"{processed}/features/p1_lineage",
         "gold_p1": gold_p1,
+        "gold_p1_staging": f"{gold_p1.rstrip('/')}_staging",
         "manifest": f"{gold_p1.rstrip('/')}/_manifest.json",
         "quality_out": f"{reports}/quality/gold_p1_{'sample' if sample_frac else version}",
     }
@@ -82,7 +88,7 @@ def build_commands(steps: list[str], paths: dict, *, version: str, fmt: str = "s
             cmds.append(("labels", []))  # rỗng = bỏ qua, chưa có module của Hà
     if "features" in steps:
         c = [py, "-m", "data_spark.features", "--fmt", fmt, "--version", version,
-             "--cohort", paths["cohort"], "--out", paths["gold_p1"]]
+             "--cohort", paths["cohort"], "--out", paths["gold_p1_staging"]]
         if labels:
             c += ["--labels", labels, "--label-col", label_col]
         if sample_frac:
@@ -320,7 +326,8 @@ def main(argv: list[str] | None = None) -> int:
     if "validate" not in args.steps:
         return 0
     if args.dry_run:
-        print(f"[validate] sẽ đọc {paths['gold_p1']} + {paths['cohort']}, ghi {paths['manifest']}")
+        src = paths["gold_p1_staging"] if "features" in args.steps else f"{paths['gold_p1_staging']} (nếu có) hoặc {paths['gold_p1']}"
+        print(f"[validate] sẽ đọc {src} + {paths['cohort']}; chỉ khi PASSED mới chuyển thành {paths['gold_p1']}")
         return 0
 
     from data_spark.common.session import get_spark
@@ -331,9 +338,12 @@ def main(argv: list[str] | None = None) -> int:
     t0 = time.time()
     spark = get_spark("hg-pipeline-validate")
     try:
+        staged = _path_exists(spark, paths["gold_p1_staging"])
+        source = paths["gold_p1_staging"] if staged else paths["gold_p1"]
+        print(f"[validate] kiểm tra {'bản tạm' if staged else 'Gold chính thức'}: {source}")
         summary, cohort_p1, qrep = validate(
             spark,
-            paths,
+            {**paths, "gold_p1": source},
             schema,
             index_hours,
             fmt=args.fmt,
@@ -357,6 +367,12 @@ def main(argv: list[str] | None = None) -> int:
         quality.write_report(quality.redact_counts(qrep, threshold), paths["quality_out"], spark)
 
         all_ok = all(c["ok"] for c in checks) and q_status != "FAILED"
+        plan = gate_plan(paths, staged=staged, passed=all_ok)
+        if plan["promote"]:
+            _promote(spark, plan["source"], paths["gold_p1"])
+            print(f"[gate] PASSED → đã chuyển bản tạm thành Gold chính thức {paths['gold_p1']}")
+        elif staged:
+            print(f"[gate] FAILED → Gold chính thức {paths['gold_p1']} KHÔNG bị thay; bản lỗi giữ ở {plan['source']}")
         manifest = {
             "dataset": "heartguard_gold_p1",
             "data_version": args.version if not args.sample_frac else f"sample_{args.sample_frac}",
@@ -376,9 +392,10 @@ def main(argv: list[str] | None = None) -> int:
             "steps": steps_log,
             "total_seconds": round(time.time() - t_all, 1),
             "status": "PASSED" if all_ok else "FAILED",
+            "gate": {"checked": plan["source"], "promoted": plan["promote"]},
         }
         quality_writer_payload = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-        _write_text(spark, paths["manifest"], quality_writer_payload)
+        _write_text(spark, plan["manifest"], quality_writer_payload)
         report_path = Path(args.report)
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(render_markdown(manifest, threshold), encoding="utf-8")
@@ -389,11 +406,48 @@ def main(argv: list[str] | None = None) -> int:
         (report_path.parent / f"p1_dataset_{manifest['data_version']}.json").write_text(
             json.dumps(public, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"[{manifest['status']}] {summary['rows']:,} dòng · {summary['positives']:,} ca dương "
-              f"({summary['positive_rate']:.2%}) → {paths['gold_p1']}")
-        print(f"[OK] manifest → {paths['manifest']} · báo cáo → {report_path}")
+              f"({summary['positive_rate']:.2%}) → {plan['gold']}")
+        print(f"[OK] manifest → {plan['manifest']} · báo cáo → {report_path}")
         return 0 if all_ok else 1
     finally:
         spark.stop()
+
+
+def gate_plan(paths: dict, *, staged: bool, passed: bool) -> dict:
+    """Quyết định của cổng chất lượng P1 (thuần Python để test được).
+
+    staged = có bản tạm do bước features vừa ghi. Chỉ bản tạm PASSED mới được chuyển thành Gold chính thức;
+    bản FAILED nằm lại ở chỗ tạm kèm manifest giải thích, Gold chính thức (nếu đã có) giữ nguyên.
+    Không có bản tạm (chạy riêng --steps validate) thì kiểm tra lại Gold chính thức tại chỗ.
+    """
+    source = paths["gold_p1_staging"] if staged else paths["gold_p1"]
+    promote = staged and passed
+    gold = paths["gold_p1"] if (promote or not staged) else source
+    return {"source": source, "promote": promote, "gold": gold,
+            "manifest": f"{gold.rstrip('/')}/_manifest.json"}
+
+
+def _hadoop_fs(spark, path: str):
+    jpath = spark._jvm.org.apache.hadoop.fs.Path(path)
+    return jpath, jpath.getFileSystem(spark._jsc.hadoopConfiguration())
+
+
+def _path_exists(spark, path: str) -> bool:
+    jpath, fs = _hadoop_fs(spark, path)
+    return bool(fs.exists(jpath))
+
+
+def _promote(spark, src: str, dst: str) -> None:
+    """Thay Gold chính thức bằng bản tạm đã PASSED (rename; trên S3 là copy rồi xoá)."""
+    s, _ = _hadoop_fs(spark, src)
+    d, fs = _hadoop_fs(spark, dst)
+    if fs.exists(d):
+        fs.delete(d, True)
+    parent = d.getParent()
+    if parent is not None and not fs.exists(parent):
+        fs.mkdirs(parent)
+    if not fs.rename(s, d):
+        raise RuntimeError(f"Không chuyển được {src} → {dst}; Gold tạm vẫn còn ở {src}")
 
 
 def _write_text(spark, path: str, payload: str) -> None:

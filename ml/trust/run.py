@@ -58,18 +58,21 @@ from ml.common.split import apply_split, load_manifest
 from trustworthy_ai.bundle import save_bundle, upload_bundle, write_json
 from trustworthy_ai.calibration import Calibrator, choose_thresholds, crossfit_calibrate, risk_level, select_calibrator
 from ml.baselines import evaluate_baselines
-from trustworthy_ai.drift import (DriftReference, coding_drift, domain_classifier, exceed_null,
-                                  maintenance_strategies, period_order, psi_null_thresholds)
+from trustworthy_ai.drift import (DriftReference, category_shift, coding_drift, domain_classifier, drift_attribution,
+                                  exceed_null, history_window_check, maintenance_strategies, period_order,
+                                  psi_null_thresholds)
 from trustworthy_ai.evaluation import (bootstrap_ci, calibration_stats, discrimination, fit_logistic_1d,
                                        full_metrics, logit, paired_bootstrap_diff)
-from trustworthy_ai.explain import (Explainer, clinical_plausibility, deletion_curve, direction_summary,
-                                    example_cases, family_importance, global_importance, importance_stability)
-from trustworthy_ai.review import (build_rules, confidence_validation, flag_cases, queue_report,
-                                   risk_coverage)
+from trustworthy_ai.explain import (Explainer, clinical_plausibility, contrary_explanations, deletion_curve,
+                                    direction_summary, example_cases, family_importance, global_importance,
+                                    importance_stability, monotone_constraint_vector)
+from trustworthy_ai.review import (build_rules, capacity_queue, confidence_validation, confidence_validation_by_reason,
+                                   conformal_report, flag_cases, queue_report, risk_coverage)
 from trustworthy_ai.utility import (DEFAULT_DCA_RANGE, capacity_curve, dca_summary, decision_curve,
                                     operating_table)
-from trustworthy_ai.robustness import missing_fraction, missingness_curve, summarize_curve
-from trustworthy_ai.subgroup import (RELEVANCE, add_subgroup_columns, fairness_gaps, subgroup_table,
+from trustworthy_ai.robustness import (SCENARIOS, imputation_comparison, missing_fraction, missingness_curve,
+                                       summarize_curve, units_for_families)
+from trustworthy_ai.subgroup import (RELEVANCE, add_subgroup_columns, fairness_gaps, subgroup_table, subgroup_tests,
                                      worst_group_analysis)
 
 LOG = logging.getLogger("heartguard.stage5")
@@ -86,6 +89,7 @@ TASK_NAMES = {"p1": "P1 — tử vong trong viện (mốc +24h)",
 RESULTS = {"XGBoost": "results/models/xgboost.csv", "LightGBM": "results/models/lightgbm.csv",
            "LogisticRegression": "results/models/logistic.csv"}
 LEARNING_FRACTIONS = (0.05, 0.10, 0.25, 0.50, 1.0)
+REVIEW_CAPACITIES = (0.05, 0.10, 0.15, 0.20)
 # P2/P3: nếu có file results_<task>.csv (Optuna riêng cho bài đó) thì dùng, không thì dùng tham số GĐ4 của P1.
 DROP_KEYS = {"n_jobs", "random_state", "objective", "tree_method", "max_iter", "n_trials", "solver", "verbosity"}
 
@@ -291,6 +295,24 @@ def explanation_drift(pipe, X, y, period, sample: pd.DataFrame, background: pd.D
     return {"reference": list(tops)[0] if tops else None, "top5_by_period": tops, "stability": stab}
 
 
+def monotone_experiment(pipe, X, y, folds, groups, base_oof, n_boot: int) -> dict:
+    """Ép chiều tác động theo y văn (ràng buộc đơn điệu của XGBoost/LightGBM) rồi CV lại cùng fold.
+
+    Nếu PR-AUC không giảm có ý nghĩa, mô hình ràng buộc cho lời giải thích luôn đúng chiều y văn mà không mất
+    hiệu năng → lựa chọn an toàn hơn để triển khai. Nếu giảm có ý nghĩa: chiều "ngược" mang thông tin thật."""
+    kind = type(pipe.steps[-1][1]).__name__
+    if kind not in ("XGBClassifier", "LGBMClassifier"):
+        return {"available": False, "note": f"{kind} không hỗ trợ ràng buộc đơn điệu"}
+    prep = clone(pipe.named_steps["prep"]).fit(X)
+    vec = monotone_constraint_vector(prep, X)
+    p2 = clone(pipe)
+    p2.set_params(model__monotone_constraints="(" + ",".join(map(str, vec)) + ")" if kind == "XGBClassifier" else vec)
+    cv = cross_validate(p2, X, y, folds)
+    comp = paired_bootstrap_diff(y, cv["oof"], base_oof, groups, n_boot=n_boot)
+    return {"available": True, "n_constrained_columns": int(sum(v != 0 for v in vec)),
+            "base": discrimination(y, base_oof), "monotone": discrimination(y, cv["oof"]), "diff_monotone_minus_base": comp}
+
+
 def git_commit() -> str:
     try:
         return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, text=True).strip()
@@ -317,8 +339,15 @@ def main(argv=None) -> int:
     ap.add_argument("--subgroup-boot", type=int, default=200)
     ap.add_argument("--repeats", type=int, default=3, help="Số lần lặp mỗi mức che dữ liệu")
     ap.add_argument("--shap-sample", type=int, default=5000)
+    ap.add_argument("--review-capacity-high", type=float, default=0.15,
+                    help="Tỷ lệ ca tối đa vào hàng đợi vì HIGH_RISK; ngưỡng F1 vượt mức này thì nâng ngưỡng hàng đợi")
+    ap.add_argument("--conformal-alpha", type=float, default=0.10, help="Mức lỗi α của conformal (độ phủ 1 − α mỗi lớp)")
     ap.add_argument("--open-test", action="store_true", help="Mở tập test (chỉ một lần)")
     ap.add_argument("--force-reopen-test", action="store_true", help="Chỉ dùng khi nhóm đồng ý, sẽ ghi vào khóa")
+    ap.add_argument("--addendum", default=None, metavar="LÝ_DO",
+                    help="Mở lại test CHỈ để thêm phân tích đánh giá, KHÔNG đổi mô hình: bắt buộc --model trùng mô hình "
+                         "của lần mở đầu; kiểm tra PR-AUC test của mô hình chính tái tạo đúng số cũ; ghi vào khóa là "
+                         "'addendum' (không tính là một lần chọn mô hình trên test)")
     ap.add_argument("--upload", action="store_true", help=f"Tải gói mô hình lên {S3_ARTIFACTS}/<version>/")
     ap.add_argument("--synthetic", action="store_true", help="Dữ liệu giả: bỏ kiểm tra split đã khóa")
     ap.add_argument("--quick", action="store_true", help="Giảm số bootstrap/lặp để thử nhanh")
@@ -350,8 +379,18 @@ def main(argv=None) -> int:
     if not a.synthetic and not locked:
         LOG.warning("Split %s chưa được khóa trong code: sha256 %s — ghi vào decision_log trước khi mở test",
                     TASK.upper(), manifest.get("sha256"))
+    prev_test = None
     if a.open_test and lock_path.exists() and not a.force_reopen_test:
-        raise SystemExit(f"Tập test ĐÃ mở trước đây ({lock_path}). Không mở lại.")
+        if not a.addendum:
+            raise SystemExit(f"Tập test ĐÃ mở trước đây ({lock_path}). Không mở lại (phân tích bổ sung: --addendum).")
+        first = json.loads(lock_path.read_text(encoding="utf-8"))["openings"][0]
+        family = first["model_version"].split("-")[1]
+        if not a.model or a.model.lower() != family:
+            raise SystemExit(f"--addendum bắt buộc --model trùng mô hình đã chốt ({family}); "
+                             "đổi mô hình sau khi đã xem test là chọn mô hình trên test.")
+        prev_path = docs / "results.json"
+        if prev_path.exists():
+            prev_test = json.loads(prev_path.read_text(encoding="utf-8")).get("test")
     parts = apply_split(df, manifest, parts=("train", "val", "test") if a.open_test else ("train", "val"))
     dev = pd.concat([parts["train"], parts["val"]], ignore_index=True)
     feats = feature_columns(df)
@@ -445,19 +484,23 @@ def main(argv=None) -> int:
     shap_df, base = expl.contributions(sample)
     imp = global_importance(shap_df)
     fold_imps = [global_importance(Explainer(m, background).contributions(sample)[0]) for m in fold_models]
+    plaus = clinical_plausibility(direction_summary(
+        shap_df, sample, [c for c in sample.columns if pd.api.types.is_numeric_dtype(sample[c])]))
     R["shap"] = {"method": "TreeSHAP" if chosen != "LogisticRegression" else "LinearSHAP",
                  "sample_n": len(sample), "base_value_mean": float(np.mean(base)),
                  "top_features": imp.head(25).to_dict(orient="records"),
                  "families": family_importance(imp).head(15).to_dict(orient="records"),
                  "direction": direction_summary(shap_df, sample, imp["feature"].head(15).tolist()).to_dict(orient="records"),
                  "fold_stability": importance_stability([imp] + fold_imps),
-                 "plausibility": clinical_plausibility(direction_summary(
-                     shap_df, sample, [c for c in sample.columns if pd.api.types.is_numeric_dtype(sample[c])]))
-                 .to_dict(orient="records"),
+                 "plausibility": plaus.to_dict(orient="records"),
+                 "contrary_explanations": contrary_explanations(shap_df, sample, plaus).to_dict(orient="records"),
                  "deletion_curve": deletion_curve(final, sample.head(500), shap_df.head(500)).to_dict(orient="records"),
                  "additivity_max_error": float(np.max(np.abs(
                      base + shap_df.sum(axis=1).to_numpy() - logit(final.predict_proba(sample)[:, 1])))),
                  "example_cases": example_cases(fold_models, folds, X, y, p_cal, thresholds["medium_high"], background)}
+    if not a.skip_extra:
+        LOG.info("Thí nghiệm ràng buộc đơn điệu theo y văn...")
+        R["shap"]["monotone_experiment"] = monotone_experiment(final_pipe, X, y, folds, g, p_raw, min(a.n_boot, 500))
 
     # ---------- 4. Thiếu dữ liệu ----------
     LOG.info("Độ bền khi thiếu dữ liệu...")
@@ -469,8 +512,13 @@ def main(argv=None) -> int:
             out_p[te] = calibrator.transform(m.predict_proba(Xm[te])[:, 1])
         return out_p
 
-    curve = missingness_curve(oof_predict, X, y, repeats=a.repeats)
+    scen = {**SCENARIOS, "top5_shap": units_for_families(family_importance(imp)["family"].tolist(), 5)}
+    R["robustness_top5_units"] = scen["top5_shap"]
+    curve = missingness_curve(oof_predict, X, y, repeats=a.repeats, scenarios=scen)
     R["robustness_dev"] = summarize_curve(curve).to_dict(orient="records")
+    if not a.skip_extra:
+        LOG.info("So sánh cách xử lý dữ liệu thiếu (median/cờ, NaN gốc, MICE)...")
+        R["imputation_dev"] = imputation_comparison(final_pipe, X, y, folds)
 
     # ---------- 5. Nhóm bệnh nhân ----------
     LOG.info("Phân tích nhóm bệnh nhân...")
@@ -479,6 +527,7 @@ def main(argv=None) -> int:
     R["subgroup_dev"] = sg_table.to_dict(orient="records")
     R["subgroup_relevance"] = {k: v for k, v in RELEVANCE.items() if k in sg.columns}
     R["fairness_dev"] = fairness_gaps(sg_table).to_dict(orient="records")
+    R["subgroup_tests_dev"] = subgroup_tests(sg, y, p_cal)
     R["worst_group_dev"] = worst_group_analysis(sg, y, p_cal, folds, missing_fraction(X), sg_table)
 
     # ---------- 6. Drift ----------
@@ -505,9 +554,13 @@ def main(argv=None) -> int:
         row.update(exceed_null(tbl, null))
         if per != ref_p and not a.skip_extra:
             row["domain_classifier"] = domain_classifier(X[period == ref_p], X[period == per])
+            row["drift_attribution"] = drift_attribution(X[period == ref_p], X[period == per])
     R["drift"] = {"reference_period": ref_p, "periods": drift_rows,
                   "null_thresholds": {k: v for k, v in null.items() if k != "per_feature"}}
     R["coding_drift"] = coding_drift(dev)
+    R["history_window_check"] = history_window_check(X, period)
+    R["category_shift"] = {c: category_shift(X[period == ref_p], X[period == periods[-1]], c)
+                           for c in ("admission_location_group", "admission_type_group") if c in X}
     if not a.skip_extra:
         LOG.info("So sánh 3 chiến lược bảo trì mô hình...")
         R["maintenance"] = maintenance_strategies(final_pipe, X, y, period, lambda: Calibrator(method))
@@ -515,12 +568,17 @@ def main(argv=None) -> int:
     R["explanation_drift"] = explanation_drift(final_pipe, X, y, period, sample, background)
 
     # ---------- 7. Xem xét thủ công ----------
-    rules = build_rules(thresholds=thresholds, X_train=X, std_train=std_dev)
+    rules = build_rules(thresholds=thresholds, X_train=X, std_train=std_dev, p_train=p_cal, y_train=y,
+                        high_risk_capacity=a.review_capacity_high, conformal_alpha=a.conformal_alpha)
     flags_dev = flag_cases(X, p_cal, rules, std_dev)
     R["review_dev"] = queue_report(flags_dev, y)
     R["confidence_validation_dev"] = confidence_validation(y, p_cal, flags_dev)
+    R["confidence_by_reason_dev"] = confidence_validation_by_reason(y, p_cal, flags_dev)
+    R["conformal_dev"] = conformal_report(y, p_cal, rules["conformal"])
+    R["capacity_queue_dev"] = [capacity_queue(flags_dev, p_cal, y, c) for c in REVIEW_CAPACITIES]
     R["risk_coverage_dev"] = risk_coverage(y, p_cal, std_dev).to_dict(orient="records")
     R["review_rules_summary"] = {k: v for k, v in rules.items() if k not in ("valid_ranges", "ood_bounds")}
+    R["review_rules_summary"]["high_risk_flag_share_dev"] = float((p_cal >= rules["high_risk_threshold"]).mean())
 
     # ---------- 8. Test (một lần) ----------
     if a.open_test:
@@ -541,6 +599,16 @@ def main(argv=None) -> int:
                            "ci95": bootstrap_ci(yt, pr, gt, thr, n_boot=a.n_boot)}
             if name == chosen:
                 p_test = pr
+        if prev_test:
+            old = (prev_test.get("models", {}).get(chosen) or {}).get("metrics", {})
+            new = tests[chosen]["metrics"]
+            R["addendum_consistency"] = {k: {"previous": old.get(k), "now": new.get(k)}
+                                         for k in ("pr_auc", "roc_auc", "brier", "oe_ratio")}
+            diff = abs((old.get("pr_auc") or 0) - new["pr_auc"])
+            R["addendum_consistency"]["max_abs_pr_auc_diff"] = diff
+            if diff > 0.005:
+                LOG.warning("PR-AUC test KHÁC lần mở đầu (%.4f): mô hình không tái tạo đúng — kiểm tra tham số/phiên bản "
+                            "dữ liệu trước khi dùng số mới", diff)
         R["test"] = {"rows": len(test), "patients": int(test[GROUP_KEY].nunique()), "positives": int(yt.sum()),
                      "models": tests,
                      "reliability": {"calibrated": calibration_stats(yt, p_test)["bins"]},
@@ -552,6 +620,9 @@ def main(argv=None) -> int:
         flags_t = flag_cases(Xt, p_test, rules, std_t)
         R["review_test"] = queue_report(flags_t, yt)
         R["confidence_validation_test"] = confidence_validation(yt, p_test, flags_t)
+        R["confidence_by_reason_test"] = confidence_validation_by_reason(yt, p_test, flags_t)
+        R["conformal_test"] = conformal_report(yt, p_test, rules["conformal"])
+        R["capacity_queue_test"] = [capacity_queue(flags_t, p_test, yt, c) for c in REVIEW_CAPACITIES]
         R["risk_coverage_test"] = risk_coverage(yt, p_test, std_t).to_dict(orient="records")
         dca_t = decision_curve(yt, p_test, lo, hi)
         R["dca_test"] = {"curve": dca_t.to_dict(orient="records"), "summary": dca_summary(dca_t)}
@@ -560,8 +631,9 @@ def main(argv=None) -> int:
                               thresholds["medium_high"], n_boot=a.subgroup_boot)
         R["subgroup_test"] = sg_t.to_dict(orient="records")
         R["fairness_test"] = fairness_gaps(sg_t).to_dict(orient="records")
+        R["subgroup_tests_test"] = subgroup_tests(add_subgroup_columns(test, missing_fraction(Xt)), yt, p_test)
         curve_t = missingness_curve(lambda Z: calibrator.transform(final.predict_proba(Z)[:, 1]), Xt, yt,
-                                    repeats=a.repeats)
+                                    repeats=a.repeats, scenarios=scen)
         R["robustness_test"] = summarize_curve(curve_t).to_dict(orient="records")
 
     # ---------- 9. Đóng gói ----------
@@ -590,8 +662,12 @@ def main(argv=None) -> int:
     if a.open_test:
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         prev = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.exists() else {"openings": []}
-        prev["openings"].append({"at": run_id, "model_version": version, "git_commit": git_commit(),
-                                 "split_sha256": manifest.get("sha256"), "forced": bool(a.force_reopen_test)})
+        entry = {"at": run_id, "model_version": version, "git_commit": git_commit(),
+                 "split_sha256": manifest.get("sha256"), "forced": bool(a.force_reopen_test)}
+        if a.addendum and prev["openings"]:
+            entry.update({"kind": "addendum", "reason": a.addendum,
+                          "max_abs_pr_auc_diff": R.get("addendum_consistency", {}).get("max_abs_pr_auc_diff")})
+        prev["openings"].append(entry)
         write_json(lock_path, prev)
 
     # ---------- báo cáo ----------

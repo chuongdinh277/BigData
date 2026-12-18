@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { api, num, pct } from "../api";
 import { TaskPicker, useTask } from "../components/TaskContext";
+import LiveMonitoring, { STATUS_CLS } from "../components/LiveMonitoring";
 import { ErrorBox, Table } from "../components/ui";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
-const STATUS_CLS: Record<string, string> = { "ỔN ĐỊNH": "LOW", "THEO DÕI": "MEDIUM", "CẢNH BÁO": "HIGH" };
 
-/** Giám sát drift (Chưởng): drift dữ liệu, drift mô hình, drift mã ICD, chiến lược bảo trì, kiểm tra lô mới. */
+/** Giám sát drift (Chưởng): trực tuyến trên dự đoán đã phục vụ, rồi phân tích offline theo giai đoạn
+ * (drift dữ liệu, drift mô hình, drift mã ICD, chiến lược bảo trì) và kiểm tra lô mới. */
 export default function Drift() {
   const { task } = useTask();
   const [d, setD] = useState<R | null>(null);
@@ -44,16 +45,19 @@ export default function Drift() {
       <div className="row">
         <div>
           <h1>Giám sát drift</h1>
-          <p className="sub">Drift dữ liệu (đầu vào đổi, đo ngay không cần nhãn) và drift mô hình (hiệu năng, hiệu chuẩn giảm, cần nhãn: P1 khi ra viện, P2 sau 30 ngày, P3 sau 90 ngày). Đánh giá theo lô thời gian <code>anchor_year_group</code>.</p>
+          <p className="sub">Drift dữ liệu (đầu vào đổi, đo ngay không cần nhãn) và drift mô hình (hiệu năng, hiệu chuẩn giảm, cần nhãn: P1 khi ra viện, P2 sau 30 ngày, P3 sau 90 ngày). Phần đầu theo dõi các dự đoán ứng dụng đã phục vụ; phần sau là phân tích offline theo giai đoạn <code>anchor_year_group</code> lúc huấn luyện.</p>
         </div>
         <span className="spacer" />
         <TaskPicker />
       </div>
       <ErrorBox error={error} />
+      <div style={{ marginBottom: 12 }}>
+        <LiveMonitoring task={task} />
+      </div>
       {d && (
         <div className="grid">
           <div className="card">
-            <h2>Drift dữ liệu theo lô (tham chiếu {d.drift.reference_period})</h2>
+            <h2>Offline: drift dữ liệu theo giai đoạn (tham chiếu {d.drift.reference_period})</h2>
             <Table head={["Giai đoạn", "n", "Tỷ lệ dương", "Dự đoán TB", "O/E", "Đặc trưng PSI > 0.25", "Vượt ngưỡng null", "AUC miền", "PSI điểm", "Trạng thái"]}
               rows={periods.map((r) => [r.period, r.n, pct(r.positive_rate), pct(r.mean_predicted_cal), num(r.oe_ratio, 2), pct(r.share_features_major),
                 r.n_features_over_null ?? "–", r.domain_classifier ? num(r.domain_classifier.auc) : "tham chiếu", num(r.score_psi),
@@ -66,7 +70,7 @@ export default function Drift() {
           </div>
           <div className="grid g2 figs">{fig("drift.png")}{fig("drift_psi.png")}</div>
           <div className="card">
-            <h2>Drift mô hình: huấn luyện {d.temporal_validation.train_periods.join(", ")} → đánh giá các lô sau</h2>
+            <h2>Offline: drift mô hình, huấn luyện {d.temporal_validation.train_periods.join(", ")} → đánh giá các lô sau</h2>
             <Table head={["Giai đoạn", "n", "ROC-AUC", "PR-AUC", "ECE", "O/E", "O/E sau hiệu chỉnh lại"]}
               rows={d.temporal_validation.rows.map((r: R) => [r.period, r.n, num(r.roc_auc), num(r.pr_auc), num(r.ece, 4), num(r.oe_ratio, 2), num(r.oe_ratio_heldout_after_recal, 2)])} />
           </div>

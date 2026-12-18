@@ -16,6 +16,7 @@ optuna>=4.0
 matplotlib>=3.8
 joblib>=1.3
 # --- API ---
+pypdf>=5.1             # đọc chữ trong PDF kết quả xét nghiệm (POST /extract)
 fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic>=2.8

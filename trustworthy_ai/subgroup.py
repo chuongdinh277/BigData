@@ -176,3 +176,79 @@ def worst_group_analysis(groups_df: pd.DataFrame, y, p, folds, missing_frac, tab
             "before": calib(p), "after_group_recalibration": calib(p_new),
             "note": "Hiệu chỉnh theo nhóm chỉ sửa được lệch mức nguy cơ trung bình; nếu ROC-AUC của nhóm thấp thì "
                     "vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."}
+
+
+# ----------------------------------------------------------------------------------------------
+# Kiểm định có hiệu chỉnh đa so sánh (hơn 40 nhóm × 2 chỉ số → báo động giả nếu không hiệu chỉnh)
+# ----------------------------------------------------------------------------------------------
+def _auc_se(auc: float, n_pos: int, n_neg: int) -> float:
+    """Sai số chuẩn của ROC-AUC theo Hanley & McNeil (1982)."""
+    q1, q2 = auc / (2 - auc), 2 * auc ** 2 / (1 + auc)
+    var = (auc * (1 - auc) + (n_pos - 1) * (q1 - auc ** 2) + (n_neg - 1) * (q2 - auc ** 2)) / max(n_pos * n_neg, 1)
+    return float(np.sqrt(max(var, 1e-12)))
+
+
+def _two_sided_p(z: float) -> float:
+    from scipy.stats import norm
+    return float(2 * norm.sf(abs(z)))
+
+
+def adjust_pvalues(p, method: str) -> np.ndarray:
+    """Holm (kiểm soát FWER) hoặc Benjamini–Hochberg (kiểm soát FDR). NaN giữ nguyên."""
+    p = np.asarray(p, float)
+    out = np.full_like(p, np.nan)
+    ok = ~np.isnan(p)
+    q = p[ok]
+    m = len(q)
+    if m == 0:
+        return out
+    order = np.argsort(q)
+    if method == "holm":
+        adj = np.maximum.accumulate((m - np.arange(m)) * q[order])
+    elif method == "bh":
+        adj = np.minimum.accumulate((m / np.arange(m, 0, -1) * q[order][::-1]))[::-1]
+    else:
+        raise ValueError(method)
+    res = np.empty(m)
+    res[order] = np.clip(adj, 0, 1)
+    out[ok] = res
+    return out
+
+
+def subgroup_tests(groups_df: pd.DataFrame, y, p, alpha: float = 0.05) -> dict:
+    """Mỗi nhóm đủ ca: (1) ROC-AUC của nhóm khác ROC-AUC phần còn lại không (z-test Hanley–McNeil, hai mẫu rời);
+    (2) hiệu chuẩn trong nhóm: O − E khác 0 không (z = (O − E) / sqrt(Σ p(1−p)), phân phối Poisson-nhị thức).
+    Sau đó hiệu chỉnh Holm và BH trên TOÀN BỘ các kiểm định cùng loại."""
+    from sklearn.metrics import roc_auc_score
+
+    y = np.asarray(y).astype(int)
+    p = np.asarray(p, float)
+    rows = []
+    for attr in groups_df.columns:
+        for g, idx in groups_df.groupby(attr, observed=True).indices.items():
+            mask = np.zeros(len(y), bool)
+            mask[idx] = True
+            yy, pp, yr, pr = y[mask], p[mask], y[~mask], p[~mask]
+            npos, nneg = int(yy.sum()), int(len(yy) - yy.sum())
+            if npos < MIN_EVENTS or nneg < MIN_EVENTS or yr.sum() < MIN_EVENTS or (len(yr) - yr.sum()) < MIN_EVENTS:
+                continue
+            a_g, a_r = roc_auc_score(yy, pp), roc_auc_score(yr, pr)
+            se = np.hypot(_auc_se(a_g, npos, nneg), _auc_se(a_r, int(yr.sum()), int(len(yr) - yr.sum())))
+            o, e, v = yy.sum(), pp.sum(), (pp * (1 - pp)).sum()
+            rows.append({"attribute": attr, "group": str(g), "n": int(mask.sum()),
+                         "roc_auc_group": float(a_g), "roc_auc_rest": float(a_r), "roc_auc_diff": float(a_g - a_r),
+                         "p_roc": _two_sided_p((a_g - a_r) / se), "oe_ratio": float(o / e) if e > 0 else None,
+                         "p_oe": _two_sided_p((o - e) / np.sqrt(max(v, 1e-12)))})
+    t = pd.DataFrame(rows)
+    if t.empty:
+        return {"tests": [], "summary": {}}
+    for k in ("roc", "oe"):
+        t[f"p_{k}_holm"] = adjust_pvalues(t[f"p_{k}"], "holm")
+        t[f"p_{k}_bh"] = adjust_pvalues(t[f"p_{k}"], "bh")
+    summ = {"n_groups_tested": int(len(t)), "alpha": alpha}
+    for k, name in (("roc", "ROC-AUC khác phần còn lại"), ("oe", "lệch hiệu chuẩn (O ≠ E)")):
+        summ[k] = {"label": name, "raw": int((t[f"p_{k}"] < alpha).sum()),
+                   "holm": int((t[f"p_{k}_holm"] < alpha).sum()), "bh": int((t[f"p_{k}_bh"] < alpha).sum()),
+                   "significant_after_holm": [f"{r.attribute} = {r.group}" for r in
+                                              t.loc[t[f"p_{k}_holm"] < alpha].itertuples()]}
+    return {"tests": t.to_dict(orient="records"), "summary": summ}

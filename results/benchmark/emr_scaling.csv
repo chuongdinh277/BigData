@@ -1,0 +1,5 @@
+mode,label,cores,frac,repeat,seconds,ok,note
+strong,1 node (2 core),2,1.0,0,457.2,True,
+strong,1 node (2 core),2,1.0,1,433.1,True,
+strong,2 node (4 core),4,1.0,0,266.3,True,
+strong,2 node (4 core),4,1.0,1,272.3,True,

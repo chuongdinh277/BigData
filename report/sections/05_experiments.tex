@@ -1,0 +1,212 @@
+\section{Thiết kế thực nghiệm (Experimental Design)}\label{sec:experiments}
+
+\subsection{Môi trường và cấu hình thực nghiệm}
+Bảng~\ref{tab:env} tóm tắt môi trường. Mọi thí nghiệm trên dữ liệu thật chạy theo bốn lượt A--D (mục~\ref{sec:system}) trên
+cùng một loại máy, với seed cố định 42 và bản chia tập khoá sha256. Thí nghiệm được chạy lại hoàn toàn trên một tài khoản AWS
+mới và cho cùng kết quả.
+
+\begin{table}[!t]\centering\footnotesize
+\caption{Môi trường thực nghiệm}\label{tab:env}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.63\columnwidth}}
+\toprule
+Thành phần & Cấu hình \\
+\midrule
+Máy chính & EC2 m5.2xlarge, 8 vCPU, 32 GB RAM, Ubuntu 22.04/24.04 \\
+Cụm mở rộng & Amazon EMR 7 (Spark 3.5, YARN): master m4.xlarge, 1--2 node core m4.large (2 vCPU, 8 GB) \\
+Spark & PySpark 3.5.3, Java 17, hadoop-aws 3.3.4; partition shuffle bằng 2--3 lần số core; AQE bật \\
+Python & 3.12; scikit-learn, XGBoost (hist), LightGBM, Optuna, SHAP \\
+Lưu trữ & S3; Bronze csv.gz 10 GB nén; Silver Parquet \\
+Ứng dụng & Docker Compose: PostgreSQL 16, FastAPI, nginx + React \\
+Giám sát dữ liệu (E5) & Máy cá nhân Intel i7-8750H (6 lõi, 12 luồng), 32 GB RAM, Windows 10; Spark 3.5.3 local mode; chỉ dữ liệu giả \\
+Lặp lại & Benchmark: 3 lần mỗi cấu hình (EMR: 2 lần), lấy trung vị; CI 95\%: 1.000--2.000 lần bootstrap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cụm EMR.}
+Các phép đo trên đều nằm trong \emph{một} máy, nên chưa trả lời được câu hỏi của định luật Gustafson: khi thêm máy (tức
+thêm cả băng thông S3, bộ nhớ và đĩa shuffle) thì job có nhanh lên không. Nhóm chạy lại đúng job đặc trưng P1 trên toàn
+cohort, không sửa một dòng mã nào, trên cụm Amazon EMR 7 (Spark 3.5, YARN) gồm một node master m4.xlarge và hai node core m4.large
+(2 vCPU, 8\,GB mỗi node). Chỉ có ba thay đổi cấu hình: \texttt{HG\_SPARK\_MASTER=yarn}, mỗi node một executor 2 core,
+4\,GB; tắt cấp phát động để số executor đúng bằng số node cần đo; và đọc S3 qua EMRFS
+(\texttt{HG\_DATA\_ROOT=s3://...}). Mỗi cấu hình 1 và 2 node chạy hai lần, lấy trung vị (\texttt{deploy/emr/run\_scaling.sh}).
+Cụm tự tắt khi bước đo xong hoặc lỗi, có giới hạn thời gian, nên tổng chi phí mọi lần tạo cụm (kể cả các lần lỗi cấu hình trước lượt đo thành công) dưới 3~USD.
+
+\subsection{Mô tả bộ dữ liệu (Datasets)}
+Dữ liệu nguồn là MIMIC-IV v3.1 (Bảng~\ref{tab:table_sizes}); ba bộ Gold được tạo từ đó (Bảng~\ref{tab:labels}). Gold P1 Dataset
+v1.1 có 73.768 dòng, 3.588 ca dương (4,86\%) và 124 cột (114 đặc trưng); Gold P2 và P3 có 146 đặc trưng. Phiên bản v1.1 khác v1
+ở chỗ đọc giá trị bị chặn của máy xét nghiệm. Để đo weak scaling, nhóm tạo thêm hai bản Silver và cohort lấy mẫu 25\% và 50\%
+bệnh nhân bằng cùng một hàm băm \texttt{subject\_id}. Nhà phát triển không có quyền dữ liệu thật dùng bộ dữ liệu giả cùng lược đồ
+(\texttt{tools/make\_synthetic\_gold.py}).
+
+\textbf{Lô thời gian.}
+Tỷ lệ tử vong P1 tăng đều theo giai đoạn, từ 3,79\% (2008--2010) lên 8,01\% (2020--2022), trong khi cỡ lô giảm từ
+34.553 xuống 5.117 lượt (Bảng~\ref{tab:year_groups}). Đây là một nguồn \emph{drift nhãn} thật mà hệ thống phải phát
+hiện và xử lý (mục~\ref{sec:trust}).
+
+\gen{year_groups}
+
+\textbf{Chia tập.}
+Dữ liệu được chia \emph{theo bệnh nhân} 70/15/15 cho huấn luyện, kiểm định và kiểm tra, seed 42, để mọi lượt nhập viện của một bệnh
+nhân nằm cùng một tập --- tránh việc mô hình ``nhớ'' bệnh nhân. Bản chia được ghi thành manifest trên S3 (chứa
+\texttt{subject\_id}, không commit) và mã sha256 của manifest được khoá trong \texttt{configs/splits.yaml}; mọi script
+huấn luyện kiểm tra mã này trước khi chạy. Bảng~\ref{tab:split_p1} là bản chia của P1.
+
+\gen{split_p1}
+
+\subsection{Kịch bản và quy trình thực nghiệm}
+\textbf{E1 --- Hiệu năng và khả năng mở rộng của pipeline} (lượt C).
+Benchmark GĐ1 của nhóm đo trên mẫu 1--10\% bệnh nhân và cho thấy thời gian Spark gần như không đổi theo cỡ mẫu ---
+tức chỉ đo chi phí khởi động cố định, và pandas khi đó chạy trên dữ liệu đã lọc sẵn nên hai bên không làm cùng một
+việc. Bộ benchmark mới (\texttt{data\_spark/scaling.py}) đo đúng câu hỏi: \textbf{strong scaling} (cùng toàn bộ cohort,
+1/2/4/8 core; speedup $S(n)=T(1)/T(n)$, hiệu suất $E(n)=S(n)/n$, ước lượng phần tuần tự theo định luật Amdahl),
+\textbf{weak scaling} (dữ liệu tăng tỷ lệ với số core), \textbf{ablation} (tắt AQE, tắt broadcast), và \textbf{pandas
+nạp toàn bộ labevents} trên cùng máy (ghi thời gian, RAM đỉnh hoặc lỗi hết bộ nhớ). Mỗi cấu hình chạy 3 lần, lấy
+trung vị, cùng bộ nhớ driver cố định. Kết quả ở Bảng~\ref{tab:strong_scaling} và Hình~\ref{fig:scaling}.
+
+Hai lỗi đo lường của lượt benchmark đầu đã được phát hiện và sửa. (1) \emph{Weak scaling}: tham số
+\texttt{--sample-frac} chỉ lọc cohort, còn bảng \texttt{labevents} 158 triệu dòng vẫn bị quét toàn bộ ở mọi cấu hình. Thời
+gian vì thế bị chi phối bởi phần quét cố định, nên cấu hình ``2 core, 25\%'' lại chậm nhất (0,60$\times$ là số giả). Bản
+sửa tạo trước các bản Silver và cohort chỉ gồm 25\% và 50\% bệnh nhân, cùng một hàm băm \texttt{subject\_id}, rồi đo trên
+đó (Bảng~\ref{tab:weak_scaling}). (2) \emph{Ablation broadcast}: lượt đầu chỉ đặt \texttt{autoBroadcastJoinThreshold=-1},
+nhưng code gọi \texttt{F.broadcast(...)} tường minh, mà gợi ý tường minh thắng cấu hình, nên phép join vẫn là
+\texttt{BroadcastHashJoin} và thời gian ``không đổi'' (-0\%). Mọi lời gọi broadcast giờ đi qua
+\texttt{maybe\_broadcast()}, tắt được bằng \texttt{HG\_EXPLICIT\_BROADCAST=0}, và ablation tắt cả hai.
+
+Ngoài ra, nhóm đo thời gian nạp Bronze $\rightarrow$ Silver của từng bảng, và chạy lại job đặc trưng P1 trên cụm EMR 1 và 2 node
+để đo scale-out nhiều máy.
+
+\textbf{E2 --- Huấn luyện, so sánh và chọn mô hình} (lượt B, D).
+Trên tập phát triển (train + validation), nhóm chạy \texttt{GroupKFold} 5 lần theo \texttt{subject\_id}. Mỗi lượt nhập
+viện nhận đúng một dự đoán \emph{ngoài fold} từ mô hình không thấy bệnh nhân đó. Mọi phân tích độ tin
+cậy ở mục~\ref{sec:trust} (hiệu chuẩn, ngưỡng, SHAP, nhóm con, review) đều chạy trên dự đoán ngoài fold, nên không cần đụng tới tập test.
+Chênh lệch giữa các mô hình được kiểm định bằng bootstrap ghép cặp với luật chọn đặt trước (mục~\ref{sec:trust}).
+Tập test 15\% chỉ được mở sau khi nhóm họp chốt mô hình cho từng bài toán, bằng một lệnh riêng (lượt D). Lần mở được
+ghi vào \texttt{test\_lock.json} (thời điểm, commit, mô hình); mở lại phải dùng cờ \texttt{--force-reopen-test} và việc
+này cũng được ghi lại. Cách làm này đảm bảo con số test phản ánh đúng hiệu năng trên dữ liệu chưa thấy.
+
+\textbf{E3 --- Độ tin cậy} (lượt B, D). Hiệu chuẩn so ba phương pháp bằng cross-fitting; giải thích được kiểm bốn tính chất
+và ba giả thuyết cho cột ngược chiều; độ bền đo bằng che dữ liệu theo ba cơ chế (MCAR, MNAR, top-5 SHAP), bốn cách xử lý thiếu
+và bảy phân tích độ nhạy C0--C6; nhóm con đánh giá 13 trục kèm hiệu chỉnh Holm và BH; drift huấn luyện trên 2008--2013 rồi đánh
+giá từng lô sau, so ba chiến lược bảo trì; review đánh giá từng lý do gắn cờ và độ phủ conformal trên test.
+
+\textbf{E4 --- Kiểm chứng hệ thống triển khai.} Bộ pytest đầu--cuối có gài lỗi rò rỉ; \texttt{tools/verify\_deploy.py} kiểm
+tra ứng dụng đã triển khai với ba gói mô hình thật từ S3.
+
+\textbf{E5 --- Phát hiện và chẩn đoán sự cố dữ liệu} (\texttt{tools/observability\_bench.py}, chạy trên máy cá nhân).
+MIMIC-IV là ảnh chụp tĩnh nên không có luồng lô thật và không có sự cố đã ghi nhãn. Nhóm vì vậy mô phỏng một luồng Gold P1
+\emph{giả} (cùng hợp đồng cột với Gold thật, sinh bằng \texttt{tools/make\_synthetic\_gold.py}), mỗi giờ một lô khoảng 2.000
+dòng, rồi \emph{gài sự cố đã biết nguyên nhân}. Không dùng dòng MIMIC-IV nào. Mỗi lần thử gồm: 6 lô sạch làm tham chiếu
+(học biên bin, ngưỡng PSI null và mô hình LightGBM nhỏ để ước tính tác động), 3 lô sạch khởi động, rồi sự cố kéo dài 4 lô
+liên tiếp. Có 17 kịch bản phủ sáu trụ cột (Bảng~\ref{tab:obs_scenarios}): mất cột, đổi kiểu, lọt cột tương lai, ghi trùng,
+mất dữ liệu ở tầng cohort, lô trễ 3 giờ, xử lý lại ảnh chụp cũ, lỗi đọc giá trị, mất bảng nguồn \texttt{chartevents}, đổi
+đơn vị creatinine sang \textmu mol/L, đổi case-mix mạnh và nhẹ (tuổi +4 năm), tỷ lệ kết cục tăng gấp 2 và gấp 1,3, sai mốc
+dự đoán, nhãn sai giá trị, và bước pipeline lỗi. Mỗi kịch bản lặp với 10 seed (170 sự cố). Tỷ lệ báo động giả đo trên các
+lô sạch khởi động (510 lô). Đồng hồ là đồng hồ mô phỏng (lô $k$ đến lúc $T_0 + k$ giờ), cộng thêm thời gian tính toán
+\emph{thật} của bộ giám sát đo bằng \texttt{perf\_counter}. Khả năng mở rộng của bộ lập hồ sơ được đo riêng trên pandas (một
+tiến trình) và Spark local mode 1/2/4/6 lõi với 0,2--2 triệu dòng Gold giả.
+
+\textbf{Quy trình tái lập.}
+Trên EC2 có quyền đọc bucket (hoặc tài khoản khác với biến \texttt{HG\_BUCKET}):
+\begin{enumerate}
+\item \texttt{bash deploy/ec2/bootstrap.sh} --- cài Java 17, Python 3.12, Docker và môi trường.
+\item \texttt{make silver} --- Bronze $\rightarrow$ Silver (một lần).
+\item \texttt{bash tools/run\_batch.sh A} --- Gold P1/P2/P3 v1.1, kiểm tra chất lượng, chia tập; ghi sha256 vào \url{configs/splits.yaml}.
+\item \texttt{bash tools/run\_batch.sh B} --- mô hình, kiểm định chéo, toàn bộ phân tích độ tin cậy, phân tích C6.
+\item \texttt{bash tools/run\_batch.sh C} --- benchmark (strong/weak scaling, ablation, pandas, phễu, physical plan).
+\item Họp nhóm chốt mô hình theo luật đặt trước; \texttt{bash tools/run\_batch.sh D} --- mở test một lần, tải gói lên S3.
+\item \texttt{python tools/check\_results.py --stage <A|B|C|D>} sau mỗi lượt; \texttt{bash tools/publish\_results.sh <lượt>}
+để đưa số liệu tổng hợp lên kho mã.
+\item \texttt{python tools/build\_report\_assets.py} rồi \texttt{latexmk -xelatex main.tex} trong \texttt{report/}.
+\end{enumerate}
+\textbf{Demo Big Data} trên dữ liệu thật, chỉ in số tổng hợp: \texttt{HG\_BUCKET=<bucket> bash tools/demo\_bigdata.sh 8}
+in quy mô 11 bảng, phễu \texttt{labevents}, chạy thật job đặc trưng P1 (199\,s trên 8 core, xem trực tiếp ở Spark UI cổng
+4040), kiểm tra Gold khớp 73.768 dòng và 3.588 ca dương, rồi in bảng khả năng mở rộng một máy và cụm EMR. Kịch bản demo
+đầy đủ (Big Data, ứng dụng web, dự phòng không AWS) ở \texttt{docs/DEMO.md}.
+
+Không có AWS, toàn bộ hệ thống chạy được trên máy cá nhân với dữ liệu giả: \texttt{python tools/make\_demo\_bundles.py},
+\texttt{make api}, \texttt{make web}.
+
+\subsection{Các phương pháp và giải pháp đối chứng (Baselines)}
+Bảng~\ref{tab:baseline_design} liệt kê đối chứng cho từng câu hỏi thực nghiệm. Mỗi giải pháp đề xuất đều được so với ít nhất
+một phương án đơn giản hơn hoặc đang được dùng trong thực tế.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Các phương pháp đối chứng theo từng câu hỏi thực nghiệm}\label{tab:baseline_design}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
+\toprule
+Câu hỏi & Đối chứng & Giải pháp đề xuất \\
+\midrule
+Xử lý dữ liệu lớn & pandas nạp toàn bộ \texttt{labevents} trên cùng máy; Spark 1 core; một node EMR & Spark 2--8 core; hai node EMR \\
+Tối ưu Spark & Tắt broadcast join; tắt AQE; tắt cả hai & Bật broadcast tường minh và AQE \\
+Khả năng phân biệt & Dummy (tỷ lệ nền); GWTG-HF (P1); HOSPITAL, LACE (P2); hồi quy logistic & XGBoost, LightGBM đã dò tham số \\
+Cách huấn luyện & Tham số mặc định; trọng số lớp & Optuna TPE 50 lượt, không trọng số lớp \\
+Hiệu chuẩn & Không hiệu chỉnh & Platt, isotonic, chọn bằng cross-fit \\
+Xử lý thiếu & Median không cờ; NaN cho cây; MICE & Median kèm cờ \texttt{\_missing} \\
+Bảo trì khi drift & Giữ nguyên mô hình & Hiệu chỉnh intercept; huấn luyện lại \\
+Ngưỡng PSI & Ngưỡng cố định 0,10/0,25 & Ngưỡng null bootstrap theo cỡ lô \\
+Hàng đợi review & Ngưỡng tối đa F1 & Ngưỡng theo năng lực; cờ conformal \\
+Giám sát sự cố dữ liệu & B0: cổng chất lượng hiện có khi ghi Gold; B1: B0 + PSI $>$ 0,25 trên từng lô & Sáu trụ cột theo Data SLO, ngưỡng PSI family-wise, cửa sổ trượt, chẩn đoán nguyên nhân \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Các tiêu chí và chỉ số đánh giá (Evaluation Metrics)}\label{sec:metrics}
+\textbf{Xử lý dữ liệu.} Thời gian thực (wall-clock) trung vị; thông lượng (dòng/giây); speedup và hiệu suất strong/weak
+scaling; bộ nhớ đỉnh hoặc lỗi hết bộ nhớ; chi phí AWS.
+
+\textbf{Quan sát dữ liệu.} \emph{Tỷ lệ phát hiện}: phần sự cố được cảnh báo trong 4 lô kể từ khi xảy ra. \emph{MTTD} và
+\emph{MTTDiag} theo phương trình ở mục~\ref{sec:problem}: $t^{\mathrm{occ}}$ là lúc lô lỗi đến (hoặc lúc lô lẽ ra phải đến),
+$t^{\mathrm{det}}$ là lúc có cảnh báo đầu tiên, $t^{\mathrm{diag}}$ là lúc có đủ nguyên nhân gốc, ước tính tác động và đề xuất
+khắc phục. \emph{Độ đúng chẩn đoán top-1/top-3}: nguyên nhân thật nằm ở vị trí đầu, hoặc trong ba vị trí đầu, của danh sách giả
+thuyết. \emph{Tỷ lệ báo động giả}: phần lô sạch có ít nhất một cảnh báo. \emph{Độ chính xác ước tính tác động}: so phần dòng
+bị ảnh hưởng mà module ước tính với phần bệnh nhân \emph{thật sự} đổi cờ cảnh báo hoặc mất dự đoán, tính được trong mô phỏng
+nhờ có bản sạch song sinh của mỗi lô lỗi. \emph{Khả năng mở rộng}: thời gian lập hồ sơ theo số dòng và số lõi.
+
+\textbf{Phân tích dữ liệu.}
+\textbf{Phân biệt}: PR-AUC (chỉ số chính) kèm \emph{lift} = PR-AUC / tỷ lệ nền để so được giữa các bài toán có tỷ lệ dương
+khác nhau; ROC-AUC. \textbf{Phân loại tại ngưỡng}: F1, độ nhạy, PPV, độ đặc hiệu, NPV, tỷ lệ cảnh báo và NNE = 1/PPV
+(số ca phải xem để gặp một ca dương). \textbf{Hiệu chuẩn}: Brier, Brier skill, ECE (10 bin), tỷ số quan sát/dự đoán
+O/E, calibration slope và intercept. \textbf{Lợi ích lâm sàng}: phân tích đường cong quyết định (DCA)~\cite{vickers2006decision}
+(lợi ích ròng so với ``điều trị tất cả'' và ``không điều trị ai''). Mọi chỉ số chính kèm CI 95\% bootstrap theo bệnh nhân.
+
+Gọi $y_i \in \{0,1\}$ là nhãn, $p_i$ là xác suất dự đoán (đã hiệu chuẩn) của lượt $i$, $N$ là số lượt, $\bar y$ là tỷ lệ
+dương.
+
+\textbf{PR-AUC}, ký hiệu AP, là diện tích dưới đường precision--recall:
+\begin{equation}
+\mathrm{AP} = \sum_k (R_k - R_{k-1})\, P_k ,
+\end{equation}
+với $P_k, R_k$ là precision và recall tại ngưỡng thứ $k$. Mô hình ngẫu nhiên có $\mathrm{AP} \approx \bar y$, nên nhóm
+báo cáo thêm $\mathrm{lift} = \mathrm{AP}/\bar y$.
+
+\textbf{Brier} và \textbf{Brier skill}:
+\begin{equation}
+\mathrm{BS} = \frac{1}{N}\sum_i (p_i - y_i)^2, \qquad \mathrm{BSS} = 1 - \frac{\mathrm{BS}}{\bar y (1-\bar y)} .
+\end{equation}
+
+\textbf{Hiệu chuẩn.} Tỷ số quan sát/dự đoán $\mathrm{O/E} = \bar y / \bar p$ (bằng 1 khi mức nguy cơ trung bình đúng).
+Calibration slope $\beta$ và intercept $\alpha$ lấy từ hồi quy logistic $\mathrm{logit}\,P(y=1) = \alpha + \beta\,\mathrm{logit}(p)$;
+$\beta < 1$ nghĩa là mô hình quá tự tin. Sai số hiệu chuẩn kỳ vọng với $B=10$ bin:
+\begin{equation}
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{|S_b|}{N}\, \big|\, \bar y_{S_b} - \bar p_{S_b} \big| .
+\end{equation}
+
+\textbf{Ngưỡng.} F1 $= 2\,\mathrm{PPV}\cdot\mathrm{TPR}/(\mathrm{PPV}+\mathrm{TPR})$; NNE $= 1/\mathrm{PPV}$ là số ca phải
+xem để gặp một ca dương.
+
+\textbf{Lợi ích ròng} theo phân tích đường cong quyết định~\cite{vickers2006decision} tại ngưỡng $p_t$:
+\begin{equation}
+\mathrm{NB}(p_t) = \frac{\mathrm{TP}}{N} - \frac{\mathrm{FP}}{N}\cdot\frac{p_t}{1-p_t} .
+\end{equation}
+
+\textbf{PSI} giữa phân phối tham chiếu $a$ và phân phối hiện tại $b$ trên các bin (giá trị thiếu là một bin):
+\begin{equation}
+\mathrm{PSI} = \sum_{k} (b_k - a_k)\ln\frac{b_k}{a_k} .
+\end{equation}
+
+\textbf{Strong scaling.} Speedup $S(n) = T(1)/T(n)$, hiệu suất $E(n) = S(n)/n$. Theo Amdahl, với phần tuần tự $s$,
+$S(n) = 1/(s + (1-s)/n)$, nên $s$ được ước lượng từ $S(n)$ đo được.
+
+\textbf{Khoảng tin cậy.} Mọi CI 95\% dùng bootstrap theo \emph{bệnh nhân} (lấy mẫu lại \texttt{subject\_id}, giữ mọi
+lượt nhập viện của người đó) với 1.000--2.000 lần lặp, phương pháp phân vị.

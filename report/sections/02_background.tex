@@ -1,0 +1,95 @@
+\section{Cơ sở lý thuyết và nghiên cứu liên quan (Background and Related Works)}\label{sec:related}
+
+\subsection{Cơ sở lý thuyết và các khái niệm liên quan}
+\textbf{Dự đoán nguy cơ lâm sàng.} Một mô hình dự đoán nguy cơ ước lượng $P(Y=1 \mid X)$ cho một kết cục nhị phân $Y$ từ
+thông tin $X$ có sẵn tại \emph{mốc dự đoán}. Mô hình tốt cần hai tính chất khác nhau: \emph{khả năng phân biệt} (xếp ca
+dương trên ca âm, đo bằng ROC-AUC, PR-AUC) và \emph{hiệu chuẩn} (xác suất 20\% nghĩa là khoảng 20 trên 100 ca như vậy có
+kết cục, đo bằng O/E, slope, Brier). Khi tỷ lệ dương thấp, PR-AUC phản ánh tính hữu ích tốt hơn ROC-AUC~\cite{saito2015precision}.
+Lợi ích lâm sàng ở một ngưỡng quyết định được đo bằng phân tích đường cong quyết định~\cite{vickers2006decision}.
+
+\textbf{Rò rỉ thông tin và đánh giá trung thực.} Rò rỉ xảy ra khi đặc trưng dùng thông tin chưa có ở mốc dự đoán (ví dụ kết
+quả xét nghiệm lấy mẫu trước nhưng trả về sau mốc), hoặc khi cùng một bệnh nhân nằm ở cả tập huấn luyện và tập kiểm tra. Quy
+chuẩn báo cáo TRIPOD+AI~\cite{collins2024tripodai} yêu cầu chia tập độc lập, báo cáo hiệu chuẩn, nhóm con và giới hạn.
+
+\textbf{Giải thích cộng tính SHAP.} SHAP~\cite{lundberg2017unified} phân rã một dự đoán thành tổng các đóng góp
+$\phi_0 + \sum_j \phi_j$ theo giá trị Shapley; TreeSHAP~\cite{lundberg2020local} tính chính xác trong thời gian đa thức cho
+mô hình cây. Giải thích cần được kiểm chứng về độ ổn định và độ trung thực~\cite{adebayo2018sanity}.
+
+\textbf{Dịch chuyển dữ liệu (drift).} Phân phối đầu vào $P(X)$, tỷ lệ nền $P(Y)$ hoặc quan hệ $P(Y\mid X)$ có thể thay đổi
+theo thời gian do quần thể, thực hành lâm sàng hay hệ mã thay đổi~\cite{finlayson2021clinician}. PSI đo dịch chuyển đơn
+biến; bộ phân loại miền đo dịch chuyển đa biến~\cite{rabanser2019failing}.
+
+\textbf{Dự đoán có lựa chọn và conformal.} Thay vì dự đoán mọi ca, hệ thống có thể \emph{từ chối} và chuyển ca không chắc
+chắn cho người~\cite{geifman2017selective,mozannar2020consistent}. Dự đoán conformal~\cite{vovk2005algorithmic,angelopoulos2023conformal}
+trả về một tập nhãn chứa nhãn thật với xác suất đảm bảo $1-\alpha$, không cần giả định về mô hình.
+
+\subsection{Các mô hình, phương pháp và công nghệ Big Data liên quan}
+\textbf{Xử lý phân tán.} Apache Spark~\cite{zaharia2016spark} biểu diễn tính toán thành đồ thị các phép biến đổi trên
+DataFrame được \emph{đánh giá lười}; bộ tối ưu Catalyst đẩy điều kiện lọc xuống nguồn đọc (predicate pushdown), chọn chiến
+lược join (broadcast hash join khi một bên nhỏ, sort-merge join kèm shuffle khi cả hai lớn), và từ Spark 3 có thực thi truy
+vấn thích ứng (AQE) điều chỉnh kế hoạch lúc chạy. Cùng một mã PySpark chạy được ở chế độ \texttt{local[n]} trên một máy hay
+trên cụm YARN nhiều máy.
+
+\textbf{Lưu trữ.} Kho đối tượng như Amazon S3 tách lưu trữ khỏi tính toán: máy tính toán có thể tắt mà không mất dữ liệu.
+Định dạng cột Parquet nén tốt, cho phép chỉ đọc các cột cần và bỏ qua các row group nhờ thống kê min/max. Kiến trúc
+\emph{medallion} Bronze--Silver--Gold là cách tổ chức phổ biến của data lakehouse~\cite{armbrust2021lakehouse}: Bronze giữ
+nguyên bản gốc, Silver làm sạch và chuẩn hoá kiểu, Gold là bảng sẵn sàng cho phân tích.
+
+\textbf{Học máy trên dữ liệu bảng.} Trên dữ liệu bảng cỡ vừa, cây tăng cường gradient (XGBoost, LightGBM) vẫn mạnh hơn mạng
+nơ-ron sâu~\cite{grinsztajn2022tree}, xử lý tự nhiên phi tuyến, tương tác và giá trị thiếu; hồi quy logistic thường khó bị vượt
+có ý nghĩa trên dữ liệu lâm sàng~\cite{christodoulou2019systematic}.
+
+Bảng~\ref{tab:tech_compare} so sánh các lựa chọn xử lý dữ liệu cho bài toán này. Tiêu chí quyết định là: khối lượng vượt bộ nhớ
+một máy, dữ liệu nằm trên S3, cần mở rộng ra nhiều máy mà không viết lại mã, và cần một hệ sinh thái đủ chín để vận hành trong
+thời gian một học phần.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{So sánh các công nghệ xử lý dữ liệu cho pipeline đặc trưng MIMIC-IV}\label{tab:tech_compare}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\toprule
+Công nghệ & Mô hình xử lý & Dữ liệu lớn hơn RAM & Mở rộng nhiều máy & Phù hợp với bài toán \\
+\midrule
+pandas & Một tiến trình, trong bộ nhớ & Không (hết bộ nhớ khi nạp \texttt{labevents}, mục~\ref{sec:perf}) & Không & Chỉ dùng cho bảng Gold đã thu gọn (vài chục nghìn dòng) \\
+PostgreSQL (MIMIC-Extract~\cite{wang2020mimicextract}) & SQL trên một máy chủ & Có, qua đĩa & Không (một máy) & Phải nạp toàn bộ csv vào CSDL trước; khó tách lưu trữ và tính toán \\
+Dask & Đồ thị tác vụ trên pandas & Có & Có & Khả thi, nhưng ít công cụ quan sát kế hoạch truy vấn và tối ưu join hơn Spark \\
+\textbf{Apache Spark} & DataFrame lười, Catalyst, AQE & Có & Có (YARN, EMR) & \textbf{Được chọn}: đọc thẳng S3, physical plan kiểm chứng được, cùng mã chạy một máy và cụm \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Tổng quan các nghiên cứu và giải pháp liên quan}
+\textbf{Dự đoán nguy cơ trong suy tim.} Các thang điểm lâm sàng kinh điển được xây bằng hồi quy logistic trên vài biến dễ thu
+thập. GWTG-HF~\cite{peterson2010gwtg} dự đoán tử vong trong viện từ tuổi, huyết áp tâm thu, BUN, nhịp tim, natri, COPD và chủng
+tộc, với ROC-AUC khoảng 0,75 trên dữ liệu gốc. HOSPITAL~\cite{donze2013hospital} và LACE~\cite{vanwalraven2010lace} dự đoán
+tái nhập viện, thường chỉ đạt ROC-AUC 0,60--0,72 khi kiểm định ngoài. Các nghiên cứu học máy trên bệnh án điện tử cho thấy cây
+tăng cường thường nhỉnh hơn hồi quy logistic trên dữ liệu bảng~\cite{grinsztajn2022tree}, nhưng tổng quan hệ thống chỉ ra lợi
+thế này hay bị phóng đại khi đánh giá không chặt~\cite{christodoulou2019systematic}.
+
+\textbf{MIMIC và dữ liệu lớn trong y tế.} MIMIC-IV~\cite{johnson2023mimiciv} là bộ bệnh án điện tử công khai có kiểm soát truy cập
+của Beth Israel Deaconess Medical Center, gồm hơn 500 nghìn lượt nhập viện từ 2008 đến 2022. Các pipeline tiền xử lý như
+MIMIC-Extract~\cite{wang2020mimicextract} chạy trên một máy với PostgreSQL và tập trung vào bệnh nhân ICU.
+
+\textbf{AI đáng tin cậy trong y tế.} Hiệu chuẩn được xem là ``gót chân Achilles'' của mô hình dự đoán~\cite{van2019calibration}.
+Obermeyer và cộng sự~\cite{obermeyer2019dissecting} cho thấy thuật toán y tế có thể thiên lệch theo chủng tộc qua biến đại diện.
+Tổng quan của Wynants và cộng sự~\cite{wynants2020prediction} về các mô hình dự đoán COVID-19 cho thấy phần lớn có nguy cơ thiên
+lệch cao do đánh giá không chặt, thiếu hiệu chuẩn và thiếu kiểm định ngoài.
+
+\subsection{Hạn chế của các giải pháp hiện có và khoảng trống}\label{sec:gaps}
+Bảng~\ref{tab:gaps} tóm tắt hạn chế của từng nhóm giải pháp và cách HeartGuard AI lấp khoảng trống tương ứng. Điểm chung là
+mỗi nhóm giải pháp làm tốt một khâu nhưng không nối các khâu thành một hệ thống, và không có cơ chế phát hiện các lỗi mà chỉ số
+phân biệt không thấy.
+
+\begin{table*}[!t]\centering\footnotesize
+\caption{Hạn chế của các nhóm giải pháp hiện có và cách HeartGuard AI giải quyết}\label{tab:gaps}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\toprule
+Nhóm giải pháp & Hạn chế & HeartGuard AI \\
+\midrule
+Thang điểm lâm sàng (GWTG-HF, HOSPITAL, LACE) & Ít biến, ROC-AUC 0,60--0,75; không dùng phần lớn dữ liệu bệnh án & Dùng 114--146 đặc trưng từ 606 triệu dòng; đối chứng trực tiếp với các thang điểm trên cùng tập con (mục~\ref{sec:sota}) \\
+Mô hình học máy trên MIMIC & Báo cáo chủ yếu AUC; ít hiệu chuẩn, nhóm con, drift; chia tập theo lượt thay vì theo bệnh nhân & Tám lớp kiểm chứng; chia theo bệnh nhân khoá sha256; tập test mở một lần \\
+Pipeline tiền xử lý một máy & Không mở rộng được; không kiểm tra rò rỉ từng giá trị & Spark trên S3 và EMR; kiểm tra lineage từng giá trị trước khi ghi Gold \\
+Khung AI đáng tin cậy & Danh mục khuyến nghị, không phải hệ thống chạy được & Thư viện \texttt{trustworthy\_ai/} dùng chung cho đánh giá và API; thẻ tin cậy và hàng đợi review trên web \\
+Giám sát drift đơn biến & Ngưỡng PSI cố định báo động giả khi lô nhỏ; không phân biệt drift vô hại & Ngưỡng null bootstrap theo cỡ lô; bộ phân loại miền; quyết định bảo trì dựa trên O/E và PR-AUC \\
+\bottomrule
+\end{tabular}
+\end{table*}

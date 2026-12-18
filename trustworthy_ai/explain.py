@@ -251,3 +251,100 @@ def example_cases(fold_models, folds, X: pd.DataFrame, y, p, threshold: float, b
                     "top_features": [{"feature": f["feature"], "shap": f["shap"], "direction": f["direction"],
                                       "missing": f["value"] is None} for f in e["top_features"]]})
     return out
+
+
+# ----------------------------------------------------------------------------------------------
+# Giải thích các đặc trưng "NGƯỢC CHIỀU" y văn (không dừng ở câu "cần giải thích")
+# ----------------------------------------------------------------------------------------------
+LAB_SUFFIXES = ("_first", "_min", "_max", "_last", "_mean")
+
+
+def _rho(a, b) -> float:
+    a, b = pd.Series(np.asarray(a, float)), pd.Series(np.asarray(b, float))
+    m = a.notna() & b.notna()
+    if m.sum() < 30 or a[m].nunique() < 2 or b[m].nunique() < 2:
+        return float("nan")
+    return float(a[m].corr(b[m], method="spearman"))
+
+
+def contrary_explanations(shap_df: pd.DataFrame, X: pd.DataFrame, plausibility: pd.DataFrame,
+                          n_strata: int = 5) -> pd.DataFrame:
+    """Kiểm định 3 giả thuyết cho mỗi đặc trưng có chiều tác động ngược y văn.
+
+    Một xét nghiệm có 3–4 cột cùng họ (first/min/max/last) tương quan rất mạnh với nhau. Mô hình cây chia
+    "điểm" giữa các cột này, nên SHAP của một cột riêng lẻ là tác động CÓ ĐIỀU KIỆN khi các cột kia đã biết:
+
+    H1 chia điểm trong họ   tổng SHAP của cả họ (mọi cột trừ _missing) theo giá trị xấu nhất (worst) có đúng
+                            chiều y văn không. Nếu đúng: tác động lâm sàng của xét nghiệm vẫn đúng, chỉ cột lẻ ngược.
+    H2 tín hiệu xu hướng    cố định giá trị xấu nhất (chia tầng theo phân vị của worst), giá trị đầu còn ngược chiều
+                            không; và SHAP của cột này có tăng theo mức xấu đi trong cửa sổ (worst − first) không.
+                            Ví dụ creatinine: cùng creatinine max, ca có creatinine đầu thấp hơn nghĩa là đang TĂNG
+                            trong 24h (tổn thương thận cấp), nguy hiểm hơn ca suy thận mạn có creatinine cao sẵn.
+    H3 không giải thích được  cả H1, H2 đều không đứng → cần bác sĩ xem, cân nhắc ràng buộc đơn điệu.
+    """
+    rows = []
+    if plausibility is None or len(plausibility) == 0:
+        return pd.DataFrame(rows)
+    bad = plausibility[plausibility["verdict"] == "NGƯỢC CHIỀU"]
+    for _, r in bad.iterrows():
+        f, k = r["feature"], r["concept"]
+        exp = EXPECTED_DIRECTION[k][0]
+        fam = [k + s for s in LAB_SUFFIXES if k + s in X.columns and k + s in shap_df.columns]
+        worst = k + ("_max" if exp > 0 else "_min")
+        if worst == f or worst not in X.columns:
+            worst = next((c for c in fam if c != f), None)
+        row = {"feature": f, "concept": k, "expected": "↑ nguy cơ" if exp > 0 else "↓ nguy cơ",
+               "rho_marginal": float(r["spearman_value_vs_shap"]), "family_columns": len(fam), "worst_column": worst}
+        if worst is None or len(fam) < 2:
+            row.update({"verdict": "H3", "explanation": "Không có cột cùng họ để kiểm tra; cần bác sĩ xem."})
+            rows.append(row)
+            continue
+        fam_total = shap_df[fam].sum(axis=1)
+        row["rho_family_total_vs_worst"] = _rho(X[worst], fam_total)
+        row["rho_feature_vs_worst_value"] = _rho(X[f], X[worst])
+        # H2a: chiều trong từng tầng của giá trị xấu nhất
+        both = X[f].notna() & X[worst].notna()
+        rhos, ns = [], []
+        if both.sum() >= 30 * n_strata:
+            strata = pd.qcut(X.loc[both, worst].rank(method="first"), n_strata, labels=False)
+            for s in range(n_strata):
+                idx = strata.index[strata == s]
+                v = _rho(X.loc[idx, f], shap_df.loc[idx, f])
+                if not np.isnan(v):
+                    rhos.append(v)
+                    ns.append(len(idx))
+        row["rho_conditional_on_worst"] = float(np.average(rhos, weights=ns)) if rhos else float("nan")
+        # H2b: mức xấu đi trong cửa sổ, theo chiều nguy cơ (dương = xấu đi)
+        delta = (X[worst] - X[f]) * exp
+        row["rho_shap_vs_worsening"] = _rho(delta, shap_df[f])
+        fam_ok = np.sign(row["rho_family_total_vs_worst"]) == exp and abs(row["rho_family_total_vs_worst"]) > 0.2
+        trend = row["rho_shap_vs_worsening"] > 0.2
+        if fam_ok and trend:
+            v, why = "H1+H2", (f"Tổng tác động cả họ {k} đúng chiều (ρ={row['rho_family_total_vs_worst']:+.2f}); "
+                               f"riêng {f} mang tín hiệu XU HƯỚNG: cùng giá trị xấu nhất, giá trị đầu càng 'tốt' "
+                               f"thì mức xấu đi trong cửa sổ càng lớn (ρ SHAP~xấu đi = {row['rho_shap_vs_worsening']:+.2f}).")
+        elif fam_ok:
+            v, why = "H1", (f"Tổng tác động cả họ {k} đúng chiều (ρ={row['rho_family_total_vs_worst']:+.2f}); chiều ngược "
+                            f"của {f} là do mô hình chia điểm giữa các cột tương quan (ρ với {worst} = "
+                            f"{row['rho_feature_vs_worst_value']:+.2f}), không phải tác động lâm sàng ngược.")
+        elif trend:
+            v, why = "H2", (f"Tổng cả họ chưa rõ chiều, nhưng SHAP của {f} tăng theo mức xấu đi trong cửa sổ "
+                            f"(ρ={row['rho_shap_vs_worsening']:+.2f}): cột này mã hóa xu hướng thay vì mức tuyệt đối.")
+        else:
+            v, why = "H3", "Chưa giải thích được bằng dữ liệu; cần bác sĩ xem và thử ràng buộc đơn điệu."
+        row.update({"verdict": v, "explanation": why})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def monotone_constraint_vector(pipeline, X: pd.DataFrame) -> list[int]:
+    """Vector ràng buộc đơn điệu theo THỨ TỰ CỘT SAU TIỀN XỬ LÝ: +1/−1 cho cột xét nghiệm, sinh hiệu có chiều y văn
+    (EXPECTED_DIRECTION), 0 cho cột còn lại. Nhận Pipeline có bước 'prep' đã fit, hoặc chính bộ tiền xử lý đã fit."""
+    prep = pipeline.named_steps["prep"] if hasattr(pipeline, "named_steps") else pipeline
+    names = list(prep.get_feature_names_out())
+    out = []
+    for n in names:
+        raw = n.split("__", 1)[1] if "__" in n else n
+        k = None if n.startswith("cat__") or raw.endswith("_missing") else _concept(raw)
+        out.append(int(EXPECTED_DIRECTION[k][0]) if k else 0)
+    return out

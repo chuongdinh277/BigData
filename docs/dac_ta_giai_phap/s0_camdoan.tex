@@ -1,0 +1,33 @@
+% ---------------- Lời cam đoan ----------------
+\section*{LỜI CAM ĐOAN}
+\addcontentsline{toc}{section}{Lời cam đoan}
+
+Chúng em xin cam đoan rằng tài liệu đặc tả giải pháp này và hệ thống HeartGuard AI đi kèm là kết quả của quá trình tự
+tìm hiểu, thiết kế và thực hiện của Nhóm 11 trong học phần Kỹ thuật và công nghệ dữ liệu lớn. Mọi thiết kế, sơ đồ, thuật
+toán và số liệu trình bày trong tài liệu đều do nhóm tự xây dựng và tự đo trên hệ thống của mình. Các phương pháp, chuẩn
+và công trình của tác giả khác mà nhóm kế thừa đều được trích dẫn đầy đủ trong phần tài liệu tham khảo.
+
+Dữ liệu dùng trong dự án là MIMIC-IV v3.1, được PhysioNet cấp quyền truy cập theo thoả thuận sử dụng dữ liệu. Theo
+thoả thuận này, dữ liệu gốc chỉ được lưu trong kho S3 riêng của nhóm, không được đưa lên kho mã nguồn hay bất kỳ công cụ
+trực tuyến nào. Mọi con số trong tài liệu đều là số tổng hợp, và những ô có ít hơn 10 ca đã được che.
+
+HeartGuard AI là một nguyên mẫu phục vụ học tập và nghiên cứu, \textbf{không dùng để ra quyết định lâm sàng}. Hệ
+thống chưa được kiểm định trên dữ liệu của bệnh viện khác, và người duyệt ca trong quá trình thử nghiệm là thành viên
+nhóm chứ chưa phải bác sĩ.
+
+Chúng em hiểu rằng trung thực trong học thuật là nguyên tắc quan trọng và là trách nhiệm của mỗi sinh viên. Nếu phát
+hiện bất kỳ hành vi sao chép hoặc gian lận nào trong tài liệu, chúng em xin hoàn toàn chịu trách nhiệm trước nhà trường
+và giảng viên.
+
+\begin{table}[H]\centering
+\caption{Thành viên nhóm và vai trò chính}\label{tab:members}
+\begin{tabular}{|L{5.4cm}|L{9.0cm}|}
+\hline
+\textbf{Họ và tên} & \textbf{Vai trò chính} \\\hline
+Đinh Văn Quốc Chưởng & Trưởng nhóm, kỹ sư dữ liệu chính: kiến trúc, Silver → Gold, cổng chất lượng, chia tập, vận hành AWS; giám sát toàn bộ dự án \\\hline
+Tôn Thiện Khoẻ & Kỹ sư học máy: bộ mô hình, tối ưu siêu tham số, kiểm định chéo, mở tập test, đóng gói, SHAP \\\hline
+Đặng Thái Hà & Phân tích dữ liệu lâm sàng: cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình duyệt ca \\\hline
+Bùi Anh Chiến & Vận hành và độ tin cậy: nhóm con, drift, phân tích độ nhạy, API, CSDL, ứng dụng web, Docker \\\hline
+Đoàn Thái Hùng & Kỹ sư dữ liệu: nạp Bronze, Bronze → Silver, phễu dữ liệu, benchmark mở rộng \\\hline
+\end{tabular}
+\end{table}

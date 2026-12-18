@@ -86,6 +86,15 @@ open-test:  ## Mở test MỘT lần + tải gói mô hình lên S3 (sau khi nh�
 	$(PY) -m ml.trust.run --gold $(GOLD) --split $(SPLIT) --jobs $(JOBS) --open-test --upload
 
 # ---------------------------------------------------------------- chạy trên máy cá nhân (không AWS, xem tools/local/README.md)
+.PHONY: obs-incidents obs-scale obs
+obs-incidents:  ## Quan sát dữ liệu: gài 17 loại sự cố × 10 seed trên Gold giả → MTTD, MTTDiag, top-k, báo giả
+	$(PY) tools/observability_bench.py incidents --seeds $(or $(SEEDS),10)
+obs-scale:  ## Chi phí bộ giám sát: pandas theo cỡ lô; Spark local 1/2/4/6 lõi (TMP=thư mục tạm cho Parquet giả)
+	$(PY) tools/observability_bench.py scale-pandas
+	$(PY) tools/observability_bench.py scale-spark --tmp $(or $(TMP),/tmp/hg_obs) --cores 1 2 4 6 --millions 0.2 0.4 1 2 --repeats 1
+obs: obs-incidents obs-scale  ## Toàn bộ benchmark quan sát dữ liệu + hình → results/observability/
+	$(PY) tools/observability_bench.py figures
+
 .PHONY: local-smoke local-run report-assets
 local-smoke:  ## Thử cả chuỗi S→A→B→C→D→R trên MIMIC giả trong bản sao repo (~15 phút, cần WSL + Java 17)
 	bash tools/local/smoke_test.sh
@@ -96,7 +105,9 @@ report-assets:  ## Sinh lại bảng/hình báo cáo + số cho slide từ resul
 	$(PY) tools/build_report_assets.py
 
 # ---------------------------------------------------------------- ứng dụng
-.PHONY: demo-models api web up down logs
+.PHONY: demo-models api web up verify-deploy simulate-drift down logs demo-bigdata
+demo-bigdata:  ## Demo Big Data trên MIMIC-IV thật trong S3 (EC2, HG_BUCKET=<bucket>), chỉ in số tổng hợp
+	bash tools/demo_bigdata.sh $(or $(CORES),8)
 demo-models:  ## Tạo gói mô hình DEMO cho P1/P2/P3 từ dữ liệu giả
 	$(PY) tools/make_demo_bundles.py
 api:  ## Chạy API ở chế độ phát triển (http://localhost:8000/docs)
@@ -107,6 +118,10 @@ demo: demo-models  ## Dữ liệu giả → gói mô hình → API (chạy `make
 	$(MAKE) api
 up:  ## Docker Compose: db + api + web (http://<ip>:8080)
 	$(COMPOSE) up -d --build
+verify-deploy:  ## Kiểm chứng web đang chạy đúng gói thật của lượt D → results/deploy_check/ (URL=http://<ip>:8080)
+	$(PY) tools/verify_deploy.py --url $(or $(URL),http://localhost:8080)
+simulate-drift:  ## Gửi 6 lô ca giả lệch dần + kết cục vào API demo để xem Giám sát drift (URL=http://127.0.0.1:8000)
+	$(PY) tools/simulate_monitoring.py --url $(or $(URL),http://127.0.0.1:8000) --task $(TASK)
 down:  ## Dừng ứng dụng
 	$(COMPOSE) down
 logs:  ## Xem log ứng dụng
@@ -117,6 +132,6 @@ logs:  ## Xem log ứng dụng
 test:  ## Toàn bộ test (cần Java 17 cho phần Spark)
 	HG_LOCAL=1 HG_SPARK_MASTER='local[2]' HG_SHUFFLE_PARTITIONS=4 HG_DRIVER_MEMORY=2g $(PY) -m pytest -q tests
 test-fast:  ## Test không cần Spark (ML, độ tin cậy, API)
-	$(PY) -m pytest -q tests/test_trustworthy.py tests/test_api.py tests/test_experiments_common.py tests/test_xgboost.py tests/test_lightgbm.py tests/test_contracts.py
+	$(PY) -m pytest -q tests/test_trustworthy.py tests/test_api.py tests/test_monitoring.py tests/test_experiments_common.py tests/test_xgboost.py tests/test_lightgbm.py tests/test_contracts.py
 notebooks:  ## Chạy lại mọi notebook trên dữ liệu giả để kiểm tra chúng còn chạy
 	for nb in notebooks/0*.ipynb; do $(PY) -m jupyter nbconvert --to notebook --execute --inplace "$$nb" || exit 1; done

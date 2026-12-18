@@ -2,25 +2,36 @@
 %   python tools/build_report_assets.py      # sinh bảng + chép hình từ results/ (thêm --demo để thử bố cục)
 %   cd report && latexmk -xelatex main.tex
 \documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
 
-\usepackage{fontspec}
+% ---- Phông chữ: Times cho cả chữ lẫn công thức, như mẫu IEEE ----
+\usepackage{amsmath}
+\usepackage{unicode-math}
 \setmainfont{TeX Gyre Termes}
+\setmathfont{TeX Gyre Termes Math}
 \setmonofont{TeX Gyre Cursor}[Scale=0.95]
-\usepackage{amsmath,amssymb}
+
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{multirow}
 \usepackage[table]{xcolor}
 \usepackage{url}
 \usepackage{cite}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 
-\renewcommand{\tablename}{Bảng}
+% ---- Nhãn chú thích tiếng Việt; tiêu đề chương theo cấu trúc báo cáo của đề (tiếng Việt kèm tiếng Anh) ----
+\renewcommand{\tablename}{BẢNG}
 \renewcommand{\figurename}{Hình}
-\renewcommand{\abstractname}{Tóm tắt}
-\renewcommand{\IEEEkeywordsname}{Từ khoá}
-\renewcommand{\refname}{Tài liệu tham khảo}
-\renewcommand{\contentsname}{Mục lục}
+
+% ---- Dàn trang: cột hẹp hai cột cần cho phép giãn dòng nhẹ thay vì tràn lề ----
+\emergencystretch=1.5em
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+% Tên định danh trong \texttt được phép xuống dòng sau dấu gạch dưới
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
 
 \graphicspath{{figures/}}
 \newcommand{\gen}[1]{\IfFileExists{generated/#1.tex}{\input{generated/#1.tex}}{%
@@ -35,27 +46,23 @@
 
 \begin{document}
 
-\title{HeartGuard AI: Hệ thống dự đoán nguy cơ đáng tin cậy cho bệnh nhân suy tim trên MIMIC-IV với pipeline Spark phân tán}
+\title{HeartGuard AI: Trustworthy Heart Failure Risk Prediction on MIMIC-IV Using Distributed Spark}
 
-\author{\IEEEauthorblockN{Đinh Văn Quốc Chưởng (trưởng nhóm), Tôn Thiện Khoẻ, Đặng Thái Hà, Bùi Anh Chiến, Đoàn Thái Hùng}
-\IEEEauthorblockA{Nhóm 11 · Môn Dữ liệu lớn (INT3229) · Đề tài 4: Trustworthy Heart Failure Risk Intelligence}}
+\author{\IEEEauthorblockN{Đinh Văn Quốc Chưởng, Tôn Thiện Khoẻ, Đặng Thái Hà, Bùi Anh Chiến, Đoàn Thái Hùng}
+\IEEEauthorblockA{\textit{Học phần Kỹ thuật và công nghệ dữ liệu lớn (INT3229), Nhóm 11}\\
+\textit{Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}\\
+Hà Nội, Việt Nam}}
 
 \maketitle
 
 \input{sections/00_abstract}
 \input{sections/01_intro}
-\input{sections/02_related}
-\input{sections/03_data}
-\input{sections/04_pipeline}
-\input{sections/05_models}
-\input{sections/05b_metrics}
-\input{sections/05c_layers}
-\input{sections/06_trust}
-\input{sections/07_system}
-\input{sections/08_results}
-\input{sections/09_discussion}
-\input{sections/10_conclusion}
-\input{sections/11_appendix}
+\input{sections/02_background}
+\input{sections/03_problem}
+\input{sections/04_method}
+\input{sections/05_experiments}
+\input{sections/06_results}
+\input{sections/07_conclusion}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

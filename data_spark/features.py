@@ -97,7 +97,7 @@ from pyspark.sql import functions as F
 
 from data_spark.common.io import REPO_ROOT, icd_prefix_condition, load_yaml, read_table
 
-from data_spark.common.session import get_spark
+from data_spark.common.session import get_spark, maybe_broadcast
 
 SCHEMA_PATH = REPO_ROOT / "contracts/gold_schema_p1.json"
 
@@ -498,7 +498,7 @@ def lab_window(
     censored=False tái tạo đúng Dataset v1.
     """
 
-    b = F.broadcast(
+    b = maybe_broadcast(
         base.select("subject_id", "hadm_id", "admittime", "prediction_time")
     )
 
@@ -580,7 +580,7 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
         + mapping_values
         + " AS lab_map(itemid, lab, valid_min, valid_max)"
     )
-    sel = lab_win.join(F.broadcast(map_df), "itemid", "inner").withColumn(
+    sel = lab_win.join(maybe_broadcast(map_df), "itemid", "inner").withColumn(
         "unit", F.coalesce(F.col("valueuom"), F.lit(""))
     )
 
@@ -617,7 +617,7 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
     )
 
     # 3) So sánh trực tiếp với cột cấu hình, tránh OR / CASE WHEN cho 20 labs.
-    with_rules = sel.join(F.broadcast(units_df), "lab", "left")
+    with_rules = sel.join(maybe_broadcast(units_df), "lab", "left")
     has_number = F.col("valuenum").isNotNull()
     unit_ok = F.col("dominant_unit").isNotNull() & (
         F.col("unit") == F.col("dominant_unit")
@@ -693,7 +693,7 @@ def vitals_features(
 
     ids = [i for c in vit_cfg.values() for i in c["itemids"]]
 
-    b = F.broadcast(base.select("hadm_id", "admittime", "prediction_time"))
+    b = maybe_broadcast(base.select("hadm_id", "admittime", "prediction_time"))
 
     ce = chartevents.filter(F.col("itemid").isin(ids)).select(
         "hadm_id", "itemid", "charttime", "storetime", "valuenum"

@@ -21,6 +21,7 @@ Chạy thật (EC2):
 from __future__ import annotations
 
 import argparse
+import inspect
 import warnings
 
 import optuna
@@ -44,8 +45,21 @@ MEMBER = "hung"
 warnings.filterwarnings("ignore", message=".*penalty.*")
 
 
+_LR_HAS_PENALTY = "penalty" in inspect.signature(LogisticRegression).parameters
+
+
+def _lr_compat(params: dict) -> dict:
+    """sklearn >= 1.10 bỏ `penalty`: l2 tương đương l1_ratio=0, l1 tương đương l1_ratio=1.
+    Giữ nguyên tên `penalty` trong tham số đã lưu (Optuna, metrics) để kết quả cũ vẫn đọc được."""
+    params = dict(params)
+    if not _LR_HAS_PENALTY and "penalty" in params:
+        params["l1_ratio"] = {"l1": 1.0, "l2": 0.0}[params.pop("penalty")]
+    return params
+
+
 def lr_pipeline(df, feats: list[str], **lr_params) -> Pipeline:
     """Giống baseline (median + chuẩn hóa + one-hot) nhưng cho đổi tham số Logistic Regression."""
+    lr_params = _lr_compat(lr_params)
     num, cat = split_feature_types(df, feats)
     return Pipeline([
         ("prep", make_preprocessor(num, cat, scale=True)),

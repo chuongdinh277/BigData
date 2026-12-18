@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { pct } from "../api";
 import { useTask } from "../components/TaskContext";
+import { DemoNotice, DemoPill } from "../components/ui";
 
 const USER_FEATURES = [
   "Nhập ca (hoặc chọn ca demo) cho 3 bài toán P1 · P2 · P3",
@@ -48,6 +49,9 @@ export default function Landing() {
       <div className="card" style={{ marginTop: 10 }}>
         <h2>Trạng thái mô hình</h2>
         {error && <div className="err">{error}</div>}
+        {tasks.some((t) => t.enabled && t.demo) && (
+          <DemoNotice tasks={tasks.filter((t) => t.enabled && t.demo).map((t) => t.task.toUpperCase())} />
+        )}
         <table className="t">
           <thead><tr><th>Bài</th><th>Kết cục</th><th>Mốc dự đoán</th><th>Trạng thái</th><th>Phiên bản</th><th className="num">Ngưỡng HIGH</th></tr></thead>
           <tbody>
@@ -57,7 +61,7 @@ export default function Landing() {
                 <td>{t.name}</td>
                 <td>{t.prediction_time}</td>
                 <td>{t.enabled ? <span className="pill LOW">Đang phục vụ</span> : <span className="pill gray" title={t.error ?? ""}>Chưa có gói</span>}</td>
-                <td><code>{t.model_version ?? "–"}</code></td>
+                <td><code>{t.model_version ?? "–"}</code> {t.demo && <DemoPill />}</td>
                 <td className="num">{t.thresholds ? pct(t.thresholds.medium_high) : "–"}</td>
               </tr>
             ))}

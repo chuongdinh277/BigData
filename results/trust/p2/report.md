@@ -1,6 +1,6 @@
 # Báo cáo độ tin cậy và chọn mô hình — P2 — tái nhập viện 30 ngày (mốc xuất viện) (dữ liệu v1_1)
 
-Run `20261203T094841Z` · commit `d1c1ebb` · split sha256 `77d81c8fb6c2…` · **dữ liệu thật** · mô hình `p2-lightgbm-20261203-d1c1ebb`
+Run `20261212T171737Z` · commit `f4920db` · split sha256 `77d81c8fb6c2…` · **dữ liệu thật** · mô hình `p2-lightgbm-20261212-f4920db`
 
 > Chỉ số liệu tổng hợp; ô có số ca < 10 được che. Mọi phân tích trước mục 8 chỉ dùng train+validation (dự đoán out-of-fold), tập test chỉ mở ở mục 8.
 
@@ -14,7 +14,7 @@ Tập phát triển (train+validation): 61,712 lượt nhập viện, 23,689 b�
 |---|---|---|---|---|---|
 | XGBoost | 0.426 ± 0.008 | 0.680 ± 0.007 | 0.1689 | +0.000 ± 0.001 | 25 |
 | **LightGBM** | 0.426 ± 0.008 | 0.680 ± 0.008 | 0.1689 | – | 13 |
-| LogisticRegression | 0.419 ± 0.007 | 0.674 ± 0.006 | 0.1700 | +0.007 ± 0.002 | 49 |
+| LogisticRegression | 0.419 ± 0.007 | 0.674 ± 0.006 | 0.1700 | +0.007 ± 0.002 | 47 |
 
 **Chọn: LightGBM** (nhóm chỉ định bằng `--model`; mô hình có PR-AUC CV cao nhất là LightGBM). Nếu chênh lệch nhỏ hơn độ lệch chuẩn giữa các fold, thì nói đúng là các mô hình **ngang nhau**.
 
@@ -141,21 +141,44 @@ Phương pháp: **TreeSHAP** (TreeSHAP chính xác do XGBoost/LightGBM tính), t
 
 ![Deletion](figures/deletion_curve.png)
 
+**Vì sao các đặc trưng trên ngược chiều?** Kiểm định 3 giả thuyết (H1 chia điểm giữa các cột cùng họ; H2 tín hiệu xu hướng trong cửa sổ; H3 chưa giải thích được):
+
+| Đặc trưng | ρ biên | ρ tổng cả họ ~ giá trị xấu nhất | ρ khi cố định giá trị xấu nhất | ρ SHAP ~ mức xấu đi | Kết luận | Giải thích |
+|---|---|---|---|---|---|---|
+| bicarbonate_first | 0.87 | -0.06 | 0.72 | 0.32 | H2 | Tổng cả họ chưa rõ chiều, nhưng SHAP của bicarbonate_first tăng theo mức xấu đi trong cửa sổ (ρ=+0.32): cột này mã hóa xu hướng thay vì mức tuyệt đối. |
+| wbc_first | -0.60 | 0.43 | -0.44 | 0.06 | H1 | Tổng tác động cả họ wbc đúng chiều (ρ=+0.43); chiều ngược của wbc_first là do mô hình chia điểm giữa các cột tương quan (ρ với wbc_max = +0.83), không phải tác động lâm sàng ngược. |
+| troponin_t_last | -0.26 | 0.54 | -0.16 | 0.06 | H1 | Tổng tác động cả họ troponin_t đúng chiều (ρ=+0.54); chiều ngược của troponin_t_last là do mô hình chia điểm giữa các cột tương quan (ρ với troponin_t_max = +0.96), không phải tác động lâm sàng ngược. |
+
+**Thí nghiệm ràng buộc đơn điệu theo y văn** (53 cột bị ép chiều): PR-AUC 0.426 → 0.425 (Δ -0.001, CI95 [-0.002, +0.001], không mất hiệu năng có ý nghĩa: có thể triển khai bản ràng buộc để lời giải thích luôn đúng chiều y văn).
+
 Giải thích từng ca: hàm `HeartGuardModel.predict()` trả về `explanation.top_features` (đặc trưng, giá trị, SHAP, hướng). Màn hình SHAP ở GĐ6 dùng trực tiếp kết quả này.
 
 ## 4. Độ bền khi thiếu dữ liệu
 
 | Thông tin bị che | PR-AUC 0% | 25% | 50% | 100% | Giảm tối đa | O/E khi che 100% |
 |---|---|---|---|---|---|---|
+| mnar_xet_nghiem_xau | 0.415 | 0.413 | 0.412 | 0.407 | 2.0% | 1.17 |
 | omr_ngoai_tru | 0.415 | 0.415 | 0.415 | 0.414 | 0.2% | 1.04 |
 | sinh_hieu_icu | 0.415 | 0.415 | 0.415 | 0.415 | 0.1% | 1.02 |
 | tat_ca_ngau_nhien | 0.415 | 0.410 | 0.408 | 0.393 | 5.3% | 1.27 |
+| top5_shap | 0.415 | 0.412 | 0.411 | 0.406 | 2.1% | 1.14 |
 | xet_nghiem_co_ban | 0.415 | 0.413 | 0.409 | 0.400 | 3.5% | 1.22 |
 | xet_nghiem_dac_hieu | 0.415 | 0.414 | 0.414 | 0.413 | 0.5% | 1.07 |
 
 Khi che một xét nghiệm, cờ `_missing` cũng được bật, giống như bệnh nhân thật sự không được làm xét nghiệm đó. Hiệu năng được đánh giá trên tập test.
 
 ![Robustness](figures/robustness.png)
+
+`mnar_xet_nghiem_xau`: chỉ che giá trị ở phần tư XẤU theo chiều y văn (thiếu phụ thuộc chính giá trị — MNAR). `top5_shap`: che 5 nhóm thông tin quan trọng nhất (lab:bun, lab:rdw, lab:sodium, lab:hematocrit, lab:wbc).
+
+**So sánh cách xử lý dữ liệu thiếu** (CV cùng fold, xác suất chưa hiệu chỉnh; cột 'khi che 50%' che ngẫu nhiên mọi nhóm thông tin ở fold đánh giá):
+
+| Cách xử lý | Số đặc trưng | PR-AUC | ROC-AUC | Brier | PR-AUC khi che 50% | O/E khi che 50% |
+|---|---|---|---|---|---|---|
+| median_co | 146 | 0.426 | 0.680 | 0.1689 | 0.421 | 1.12 |
+| median_khong_co | 125 | 0.426 | 0.680 | 0.1689 | 0.421 | 1.12 |
+| nan_goc | 146 | 0.427 | 0.681 | 0.1688 | 0.419 | 1.09 |
+| mice | 146 | 0.425 | 0.679 | 0.1690 | 0.421 | 1.06 |
 
 ## 5. Nhất quán giữa các nhóm bệnh nhân
 
@@ -241,6 +264,14 @@ Khi che một xét nghiệm, cờ `_missing` cũng được bật, giống như 
 
 `chung_toc` và `bao_hiem` chỉ dùng để đánh giá công bằng, không phải đầu vào của mô hình.
 
+
+**Hiệu chỉnh đa so sánh** (53 nhóm đủ ca, mỗi nhóm 2 kiểm định: ROC-AUC so với phần còn lại theo Hanley–McNeil; O − E theo Poisson-nhị thức):
+
+| Kiểm định | p < 0.05 (thô) | Sau Holm (FWER) | Sau BH (FDR) | Còn ý nghĩa sau Holm |
+|---|---|---|---|---|
+| ROC-AUC khác phần còn lại | 14 | 4 | 5 | nhom_tuoi = 18-64, nhom_tuoi = 80+, noi_xuat_vien = OTHER, bao_hiem_x_icu = Private × Không ICU |
+| lệch hiệu chuẩn (O ≠ E) | 9 | 1 | 1 | chung_toc = UNKNOWN |
+
 **Vì sao chọn các trục này ("relevant patient subgroups"):**
 
 | Trục | Lý do |
@@ -288,6 +319,19 @@ Bộ phân loại miền: AUC ≈ 0.5 nghĩa là không phân biệt được l�
 
 **Drift mã hóa ICD-9 → ICD-10:** chênh lệch tỷ lệ cờ bệnh nền lớn nhất giữa các nhóm phiên bản ICD: hx_stroke (+0.432), hx_afib (+0.385), hx_hypertension (+0.348), hx_prior_mi (+0.272), hx_copd (+0.221).
 
+**Drift thật hay do cách ghi dữ liệu?** Đặc trưng tiền sử đếm trên toàn bộ quá khứ có trong cơ sở dữ liệu, nên lô sau có cửa sổ nhìn lại dài hơn. Thay đổi trung bình từ lô đầu đến lô cuối: n_prior_hf_adm -87%, days_since_last_discharge -65%, first_admission +335%, n_prior_adm_365d -70% → **không ủng hộ giả thuyết cửa sổ nhìn lại (hai nhóm thay đổi tương đương): drift tiền sử là thật**.
+
+| Giai đoạn | AUC miền (đủ đặc trưng) | Bỏ tiền sử không giới hạn | Bỏ thêm mã hành chính + ICD |
+|---|---|---|---|
+| 2011 - 2013 | 0.745 | 0.729 | 0.708 |
+| 2014 - 2016 | 0.876 | 0.853 | 0.813 |
+| 2017 - 2019 | 0.957 | 0.940 | 0.910 |
+| 2020 - 2022 | 0.990 | 0.984 | 0.959 |
+
+AUC còn lại ở cột cuối là drift của chính bệnh nhân, xét nghiệm, sinh hiệu — phần đáng lo cho mô hình.
+
+**Đổi cách mã hóa `admission_location_group`:** giá trị mới xuất hiện —, biến mất ['EMERGENCY_ROOM'] → PSI rất lớn của biến này là do đổi danh mục, không phải bệnh nhân.
+
 
 **Drift mô hình:** huấn luyện trên 2008 - 2010, 2011 - 2013 (PR-AUC CV nội bộ 0.447), rồi đánh giá trên các giai đoạn sau:
 
@@ -323,13 +367,14 @@ Huấn luyện ban đầu trên 2008 - 2010, 2011 - 2013. Khi đánh giá mỗi 
 
 ## 7. Quy trình xem xét thủ công
 
-Đánh giá trên tập test: **71.6%** số ca vào hàng đợi; hàng đợi bắt được **84.9%** số ca tái nhập viện. Tỷ lệ tái nhập viện trong hàng đợi là 29.2%, ngoài hàng đợi là 13.1%.
+Đánh giá trên tập test: **81.1%** số ca vào hàng đợi; hàng đợi bắt được **91.9%** số ca tái nhập viện. Tỷ lệ tái nhập viện trong hàng đợi là 27.9%, ngoài hàng đợi là 10.5%.
 
 | Lý do | % ca | Tỷ lệ tái nhập viện trong nhóm |
 |---|---|---|
-| HIGH_RISK | 44.6% | 35.5% |
-| NEAR_THRESHOLD | 23.1% | 20.3% |
+| HIGH_RISK | 14.3% | 46.7% |
+| NEAR_THRESHOLD | 15.9% | 34.5% |
 | LOW_CONFIDENCE | 7.7% | 41.2% |
+| CONFORMAL_AMBIGUOUS | 63.9% | 24.7% |
 | MISSING_KEY_LAB | 3.6% | 13.6% |
 | HIGH_MISSINGNESS | 3.8% | 13.9% |
 | OUT_OF_RANGE | 0.0% | – |
@@ -341,10 +386,35 @@ Huấn luyện ban đầu trên 2008 - 2010, 2011 - 2013. Khi đánh giá mỗi 
 
 | Nhóm | n | % ca | Tỷ lệ dương | Brier | ROC-AUC | ECE |
 |---|---|---|---|---|---|---|
-| Bị gắn cờ tin cậy thấp | 4,290 | 39.2% | 25.9% | 0.1756 | 0.666 | 0.0163 |
-| Còn lại | 6,664 | 60.8% | 23.8% | 0.1679 | 0.684 | 0.0226 |
+| Bị gắn cờ tin cậy thấp | 8,091 | 73.9% | 26.3% | 0.1832 | 0.639 | 0.0131 |
+| Còn lại | 2,863 | 26.1% | 19.9% | 0.1361 | 0.734 | 0.0229 |
 
-Brier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = 0.99 (> 1 nghĩa là mô hình thật sự kém hơn ở nhóm bị gắn cờ, luật có tác dụng).
+Brier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = 1.11 (> 1 nghĩa là mô hình thật sự kém hơn ở nhóm bị gắn cờ, luật có tác dụng).
+
+**Ngưỡng HIGH_RISK của hàng đợi:** 0.363 theo phân vị 85% (giới hạn năng lực review 15% số ca).
+
+**Từng lý do độ tin cậy thấp, xét riêng** (Brier chuẩn hóa nhóm cờ / phần còn lại; > 1 = lý do có tác dụng):
+
+| Lý do | % ca | Tỷ lệ dương | ROC-AUC nhóm cờ | ROC-AUC còn lại | Brier chuẩn hóa | Có tác dụng? |
+|---|---|---|---|---|---|---|
+| LOW_CONFIDENCE | 7.7% | 41.2% | 0.645 | 0.672 | 1.00 | có |
+| NEAR_THRESHOLD | 15.9% | 34.5% | 0.536 | 0.683 | 1.10 | có |
+| MISSING_KEY_LAB | 3.6% | 13.6% | 0.730 | 0.677 | 0.99 | KHÔNG |
+| HIGH_MISSINGNESS | 3.8% | 13.9% | 0.718 | 0.676 | 0.98 | KHÔNG |
+| OUT_OF_RANGE | 0.0% | – | – | – | – | không đủ dữ liệu |
+| OUT_OF_DISTRIBUTION | 8.2% | 35.5% | 0.686 | 0.676 | 0.97 | KHÔNG |
+| CONFORMAL_AMBIGUOUS | 63.9% | 24.7% | 0.600 | 0.759 | 1.19 | có |
+
+**Conformal Mondrian (α = 0.10):** độ phủ thực tế lớp 0 = 90.1%, lớp 1 = 90.5% (mục tiêu ≥ 90.0%, đo trên test). Tập {0, 1} (mô hình không loại được lớp nào): 63.9% số ca, vùng xác suất [0.146, 0.365]; tập rỗng 0.0%.
+
+**Hàng đợi theo năng lực review** (xếp theo ưu tiên rồi xác suất; chỉ xem được x% số ca):
+
+| Năng lực | Số ca xem | % ca dương bắt được | Tỷ lệ dương trong phần xem | Ngoài phần xem | Ca có cờ nhưng không kịp xem |
+|---|---|---|---|---|---|
+| 5.0% | 548 | 11.7% | 57.7% | 22.9% | 8,335 |
+| 10.0% | 1,095 | 19.7% | 48.6% | 22.0% | 7,788 |
+| 15.0% | 1,643 | 28.2% | 46.3% | 20.8% | 7,240 |
+| 20.0% | 2,191 | 35.4% | 43.6% | 19.9% | 6,692 |
 
 ![Risk–coverage](figures/risk_coverage.png)
 
@@ -356,10 +426,12 @@ Brier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = 0.99 (> 1 nghĩa l
 | C2 | Chỉ ca đã có chẩn đoán suy tim từ lần nhập viện trước (suy tim đã biết lúc vào viện) | 38,122 | 28.5% | 0.469 | 1.6 | 0.680 | 1.01 | Cohort chọn bằng ICD lúc xuất viện; tập con này không phụ thuộc thông tin đó |
 | C3 | Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân (các dòng độc lập) | 23,689 | 18.0% | 0.279 | 1.6 | 0.630 | 0.99 |  |
 | C5 | Bỏ số lần xét nghiệm và mọi cờ _missing (mô hình có học hành vi bệnh viện không?) | 61,712 | 24.5% | 0.426 | 1.7 | 0.681 | 1.00 | bỏ 22 cột; xác suất chưa hiệu chỉnh nên chỉ so PR/ROC-AUC |
-| C4 | Tính xuất viện về hospice là tái nhập viện (P1') | – | – | – | – | – | – | cần nhãn mới ở data_spark.labels (--hospice-as-death), chạy lại Gold; chưa thực hiện trong lần này |
+| C4 | Tính xuất viện về hospice là tái nhập viện (P1') | – | – | – | – | – | – | Gold riêng với nhãn data_spark.labels --hospice-as-death (run_batch.sh C4); kết quả ở results/trust/p1_c4/ |
 | C6 | Bỏ phép đo có storetime NULL | – | – | – | – | – | – | chạy data_spark.features --drop-null-storetime → Gold riêng, rồi chạy lại ml.trust.run và so PR-AUC |
 
 ## 8. Kết quả trên tập test (mở một lần)
+
+> Lần mở BỔ SUNG (chỉ thêm phân tích, cùng mô hình đã chốt): PR-AUC test lần đầu 0.415, lần này 0.415 (lệch 0.0000).
 
 Test: 10,954 lượt nhập viện, 4,181 bệnh nhân, 2,697 ca tái nhập viện. CI 95% bootstrap theo bệnh nhân.
 
@@ -375,4 +447,4 @@ Tỷ lệ tái nhập viện theo mức nguy cơ trên test: LOW 13.6%, MEDIUM 2
 
 ## 9. Gói mô hình
 
-`p2-lightgbm-20261203-d1c1ebb`, gồm model + calibrator + 5 mô hình fold + ngưỡng + luật review + tham chiếu drift + SHA256SUMS. Gói nằm cục bộ ở `artifacts/models/p2/p2-lightgbm-20261203-d1c1ebb/`, và đã tải lên `s3://hg-mimic-8057/model-artifacts/p2/p2-lightgbm-20261203-d1c1ebb/`. GĐ6 nạp gói bằng `trustworthy_ai.bundle.HeartGuardModel`.
+`p2-lightgbm-20261212-f4920db`, gồm model + calibrator + 5 mô hình fold + ngưỡng + luật review + tham chiếu drift + SHA256SUMS. Gói nằm cục bộ ở `artifacts/models/p2/p2-lightgbm-20261212-f4920db/`, và đã tải lên `s3://hg-mimic-8057/model-artifacts/p2/p2-lightgbm-20261212-f4920db/`. GĐ6 nạp gói bằng `trustworthy_ai.bundle.HeartGuardModel`.

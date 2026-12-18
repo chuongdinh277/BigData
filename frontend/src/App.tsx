@@ -10,6 +10,7 @@ import InputCheck from "./pages/InputCheck";
 import Evaluation from "./pages/Evaluation";
 import Drift from "./pages/Drift";
 import History from "./pages/History";
+import Worklist from "./pages/Worklist";
 import DataPipeline from "./pages/admin/DataPipeline";
 import Models from "./pages/admin/Models";
 import AuditLog from "./pages/admin/AuditLog";
@@ -17,7 +18,8 @@ import SystemPage from "./pages/admin/SystemPage";
 
 // Cổng NGƯỜI DÙNG: nhân viên y tế nhập ca, xem nguy cơ đã hiệu chuẩn, giải thích, mức tin cậy.
 export const USER_NAV = [
-  { to: "/app/predict", label: "Dự đoán" },
+  { to: "/app/worklist", label: "Danh sách ưu tiên" },
+  { to: "/app/predict", label: "Dự đoán một ca" },
   { to: "/app/explain", label: "Giải thích" },
   { to: "/app/input-check", label: "Kiểm tra đầu vào" },
   { to: "/app/history", label: "Lịch sử dự đoán" },
@@ -42,6 +44,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/app" element={<PortalLayout portal="user" nav={USER_NAV} />}>
           <Route index element={<Navigate to="predict" replace />} />
+          <Route path="worklist" element={<Worklist />} />
           <Route path="predict" element={<Predict />} />
           <Route path="explain" element={<Explain />} />
           <Route path="input-check" element={<InputCheck />} />

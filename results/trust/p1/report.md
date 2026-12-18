@@ -1,6 +1,6 @@
 # Báo cáo độ tin cậy và chọn mô hình — P1 — tử vong trong viện (mốc +24h) (dữ liệu v1_1)
 
-Run `20261203T093119Z` · commit `d1c1ebb` · split sha256 `584278c737fc…` · **dữ liệu thật** · mô hình `p1-xgboost-20261203-d1c1ebb`
+Run `20261212T165253Z` · commit `f4920db` · split sha256 `584278c737fc…` · **dữ liệu thật** · mô hình `p1-xgboost-20261212-f4920db`
 
 > Chỉ số liệu tổng hợp; ô có số ca < 10 được che. Mọi phân tích trước mục 8 chỉ dùng train+validation (dự đoán out-of-fold), tập test chỉ mở ở mục 8.
 
@@ -12,9 +12,9 @@ Tập phát triển (train+validation): 62,760 lượt nhập viện, 25,743 b�
 
 | Mô hình | PR-AUC | ROC-AUC | Brier | Mô hình chọn hơn (PR-AUC, theo fold) | Giây |
 |---|---|---|---|---|---|
-| **XGBoost** | 0.309 ± 0.016 | 0.842 ± 0.002 | 0.0392 | – | 19 |
+| **XGBoost** | 0.309 ± 0.016 | 0.842 ± 0.002 | 0.0392 | – | 18 |
 | LightGBM | 0.301 ± 0.012 | 0.841 ± 0.002 | 0.0395 | +0.008 ± 0.004 | 11 |
-| LogisticRegression | 0.294 ± 0.011 | 0.829 ± 0.005 | 0.0398 | +0.015 ± 0.008 | 65 |
+| LogisticRegression | 0.294 ± 0.011 | 0.829 ± 0.005 | 0.0398 | +0.015 ± 0.008 | 61 |
 
 **Chọn: XGBoost** (nhóm chỉ định bằng `--model`; mô hình có PR-AUC CV cao nhất là XGBoost). Nếu chênh lệch nhỏ hơn độ lệch chuẩn giữa các fold, thì nói đúng là các mô hình **ngang nhau**.
 
@@ -141,21 +141,45 @@ Phương pháp: **TreeSHAP** (TreeSHAP chính xác do XGBoost/LightGBM tính), t
 
 ![Deletion](figures/deletion_curve.png)
 
+**Vì sao các đặc trưng trên ngược chiều?** Kiểm định 3 giả thuyết (H1 chia điểm giữa các cột cùng họ; H2 tín hiệu xu hướng trong cửa sổ; H3 chưa giải thích được):
+
+| Đặc trưng | ρ biên | ρ tổng cả họ ~ giá trị xấu nhất | ρ khi cố định giá trị xấu nhất | ρ SHAP ~ mức xấu đi | Kết luận | Giải thích |
+|---|---|---|---|---|---|---|
+| creatinine_first | -0.88 | -0.21 | -0.46 | -0.12 | H3 | Chưa giải thích được bằng dữ liệu; cần bác sĩ xem và thử ràng buộc đơn điệu. |
+| bicarbonate_first | 0.86 | -0.41 | 0.61 | 0.26 | H1+H2 | Tổng tác động cả họ bicarbonate đúng chiều (ρ=-0.41); riêng bicarbonate_first mang tín hiệu XU HƯỚNG: cùng giá trị xấu nhất, giá trị đầu càng 'tốt' thì mức xấu đi trong cửa sổ càng lớn (ρ SHAP~xấu đi = +0.26). |
+| anion_gap_first | -0.33 | 0.53 | -0.35 | 0.17 | H1 | Tổng tác động cả họ anion_gap đúng chiều (ρ=+0.53); chiều ngược của anion_gap_first là do mô hình chia điểm giữa các cột tương quan (ρ với anion_gap_max = +0.91), không phải tác động lâm sàng ngược. |
+| wbc_first | -0.21 | 0.83 | -0.21 | 0.11 | H1 | Tổng tác động cả họ wbc đúng chiều (ρ=+0.83); chiều ngược của wbc_first là do mô hình chia điểm giữa các cột tương quan (ρ với wbc_max = +0.94), không phải tác động lâm sàng ngược. |
+
+**Thí nghiệm ràng buộc đơn điệu theo y văn** (41 cột bị ép chiều): PR-AUC 0.307 → 0.302 (Δ -0.005, CI95 [-0.009, -0.001], giảm có ý nghĩa: chiều ngược mang thông tin thật).
+
 Giải thích từng ca: hàm `HeartGuardModel.predict()` trả về `explanation.top_features` (đặc trưng, giá trị, SHAP, hướng). Màn hình SHAP ở GĐ6 dùng trực tiếp kết quả này.
 
 ## 4. Độ bền khi thiếu dữ liệu
 
 | Thông tin bị che | PR-AUC 0% | 25% | 50% | 100% | Giảm tối đa | O/E khi che 100% |
 |---|---|---|---|---|---|---|
+| mnar_xet_nghiem_xau | 0.344 | 0.327 | 0.312 | 0.274 | 20.2% | 1.78 |
 | omr_ngoai_tru | 0.344 | 0.344 | 0.345 | 0.347 | 0.0% | 0.98 |
 | sinh_hieu_icu | 0.344 | 0.333 | 0.330 | 0.317 | 7.8% | 1.30 |
 | tat_ca_ngau_nhien | 0.344 | 0.328 | 0.280 | 0.180 | 47.6% | 1.91 |
+| top5_shap | 0.344 | 0.323 | 0.313 | 0.289 | 16.0% | 1.75 |
 | xet_nghiem_co_ban | 0.344 | 0.334 | 0.318 | 0.304 | 11.5% | 1.20 |
 | xet_nghiem_dac_hieu | 0.344 | 0.334 | 0.327 | 0.305 | 11.4% | 1.32 |
 
 Khi che một xét nghiệm, cờ `_missing` cũng được bật, giống như bệnh nhân thật sự không được làm xét nghiệm đó. Hiệu năng được đánh giá trên tập test.
 
 ![Robustness](figures/robustness.png)
+
+`mnar_xet_nghiem_xau`: chỉ che giá trị ở phần tư XẤU theo chiều y văn (thiếu phụ thuộc chính giá trị — MNAR). `top5_shap`: che 5 nhóm thông tin quan trọng nhất (lab:wbc, lab:rdw, lab:albumin, vitals, lab:platelet).
+
+**So sánh cách xử lý dữ liệu thiếu** (CV cùng fold, xác suất chưa hiệu chỉnh; cột 'khi che 50%' che ngẫu nhiên mọi nhóm thông tin ở fold đánh giá):
+
+| Cách xử lý | Số đặc trưng | PR-AUC | ROC-AUC | Brier | PR-AUC khi che 50% | O/E khi che 50% |
+|---|---|---|---|---|---|---|
+| median_co | 114 | 0.307 | 0.842 | 0.0392 | 0.244 | 1.46 |
+| median_khong_co | 93 | 0.308 | 0.843 | 0.0392 | 0.255 | 1.42 |
+| nan_goc | 114 | 0.309 | 0.843 | 0.0392 | 0.237 | 1.29 |
+| mice | 114 | 0.306 | 0.843 | 0.0393 | 0.250 | 1.38 |
 
 ## 5. Nhất quán giữa các nhóm bệnh nhân
 
@@ -238,6 +262,14 @@ Khi che một xét nghiệm, cờ `_missing` cũng được bật, giống như 
 
 `chung_toc` và `bao_hiem` chỉ dùng để đánh giá công bằng, không phải đầu vào của mô hình.
 
+
+**Hiệu chỉnh đa so sánh** (46 nhóm đủ ca, mỗi nhóm 2 kiểm định: ROC-AUC so với phần còn lại theo Hanley–McNeil; O − E theo Poisson-nhị thức):
+
+| Kiểm định | p < 0.05 (thô) | Sau Holm (FWER) | Sau BH (FDR) | Còn ý nghĩa sau Holm |
+|---|---|---|---|---|
+| ROC-AUC khác phần còn lại | 2 | 0 | 0 | không có |
+| lệch hiệu chuẩn (O ≠ E) | 2 | 1 | 1 | chung_toc = UNKNOWN |
+
 **Vì sao chọn các trục này ("relevant patient subgroups"):**
 
 | Trục | Lý do |
@@ -284,6 +316,19 @@ Bộ phân loại miền: AUC ≈ 0.5 nghĩa là không phân biệt được l�
 
 **Drift mã hóa ICD-9 → ICD-10:** chênh lệch tỷ lệ cờ bệnh nền lớn nhất giữa các nhóm phiên bản ICD: hx_stroke (+0.431), hx_afib (+0.382), hx_hypertension (+0.355), hx_prior_mi (+0.275), hx_copd (+0.220).
 
+**Drift thật hay do cách ghi dữ liệu?** Đặc trưng tiền sử đếm trên toàn bộ quá khứ có trong cơ sở dữ liệu, nên lô sau có cửa sổ nhìn lại dài hơn. Thay đổi trung bình từ lô đầu đến lô cuối: n_prior_hf_adm -87%, days_since_last_discharge -66%, first_admission +343%, n_prior_adm_365d -70% → **không ủng hộ giả thuyết cửa sổ nhìn lại (hai nhóm thay đổi tương đương): drift tiền sử là thật**.
+
+| Giai đoạn | AUC miền (đủ đặc trưng) | Bỏ tiền sử không giới hạn | Bỏ thêm mã hành chính + ICD |
+|---|---|---|---|
+| 2011 - 2013 | 0.732 | 0.714 | 0.688 |
+| 2014 - 2016 | 0.863 | 0.838 | 0.800 |
+| 2017 - 2019 | 0.956 | 0.939 | 0.906 |
+| 2020 - 2022 | 0.989 | 0.982 | 0.956 |
+
+AUC còn lại ở cột cuối là drift của chính bệnh nhân, xét nghiệm, sinh hiệu — phần đáng lo cho mô hình.
+
+**Đổi cách mã hóa `admission_location_group`:** giá trị mới xuất hiện —, biến mất ['EMERGENCY_ROOM'] → PSI rất lớn của biến này là do đổi danh mục, không phải bệnh nhân.
+
 
 **Drift mô hình:** huấn luyện trên 2008 - 2010, 2011 - 2013 (PR-AUC CV nội bộ 0.275), rồi đánh giá trên các giai đoạn sau:
 
@@ -319,13 +364,14 @@ Huấn luyện ban đầu trên 2008 - 2010, 2011 - 2013. Khi đánh giá mỗi 
 
 ## 7. Quy trình xem xét thủ công
 
-Đánh giá trên tập test: **21.9%** số ca vào hàng đợi; hàng đợi bắt được **64.4%** số ca tử vong. Tỷ lệ tử vong trong hàng đợi là 14.4%, ngoài hàng đợi là 2.2%.
+Đánh giá trên tập test: **50.3%** số ca vào hàng đợi; hàng đợi bắt được **88.5%** số ca tử vong. Tỷ lệ tử vong trong hàng đợi là 8.6%, ngoài hàng đợi là 1.1%.
 
 | Lý do | % ca | Tỷ lệ tử vong trong nhóm |
 |---|---|---|
 | HIGH_RISK | 7.0% | 32.4% |
 | NEAR_THRESHOLD | 2.6% | 15.8% |
 | LOW_CONFIDENCE | 9.6% | 25.2% |
+| CONFORMAL_AMBIGUOUS | 33.4% | 4.5% |
 | MISSING_KEY_LAB | 5.2% | 2.5% |
 | HIGH_MISSINGNESS | 5.1% | 2.7% |
 | OUT_OF_RANGE | 0.0% | – |
@@ -337,10 +383,35 @@ Huấn luyện ban đầu trên 2008 - 2010, 2011 - 2013. Khi đánh giá mỗi 
 
 | Nhóm | n | % ca | Tỷ lệ dương | Brier | ROC-AUC | ECE |
 |---|---|---|---|---|---|---|
-| Bị gắn cờ tin cậy thấp | 2,328 | 21.1% | 13.8% | 0.0949 | 0.825 | 0.0105 |
-| Còn lại | 8,680 | 78.9% | 2.5% | 0.0230 | 0.786 | 0.0037 |
+| Bị gắn cờ tin cậy thấp | 5,459 | 49.6% | 8.3% | 0.0632 | 0.797 | 0.0045 |
+| Còn lại | 5,549 | 50.4% | 1.6% | 0.0137 | 0.842 | 0.0045 |
 
-Brier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = 0.85 (> 1 nghĩa là mô hình thật sự kém hơn ở nhóm bị gắn cờ, luật có tác dụng).
+Brier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = 0.95 (> 1 nghĩa là mô hình thật sự kém hơn ở nhóm bị gắn cờ, luật có tác dụng).
+
+**Ngưỡng HIGH_RISK của hàng đợi:** 0.163 theo ngưỡng mức HIGH (tối đa F1).
+
+**Từng lý do độ tin cậy thấp, xét riêng** (Brier chuẩn hóa nhóm cờ / phần còn lại; > 1 = lý do có tác dụng):
+
+| Lý do | % ca | Tỷ lệ dương | ROC-AUC nhóm cờ | ROC-AUC còn lại | Brier chuẩn hóa | Có tác dụng? |
+|---|---|---|---|---|---|---|
+| LOW_CONFIDENCE | 9.6% | 25.2% | 0.708 | 0.791 | 0.95 | KHÔNG |
+| NEAR_THRESHOLD | 2.6% | 15.8% | 0.588 | 0.856 | 1.23 | có |
+| MISSING_KEY_LAB | 5.2% | 2.5% | 0.825 | 0.855 | 0.82 | KHÔNG |
+| HIGH_MISSINGNESS | 5.1% | 2.7% | 0.864 | 0.854 | 0.83 | KHÔNG |
+| OUT_OF_RANGE | 0.0% | – | – | – | – | không đủ dữ liệu |
+| OUT_OF_DISTRIBUTION | 7.6% | 12.5% | 0.828 | 0.850 | 0.95 | KHÔNG |
+| CONFORMAL_AMBIGUOUS | 33.4% | 4.5% | 0.622 | 0.911 | 1.33 | có |
+
+**Conformal Mondrian (α = 0.10):** độ phủ thực tế lớp 0 = 90.0%, lớp 1 = 89.8% (mục tiêu ≥ 90.0%, đo trên test). Tập {0, 1} (mô hình không loại được lớp nào): 33.4% số ca, vùng xác suất [0.021, 0.096]; tập rỗng 0.0%.
+
+**Hàng đợi theo năng lực review** (xếp theo ưu tiên rồi xác suất; chỉ xem được x% số ca):
+
+| Năng lực | Số ca xem | % ca dương bắt được | Tỷ lệ dương trong phần xem | Ngoài phần xem | Ca có cờ nhưng không kịp xem |
+|---|---|---|---|---|---|
+| 5.0% | 550 | 38.0% | 37.3% | 3.2% | 4,991 |
+| 10.0% | 1,101 | 54.9% | 26.9% | 2.5% | 4,440 |
+| 15.0% | 1,651 | 63.3% | 20.7% | 2.1% | 3,890 |
+| 20.0% | 2,202 | 69.6% | 17.0% | 1.9% | 3,339 |
 
 ![Risk–coverage](figures/risk_coverage.png)
 
@@ -352,10 +423,12 @@ Brier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = 0.85 (> 1 nghĩa l
 | C2 | Chỉ ca đã có chẩn đoán suy tim từ lần nhập viện trước (suy tim đã biết lúc vào viện) | 37,885 | 3.9% | 0.284 | 7.2 | 0.841 | 0.99 | Cohort chọn bằng ICD lúc xuất viện; tập con này không phụ thuộc thông tin đó |
 | C3 | Chỉ lượt nhập viện đầu tiên của mỗi bệnh nhân (các dòng độc lập) | 25,743 | 6.1% | 0.328 | 5.3 | 0.836 | 1.04 |  |
 | C5 | Bỏ số lần xét nghiệm và mọi cờ _missing (mô hình có học hành vi bệnh viện không?) | 62,760 | 4.9% | 0.297 | 6.1 | 0.841 | 1.02 | bỏ 22 cột; xác suất chưa hiệu chỉnh nên chỉ so PR/ROC-AUC |
-| C4 | Tính xuất viện về hospice là tử vong (P1') | – | – | – | – | – | – | cần nhãn mới ở data_spark.labels (--hospice-as-death), chạy lại Gold; chưa thực hiện trong lần này |
+| C4 | Tính xuất viện về hospice là tử vong (P1') | – | – | – | – | – | – | Gold riêng với nhãn data_spark.labels --hospice-as-death (run_batch.sh C4); kết quả ở results/trust/p1_c4/ |
 | C6 | Bỏ phép đo có storetime NULL | – | – | – | – | – | – | chạy data_spark.features --drop-null-storetime → Gold riêng, rồi chạy lại ml.trust.run và so PR-AUC |
 
 ## 8. Kết quả trên tập test (mở một lần)
+
+> Lần mở BỔ SUNG (chỉ thêm phân tích, cùng mô hình đã chốt): PR-AUC test lần đầu 0.344, lần này 0.344 (lệch 0.0000).
 
 Test: 11,008 lượt nhập viện, 4,544 bệnh nhân, 539 ca tử vong. CI 95% bootstrap theo bệnh nhân.
 
@@ -371,4 +444,4 @@ Tỷ lệ tử vong theo mức nguy cơ trên test: LOW 1.3%, MEDIUM 7.6%, HIGH 
 
 ## 9. Gói mô hình
 
-`p1-xgboost-20261203-d1c1ebb`, gồm model + calibrator + 5 mô hình fold + ngưỡng + luật review + tham chiếu drift + SHA256SUMS. Gói nằm cục bộ ở `artifacts/models/p1/p1-xgboost-20261203-d1c1ebb/`, và đã tải lên `s3://hg-mimic-8057/model-artifacts/p1/p1-xgboost-20261203-d1c1ebb/`. GĐ6 nạp gói bằng `trustworthy_ai.bundle.HeartGuardModel`.
+`p1-xgboost-20261212-f4920db`, gồm model + calibrator + 5 mô hình fold + ngưỡng + luật review + tham chiếu drift + SHA256SUMS. Gói nằm cục bộ ở `artifacts/models/p1/p1-xgboost-20261212-f4920db/`, và đã tải lên `s3://hg-mimic-8057/model-artifacts/p1/p1-xgboost-20261212-f4920db/`. GĐ6 nạp gói bằng `trustworthy_ai.bundle.HeartGuardModel`.

@@ -413,6 +413,23 @@ def write_report(R: dict, docs: Path) -> Path:
         L.append(f"**Độ trung thực (deletion curve):** che 5 đặc trưng SHAP lớn nhất làm logit đổi "
                  f"{_f(dc.loc[dc['k'] == 5, 'ratio_shap_vs_random'].squeeze(), 1)} lần so với che 5 đặc trưng ngẫu nhiên.\n")
         L.append(f"![Deletion]({'figures/' + figs['deletion']})\n")
+    ce = pd.DataFrame(sh.get("contrary_explanations") or [])
+    if len(ce):
+        L.append("**Vì sao các đặc trưng trên ngược chiều?** Kiểm định 3 giả thuyết "
+                 "(H1 chia điểm giữa các cột cùng họ; H2 tín hiệu xu hướng trong cửa sổ; H3 chưa giải thích được):\n")
+        L.append(_table(["Đặc trưng", "ρ biên", "ρ tổng cả họ ~ giá trị xấu nhất", "ρ khi cố định giá trị xấu nhất",
+                         "ρ SHAP ~ mức xấu đi", "Kết luận", "Giải thích"],
+                        [[r.feature, _f(r.rho_marginal, 2), _f(getattr(r, "rho_family_total_vs_worst", None), 2),
+                          _f(getattr(r, "rho_conditional_on_worst", None), 2), _f(getattr(r, "rho_shap_vs_worsening", None), 2),
+                          r.verdict, r.explanation] for r in ce.itertuples()]))
+        L.append("")
+    mono = sh.get("monotone_experiment") or {}
+    if mono.get("available"):
+        d = mono["diff_monotone_minus_base"]["pr_auc"]
+        L.append(f"**Thí nghiệm ràng buộc đơn điệu theo y văn** ({mono['n_constrained_columns']} cột bị ép chiều): "
+                 f"PR-AUC {_f(mono['base']['pr_auc'])} → {_f(mono['monotone']['pr_auc'])} "
+                 f"(Δ {d['diff']:+.3f}, CI95 [{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}], "
+                 f"{'giảm có ý nghĩa: chiều ngược mang thông tin thật' if d['significant'] and d['diff'] < 0 else 'không mất hiệu năng có ý nghĩa: có thể triển khai bản ràng buộc để lời giải thích luôn đúng chiều y văn'}).\n")
     L.append("Giải thích từng ca: hàm `HeartGuardModel.predict()` trả về `explanation.top_features` "
              "(đặc trưng, giá trị, SHAP, hướng). Màn hình SHAP ở GĐ6 dùng trực tiếp kết quả này.\n")
 
@@ -428,6 +445,15 @@ def write_report(R: dict, docs: Path) -> Path:
     L.append("\nKhi che một xét nghiệm, cờ `_missing` cũng được bật, giống như bệnh nhân thật sự không được làm xét nghiệm đó. "
              f"Hiệu năng được đánh giá trên {'tập test' if R.get('robustness_test') else 'dự đoán out-of-fold'}.\n")
     L.append(f"![Robustness]({'figures/' + figs['robustness']})\n")
+    L.append("`mnar_xet_nghiem_xau`: chỉ che giá trị ở phần tư XẤU theo chiều y văn (thiếu phụ thuộc chính giá trị — MNAR). "
+             f"`top5_shap`: che 5 nhóm thông tin quan trọng nhất ({', '.join(R.get('robustness_top5_units') or [])}).\n")
+    if R.get("imputation_dev"):
+        L.append("**So sánh cách xử lý dữ liệu thiếu** (CV cùng fold, xác suất chưa hiệu chỉnh; cột 'khi che 50%' che ngẫu nhiên "
+                 "mọi nhóm thông tin ở fold đánh giá):\n")
+        L.append(_table(["Cách xử lý", "Số đặc trưng", "PR-AUC", "ROC-AUC", "Brier", "PR-AUC khi che 50%", "O/E khi che 50%"],
+                        [[r["strategy"], r["n_features"], _f(r["pr_auc"]), _f(r["roc_auc"]), _f(r["brier"], 4),
+                          _f(r["pr_auc_masked"]), _f(r["oe_ratio_masked"], 2)] for r in R["imputation_dev"]]))
+        L.append("")
 
     # 5
     L.append("## 5. Nhất quán giữa các nhóm bệnh nhân\n")
@@ -448,6 +474,15 @@ def write_report(R: dict, docs: Path) -> Path:
                         [[r.attribute, _f(r.roc_auc_gap), _f(r.recall_gap), _f(r.fpr_gap),
                           f"{r.oe_ratio_min:.2f}–{r.oe_ratio_max:.2f}", r.worst_roc_group] for r in fg.itertuples()]))
     L.append("\n`chung_toc` và `bao_hiem` chỉ dùng để đánh giá công bằng, không phải đầu vào của mô hình.\n")
+    stt = R.get("subgroup_tests_test") or R.get("subgroup_tests_dev")
+    if stt and stt.get("summary"):
+        sm = stt["summary"]
+        L.append(f"\n**Hiệu chỉnh đa so sánh** ({sm['n_groups_tested']} nhóm đủ ca, mỗi nhóm 2 kiểm định: ROC-AUC so với phần "
+                 "còn lại theo Hanley–McNeil; O − E theo Poisson-nhị thức):\n")
+        L.append(_table(["Kiểm định", "p < 0.05 (thô)", "Sau Holm (FWER)", "Sau BH (FDR)", "Còn ý nghĩa sau Holm"],
+                        [[sm[k]["label"], sm[k]["raw"], sm[k]["holm"], sm[k]["bh"],
+                          ", ".join(sm[k]["significant_after_holm"][:8]) or "không có"] for k in ("roc", "oe")]))
+        L.append("")
     if R.get("subgroup_relevance"):
         L.append("**Vì sao chọn các trục này (\"relevant patient subgroups\"):**\n")
         L.append(_table(["Trục", "Lý do"], [[k, v] for k, v in R["subgroup_relevance"].items()]))
@@ -479,6 +514,22 @@ def write_report(R: dict, docs: Path) -> Path:
     if cd.get("available"):
         gaps = ", ".join(f"{k} ({v:+.3f})" if isinstance(v, float) else k for k, v in list(cd["largest_version_gaps"].items())[:5])
         L.append(f"**Drift mã hóa ICD-9 → ICD-10:** chênh lệch tỷ lệ cờ bệnh nền lớn nhất giữa các nhóm phiên bản ICD: {gaps}.\n")
+    hw = R.get("history_window_check") or {}
+    if hw.get("verdict"):
+        chg = hw["relative_change_first_to_last"]
+        L.append("**Drift thật hay do cách ghi dữ liệu?** Đặc trưng tiền sử đếm trên toàn bộ quá khứ có trong cơ sở dữ liệu, "
+                 "nên lô sau có cửa sổ nhìn lại dài hơn. Thay đổi trung bình từ lô đầu đến lô cuối: " +
+                 ", ".join(f"{k} {v:+.0%}" for k, v in chg.items() if v is not None) + f" → **{hw['verdict']}**.\n")
+    att = [(r["period"], r["drift_attribution"]) for r in R["drift"]["periods"] if r.get("drift_attribution")]
+    if att:
+        L.append(_table(["Giai đoạn", "AUC miền (đủ đặc trưng)", "Bỏ tiền sử không giới hạn", "Bỏ thêm mã hành chính + ICD"],
+                        [[per, _f(a["full"]), _f(a.get("without_unbounded_history")), _f(a.get("without_history_and_coding"))]
+                         for per, a in att]))
+        L.append("\nAUC còn lại ở cột cuối là drift của chính bệnh nhân, xét nghiệm, sinh hiệu — phần đáng lo cho mô hình.\n")
+    for c, cs in (R.get("category_shift") or {}).items():
+        if cs.get("available") and (cs["new_categories"] or cs["vanished_categories"]):
+            L.append(f"**Đổi cách mã hóa `{c}`:** giá trị mới xuất hiện {cs['new_categories'] or '—'}, biến mất "
+                     f"{cs['vanished_categories'] or '—'} → PSI rất lớn của biến này là do đổi danh mục, không phải bệnh nhân.\n")
     tv = R["temporal_validation"]
     L.append(f"\n**Drift mô hình:** huấn luyện trên {', '.join(tv['train_periods'])} "
              f"(PR-AUC CV nội bộ {_f(tv['train_cv_pr_auc'])}), rồi đánh giá trên các giai đoạn sau:\n")
@@ -528,6 +579,33 @@ def write_report(R: dict, docs: Path) -> Path:
                           _f(cf["roc_auc"]), _f(cf["ece"], 4)]]))
         L.append(f"\nBrier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = {_f(cv_.get('brier_scaled_ratio_lowconf_vs_confident'), 2)} "
                  "(> 1 nghĩa là mô hình thật sự kém hơn ở nhóm bị gắn cờ, luật có tác dụng).\n")
+    rs = R.get("review_rules_summary") or {}
+    if rs.get("high_risk_threshold_source"):
+        L.append(f"**Ngưỡng HIGH_RISK của hàng đợi:** {_f(rs['high_risk_threshold'])} theo {rs['high_risk_threshold_source']}.\n")
+    cbr = R.get("confidence_by_reason_test") or R.get("confidence_by_reason_dev")
+    if cbr:
+        L.append("**Từng lý do độ tin cậy thấp, xét riêng** (Brier chuẩn hóa nhóm cờ / phần còn lại; > 1 = lý do có tác dụng):\n")
+        L.append(_table(["Lý do", "% ca", "Tỷ lệ dương", "ROC-AUC nhóm cờ", "ROC-AUC còn lại", "Brier chuẩn hóa", "Có tác dụng?"],
+                        [[r["reason"], _pct(r["share"]), _pct(r.get("positive_rate")) if r.get("positive_rate") is not None else "–",
+                          _f(r.get("roc_auc_flagged")), _f(r.get("roc_auc_rest")), _f(r.get("brier_scaled_ratio"), 2),
+                          ("có" if r["works"] else "KHÔNG") if "works" in r else r.get("note", "")] for r in cbr]))
+        L.append("")
+    cf_ = R.get("conformal_test") or R.get("conformal_dev")
+    if cf_:
+        L.append(f"**Conformal Mondrian (α = {cf_['alpha']:.2f}):** độ phủ thực tế lớp 0 = {_pct(cf_['coverage_class0'])}, "
+                 f"lớp 1 = {_pct(cf_['coverage_class1'])} (mục tiêu ≥ {_pct(cf_['target_coverage'])}"
+                 f"{', đo trên test' if R.get('conformal_test') else ', trên tập hiệu chuẩn'}). "
+                 f"Tập {{0, 1}} (mô hình không loại được lớp nào): {_pct(cf_['share_ambiguous'])} số ca, vùng xác suất "
+                 f"[{_f(cf_['band'][0])}, {_f(cf_['band'][1])}]; tập rỗng {_pct(cf_['share_empty'])}.\n")
+    cq = R.get("capacity_queue_test") or R.get("capacity_queue_dev")
+    if cq:
+        L.append("**Hàng đợi theo năng lực review** (xếp theo ưu tiên rồi xác suất; chỉ xem được x% số ca):\n")
+        L.append(_table(["Năng lực", "Số ca xem", "% ca dương bắt được", "Tỷ lệ dương trong phần xem", "Ngoài phần xem",
+                         "Ca có cờ nhưng không kịp xem"],
+                        [[_pct(r["capacity"]), _n(r["n_reviewed"]), _pct(r["positives_captured_share"]),
+                          _pct(r["positive_rate_reviewed"]), _pct(r["positive_rate_not_reviewed"]),
+                          _n(r["overflow_flagged_not_reviewed"])] for r in cq]))
+        L.append("")
     L.append(f"![Risk–coverage]({'figures/' + figs['risk_coverage']})\n")
 
     if R.get("sensitivity"):
@@ -541,6 +619,10 @@ def write_report(R: dict, docs: Path) -> Path:
 
     # 8
     L.append("## 8. Kết quả trên tập test (mở một lần)\n")
+    if R.get("addendum_consistency"):
+        ac = R["addendum_consistency"]
+        L.append(f"> Lần mở BỔ SUNG (chỉ thêm phân tích, cùng mô hình đã chốt): PR-AUC test lần đầu "
+                 f"{_f(ac['pr_auc']['previous'])}, lần này {_f(ac['pr_auc']['now'])} (lệch {ac['max_abs_pr_auc_diff']:.4f}).\n")
     if "test" in R:
         T = R["test"]
         L.append(f"Test: {_n(T['rows'])} lượt nhập viện, {_n(T['patients'])} bệnh nhân, {_n(T['positives'])} ca tử vong. "

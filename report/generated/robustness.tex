@@ -1,26 +1,33 @@
 \begin{table}[!t]
 \centering\footnotesize
 \caption{Che ngẫu nhiên 50\% thông tin theo nhóm (dev, ngoài fold)}\label{tab:robustness}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrr}
+\begin{tabular}{llrrr}
 \toprule
-Bài & Nhóm bị che & PR-AUC & Giảm & O/E \\
+Bài & Nhóm bị che & \multicolumn{1}{c}{PR-AUC} & \multicolumn{1}{c}{Giảm} & \multicolumn{1}{c}{O/E} \\
 \midrule
-P1 & omr\_ngoai\_tru & 0,307 & 0,1\% & 1,01 \\
-P1 & sinh\_hieu\_icu & 0,292 & 5,0\% & 1,15 \\
-P1 & tat\_ca\_ngau\_nhien & 0,246 & 19,8\% & 1,46 \\
-P1 & xet\_nghiem\_co\_ban & 0,291 & 5,2\% & 1,14 \\
-P1 & xet\_nghiem\_dac\_hieu & 0,291 & 5,4\% & 1,16 \\
-P2 & omr\_ngoai\_tru & 0,426 & -0,1\% & 1,01 \\
-P2 & sinh\_hieu\_icu & 0,425 & 0,0\% & 1,00 \\
-P2 & tat\_ca\_ngau\_nhien & 0,419 & 1,5\% & 1,12 \\
-P2 & xet\_nghiem\_co\_ban & 0,421 & 1,0\% & 1,09 \\
-P2 & xet\_nghiem\_dac\_hieu & 0,425 & 0,2\% & 1,03 \\
-P3 & omr\_ngoai\_tru & 0,340 & 1,0\% & 0,99 \\
-P3 & sinh\_hieu\_icu & 0,342 & 0,3\% & 1,01 \\
-P3 & tat\_ca\_ngau\_nhien & 0,291 & 15,1\% & 1,33 \\
-P3 & xet\_nghiem\_co\_ban & 0,313 & 8,8\% & 1,22 \\
-P3 & xet\_nghiem\_dac\_hieu & 0,329 & 4,2\% & 1,10 \\
+P1 & Che giá trị xấu (MNAR) & 0,278 & 9,7\% & 1,35 \\
+ & Đo lường ngoại trú & 0,307 & 0,1\% & 1,01 \\
+ & Sinh hiệu ICU & 0,292 & 5,0\% & 1,15 \\
+ & Che ngẫu nhiên mọi nhóm & 0,246 & 19,8\% & 1,46 \\
+ & Top-5 SHAP & 0,277 & 9,8\% & 1,32 \\
+ & Xét nghiệm cơ bản & 0,291 & 5,2\% & 1,14 \\
+ & Xét nghiệm đặc hiệu & 0,291 & 5,4\% & 1,16 \\
+\addlinespace[3pt]
+P2 & Che giá trị xấu (MNAR) & 0,423 & 0,7\% & 1,07 \\
+ & Đo lường ngoại trú & 0,426 & $-$0,1\% & 1,01 \\
+ & Sinh hiệu ICU & 0,425 & 0,0\% & 1,00 \\
+ & Che ngẫu nhiên mọi nhóm & 0,419 & 1,5\% & 1,12 \\
+ & Top-5 SHAP & 0,423 & 0,7\% & 1,06 \\
+ & Xét nghiệm cơ bản & 0,421 & 1,0\% & 1,09 \\
+ & Xét nghiệm đặc hiệu & 0,425 & 0,2\% & 1,03 \\
+\addlinespace[3pt]
+P3 & Che giá trị xấu (MNAR) & 0,310 & 9,7\% & 1,23 \\
+ & Đo lường ngoại trú & 0,340 & 1,0\% & 0,99 \\
+ & Sinh hiệu ICU & 0,342 & 0,3\% & 1,01 \\
+ & Che ngẫu nhiên mọi nhóm & 0,291 & 15,1\% & 1,33 \\
+ & Top-5 SHAP & 0,315 & 8,2\% & 1,18 \\
+ & Xét nghiệm cơ bản & 0,313 & 8,8\% & 1,22 \\
+ & Xét nghiệm đặc hiệu & 0,329 & 4,2\% & 1,10 \\
 \bottomrule
 \end{tabular}
 \end{table}

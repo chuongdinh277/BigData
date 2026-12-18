@@ -1,0 +1,144 @@
+\section{Mô tả vấn đề}\label{sec:problem}
+
+\subsection{Bối cảnh}
+Suy tim là một trong những nguyên nhân nhập viện hàng đầu ở người cao tuổi. Tỷ lệ tử vong và tái nhập viện ở nhóm bệnh
+nhân này đều cao, nên ngay từ những ngày đầu nằm viện, bác sĩ cần ước lượng ba nguy cơ: tử vong trong lần nằm viện này,
+tái nhập viện trong vòng 30 ngày, và tử vong trong vòng 90 ngày sau khi ra viện.
+
+Bệnh án điện tử có đủ thông tin để mô hình học máy ước lượng các nguy cơ trên. Tuy vậy, phần lớn các nghiên cứu chỉ dừng
+lại ở việc báo cáo chỉ số AUC. Khi tìm hiểu đề tài, nhóm nhận thấy một mô hình có AUC cao vẫn có thể chưa dùng được trong
+thực tế vì bốn lý do sau:
+\begin{itemize}
+\item \nb{Xác suất chưa đúng mức.} Bác sĩ đọc con số ``nguy cơ 30\%'', không đọc thứ hạng. Một mô hình xếp hạng tốt
+vẫn có thể cho xác suất cao hoặc thấp hơn thực tế nhiều lần.
+\item \nb{Đúng nhưng vì lý do sai.} Mô hình có thể học được những quy luật vô lý, ví dụ coi việc bệnh nhân không được làm
+xét nghiệm là dấu hiệu tốt.
+\item \nb{Không ổn định.} Mô hình có thể tốt trên toàn bộ dữ liệu nhưng kém ở một nhóm bệnh nhân cụ thể, hoặc tốt ở thời
+điểm huấn luyện nhưng kém dần khi tình hình bệnh thay đổi.
+\item \nb{Không biết mình không chắc.} Với những ca khó, mô hình cần báo cho con người xem lại, và số ca cần xem phải vừa
+với sức của người duyệt.
+\end{itemize}
+
+\subsection{Phát biểu vấn đề}
+Mỗi mẫu dữ liệu là một lượt nhập viện $i$ của bệnh nhân $g_i$ trong cohort suy tim, với mốc dự đoán $t^{\text{dd}}_i$.
+Bài toán là xây dựng hàm ước lượng
+\begin{equation}
+p_i = f_\theta(x_i) \approx P\big(y_i = 1 \mid \text{mọi dữ liệu có } \mathtt{storetime} \le t^{\text{dd}}_i\big),
+\label{eq:task}
+\end{equation}
+trong đó $x_i$ là vector đặc trưng và $y_i \in \{0,1\}$ là kết cục. Bài toán P1 có 114 đặc trưng, P2 và P3 có 146 đặc
+trưng, và nhiều đặc trưng bị thiếu giá trị. Điều kiện $\mathtt{storetime} \le t^{\text{dd}}_i$ là ràng buộc quan trọng
+nhất để chống rò rỉ thông tin: một kết quả xét nghiệm chỉ được dùng nếu nó đã được ghi vào hệ thống trước mốc dự đoán.
+Thời điểm lấy mẫu máu không đủ, vì kết quả có thể chỉ được trả về sau mốc đó.
+
+Ngoài xác suất $p_i$, hệ thống còn phải cung cấp những thông tin giúp người dùng quyết định có nên tin vào $p_i$ hay
+không: xác suất đã hiệu chuẩn, độ bất định, lời giải thích và cho biết ca đó có cần người xem lại hay không.
+
+Về quy mô, bảng \code{labevents} có 158,37 triệu dòng, nặng 2,4 GB khi nén, còn bảng \code{chartevents} có khoảng 433
+triệu dòng, nặng 3,3 GB khi nén. Nhóm đã thử nạp \code{labevents} bằng pandas trên máy có 32 GB RAM và tiến trình bị
+dừng vì hết bộ nhớ sau 245 giây. Đây là lý do pipeline phải được xây dựng trên Spark để xử lý phân tán.
+
+\subsection{Bóc tách đề tài thành bốn mảng}
+Đề bài đưa ra bảy mục tiêu. Nhóm gom các mục tiêu này thành bốn mảng công việc, mỗi mảng ứng với một phân hệ trong kiến
+trúc, như minh hoạ ở Hình~\ref{fig:decomp}. Cách chia này cũng là cơ sở để phân công công việc trong nhóm.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.4cm and 0.25cm]
+\node[c4s=14.6cm] (top) {\textbf{Đề tài 4 · Trustworthy Heart Failure Risk Intelligence}\\ba câu hỏi P1 · P2 · P3 trên MIMIC-IV v3.1};
+\node[c4c=3.35cm, below=0.7cm of top.south west, anchor=north west] (a) {\textbf{A · Dữ liệu lớn}\\yêu cầu 1};
+\node[c4c=3.35cm, right=of a] (b) {\textbf{B · Mô hình và đánh giá}\\yêu cầu 2, 3};
+\node[c4c=3.35cm, right=of b] (c) {\textbf{C · Độ tin cậy}\\yêu cầu 4, 5, 6};
+\node[c4c=3.35cm, right=of c] (d) {\textbf{D · Hệ thống và con người}\\yêu cầu 7};
+\foreach \n in {a,b,c,d} \draw[arr] (top.south -| \n.north) -- (\n.north);
+\node[art=3.35cm, below=of a] (a2) {Spark Bronze → Silver → Gold trên S3; lọc trước, join sau; cổng chất lượng và lineage; scale-out EMR};
+\node[art=3.35cm, below=of b] (b2) {LR, XGBoost, LightGBM; GWTG-HF, HOSPITAL, LACE; CV 5 fold theo bệnh nhân; test mở một lần};
+\node[art=3.35cm, below=of c] (c2) {Tám lớp kiểm chứng L1--L8: hiệu chuẩn, SHAP, nhóm con, thiếu dữ liệu, drift};
+\node[art=3.35cm, below=of d] (d2) {Luật gắn cờ, conformal, hàng đợi theo năng lực; FastAPI + PostgreSQL + React};
+\foreach \n in {a,b,c,d} \draw[arr] (\n) -- (\n2);
+\end{tikzpicture}
+\caption{Bóc tách đề tài thành bốn mảng và phân hệ tương ứng}\label{fig:decomp}
+\end{figure}
+
+\subsection{Ba bài toán dự đoán}
+Mỗi bài toán được đặc tả theo khung PICOTS, một khung thường dùng khi mô tả mô hình dự đoán lâm sàng: quần thể, mốc dự
+đoán, đối tượng so sánh, kết cục, khoảng thời gian và bối cảnh sử dụng. Bảng~\ref{tab:tasks} trình bày đặc tả của ba
+bài toán, còn Bảng~\ref{tab:funnel} cho thấy cohort được lọc ra từ toàn bộ dữ liệu qua từng bước.
+
+\begin{table}[H]\centering\small
+\caption{Đặc tả ba bài toán theo PICOTS (số liệu thật, Dataset v1.1)}\label{tab:tasks}
+\begin{tabular}{|L{2.39cm}|L{4.08cm}|L{4.08cm}|L{4.08cm}|}
+\hline
+& \textbf{P1 · Tử vong trong viện} & \textbf{P2 · Tái nhập viện 30 ngày} & \textbf{P3 · Tử vong 90 ngày} \\\hline
+Quần thể & Lượt nhập viện có mã suy tim (mọi vị trí chẩn đoán), $\ge$ 18 tuổi, còn nằm viện ở giờ 24 & Như P1, sống đến xuất viện; loại chuyển viện, tự về, hospice & Như P1, sống đến xuất viện; loại hospice \\\hline
+Mốc dự đoán & \code{admittime} + 24 giờ & \code{dischtime} & \code{dischtime} \\\hline
+Kết cục & Tử vong trong chính lượt nằm viện & Nhập viện lại ngoài kế hoạch trong 30 ngày & Tử vong trong hoặc ngoài viện (\code{dod}) trong 90 ngày \\\hline
+Cỡ mẫu & 73.768 lượt · 30.287 BN & 72.666 lượt · 27.870 BN & 75.285 lượt · 28.855 BN \\\hline
+Ca dương & 3.588 (\textbf{4,86\%}) & 17.796 (\textbf{24,49\%}) & 7.571 (\textbf{10,06\%}) \\\hline
+Số đặc trưng & 114 & 146 & 146 \\\hline
+So sánh với & GWTG-HF & HOSPITAL, LACE & Không có thang điểm chuẩn tương ứng \\\hline
+Bối cảnh dùng & Ưu tiên theo dõi sát, hội chẩn sớm & Lập kế hoạch xuất viện, hẹn tái khám & Thảo luận mục tiêu điều trị, chăm sóc giảm nhẹ \\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Phễu cohort (\code{results/data/verified_v1.json})}\label{tab:funnel}
+\begin{tabular}{|C{1.2cm}|L{7.4cm}|R{2.6cm}|R{2.8cm}|}
+\hline
+\textbf{Bước} & \textbf{Điều kiện} & \textbf{Bệnh nhân} & \textbf{Lượt nhập viện} \\\hline
+S0 & Toàn bộ \code{admissions} & 223.452 & 546.028 \\\hline
+S1 & Có mã suy tim (ICD-9/10) ở mọi vị trí chẩn đoán & 31.428 & 80.767 \\\hline
+S2 & \code{admittime}, \code{dischtime} hợp lệ & 31.423 & 80.746 \\\hline
+S3 & Tuổi $\ge$ 18 & 31.423 & 80.746 \\\hline
+\end{tabular}
+\end{table}
+
+Nhóm chọn lấy mã suy tim ở mọi vị trí chẩn đoán vì nhiều bệnh nhân nhập viện do một bệnh khác, nhưng suy tim vẫn ảnh
+hưởng lớn tới tiên lượng của họ. Trong dữ liệu chỉ có 15.105 lượt có suy tim là chẩn đoán chính, so với 65.641 lượt có
+suy tim là chẩn đoán phụ, nên nếu chỉ lấy chẩn đoán chính thì cohort sẽ mất khoảng 81\% số lượt. Với bài toán P1, nhóm
+loại thêm 6.977 lượt đã ra viện và 417 ca đã tử vong trước giờ thứ 24, vì dự đoán tại giờ thứ 24 không còn ý nghĩa với
+những ca này.
+
+\subsection{Ngữ cảnh hệ thống}
+Hình~\ref{fig:c4ctx} là sơ đồ ngữ cảnh, mức đầu tiên của mô hình C4. Ở mức này, HeartGuard AI được vẽ như một hộp duy
+nhất, xung quanh là những người dùng và hệ thống bên ngoài có trao đổi dữ liệu với nó.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[c4s=4.2cm, minimum height=2.2cm] (hg) at (0,0) {\textbf{HeartGuard AI}\\{[Software System]}\\[2pt]Ước lượng nguy cơ P1, P2, P3 cho bệnh nhân suy tim kèm thẻ tin cậy; hàng đợi duyệt ca; giám sát};
+\node[c4p=3.2cm] (clin) at (-4.6,4.0) {\textbf{Nhân viên y tế}\\{[Person]}\\Nhập ca, đọc thẻ tin cậy, tải danh sách đầu ca};
+\node[c4p=3.2cm] (rev) at (4.6,4.0) {\textbf{Người duyệt, quản trị}\\{[Person]}\\Duyệt hàng đợi, ghi kết cục, xem đánh giá và drift};
+\node[c4p=3.2cm] (eng) at (4.6,-4.0) {\textbf{Kỹ sư dữ liệu, ML}\\{[Person]}\\Chạy lượt A--D, đóng gói, cập nhật mô hình};
+\node[c4x=3.2cm] (phy) at (-4.6,-4.0) {\textbf{PhysioNet}\\{[External]}\\Cung cấp MIMIC-IV v3.1 theo DUA};
+\node[c4x=2.9cm] (aws) at (-6.1,0) {\textbf{Amazon Web Services}\\{[External]}\\S3, EC2, EMR, IAM};
+\node[c4x=2.9cm] (gh) at (6.1,0) {\textbf{GitHub}\\{[External]}\\Mã nguồn, CI, số liệu tổng hợp};
+\draw[arr] (clin.south) -- node[lbl, left, pos=0.45] {HTTPS: ca bệnh,\\CSV, PDF} (hg.north west);
+\draw[arr] (rev.south) -- node[lbl, right, pos=0.45] {HTTPS kèm\\khoá quản trị} (hg.north east);
+\draw[arr] (eng.north) -- node[lbl, right, pos=0.55] {CLI,\\lượt chạy} (hg.south east);
+\draw[arr] (phy.north) -- node[lbl, left, pos=0.55] {csv.gz\\(nạp một lần)} (hg.south west);
+\draw[arr] (hg) -- node[lbl, above] {lưu trữ,\\tính toán} (aws);
+\draw[arr] (hg) -- node[lbl, above] {kết quả\\tổng hợp} (gh);
+\end{tikzpicture}
+\caption{Sơ đồ ngữ cảnh hệ thống (C4 mức 1)}\label{fig:c4ctx}
+\end{figure}
+
+\subsection{Giả định và ràng buộc}
+
+\begin{table}[H]\centering\small
+\caption{Giả định và ràng buộc}\label{tab:constraints}
+\begin{tabular}{|C{1.10cm}|L{3.98cm}|L{9.86cm}|}
+\hline
+\textbf{Mã} & \textbf{Loại} & \textbf{Nội dung} \\\hline
+RB1 & Pháp lý, dữ liệu & Theo DUA của PhysioNet, dữ liệu chỉ nằm trong bucket S3 riêng tư; không commit, không chia sẻ, không đưa vào công cụ AI trực tuyến; số liệu công bố phải tổng hợp, ô dưới 10 ca che \\\hline
+RB2 & Chi phí & Tài khoản AWS của nhóm; EC2 chạy theo lượt và dừng khi xong; cụm EMR ngân sách $\le$ 10 USD \\\hline
+RB3 & Thời gian & Một học kỳ; mỗi lượt chạy dữ liệu thật mất vài giờ nên phải có cổng kiểm tra tự động để không chạy lại vô ích \\\hline
+RB4 & Công nghệ & Python 3.12, Spark 3.5 (PySpark), Java 17; mã phải chạy được cả trên máy cá nhân với dữ liệu giả \\\hline
+GĐ1 & Giả định & Thông tin có \code{storetime} $\le$ mốc dự đoán là thông tin bác sĩ thật sự thấy được tại mốc đó \\\hline
+GĐ2 & Giả định & \code{anchor_year_group} (khoảng 3 năm thật) đủ để mô phỏng trục thời gian cho phân tích drift \\\hline
+GĐ3 & Giả định & Người duyệt có năng lực xem một tỷ lệ ca cố định mỗi ngày (ví dụ 10--20\%) \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Ngoài phạm vi}
+Dự án không bao gồm các nội dung sau: dự đoán theo thời gian thực, đưa ra khuyến nghị điều trị, kiểm định mô hình trên
+dữ liệu của bệnh viện khác, tích hợp với hệ thống bệnh án điện tử thật và đăng nhập theo tài khoản cá nhân. Riêng việc
+kiểm định ngoài chưa làm được vì MIMIC-IV chỉ có dữ liệu của một bệnh viện là BIDMC.
