@@ -218,7 +218,7 @@ batch_D() {
 # Sinh lại bảng LaTeX, hình và số cho slide từ results/ (không cần Spark, chạy được cả trên Windows)
 batch_R() {
   step R report_assets 0 python tools/build_report_assets.py
-  echo "→ Biên dịch báo cáo: cd report && latexmk -xelatex main.tex · Slide: node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx"
+  echo "→ Biên dịch báo cáo: cd report && latexmk -xelatex main.tex · Slide: node report/slides/build_slides_short.js report/HeartGuard_AI_Nhom11.pptx"
 }
 
 # Bản vá sau chấm điểm. Không đổi mô hình đã chốt: --model lấy từ test_lock.json của lần mở đầu; --addendum

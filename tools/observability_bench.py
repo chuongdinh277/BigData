@@ -233,7 +233,7 @@ def cmd_figures(a) -> None:
     ax.set_yticks(y, sc["label"])
     ax.invert_yaxis()
     ax.set_xlabel("Tỷ lệ sự cố được phát hiện (%)")
-    ax.legend(fontsize=7, loc="lower right", frameon=False)
+    ax.legend(fontsize=8, loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, frameon=False)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(figdir / "detection_by_method.png", dpi=200)

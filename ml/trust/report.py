@@ -277,7 +277,7 @@ def figures(R: dict, fig_dir: Path) -> dict:
     ax.plot(100 * (1 - rc["coverage"]), rc["brier_skill"], "o-", color="#2b6cb0")
     ax.set_xlabel("% ca bất định nhất chuyển cho người xem")
     ax.set_ylabel("Brier skill trên phần máy tự xử lý")
-    ax.set_title("Risk–coverage: chuyển ca khó cho người có giúp không?")
+    ax.set_title("Risk–coverage: chuyển ca khó cho người có giúp không?", fontsize=10)
     fig.tight_layout()
     fig.savefig(fig_dir / "risk_coverage.png", dpi=150)
     plt.close(fig)

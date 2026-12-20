@@ -1,9 +1,9 @@
-// HeartGuard AI — slide thuyết trình 25 slide (~30 phút), theo đúng bảy chương của cấu trúc báo cáo trong đề:
+// HeartGuard AI — bản slide đầy đủ 26 slide; bản nộp 15 slide lấy từ đây qua build_slides_short.js, theo đúng bảy chương của cấu trúc báo cáo trong đề:
 //   1 Giới thiệu → 2 Cơ sở lý thuyết → 3 Mô hình hoá bài toán → 4 Giải pháp → 5 Thiết kế thực nghiệm → 6 Kết quả → 7 Kết luận.
 // Mỗi slide trình bày một thiết kế hoặc một kết quả: sơ đồ, bảng, công thức, biểu đồ, kèm số đo trên dữ liệu thật.
 //   npm install pptxgenjs@3.12.0
 //   python tools/build_report_assets.py          # (tuỳ chọn) xuất số liệu từ results/ → report/generated/slide_numbers.json
-//   node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx
+//   node report/slides/build_slides.js report/HeartGuard_AI_Nhom11_DayDu.pptx
 // Số liệu: số THẬT trên MIMIC-IV, lấy từ report/generated/slide_numbers.json và các bảng trong report/generated/.
 const pptxgen = require("pptxgenjs");
 const fs = require("fs");
@@ -142,9 +142,15 @@ const box = (s, x, y, w, h, title, sub, color = K.indigo, fill = K.white, code =
   } else T(s, title, { x: x + 0.04, y, w: w - 0.08, h, fontSize: ts, bold: true, align: "center", valign: "middle", margin: 0.03 });
 };
 // mũi tên ngang (x1 < x2) hoặc dọc (y1 < y2); back = mũi tên đi ngược lại
-const arr = (s, x1, y1, x2, y2, color = K.indigo, back = false, dash) => s.addShape(pres.shapes.LINE, {
-  x: x1, y: y1, w: x2 - x1, h: y2 - y1, objectName: id("ar"),
-  line: { color, width: 1.75, ...(back ? { beginArrowType: "triangle" } : { endArrowType: "triangle" }), ...(dash ? { dashType: "dash" } : {}) } });
+// vẽ bằng thân chữ nhật + đầu tam giác, không dùng đường thẳng: Canva nhập đường cao 0 thành nét nghiêng
+const arr = (s, x1, y1, x2, y2, color = K.indigo, back = false, dash) => {
+  if (dash) return s.addShape(pres.shapes.LINE, { x: x1, y: y1, w: x2 - x1, h: y2 - y1, objectName: id("ar"), line: { color, width: 1.75, dashType: "dash", ...(back ? { beginArrowType: "triangle" } : { endArrowType: "triangle" }) } });
+  const horiz = y1 === y2, TH = 0.024, HD = 0.1, L = horiz ? x2 - x1 : y2 - y1, body = Math.max(L - HD * 0.8, 0.01);
+  const fill = { fill: { color }, line: { type: "none" } };
+  const off = back ? L - body : 0, tip = back ? 0 : L - HD;
+  s.addShape(pres.shapes.RECTANGLE, horiz ? { x: x1 + off, y: y1 - TH / 2, w: body, h: TH, ...fill, objectName: id("ar") } : { x: x1 - TH / 2, y: y1 + off, w: TH, h: body, ...fill, objectName: id("ar") });
+  s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { ...(horiz ? { x: x1 + tip, y: y1 - HD / 2 } : { x: x1 - HD / 2, y: y1 + tip }), w: HD, h: HD, rotate: horiz ? (back ? 270 : 90) : (back ? 0 : 180), ...fill, objectName: id("ah") });
+};
 const group = (s, x, y, w, h, label, color = K.muted) => {
   s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: K.white }, line: { color, width: 1, dashType: "dash" }, objectName: id("grp") });
   T(s, label, { x: x + 0.08, y: y + 0.03, w: w - 0.16, h: 0.28, fontSize: F.cap, italic: true, color, margin: 0 });
@@ -250,7 +256,7 @@ label(s, "BẢY MỤC TIÊU CỦA ĐỀ", 7.25, 1.3, 5.5, K.orange);
 });
 T(s, "Thêm: chạy được trên AWS, tái lập từ mã; số liệu sinh tự động; web dùng chung thư viện độ tin cậy.", { x: 7.25, y: 5.85, w: 5.5, h: 0.55, fontSize: F.cap, italic: true, color: K.muted });
 takeaway(s, "Mỗi mục tiêu được truy vết tới thành phần hệ thống và bằng chứng đo trên dữ liệu thật.", 6.5);
-s.addNotes("Bài toán gồm ba phần: xử lý phân tán không rò rỉ, dự đoán xác suất đã hiệu chuẩn cho ba kết cục, và bao quanh mỗi dự đoán bằng bằng chứng tin cậy. Bảy mục tiêu bên phải là yêu cầu của đề; báo cáo có bảng truy vết từng mục tiêu tới mã nguồn và kết quả. Bốn đóng góp chính được chứng minh ở chương kết quả.");
+s.addNotes("Bài toán gồm ba phần: xử lý phân tán không rò rỉ, dự đoán xác suất đã hiệu chuẩn cho ba kết cục, và bao quanh mỗi dự đoán bằng bằng chứng tin cậy. Bảy mục tiêu bên phải là yêu cầu của đề; báo cáo có bảng truy vết từng mục tiêu tới mã nguồn và kết quả. Bốn đóng góp chính được chứng minh ở các phần sau.");
 
 chapter("2");
 // ==================================================== 5. Cơ sở lý thuyết
@@ -401,7 +407,7 @@ label(s, "PHỄU CHỌN COHORT: 31.423 BỆNH NHÂN SUY TIM", 0.55, 5.75, 7.75);
   if (i < 3) arr(s, x + 1.85, 6.39, x + 1.98, 6.39);
 });
 s.addChart(pres.charts.BAR, [{ name: "Triệu dòng", labels: ["chartevents", "labevents", "omr", "diagnoses_icd", "admissions"], values: [433.0, 158.37, 7.75, 6.36, 0.55] }],
-  { x: 8.55, y: 1.2, w: 4.2, h: 3.0, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.indigo], ...chartBase("Quy mô bảng nguồn (triệu dòng)"), dataLabelFormatCode: "0.0", valAxisMinVal: 0 });
+  { x: 9.15, y: 1.2, w: 3.6, h: 3.0, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.indigo], ...chartBase("Quy mô bảng nguồn (triệu dòng)"), dataLabelFormatCode: "0.0", valAxisMinVal: 0 });
 chip(s, 8.55, 4.35, 4.2, "6,2→3,5 GB", "dung lượng sau khi chuyển csv.gz sang Parquet", K.indigo);
 chip(s, 8.55, 5.17, 4.2, "11 bảng", "schema khai báo trước, không suy luận kiểu", K.indigo);
 s.addNotes("Dữ liệu được tổ chức thành bảy tầng trên S3, tầng sau sinh từ tầng trước. Bronze giữ nguyên bản csv.gz và chỉ đọc. Silver chuyển sang Parquet với schema khai báo trước; riêng labevents được phân vùng theo itemid để phục vụ lọc sớm. Gold chỉ được ghi qua staging khi cổng chất lượng PASSED. Bản chia và gói mô hình cũng nằm trên S3 và có mã băm. Hai bảng lớn nhất là chartevents 433 triệu dòng và labevents 158 triệu dòng.");
@@ -471,10 +477,10 @@ table(s, ["Loại", "Mô hình", "Cấu hình thử"], [
   [{ text: "Lâm sàng", bold: true }, "GWTG-HF; HOSPITAL, LACE", "thang điểm gốc"],
   [{ text: "Học máy", bold: true }, "Hồi quy logistic", "mặc định · trọng số lớp · Optuna"],
   [{ text: "Học máy", bold: true }, "XGBoost, LightGBM", "mặc định · trọng số lớp · Optuna"],
-], { x: 0.55, y: 1.62, w: 6.1, colW: [1.15, 2.3, 2.65], rowH: 0.4, leftCols: [1, 2], head: K.teal });
-formula(s, 0.55, 3.75, 6.1, 1.35, ["Δ_b = AP_A(S_b) − AP_B(S_b),  b = 1 … 1000, lấy mẫu lại theo bệnh nhân",
+], { x: 0.55, y: 1.62, w: 6.1, colW: [1.0, 2.15, 2.95], rowH: 0.4, leftCols: [1, 2], head: K.teal });
+formula(s, 0.55, 4.2, 6.1, 1.3, ["Δ_b = AP_A(S_b) − AP_B(S_b),  b = 1 … 1000, lấy mẫu lại theo bệnh nhân",
   "Chọn A phức tạp hơn khi CI 95% của Δ không chứa 0; ngược lại chọn mô hình đơn giản"], "LUẬT CHỌN ĐẶT TRƯỚC", K.teal);
-T(s, "Optuna TPE 50 lượt tối đa PR-AUC; cây tăng cường xử lý tự nhiên giá trị thiếu và phi tuyến trên dữ liệu bảng.", { x: 0.55, y: 5.2, w: 6.1, h: 0.6, fontSize: F.cap, italic: true, color: K.muted });
+T(s, "Optuna TPE 50 lượt tối đa PR-AUC; cây tăng cường xử lý tự nhiên giá trị thiếu và phi tuyến trên dữ liệu bảng.", { x: 0.55, y: 5.6, w: 6.1, h: 0.6, fontSize: F.cap, italic: true, color: K.muted });
 label(s, "HIỆU CHUẨN CROSS-FIT", 6.95, 1.3, 5.8, K.teal);
 [["OOF thô", "5 fold"], ["Cross-fit", "học 4 fold, chấm 1"], ["Chọn m*", "none · Platt · isotonic"], ["Học lại", "toàn OOF, đóng gói"]].forEach(([t, sub], i) => {
   const x = 6.95 + i * 1.47;
@@ -660,22 +666,22 @@ s = S("Hiệu năng xử lý và khả năng mở rộng", SECA);
 who(s, "Đoàn Thái Hùng", "A");
 table(s, ["Phép đo", "Cấu hình", "Kết quả"], [
   [{ text: "Đối chứng pandas", bold: true }, "nạp labevents, 1 máy 32 GB", { text: "hết bộ nhớ sau 245 s", color: K.red, bold: true }],
-  [{ text: "Strong scaling", bold: true }, "EC2, 1 · 2 · 4 · 8 lõi, cùng dữ liệu", "678,7 → 193,4 s; 3,51×; phần tuần tự ≈ 18%"],
-  [{ text: "Weak scaling", bold: true }, "25 · 50 · 100% dữ liệu với 2 · 4 · 8 lõi", "116,3 · 138,1 · 192,1 s; hiệu suất 100 · 84 · 61%"],
+  [{ text: "Strong scaling", bold: true }, "EC2, 1 · 2 · 4 · 8 lõi", "678,7 → 193,4 s; 3,51×"],
+  [{ text: "Weak scaling", bold: true }, "dữ liệu tăng cùng số lõi", "116,3 → 192,1 s; còn 61%"],
   [{ text: "Ablation", bold: true }, "tắt broadcast; tắt AQE", "253,4 s, +28%; 193,9 s, −2%"],
-  [{ text: "Cụm EMR", bold: true }, "YARN, 1 → 2 node core m4.large", "445,2 → 269,3 s; 1,65×"],
+  [{ text: "Cụm EMR", bold: true }, "YARN, 1 → 2 node core", "445,2 → 269,3 s; 1,65×"],
   [{ text: "Bronze → Silver", bold: true }, "10 bảng, 8 lõi, một lần", "1.918 s; 282–347 nghìn dòng/s"],
-  [{ text: "Phễu labevents", bold: true }, "lọc sớm itemid, broadcast cohort", "158,4 → 2,59 triệu dòng (1,6%)"],
-], { y: 1.25, w: 6.6, colW: [1.7, 2.45, 2.45], rowH: 0.48, size: 12, leftCols: [1, 2] });
+  [{ text: "Phễu labevents", bold: true }, "lọc itemid, join cohort", "158,4 → 2,59 triệu dòng"],
+], { y: 1.25, w: 6.6, colW: [1.65, 2.25, 2.7], rowH: 0.44, leftCols: [1, 2] });
 hi(s, 0.55, 5.35, 6.6, 0.85, "Chỉ cần thay biến HG_SPARK_MASTER, cùng một mã nguồn chạy trên máy cá nhân với dữ liệu giả, EC2 local[8] và cụm EMR.");
 const st = get("strong") || { 1: 678.7, 2: 391.3, 4: 250.2, 8: 193.4 };
 const cores = Object.keys(st).sort((a, b) => a - b);
 s.addChart(pres.charts.BAR, [{ name: "Giây", labels: cores.map((c) => `${c} lõi`), values: cores.map((c) => st[c]) }],
-  { x: 7.45, y: 1.2, w: 3.3, h: 3.6, barDir: "col", chartColors: [K.indigo], ...chartBase("Một máy EC2 (giây)"), dataLabelFormatCode: "0", dataLabelFontSize: F.cap });
+  { x: 7.45, y: 1.2, w: 3.05, h: 3.6, barDir: "col", chartColors: [K.indigo], ...chartBase("Một máy EC2 (giây)"), dataLabelFormatCode: "0", dataLabelFontSize: F.cap });
 const em = get("emr") || { 2: 445.15, 4: 269.3 };
 const ec = Object.keys(em).map(Number).sort((a, b) => a - b);
 s.addChart(pres.charts.BAR, [{ name: "Giây", labels: ec.map((c) => `${c / ec[0]} node`), values: ec.map((c) => em[c]) }],
-  { x: 10.85, y: 1.2, w: 1.9, h: 3.6, barDir: "col", chartColors: [K.teal], ...chartBase("EMR (giây)"), dataLabelFormatCode: "0", dataLabelFontSize: F.cap });
+  { x: 10.95, y: 1.2, w: 1.8, h: 3.6, barDir: "col", chartColors: [K.teal], ...chartBase("EMR (giây)"), dataLabelFormatCode: "0", dataLabelFontSize: F.cap });
 chip(s, 7.45, 5.35, 1.7, "3,51×", "8 lõi", K.indigo);
 chip(s, 9.25, 5.35, 1.7, "1,65×", "2 node", K.teal);
 chip(s, 11.05, 5.35, 1.7, "OOM", "pandas", K.red);
@@ -720,7 +726,7 @@ chip(s, 0.55, 4.85, 6.1, "6–12×", "che 5 yếu tố SHAP lớn nhất làm d�
 label(s, "13 TRỤC NHÓM, HIỆU CHỈNH HOLM", 6.95, 1.3, 5.8, K.red);
 table(s, ["Bài", "Cờ thô", "Sau Holm", "Chênh lệch còn lại"], [
   [{ text: "P1", bold: true }, "4", "1", "chủng tộc UNKNOWN, O/E 1,48"],
-  [{ text: "P2", bold: true }, "23", "5", "tuổi, nơi xuất viện; rủi ro cạnh tranh"],
+  [{ text: "P2", bold: true }, "23", "5", "tuổi, nơi xuất viện"],
   [{ text: "P3", bold: true }, "15", "0", "không có"],
 ], { x: 6.95, y: 1.62, w: 5.8, colW: [0.6, 0.9, 1.05, 3.25], rowH: 0.4, leftCols: [3], align: "center", head: K.red });
 label(s, "THIẾU DỮ LIỆU, P1 CHE 100%", 6.95, 3.4, 5.8, K.red);
@@ -742,7 +748,7 @@ s.addChart(pres.charts.LINE, [{ name: "Tử vong P1 (%)", labels: ["08–10", "1
 const ml2 = (P1.maint_last || []);
 const oe2 = (k, d) => { const m = ml2.find((x) => x.strategy === k); return m ? Number(m.oe_ratio.toFixed(2)) : d; };
 s.addChart(pres.charts.BAR, [{ name: "O/E", labels: ["Giữ nguyên", "Hiệu chỉnh", "Học lại"], values: [oe2("static", 1.26), oe2("recalibrate", 1.16), oe2("retrain", 1.20)] }],
-  { x: 3.65, y: 1.6, w: 3.0, h: 2.7, barDir: "col", chartColors: [K.grey, K.teal, K.indigo], ...chartBase("O/E lô 2020–22"), dataLabelFormatCode: "0.00", valAxisMinVal: 0.8, valAxisMaxVal: 1.4 });
+  { x: 3.85, y: 1.6, w: 2.8, h: 2.7, barDir: "col", chartColors: [K.grey, K.teal, K.indigo], ...chartBase("O/E lô 2020–22"), dataLabelFormatCode: "0.00", valAxisMinVal: 0.8, valAxisMaxVal: 1.4 });
 chip(s, 0.55, 4.45, 6.1, "0,99", "AUC bộ phân loại miền 2008–10 so với 2020–22", K.red);
 chip(s, 0.55, 5.27, 6.1, "0,833", "ROC-AUC P1 ở lô cuối: drift mạnh nhưng thứ hạng còn giữ", K.teal);
 label(s, "HÀNG ĐỢI THEO NĂNG LỰC NGƯỜI DUYỆT", 6.95, 1.3, 5.8, K.red);
@@ -850,4 +856,18 @@ T(s, "Research prototype – not for clinical use", { x: 0.55, y: 6.55, w: 12.2,
 s.addNotes("Mỗi dòng là một kết quả định lượng cho một mục tiêu của đề. Đóng góp quan trọng nhất là coi độ tin cậy như thuộc tính của cả hệ thống, và năm trong tám lỗi ẩn đã thật sự xảy ra mà AUC không phát hiện. Hướng phát triển gồm mở rộng cụm, kiểm định ngoài và đánh giá với bác sĩ thật. Xin cảm ơn thầy cô, nhóm xin nhận câu hỏi.");
 
 if ((pres._slides || []).length && pres._slides.length !== TOTAL) console.warn("Số slide khác", TOTAL, pres._slides.length);
-(async () => { await pres.writeFile({ fileName: OUT }); console.log("wrote", path.resolve(OUT)); })();
+// Canva không đọc nhãn trục kiểu nhiều cấp của pptxgenjs (hiện 1, 2, 3…): đổi về nhãn một cấp; bỏ luôn mục thư mục rỗng trong zip
+(async () => {
+  const JSZip = require("jszip");
+  const src = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
+  const out = new JSZip();
+  for (const [name, f] of Object.entries(src.files)) {
+    if (f.dir) continue;
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(name)) {
+      const xml = (await f.async("string")).replace(/multiLvlStrRef>/g, "strRef>").replace(/multiLvlStrCache>/g, "strCache>").replace(/<\/?c:lvl>/g, "");
+      out.file(name, xml, { createFolders: false });
+    } else out.file(name, await f.async("nodebuffer"), { createFolders: false });
+  }
+  fs.writeFileSync(OUT, await out.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log("wrote", path.resolve(OUT));
+})();

@@ -67,7 +67,7 @@ bash tools/publish_results.sh B            # đẩy results/ (chỉ số liệu 
 bash tools/run_batch.sh R                  # bảng/hình báo cáo + slide_numbers.json
 ```
 
-Trên Windows: `cd report; latexmk -xelatex main.tex` và `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx`.
+Trên Windows: `cd report; latexmk -xelatex main.tex` và `node report/slides/build_slides_short.js report/HeartGuard_AI_Nhom11.pptx`.
 
 Phục vụ web bằng mô hình thật: gói đã nằm trong `artifacts/models/<task>/` của repo. Chạy `make api` / `make web`,
 hoặc `make up` với `MODEL_SOURCE=local`.

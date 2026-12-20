@@ -12,7 +12,7 @@ Môn Big Data (INT3229) · Subject 4 · Nhóm 11: Đinh Văn Quốc Chưởng (t
 | Sản phẩm (theo đề) | Ở đâu |
 |---|---|
 | **Báo cáo IEEE** (hai cột, tiếng Việt, 36 trang, bảy chương theo cấu trúc của đề) | [`report/HeartGuard_AI_BaoCao_Nhom11.pdf`](report/HeartGuard_AI_BaoCao_Nhom11.pdf). Mã nguồn: `report/main.tex` + `report/sections/`; bảng và hình sinh từ `results/` bằng `python tools/build_report_assets.py`; biên dịch: `cd report && latexmk -xelatex main.tex` |
-| **Slide** thuyết trình ~30 phút, 26 slide theo bảy chương của cấu trúc báo cáo | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (có ghi chú người nói); dựng lại: `node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx` |
+| **Slide** thuyết trình ~30 phút, 15 slide, tập trung vào phần việc chính của nhóm | [`report/HeartGuard_AI_Nhom11.pptx`](report/HeartGuard_AI_Nhom11.pptx) (có ghi chú người nói); dựng lại: `node report/slides/build_slides_short.js report/HeartGuard_AI_Nhom11.pptx` |
 | **Demo** (Big Data + ứng dụng web) | Kịch bản 15 phút: [`docs/DEMO.md`](docs/DEMO.md). Demo Big Data trên dữ liệu thật: `HG_BUCKET=<bucket> bash tools/demo_bigdata.sh` |
 | **Solution specification** (8 mục: vấn đề, yêu cầu, kiến trúc, luồng dữ liệu, thuật toán, giao diện, triển khai, kế hoạch đánh giá) | [`docs/dac_ta_giai_phap/DacTaGiaiPhap_HeartGuardAI.pdf`](docs/dac_ta_giai_phap/DacTaGiaiPhap_HeartGuardAI.pdf) (LaTeX, sơ đồ C4, DFD, UML; biên dịch: `cd docs/dac_ta_giai_phap && xelatex main && bibtex main && xelatex main && xelatex main`) · bản rút gọn: [`docs/solution_specification.md`](docs/solution_specification.md) · quyết định chọn mô hình: [`docs/model_selection_decision.md`](docs/model_selection_decision.md) |
 | Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, **module quan sát dữ liệu `observability/`**, API, web hai cổng); kết quả thật trong `results/`, kết quả giám sát dữ liệu (dữ liệu giả) trong `results/observability/` |
@@ -113,7 +113,7 @@ notebooks/          01–09: mỗi phần một notebook để chạy và đọc
 results/            Số liệu tổng hợp được commit: data/ · models/ (GĐ4) · trust/<task>/ · benchmark/ · observability/ (dữ liệu giả)
 tools/              Dữ liệu giả, gói mô hình demo, demo Big Data (demo_bigdata.sh), kiểm chứng triển khai, sinh bảng báo cáo
 tests/              pytest: Spark ETL, chống rò rỉ, ML, độ tin cậy, API
-report/             Báo cáo IEEE (main.tex, sections/, PDF) và slide (PPTX + slides/build_slides.js)
+report/             Báo cáo IEEE (main.tex, sections/, PDF) và slide (PPTX + slides/build_slides_short.js)
 docs/               DEMO.md (kịch bản demo) · đặc tả giải pháp · báo cáo chi tiết · tự đánh giá · phân vai
 Makefile            Mọi lệnh vận hành (`make help`)
 ```
