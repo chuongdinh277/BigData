@@ -470,7 +470,7 @@ s.addNotes("Dữ liệu thật đi qua bốn lượt nối tiếp; cuối mỗi 
 
 // ==================================================== 13. Thuật toán
 s = S("Thuật toán: mô hình, luật chọn, hiệu chuẩn và ngưỡng");
-who(s, "Tôn Thiện Khoẻ, Đặng Thái Hà");
+who(s, "Tôn Thiện Khoẻ");
 label(s, "LƯỚI ỨNG VIÊN", 0.55, 1.3, 6.1, K.teal);
 table(s, ["Loại", "Mô hình", "Cấu hình thử"], [
   [{ text: "Mốc thấp", bold: true }, "Dummy, tỷ lệ nền", "—"],
@@ -712,7 +712,7 @@ s.addNotes("Bảng trên cùng là kết quả cuối trên tập test chỉ m�
 
 // ==================================================== 21. Giải thích, nhóm con
 s = S("Chất lượng phân tích: giải thích, nhóm con và thiếu dữ liệu");
-who(s, "Tôn Thiện Khoẻ, Bùi Anh Chiến");
+who(s, "Bùi Anh Chiến");
 label(s, "KIỂM CHỨNG GIẢI THÍCH SHAP", 0.55, 1.3, 6.1, K.red);
 table(s, ["Phép kiểm", "P1", "P2", "P3"], [
   [{ text: "Tính cộng, sai số", bold: true }, "< 10⁻⁵", "< 10⁻⁵", "< 10⁻⁵"],
@@ -741,7 +741,7 @@ s.addNotes("SHAP qua đủ bốn phép kiểm trên cả ba bài. Mười hai c�
 
 // ==================================================== 22. Drift, review
 s = S("Chất lượng phân tích: drift và xem xét thủ công");
-who(s, "Bùi Anh Chiến, Đặng Thái Hà");
+who(s, "Đặng Thái Hà");
 label(s, "DRIFT THEO 5 GIAI ĐOẠN", 0.55, 1.3, 6.1, K.red);
 s.addChart(pres.charts.LINE, [{ name: "Tử vong P1 (%)", labels: ["08–10", "11–13", "14–16", "17–19", "20–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
   { x: 0.55, y: 1.6, w: 3.0, h: 2.7, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 7, ...chartBase("Tử vong P1 (%)"), dataLabelFormatCode: "0.0", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
