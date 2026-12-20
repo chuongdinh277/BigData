@@ -663,7 +663,7 @@ table(s, ["Phép đo", "Cấu hình", "Kết quả"], [
   [{ text: "Strong scaling", bold: true }, "EC2, 1 · 2 · 4 · 8 lõi, cùng dữ liệu", "678,7 → 193,4 s; 3,51×; phần tuần tự ≈ 18%"],
   [{ text: "Weak scaling", bold: true }, "25 · 50 · 100% dữ liệu với 2 · 4 · 8 lõi", "116,3 · 138,1 · 192,1 s; hiệu suất 100 · 84 · 61%"],
   [{ text: "Ablation", bold: true }, "tắt broadcast; tắt AQE", "253,4 s, +28%; 193,9 s, −2%"],
-  [{ text: "Cụm EMR", bold: true }, "YARN, 1 → 2 node core m4.large", "445,1 → 269,3 s; 1,65×"],
+  [{ text: "Cụm EMR", bold: true }, "YARN, 1 → 2 node core m4.large", "445,2 → 269,3 s; 1,65×"],
   [{ text: "Bronze → Silver", bold: true }, "10 bảng, 8 lõi, một lần", "1.918 s; 282–347 nghìn dòng/s"],
   [{ text: "Phễu labevents", bold: true }, "lọc sớm itemid, broadcast cohort", "158,4 → 2,59 triệu dòng (1,6%)"],
 ], { y: 1.25, w: 6.6, colW: [1.7, 2.45, 2.45], rowH: 0.48, size: 12, leftCols: [1, 2] });
@@ -775,7 +775,7 @@ table(s, ["Phương pháp", "Phát hiện", "Báo giả"], [
   ["Đề xuất, không cửa sổ trượt", "92,4%", "0%"],
   [{ text: "Đề xuất đầy đủ", bold: true }, { text: "99,4%", bold: true, color: K.teal }, "0,2%"],
 ], { x: 0.55, y: 3.08, w: 6.1, colW: [3.6, 1.25, 1.25], rowH: 0.4, head: K.red, highlight: [3] });
-T(s, [{ text: "Chậm hơn ở đâu: ", options: { bold: true } }, { text: "lô trễ bắt sau 35 phút (SLO 30 + chu kỳ 5); tuổi +4 năm chỉ cửa sổ 3 lô bắt được, sau 133 phút." }],
+T(s, [{ text: "MTTD trung bình 12,7 phút, trung vị gần 0: ", options: { bold: true } }, { text: "lô trễ bắt sau 35 phút (SLO 30 + chu kỳ 5); tuổi +4 năm chỉ cửa sổ 3 lô bắt được, sau 133 phút." }],
   { x: 0.55, y: 5.2, w: 6.1, h: 0.85, fontSize: F.body });
 s.addChart(pres.charts.BAR, [{ name: "%", labels: ["B0", "B1", "Không cửa sổ", "Đầy đủ"], values: [35.3, 58.8, 92.4, 99.4] }],
   { x: 6.95, y: 1.25, w: 5.8, h: 2.75, barDir: "col", chartColors: [K.grey], ...chartBase("% sự cố được phát hiện"), dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 100 });
@@ -783,8 +783,8 @@ chip(s, 6.95, 4.15, 2.8, "0,07 s", "MTTD khi bắt ngay lúc lô đến (14/17 k
 chip(s, 9.95, 4.15, 2.8, "0,10 s", "MTTDiag trung bình, p95 0,46 s", K.red);
 chip(s, 6.95, 5.0, 2.8, "99,4%", "đúng nguyên nhân ở vị trí đầu", K.teal);
 chip(s, 9.95, 5.0, 2.8, "56,9%", "ca mất dự đoán ước tính; thật 55,0%", K.orange);
-takeaway(s, "Cổng sẵn có chỉ bắt 35% sự cố; giám sát theo SLO bắt 99% ngay khi lô đến, kèm nguyên nhân, tác động và việc cần làm.", 6.3);
-s.addNotes("Module observability giám sát từng lô Gold. Mỗi lô được tóm thành một hồ sơ cộng dồn được, không chứa dòng bệnh nhân, rồi kiểm tra theo Data SLO của sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc và sức khoẻ pipeline. Khi có vi phạm, bộ chẩn đoán xếp hạng 18 nguyên nhân, định vị tầng lỗi, ước tính bài toán và số ca bị ảnh hưởng và đưa ra việc cần làm. Vì MIMIC-IV là ảnh chụp tĩnh, nhóm mô phỏng luồng lô mỗi giờ trên Gold giả và gài 17 loại sự cố, mỗi loại 10 lần. Cổng chất lượng hiện có chỉ bắt 35%, thêm PSI quy ước được 59%, hệ đề xuất bắt 99,4% với 0,2% lô sạch bị báo nhầm. Phần lớn sự cố bị bắt ngay khi lô đến; lô trễ thì MTTD do SLO quyết định. Hạn chế: sự cố do chính nhóm thiết kế nên độ đúng chẩn đoán là cận trên.");
+takeaway(s, "Cổng sẵn có chỉ bắt 35% sự cố; giám sát theo SLO bắt 99%, phần lớn ngay khi lô đến, kèm nguyên nhân, tác động và việc cần làm.", 6.3);
+s.addNotes("Module observability giám sát từng lô Gold. Mỗi lô được tóm thành một hồ sơ cộng dồn được, không chứa dòng bệnh nhân, rồi kiểm tra theo Data SLO của sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc và sức khoẻ pipeline. Khi có vi phạm, bộ chẩn đoán xếp hạng 18 nguyên nhân, định vị tầng lỗi, ước tính bài toán và số ca bị ảnh hưởng và đưa ra việc cần làm. Vì MIMIC-IV là ảnh chụp tĩnh, nhóm mô phỏng luồng lô mỗi giờ trên Gold giả và gài 17 loại sự cố, mỗi loại 10 lần. Cổng chất lượng hiện có chỉ bắt 35%, thêm PSI quy ước được 59%, hệ đề xuất bắt 99,4% với 0,2% lô sạch bị báo nhầm. MTTD trung bình là 12,7 phút nhưng trung vị gần bằng 0: 14 trên 17 kịch bản bị bắt ngay khi lô đến, còn trung bình bị kéo lên bởi ba kịch bản chậm là lô trễ, tỷ lệ kết cục tăng và tuổi tăng. Với lô trễ, MTTD do SLO quyết định. Hạn chế: sự cố do chính nhóm thiết kế nên độ đúng chẩn đoán là cận trên.");
 
 // ==================================================== 24. SOTA
 s = S("So sánh với các phương pháp và giải pháp hiện có");

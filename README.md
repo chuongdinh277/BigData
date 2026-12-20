@@ -18,9 +18,6 @@ Môn Big Data (INT3229) · Subject 4 · Nhóm 11: Đinh Văn Quốc Chưởng (t
 | Experimental prototype | Mã nguồn repo này (pipeline Spark, mô hình, lớp độ tin cậy, **module quan sát dữ liệu `observability/`**, API, web hai cổng); kết quả thật trong `results/`, kết quả giám sát dữ liệu (dữ liệu giả) trong `results/observability/` |
 | `README.md` (build, deployment, configuration, operation, usage) | File này, mục 4–8 |
 
-Tài liệu phụ trong `docs/`: bản tự đánh giá
-dự án (`docs/danh_gia_du_an.md`), tài liệu phân vai (`docs/phan_vai/`).
-
 ## Kết quả chính (dữ liệu thật MIMIC-IV v3.1, Dataset v1.1)
 
 Tập test 15% theo bệnh nhân, **mở đúng một lần** sau khi chốt mô hình theo luật đặt trước (`results/trust/<task>/test_lock.json`):

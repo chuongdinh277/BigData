@@ -465,7 +465,7 @@ def bench_tables() -> None:
             per = int(c0)   # mốc là 1 node; số core mỗi node = số core của mốc
             table("emr_scaling", "Scale-out trên cụm Amazon EMR (YARN, mỗi node m4.large một executor 2 core): job đặc trưng P1, toàn cohort",
                   ["Node", "Core", "Số lần", "Giây", "Speedup", "Hiệu suất"],
-                  [[str(int(c) // per), str(int(c)), str(int(r["count"])), f(r["median"], 1), f(t0 / r["median"], 2),
+                  [[str(int(c) // per), str(int(c)), str(int(r["count"])), f(r["median"] + 1e-9, 1), f(t0 / r["median"], 2),  # +1e-9: 445,15 → 445,2
                     pct(t0 / r["median"] / (c / c0), 0)] for c, r in g.iterrows()])
     else:
         pending("emr_scaling", "Scale-out trên cụm Amazon EMR", "bash deploy/emr/run\\_scaling.sh")
