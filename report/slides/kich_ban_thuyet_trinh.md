@@ -3,50 +3,50 @@
 Kịch bản cho 25 slide trong `HeartGuard_AI_Nhom11.pptx`. Mỗi slide có ba phần tách riêng:
 
 - **1. Phân tích kĩ:** trên slide có gì, nhóm làm từng bước thế nào, ý nghĩa và vì sao. Đọc để hiểu phần mình, không đọc ra.
-- **2. Lời thuyết trình:** lời nói nguyên văn. Chữ in **đậm** là số cần nhấn; chữ trong ngoặc *[như thế này]* là chỉ dẫn. Nói xong câu **Dẫn sang** mới bấm slide sau.
+- **2. Lời thuyết trình:** lời nói nguyên văn. Mỗi slide đi theo mạch: vấn đề, con số nói lên điều gì, vì sao như vậy, và nó làm nhóm thay đổi điều gì. Chữ in **đậm** là số cần nhấn; chữ trong ngoặc *[như thế này]* là chỉ dẫn. Nói xong câu **Dẫn sang** mới bấm slide sau.
 - **3. Câu hỏi thầy có thể hỏi:** câu trả lời ngắn, có số liệu và có nêu giới hạn.
 
-Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi phút, chưa tính demo trực tiếp và hỏi đáp.
+Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi phút, chưa tính demo trực tiếp và hỏi đáp.
 
 ## Phân công
 
 | Người nói | Slide | Thời gian nói |
 |---|---|---|
-| Chưởng | 1–6, 25 | 9:15 |
-| Hùng | 7–9 | 4:45 |
-| Khoẻ | 10–13, 16 | 7:40 |
-| Hà | 14–15, 21–22 | 6:05 |
-| Chiến | 17–20, 23–24 | 8:55 |
+| Chưởng | 1–6, 25 | 10:50 |
+| Hùng | 7–9 | 6:05 |
+| Khoẻ | 10–13, 16 | 9:40 |
+| Hà | 14–15, 21–22 | 7:20 |
+| Chiến | 17–20, 23–24 | 10:35 |
 
 ## Mạch của bài
 
 | Slide | Tiêu đề | Người nói | Thời gian |
 |---|---|---|---|
-| 1 | Bìa | Chưởng | 0:50 |
-| 2 | Bố cục bài thuyết trình | Chưởng | 0:50 |
-| 3 | Bài toán: ca nào cần ưu tiên, và tin được đến đâu? | Chưởng | 1:25 |
-| 4 | Ba bài toán dự đoán trên một cohort suy tim | Chưởng | 1:35 |
-| 5 | Các phương pháp hiện có và khoảng trống | Chưởng | 1:05 |
-| 6 | Kiến trúc hệ thống | Chưởng | 1:40 |
-| 7 | Workload: 606,6 triệu dòng, một máy không kham nổi | Hùng | 1:30 |
-| 8 | Xử lý phân tán: lọc trước, join sau | Hùng | 1:45 |
-| 9 | Xử lý phân tán: mở rộng theo lõi và theo máy | Hùng | 1:30 |
-| 10 | Các mô hình và lý do chọn | Khoẻ | 1:45 |
-| 11 | Huấn luyện và so sánh ba họ mô hình | Khoẻ | 1:35 |
-| 12 | So với thang điểm lâm sàng đang dùng | Khoẻ | 1:20 |
-| 13 | Đánh giá: tập test mở đúng một lần | Khoẻ | 1:20 |
-| 14 | Hiệu chuẩn: xác suất có đúng mức không? | Hà | 1:15 |
-| 15 | Hiệu chuẩn: cách đo và cách chọn | Hà | 1:40 |
-| 16 | Giải thích từng bệnh nhân bằng SHAP | Khoẻ | 1:40 |
+| 1 | Bìa | Chưởng | 1:00 |
+| 2 | Bố cục bài thuyết trình | Chưởng | 0:55 |
+| 3 | Bài toán: ca nào cần ưu tiên, và tin được đến đâu? | Chưởng | 1:40 |
+| 4 | Ba bài toán dự đoán trên một cohort suy tim | Chưởng | 1:55 |
+| 5 | Các phương pháp hiện có và khoảng trống | Chưởng | 1:25 |
+| 6 | Kiến trúc hệ thống | Chưởng | 2:00 |
+| 7 | Workload: 606,6 triệu dòng, một máy không kham nổi | Hùng | 2:00 |
+| 8 | Xử lý phân tán: lọc trước, join sau | Hùng | 2:20 |
+| 9 | Xử lý phân tán: mở rộng theo lõi và theo máy | Hùng | 1:45 |
+| 10 | Các mô hình và lý do chọn | Khoẻ | 2:05 |
+| 11 | Huấn luyện và so sánh ba họ mô hình | Khoẻ | 1:50 |
+| 12 | So với thang điểm lâm sàng đang dùng | Khoẻ | 1:45 |
+| 13 | Đánh giá: tập test mở đúng một lần | Khoẻ | 1:50 |
+| 14 | Hiệu chuẩn: xác suất có đúng mức không? | Hà | 1:45 |
+| 15 | Hiệu chuẩn: cách đo và cách chọn | Hà | 1:50 |
+| 16 | Giải thích từng bệnh nhân bằng SHAP | Khoẻ | 2:10 |
 | 17 | Phát hiện thay đổi dữ liệu | Chiến | 2:00 |
-| 18 | Phát hiện thay đổi mô hình và cách bảo trì | Chiến | 1:25 |
-| 19 | Nhất quán giữa các nhóm bệnh nhân | Chiến | 1:25 |
-| 20 | Nhất quán khi thiếu dữ liệu: lỗi "thiếu = ổn" | Chiến | 1:35 |
-| 21 | Xem xét thủ công: hàng đợi vừa sức người duyệt | Hà | 1:30 |
-| 22 | Xem xét thủ công: ca nào là "tin cậy thấp"? | Hà | 1:40 |
-| 23 | Hệ thống demo: màn hình dự đoán cho bác sĩ | Chiến | 1:20 |
-| 24 | Hệ thống demo: danh sách ưu tiên và hàng đợi duyệt | Chiến | 1:10 |
-| 25 | Kết luận | Chưởng | 1:50 |
+| 18 | Phát hiện thay đổi mô hình và cách bảo trì | Chiến | 1:50 |
+| 19 | Nhất quán giữa các nhóm bệnh nhân | Chiến | 1:45 |
+| 20 | Nhất quán khi thiếu dữ liệu: lỗi "thiếu = ổn" | Chiến | 1:55 |
+| 21 | Xem xét thủ công: hàng đợi vừa sức người duyệt | Hà | 1:40 |
+| 22 | Xem xét thủ công: ca nào là "tin cậy thấp"? | Hà | 2:05 |
+| 23 | Hệ thống demo: màn hình dự đoán cho bác sĩ | Chiến | 1:40 |
+| 24 | Hệ thống demo: danh sách ưu tiên và hàng đợi duyệt | Chiến | 1:25 |
+| 25 | Kết luận | Chưởng | 1:55 |
 
 ## Cách dùng kịch bản
 
@@ -54,7 +54,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 2. **Nói với thầy cô, không đọc slide.** Chỉ vào màn hình khi có chỉ dẫn, chỉ xong thì quay lại.
 3. **Mỗi con số đi kèm một phép so sánh:** 54,9% so với khoảng 10% nếu chọn ngẫu nhiên.
 4. **Khi bị hỏi về cách làm,** nêu theo thứ tự: vấn đề, cách làm, con số kiểm chứng, giới hạn. Không biết thì nói thật là nhóm chưa làm.
-5. **Khi cần rút ngắn,** ở slide 5, 6, 10, 12, 16, 17, 23, 24 chỉ nói đoạn đầu, các đoạn có số in đậm và câu dẫn. Làm vậy còn khoảng 30 phút.
+5. **Khi cần rút ngắn,** bỏ các đoạn có ghi *[Bỏ được khi thiếu giờ]*. Mạch bài vẫn liền, thời gian còn khoảng 37 phút.
 
 ## Những điểm đặc trưng của dự án
 
@@ -94,7 +94,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 1. Bìa
 
-**Chưởng, 0:50.** *[Đứng giữa, nhìn thầy cô, chưa chỉ màn hình.]*
+**Chưởng, 1:00.** *[Đứng giữa, nhìn thầy cô, chưa chỉ màn hình.]*
 
 ### 1. Phân tích kĩ
 
@@ -114,9 +114,9 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Kính chào thầy cô. Nhóm 11 xin trình bày đề tài HeartGuard AI: hệ thống dự đoán nguy cơ cho bệnh nhân suy tim, xây dựng trên bộ bệnh án MIMIC-IV và xử lý bằng Apache Spark trên AWS.
+> Kính chào thầy cô. Em xin bắt đầu bằng một tình huống. Một mô hình báo rằng bệnh nhân này có 20% nguy cơ tử vong. Bác sĩ nên làm gì với con số đó? Nếu không biết 20% ấy đúng đến đâu, dựa vào điều gì, và mô hình có đang đoán mò hay không, thì con số gần như vô dụng, thậm chí nguy hiểm.
 >
-> Chữ quan trọng nhất trong tên đề tài là "đáng tin cậy". Nhiều mô hình cho ra được một con số. Phần khó hơn, cũng là phần nhóm em dành nhiều công sức nhất, là chứng minh con số đó tin được đến đâu, và báo cho bác sĩ biết khi nào không nên tin.
+> Đề tài HeartGuard AI của nhóm 11 đi trả lời đúng ba điều đó cho bệnh nhân suy tim, trên bộ bệnh án MIMIC-IV, với dữ liệu xử lý bằng Apache Spark. Vì vậy, chữ quan trọng nhất trong tên đề tài không phải "dự đoán", mà là "đáng tin cậy".
 
 **Dẫn sang:** "Em xin đi nhanh qua bố cục bài trình bày."
 
@@ -128,7 +128,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 2. Bố cục bài thuyết trình
 
-**Chưởng, 0:50.** *[Lướt tay từ mục 1 xuống mục 6, không đọc dòng chữ nhỏ.]*
+**Chưởng, 0:55.** *[Lướt tay từ mục 1 xuống mục 6, không đọc dòng chữ nhỏ.]*
 
 ### 1. Phân tích kĩ
 
@@ -147,9 +147,9 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Bài có sáu phần, đi đúng theo đường đi của dữ liệu. Nhóm em bắt đầu từ câu hỏi của bác sĩ, sau đó là kiến trúc và cách xử lý hơn sáu trăm triệu dòng dữ liệu, rồi tới huấn luyện và so sánh mô hình.
+> Thầy cô có thể thấy phần huấn luyện mô hình chỉ chiếm ba slide, còn phần đánh giá và độ tin cậy chiếm tới mười. Đó là chủ ý. Khi làm, nhóm em nhận ra rằng có được một điểm số cao không khó. Khó là chứng minh điểm số đó không đến từ một lỗi nào đó.
 >
-> Phần dài nhất là đánh giá, hiệu chuẩn và độ tin cậy, vì đó là nơi nhóm em tìm ra những lỗi mà điểm số thông thường không báo. Cuối cùng là hệ thống demo, nơi các kết quả này tới tay người dùng.
+> Sáu phần của bài nối với nhau như một chuỗi: dữ liệu sai thì mô hình sai, xác suất sai mức thì quyết định sai, và không có người duyệt thì chưa thể đưa vào bệnh viện. Em xin đi theo đúng chuỗi đó.
 
 **Dẫn sang:** "Em bắt đầu từ câu hỏi của bác sĩ: ca nào cần xem trước?"
 
@@ -160,7 +160,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 3. Bài toán: ca nào cần ưu tiên, và tin được đến đâu?
 
-**Chưởng, 1:25.** *[Chỉ khung câu hỏi, rồi ba cột từ trái sang phải, cuối cùng là ba điểm khó.]*
+**Chưởng, 1:40.** *[Chỉ khung câu hỏi, rồi ba cột từ trái sang phải, cuối cùng là ba điểm khó.]*
 
 ### 1. Phân tích kĩ
 
@@ -190,11 +190,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Suy tim ảnh hưởng hơn 60 triệu người trên thế giới. Trong một khoa có nhiều bệnh nhân cùng lúc, bác sĩ phải chọn theo dõi sát ai. Vì vậy nhóm em đặt câu hỏi: nguy cơ của người này là bao nhiêu, vì sao, và có cần người xem lại không?
+> Trong một khoa có nhiều bệnh nhân suy tim, nguồn lực thật sự khan hiếm là sự chú ý của bác sĩ. Vì vậy câu hỏi không chỉ là "ai nặng", mà là "nên xem ai trước, và tin vào gợi ý này đến mức nào".
 >
-> Đầu vào là những gì bệnh viện đã biết: tiền sử, xét nghiệm, sinh hiệu, gồm 114 đến 146 đặc trưng cho mỗi lượt nhập viện. Đầu ra không phải một con số, mà gồm bốn thứ: xác suất, mức nguy cơ, năm yếu tố giải thích, và cờ chuyển cho người.
+> Câu hỏi ấy đòi hỏi hai thứ khác nhau ở mô hình. Muốn biết xem ai trước, mô hình phải xếp hạng đúng, nên nhóm em tối đa PR-AUC. Muốn biết tin đến đâu, mô hình phải nói đúng mức, nên nhóm em ràng buộc O/E gần 1, tức số ca thực tế phải khớp số ca dự đoán. Một mô hình có thể rất giỏi việc thứ nhất mà hỏng hoàn toàn việc thứ hai, và phần sau em sẽ cho thấy điều đó đã xảy ra thật.
 >
-> Bài toán khó ở ba điểm. Thứ nhất là quy mô: **606,6 triệu dòng**. Thứ hai là rò rỉ thời gian: một xét nghiệm lấy mẫu trước giờ dự đoán nhưng trả kết quả sau đó thì mô hình không được dùng, vì lúc ấy bác sĩ cũng chưa biết. Thứ ba, một mô hình xếp hạng rất tốt vẫn có thể nói sai mức xác suất.
+> Cái khó nhất lại nằm ở dữ liệu: rò rỉ thời gian. Một mẫu máu lấy lúc 23 giờ nhưng 2 giờ sáng hôm sau mới có kết quả. Nếu mô hình dự đoán lúc nửa đêm mà dùng kết quả này, nó đang nhìn trước tương lai. Loại lỗi này nguy hiểm vì nó không làm điểm giảm, mà làm điểm **đẹp lên**. Chỉ khi đem dùng thật ta mới biết mình đã sai.
 
 **Dẫn sang:** "Câu hỏi này được tách thành những bài toán cụ thể nào?"
 
@@ -206,7 +206,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 4. Ba bài toán dự đoán trên một cohort suy tim
 
-**Chưởng, 1:35.** *[Chỉ vòng tròn trên từng thanh thời gian, rồi cột tỷ lệ dương, cuối cùng là ba ô phía dưới.]*
+**Chưởng, 1:55.** *[Chỉ vòng tròn trên từng thanh thời gian, rồi cột tỷ lệ dương, cuối cùng là ba ô phía dưới.]*
 
 ### 1. Phân tích kĩ
 
@@ -238,13 +238,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Từ hơn 546 nghìn lượt nhập viện, nhóm em lọc theo mã bệnh ICD, được **80.746 lượt** của 31.423 bệnh nhân suy tim. Trên nhóm này, nhóm em đặt ba bài toán, theo hai thời điểm bác sĩ thật sự phải quyết định.
+> Điều đầu tiên em muốn thầy cô chú ý là vòng tròn, tức mốc dự đoán. Nhóm em chọn hai mốc theo hai lúc bác sĩ phải quyết định. Ở giờ 24: có cần theo dõi sát hay không. Lúc ra viện: cho về được chưa. Mọi thứ sau vòng tròn, mô hình tuyệt đối không được thấy.
 >
-> Ở giờ thứ 24, P1 dự đoán tử vong trong viện. Lúc ra viện, P2 dự đoán tái nhập viện trong 30 ngày, và P3 dự đoán tử vong trong 90 ngày. Vòng tròn là mốc dự đoán. Mô hình chỉ được thấy phần màu xám bên trái vòng tròn.
+> Bây giờ ta đọc ba tỷ lệ. P1 chỉ có **4,86%** ca tử vong. Nghĩa là một mô hình lười, luôn đoán "không sao", vẫn đúng hơn 95% mà chẳng cứu được ai. Đó là lý do nhóm em không dùng độ chính xác, mà dùng PR-AUC, với mốc đoán mò là 0,049.
 >
-> Khi định nghĩa nhãn, nhóm em loại những ca làm sai câu hỏi. Ví dụ ở P1, 6.978 lượt đã kết thúc trước giờ 24 phải bỏ, vì khi đó không còn gì để dự đoán. Ở P2, nhập viện theo lịch hẹn không bị tính là tái nhập viện.
+> P2 thì ngược với trực giác. Nó có tới 24,49% ca dương, nhiều gấp năm lần P1, nhưng lại là bài khó nhất. Lý do là tử vong để lại dấu vết trong máu, còn việc quay lại viện phụ thuộc rất nhiều vào cuộc sống ở nhà, thứ mà bệnh án không ghi.
 >
-> Dữ liệu được chia 70/15/15 theo bệnh nhân, không theo lượt. Một người nhập viện năm lần thì cả năm lần nằm cùng một phía. P1 chỉ có **4,86%** ca tử vong, nên đoán ngẫu nhiên chỉ đạt PR-AUC 0,049. Đó là mốc để thầy cô so với các kết quả phía sau.
+> *[Bỏ được khi thiếu giờ]* Cuối cùng là cách chia dữ liệu. Trung bình mỗi người có khoảng 2,6 lượt nhập viện. Nếu chia theo lượt, cùng một người sẽ nằm ở cả tập học lẫn tập thi, và mô hình được điểm nhờ nhận ra người quen. Vì vậy nhóm em chia theo bệnh nhân và khoá danh sách bằng mã băm, để ngay cả nhóm em cũng không đổi được tập thi.
 
 **Dẫn sang:** "Các bài toán này đã có những cách giải nào, và còn thiếu gì?"
 
@@ -257,7 +257,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 5. Các phương pháp hiện có và khoảng trống
 
-**Chưởng, 1:05.** *[Chỉ cột "Còn thiếu", sau đó cột cuối. Không đọc cả bảng.]*
+**Chưởng, 1:25.** *[Chỉ cột "Còn thiếu", sau đó cột cuối. Không đọc cả bảng.]*
 
 ### 1. Phân tích kĩ
 
@@ -285,9 +285,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Đã có nhiều hướng giải bài toán này, và mỗi hướng làm tốt một khâu. Thang điểm lâm sàng tính được ngay tại giường, nhưng ROC-AUC chỉ khoảng 0,60 đến 0,75. Nghiên cứu học máy đạt điểm cao hơn, nhưng ít báo cáo xác suất có đúng mức không, và mô hình có kém ở nhóm bệnh nhân nào không. Công cụ tiền xử lý MIMIC-Extract thì chạy trên một máy, khó mở rộng.
+> Các hướng đi trước không hề yếu. Vấn đề là mỗi hướng dừng lại ở một khâu. Thang điểm lâm sàng dừng ở vài biến, vì nó được thiết kế để bác sĩ cộng bằng tay. Nghiên cứu học máy thường dừng ở AUC, mà AUC không cho biết xác suất có đúng mức hay không. Còn công cụ xử lý dữ liệu thì dừng ở một máy.
 >
-> Nhóm em không tuyên bố có một mô hình mạnh hơn hẳn. Khoảng trống nhóm em nhắm tới nằm ở chỗ nối: từ dữ liệu thô, tới mô hình, tới kiểm chứng, tới người duyệt, thành một quy trình trọn vẹn. Ở mỗi khâu đều có một phép đo để biết khâu đó đang đúng hay sai.
+> Nhóm em nhìn khoảng trống ở chỗ nối giữa các khâu. Em lấy một ví dụ. Khi thử che dữ liệu, nhóm em phát hiện mô hình coi việc thiếu xét nghiệm là dấu hiệu bệnh nhân ổn. Nếu chỉ viết báo cáo về độ bền, phát hiện đó nằm yên trên giấy. Trong hệ thống này, nó trở thành một luật gắn cờ ở khâu duyệt ca.
+>
+> Đó là đóng góp nhóm em muốn nhấn mạnh: không phải một thuật toán mới, mà là một quy trình trong đó điều học được ở khâu này làm thay đổi cách làm ở khâu kia.
 
 **Dẫn sang:** "Để lấp khoảng trống đó, hệ thống được thiết kế ra sao?"
 
@@ -299,7 +301,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 6. Kiến trúc hệ thống
 
-**Chưởng, 1:40.** *[Đi theo mũi tên: khung trái từ trên xuống, dừng ở hai ô viền đỏ, sang khung phải phía trên, rồi khung phải phía dưới.]*
+**Chưởng, 2:00.** *[Đi theo mũi tên: khung trái từ trên xuống, dừng ở hai ô viền đỏ, sang khung phải phía trên, rồi khung phải phía dưới.]*
 
 ### 1. Phân tích kĩ
 
@@ -334,13 +336,15 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Hệ thống có ba tầng. Bên trái là tầng dữ liệu, chạy bằng PySpark và lưu trên S3. Dữ liệu đi qua ba lớp. Bronze là bản gốc, chỉ đọc. Silver là Parquet đã ép đúng kiểu. Gold là bảng đặc trưng, mỗi dòng là một lượt nhập viện.
+> Kiến trúc này được dựng quanh một câu hỏi: nếu một khâu hỏng, làm sao để cái hỏng đó không tới được bác sĩ?
 >
-> Hai ô viền đỏ là hai chốt chặn. Với P1, bảng đặc trưng được ghi vào chỗ tạm trước. Chốt thứ nhất kiểm cột, khoảng giá trị và nguồn gốc thời gian. Chốt thứ hai so cả lô với lô chuẩn trước đó. Đạt cả hai thì bản tạm mới trở thành Gold chính thức. Không đạt thì Gold cũ được giữ nguyên.
+> Bên trái là dữ liệu, đi qua ba mức tin cậy. Bronze là bản gốc, chưa tin. Silver đã đúng kiểu. Gold là dữ liệu được phép cho mô hình học. Để vào Gold phải qua hai chốt viền đỏ, và hai chốt bắt hai loại lỗi khác hẳn nhau. Chốt thứ nhất xét **từng giá trị**: đúng cột, đúng khoảng, đúng thời gian chưa. Nhưng nếu lô dữ liệu bị mất một nửa số dòng, từng dòng còn lại vẫn hoàn toàn hợp lệ. Chỉ chốt thứ hai, xét **cả lô**, mới thấy.
 >
-> Phía trên bên phải là tầng mô hình, chạy theo lượt: chia tập, huấn luyện, kiểm chứng, rồi đóng gói. Mỗi gói có mã băm cho từng tệp.
+> Khi một lô không đạt, bản Gold cũ được giữ nguyên. Nhóm em chọn dữ liệu cũ mà đúng, thay vì mới mà sai.
 >
-> Phía dưới là ứng dụng chạy liên tục. Khi khởi động, API kiểm mã băm rồi mới nạp mô hình; tệp bị sửa thì từ chối nạp. API không huấn luyện và không chạm vào dữ liệu thô. Tách như vậy nên sự cố ở tầng dữ liệu không làm hỏng dự đoán đang phục vụ bác sĩ.
+> Bên phải, mô hình được đóng gói kèm mã băm. API kiểm mã trước khi nạp, sai một byte là từ chối. Lý do là nếu nạp nhầm một ngưỡng hay một bộ hiệu chuẩn, chương trình vẫn chạy bình thường, chỉ có mọi xác suất là sai mà không ai hay biết.
+>
+> *[Bỏ được khi thiếu giờ]* Ba tầng tách rời vì có ba nhịp khác nhau: dữ liệu chạy theo lô, huấn luyện chạy khi cần, ứng dụng chạy liên tục. Nhờ vậy, tắt hẳn phần huấn luyện thì bác sĩ vẫn dùng được hệ thống.
 
 **Dẫn sang:** "Tầng đầu tiên là dữ liệu: khối lượng lớn đến mức nào? Em xin mời bạn Hùng."
 
@@ -353,7 +357,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 7. Workload: 606,6 triệu dòng, một máy không kham nổi
 
-**Hùng, 1:30.** *[Chỉ ô 606,6 triệu, hai thanh dài nhất, bảng nạp dữ liệu, cuối cùng là hai ô pandas và Spark.]*
+**Hùng, 2:00.** *[Chỉ ô 606,6 triệu, hai thanh dài nhất, bảng nạp dữ liệu, cuối cùng là hai ô pandas và Spark.]*
 
 ### 1. Phân tích kĩ
 
@@ -385,11 +389,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Dạ, em xin trình bày phần dữ liệu lớn. Nhóm em dùng mười bảng của MIMIC-IV, tổng cộng **606,6 triệu dòng**. Riêng sinh hiệu ICU là 433 triệu dòng, xét nghiệm là 158 triệu.
+> Dạ, con số **606,6 triệu dòng** dễ gây hiểu nhầm. Đây không phải số bệnh nhân, mà là số lần đo. Một mình sinh hiệu ICU đã chiếm 71%. Vậy bài toán thật sự là tìm vài triệu phép đo có ích, nằm lẫn trong hơn sáu trăm triệu dòng.
 >
-> Khó khăn đầu tiên nằm ở định dạng. Tệp gốc nén csv.gz không cắt nhỏ được, nên máy có tám lõi thì một tệp vẫn chỉ một lõi đọc. Vì vậy em nạp một lần sang Parquet, mất khoảng 32 phút, và chủ động cắt hai bảng lớn thành nhiều tệp nhỏ. Từ đó mọi bước sau đều đọc song song, và dung lượng giảm từ 6,2 xuống 3,5 GB.
+> Thầy cô có thể hỏi: chỉ 6,2 GB, có cần tới Spark không? Em đã không muốn trả lời bằng lý thuyết, nên em thử. Trên máy 32 GB, em cho pandas nạp đúng một bảng xét nghiệm. Sau 244,9 giây, hệ điều hành buộc phải dừng chương trình vì hết bộ nhớ, khi chưa tính được gì. Lý do là 6,2 GB kia là dung lượng nén; mở ra trong bộ nhớ thì lớn hơn nhiều lần. Cùng cỡ máy đó, Spark làm xong toàn bộ đặc trưng của P1 trong **193,4 giây**, vì nó xử lý từng phần chứ không ôm hết một lúc.
 >
-> Em cũng kiểm chứng câu hỏi: có thật sự cần Spark không? Trên máy 32 GB, em cho pandas nạp riêng bảng xét nghiệm. Sau **244,9 giây**, hệ điều hành phải dừng chương trình vì hết bộ nhớ, trong khi chưa tính được gì. Cũng cỡ máy đó, Spark hoàn thành cả công việc tạo đặc trưng cho P1 trong **193,4 giây**, vì Spark xử lý từng phần chứ không giữ tất cả trong bộ nhớ.
+> *[Bỏ được khi thiếu giờ]* Để đạt được như vậy phải giải quyết định dạng trước. Tệp csv.gz nén thành một khối, nên máy có tám lõi thì vẫn chỉ một lõi đọc được, bảy lõi còn lại ngồi chờ. Em chuyển một lần sang Parquet, mất khoảng 32 phút. Đây là một khoản đầu tư: trả một lần, sau đó mỗi thí nghiệm chỉ còn khoảng ba phút. Không có bước này, nhóm em không thể chạy đi chạy lại nhiều lần để kiểm chứng như phần sau.
 
 **Dẫn sang:** "Với 606,6 triệu dòng, Spark xử lý thế nào cho nhanh?"
 
@@ -402,7 +406,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 8. Xử lý phân tán: lọc trước, join sau
 
-**Hùng, 1:45.** *[Chỉ phễu từ trên xuống, rồi công thức, ô +28% và ô 24.073.]*
+**Hùng, 2:20.** *[Chỉ phễu từ trên xuống, rồi công thức, ô +28% và ô 24.073.]*
 
 ### 1. Phân tích kĩ
 
@@ -435,11 +439,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Nguyên tắc của em là bỏ dữ liệu thừa càng sớm càng tốt. Từ 158 triệu dòng xét nghiệm, em giữ 20 loại có ý nghĩa với suy tim, còn 62 triệu. Giữ tiếp bệnh nhân suy tim, còn 20 triệu. Cuối cùng chỉ giữ kết quả trong cửa sổ từ 6 giờ trước nhập viện tới giờ 24, còn **2,59 triệu**, tức 1,6%. Chỉ phần này mới đi vào bước tổng hợp tốn kém.
+> Phễu này cho thấy một điều: **98,4%** dữ liệu là thừa đối với câu hỏi của chúng ta. Trong Spark, việc tốn kém nhất là nối bảng, vì các máy phải trao đổi dữ liệu với nhau. Cho nên câu hỏi đúng không phải là nối thế nào cho nhanh, mà là làm sao để ít dòng nhất phải đi tới bước nối.
 >
-> Tối ưu thứ hai là phép nối. Bảng bệnh nhân chỉ vài chục nghìn dòng, còn bảng xét nghiệm hàng trăm triệu. Thay vì xáo trộn cả hai qua mạng, em gửi sẵn bảng nhỏ tới từng executor. Kế hoạch thực thi của Spark cho thấy số lần xáo trộn giảm từ bốn xuống hai. Tắt cách này đi, job chậm hơn **28%**.
+> *[Bỏ được khi thiếu giờ]* Ba bậc của phễu có ba lý do khác nhau. Bậc đầu là lý do y khoa: chỉ giữ 20 xét nghiệm liên quan. Bậc hai là phạm vi nghiên cứu: chỉ bệnh nhân suy tim. Bậc ba là sự trung thực: chỉ giữ những gì bác sĩ đã thấy vào lúc đó, nên em xét cả giờ kết quả được lưu, chứ không chỉ giờ lấy mẫu.
 >
-> Khi rà dữ liệu, em phát hiện một lỗi rất dễ bỏ qua. Troponin T, chỉ dấu tổn thương cơ tim, có nhiều kết quả ghi là "nhỏ hơn 0,01". Chuỗi này không phải số nên bị đọc thành thiếu. Em viết lại bước đọc, khôi phục được **24.073 phép đo**, bằng 31,2%. Lỗi này không làm chương trình báo lỗi, cũng không làm AUC tụt rõ, nên nếu không kiểm từng cột thì sẽ không ai biết.
+> *[Bỏ được khi thiếu giờ]* Con số 28% là cái giá nếu bỏ broadcast. Bảng bệnh nhân rất nhỏ, bảng xét nghiệm rất lớn, nên em gửi bảng nhỏ tới từng máy và để bảng lớn đứng yên. Số lần xáo trộn giảm từ bốn xuống hai. Lần đo đầu tiên của em ra 0%, và em đã nghi ngờ chính thí nghiệm của mình. Hoá ra em chưa thật sự tắt được broadcast. Sửa lại thì mới ra 28%.
+>
+> Phát hiện quan trọng nhất là troponin, dấu hiệu tổn thương cơ tim. Máy ghi "nhỏ hơn 0,01", và chương trình đọc thành thiếu. Nhưng về y khoa, đó là hai điều trái ngược: một bên là đã đo và gần như bình thường, một bên là không biết gì. **24.073 phép đo**, gần một phần ba, đã bị hiểu sai như vậy. Và AUC vẫn đẹp, nên không ai được cảnh báo.
 
 **Dẫn sang:** "Đã lọc tốt rồi, thêm lõi và thêm máy thì nhanh hơn bao nhiêu?"
 
@@ -453,7 +459,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 9. Xử lý phân tán: mở rộng theo lõi và theo máy
 
-**Hùng, 1:30.** *[Chỉ cột cao nhất rồi cột thấp nhất của từng biểu đồ, sau đó ô 18%.]*
+**Hùng, 1:45.** *[Chỉ cột cao nhất rồi cột thấp nhất của từng biểu đồ, sau đó ô 18%.]*
 
 ### 1. Phân tích kĩ
 
@@ -483,13 +489,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Để đo khả năng mở rộng, em giữ nguyên dữ liệu và chỉ đổi số lõi. Từ 1 lên 8 lõi, thời gian giảm từ 678,7 xuống 193,4 giây, nhanh hơn **3,51 lần**.
+> Tám lõi mà chỉ nhanh hơn **3,51 lần**. Thoạt nhìn đây là kết quả kém. Em xin phân tích vì sao, bởi chính chỗ hụt này cho biết hệ thống đang nghẽn ở đâu.
 >
-> Câu hỏi tự nhiên là vì sao không phải 8 lần. Có hai lý do. Khoảng 18% công việc, gồm đọc tệp, lập kế hoạch và ghi kết quả, phải làm tuần tự; theo định luật Amdahl thì phần này đặt trần cho tốc độ. Ngoài ra, tám lõi trên một máy vẫn phải chia nhau một đường mạng tới S3.
+> Hiệu suất giảm dần: 87% ở 2 lõi, 68% ở 4 lõi, 44% ở 8 lõi. Theo định luật Amdahl, đường cong này ứng với khoảng 18% công việc phải làm tuần tự, như lập kế hoạch và ghi kết quả. Mười tám phần trăm nghe thì nhỏ, nhưng nó đặt ra một cái trần: dù có thêm vô hạn lõi, job cũng không nhanh quá khoảng 5,6 lần. Vậy muốn nhanh hơn nữa, phải giảm phần tuần tự, chứ mua thêm lõi là lãng phí.
 >
-> Thêm máy thì có thêm cả mạng và bộ nhớ. Trên cụm EMR, tăng từ một lên hai node nhanh hơn **1,65 lần**, hiệu suất 83%. Em mới đo được hai mức trên EMR nên chưa kết luận xa hơn.
->
-> Điều em muốn nhấn mạnh là mã nguồn không đổi. Từ máy cá nhân, tới EC2, tới cụm EMR, chỉ khác biến môi trường khai báo master. Khi dữ liệu lớn lên, bệnh viện thêm máy chứ không phải viết lại chương trình.
+> Bây giờ so với cách thêm máy. Trên một máy, bước từ 2 lên 4 lõi đạt hiệu suất 78%. Trên EMR, từ một lên hai node đạt **83%**. Tám lõi trong một máy phải chung nhau một đường mạng, còn mỗi máy mới mang theo mạng và bộ nhớ của riêng nó. Đó chính là lý do người ta cần xử lý phân tán, và ở đây em nhìn thấy nó bằng số đo của mình. Tuy vậy, em mới đo hai mức nên chưa dám ngoại suy cho cụm lớn hơn.
 
 **Dẫn sang:** "Bảng đặc trưng đã sẵn sàng: nên dùng mô hình nào? Em xin mời bạn Khoẻ."
 
@@ -502,7 +506,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 10. Các mô hình và lý do chọn
 
-**Khoẻ, 1:45.** *[Chỉ bốn ô số phía trên, rồi cột "Vì sao chọn để so sánh" theo từng dòng.]*
+**Khoẻ, 2:05.** *[Chỉ bốn ô số phía trên, rồi cột "Vì sao chọn để so sánh" theo từng dòng.]*
 
 ### 1. Phân tích kĩ
 
@@ -533,13 +537,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Dạ, em xin trình bày phần mô hình. Em xem dữ liệu trước rồi mới chọn mô hình. Bảng P1 có gần 74 nghìn lượt và 114 đặc trưng, là dữ liệu bảng cỡ vừa. 77% lượt không có sinh hiệu vì không nằm ICU, và chỉ 4,86% là ca dương. Ba đặc điểm đó quyết định cách chọn.
+> Dạ, trước khi chọn mô hình, em để dữ liệu nói trước. Bảng có 77% lượt thiếu sinh hiệu. Đây không phải dữ liệu bẩn: những người đó không nằm ICU nên không được đo liên tục. Bản thân việc thiếu đã là thông tin, vì vậy em giữ cờ đánh dấu thiếu, thay vì chỉ điền một con số vào rồi quên đi.
 >
-> Hồi quy logistic là mốc nền: đơn giản, đọc được hệ số. Một mô hình phức tạp mà không hơn được nó thì không có lý do để dùng. Hai ứng viên còn lại là XGBoost và LightGBM. Chúng ghép nhiều cây quyết định nhỏ, cây sau sửa sai cho cây trước, nên bắt được những quan hệ có ngưỡng, như natri thấp chỉ nguy hiểm khi xuống dưới một mức nào đó.
+> *[Bỏ được khi thiếu giờ]* Em chọn hồi quy logistic làm mốc, và nó cho một bài học. Hồi quy chỉ cộng các tác động lại với nhau. Nó đạt PR-AUC 0,294, trong khi XGBoost đạt 0,309. Khoảng cách nhỏ đó nói rằng phần lớn sức mạnh nằm ở đặc trưng, tức là ở công sức làm dữ liệu, chứ không nằm ở thuật toán. Phần hơn của cây đến từ thứ hồi quy không có: ngưỡng và tương tác. Ví dụ, cùng một mức BUN có thể mang ý nghĩa khác nhau ở người trẻ và người già.
 >
-> Cả ba đi qua cùng một khung tiền xử lý. Giá trị thiếu được điền trung vị kèm một cột đánh dấu là thiếu. Trung vị chỉ tính từ tập huấn luyện, để thông tin của tập kiểm định không lọt vào.
->
-> Em không chọn mạng nơ-ron sâu, vì theo nghiên cứu của Grinsztajn năm 2022, với dữ liệu bảng cỡ này thì cây tăng cường thường tốt hơn, và cây còn cho phép tính giải thích SHAP chính xác.
+> Còn XGBoost mặc định chỉ đạt **0,229**, thua cả hồi quy. Sau khi dò, nó lên **0,322**. Nhìn vào tham số của mô hình cuối, em hiểu vì sao. Tốc độ học chỉ 0,016 với 450 cây, tức là đi nhiều bước rất nhỏ. Và mỗi lá phải có đủ trọng lượng bằng chứng, ở mức nguy cơ trung bình tương đương khoảng 300 bệnh nhân. Nói cách khác, với ca hiếm và dữ liệu nhiễu, mô hình tốt là mô hình bị buộc phải thận trọng, không được kết luận từ vài trường hợp cá biệt.
 
 **Dẫn sang:** "Ba ứng viên đã có: mô hình nào thực sự tốt hơn?"
 
@@ -550,10 +552,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 - **XGBoost và LightGBM khác nhau thế nào?** Cùng ý tưởng cây tăng cường. XGBoost thường phát triển cây theo từng tầng, LightGBM phát triển lá có lợi nhất trước nên nhanh hơn. Ở P1, một lượt kiểm định chéo mất 10,7 giây so với 18,4 giây.
 - **Vì sao không chọn Random Forest?** Nhóm có thử ở giai đoạn đầu trên phiên bản dữ liệu cũ. Bản so sánh cuối giữ hồi quy và hai mô hình cây tăng cường, là các họ thường mạnh hơn trên dữ liệu bảng.
 - **Có dùng SMOTE để cân bằng dữ liệu không?** Không. Thêm ca tử vong giả cũng làm mô hình học sai tỷ lệ nền, cùng cơ chế với trọng số lớp mà nhóm đã đo ở slide 15. Riêng SMOTE thì nhóm chưa thử.
+- **Vì sao nói mỗi lá cần khoảng 300 bệnh nhân?** Tham số min_child_weight của mô hình cuối là 14. Trọng lượng mỗi ca là p × (1 − p). Với p = 4,86% thì mỗi ca nặng khoảng 0,046, nên cần khoảng 14 / 0,046 ≈ 300 ca. Ở vùng nguy cơ cao, mỗi ca nặng hơn nên cần ít người hơn.
 
 ## Slide 11. Huấn luyện và so sánh ba họ mô hình
 
-**Khoẻ, 1:35.** *[Chỉ nhóm cột P1, rồi cột "Khác" của bảng, dừng ở chữ "không" màu đỏ.]*
+**Khoẻ, 1:50.** *[Chỉ nhóm cột P1, rồi cột "Khác" của bảng, dừng ở chữ "không" màu đỏ.]*
 
 ### 1. Phân tích kĩ
 
@@ -585,13 +588,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Mỗi họ mô hình em thử ba cấu hình trên P1: mặc định, có trọng số lớp, và dò tự động bằng Optuna với 50 lượt thử. Dò tham số rất đáng công: riêng XGBoost tăng PR-AUC từ 0,229 lên **0,322**.
+> Nhìn biểu đồ, ai cũng thấy XGBoost cao nhất ở P1. Nhưng cao hơn 0,008 thì có phải là hơn thật không, hay chỉ do may mắn khi chia dữ liệu? Đây là câu hỏi mà nhiều so sánh mô hình bỏ qua.
 >
-> Tuy nhiên, điểm này được đo trên chính tập dùng để dò nên có thể lạc quan. Vì vậy, em lấy bộ tham số tốt nhất của mỗi họ, chạy lại kiểm định chéo năm fold theo bệnh nhân trên cả ba bài toán. Mỗi bệnh nhân luôn được chấm bởi mô hình chưa từng gặp họ.
+> Cách em trả lời là rút lại bệnh nhân 1.000 lần, và mỗi lần chấm cả hai mô hình trên cùng một nhóm người. Gặp nhóm khó thì cả hai cùng khó, nên phần chênh còn lại là do mô hình. Ở P1, khoảng tin cậy là 0,0038 đến 0,0117, nằm trọn bên phải số 0. Vậy XGBoost hơn thật, dù hơn ít.
 >
-> Nhìn biểu đồ, các cột chênh nhau rất ít, nên em không chọn bằng mắt. Em rút mẫu lại 1.000 lần theo bệnh nhân và tính khoảng tin cậy của chênh lệch. Luật đặt trước là: khoảng này chứa số 0 thì coi như chưa phân thắng bại.
+> Ở P2 thì khác. Khoảng tin cậy từ âm 0,0016 đến dương 0,0014, nằm hai bên số 0. Lần này mô hình này thắng, lần sau mô hình kia thắng. Kết luận đúng là **hoà**, và nhóm em ghi là hoà. Khi đã hoà về chất lượng, em chọn LightGBM vì huấn luyện nhanh gần gấp đôi.
 >
-> Kết quả, P1 và P3 chọn **XGBoost**, vì hơn cả hai đối thủ một cách rõ ràng. Ở P2, hai mô hình cây hoà nhau, nên em chọn **LightGBM**: vẫn hơn hồi quy logistic, và huấn luyện nhanh gần gấp đôi.
+> Điều sâu hơn nằm ở việc cả ba họ đều gần nhau. Ở P2, ba thuật toán rất khác nhau cùng dừng quanh 0,42. Khi nhiều cách học cùng chạm một trần, trần đó nhiều khả năng là của dữ liệu. Muốn P2 tốt hơn, cần thêm thông tin mới, chứ đổi sang thuật toán phức tạp hơn thì khó giúp được.
 
 **Dẫn sang:** "Đã chọn được mô hình, nó có hơn thang điểm bác sĩ đang dùng không?"
 
@@ -602,10 +605,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 - **Hơn 0,0137 PR-AUC so với hồi quy có đáng không?** Khác biệt nhỏ nhưng có thật. Nhóm ghi rõ hồi quy logistic là đối thủ rất mạnh, đúng như tổng quan của Christodoulou năm 2019.
 - **Optuna dò kiểu gì?** Dùng TPE: dựa vào các lượt trước để đoán vùng tham số có triển vọng, rồi thử tiếp ở đó. 50 lượt, hạt giống cố định 42 để chạy lại ra cùng kết quả.
 - **50 lượt có đủ không?** Đủ để thấy cải thiện lớn, từ 0,229 lên 0,322. Nhóm không khẳng định đây là tối ưu tuyệt đối.
+- **Mô hình cuối dùng đúng bộ tham số cho ra 0,322 không?** Gần như, không hoàn toàn. Nhóm dò hai lượt trên hai phiên bản dữ liệu, ra 0,321 và 0,322. Mô hình cuối dùng bộ của lượt đầu. Hai lượt chênh 0,0015, và kết luận chọn mô hình dựa vào kiểm định chéo chạy lại, không dựa vào số này.
 
 ## Slide 12. So với thang điểm lâm sàng đang dùng
 
-**Khoẻ, 1:20.** *[Chỉ cặp cột P1, rồi cặp P2. Chỉ dòng chú thích dưới biểu đồ khi nói về bản đầy đủ.]*
+**Khoẻ, 1:45.** *[Chỉ cặp cột P1, rồi cặp P2. Chỉ dòng chú thích dưới biểu đồ khi nói về bản đầy đủ.]*
 
 ### 1. Phân tích kĩ
 
@@ -635,13 +639,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Dạ có, nhưng để nói được chữ "có" thì phải so cho công bằng. Em lập trình lại ba thang điểm theo đúng bảng điểm trong bài báo gốc, rồi chấm trên cùng những bệnh nhân mà mô hình chấm.
+> Để nói mô hình hơn cách bác sĩ đang dùng, em phải so trên cùng bệnh nhân. Em lập trình lại ba thang điểm từ bài báo gốc rồi chấm lại từ đầu.
 >
-> Ở P1, thang GWTG-HF rút gọn đạt ROC-AUC 0,629, mô hình đạt **0,836**. Bản rút gọn bỏ huyết áp và nhịp tim, vì người không nằm ICU không có hai số này trong dữ liệu.
+> Ở P1, ROC-AUC của thang GWTG-HF là 0,629, của mô hình là **0,836**. Em xin dịch hai con số này ra. Lấy một người đã tử vong và một người sống sót, hỏi ai nguy hiểm hơn. Thang điểm trả lời đúng khoảng 63 trên 100 lần, mô hình đúng khoảng 84 lần. Tung đồng xu là 50.
 >
-> Thầy cô có thể hỏi: bỏ biến như vậy có làm thang điểm yếu đi không? Em đã kiểm. Với 18% số ca đủ cả bảy biến, bản đầy đủ đạt 0,656, còn mô hình đạt 0,776, vẫn hơn rõ.
+> *[Bỏ được khi thiếu giờ]* Có một phản biện hợp lý: em đã bỏ huyết áp và nhịp tim, vậy thang điểm bị thiệt. Em kiểm trên 18% số ca có đủ biến. Thang điểm lên 0,656. Điều thú vị là mô hình lại giảm còn 0,776. Đây là nhóm có sinh hiệu ICU, ai cũng nặng, nên phân biệt giữa họ khó hơn hẳn. Dù vậy khoảng cách vẫn còn 0,12.
 >
-> P2 thì khoảng cách nhỏ hơn: 0,680 so với 0,643 của thang HOSPITAL. Đây là bài khó nhất, vì việc quay lại viện còn phụ thuộc người chăm sóc, thuốc men và điều kiện sống, là những thứ bệnh án không ghi.
+> P2 chỉ hơn thang HOSPITAL 0,037. Em cho rằng đây là con số đáng suy nghĩ nhất: một thang điểm vài biến đã đi được gần hết quãng đường. Nó củng cố nhận định ở slide trước, rằng P2 bị giới hạn bởi thông tin có trong bệnh án.
 
 **Dẫn sang:** "Kết quả này có giữ được trên bệnh nhân chưa từng gặp không?"
 
@@ -654,7 +658,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 13. Đánh giá: tập test mở đúng một lần
 
-**Khoẻ, 1:20.** *[Chỉ cột ROC-AUC, PR-AUC, rồi cột O/E, cuối cùng ô "1 lần".]*
+**Khoẻ, 1:50.** *[Chỉ cột ROC-AUC, PR-AUC, rồi cột O/E, cuối cùng ô "1 lần".]*
 
 ### 1. Phân tích kĩ
 
@@ -685,13 +689,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Để trả lời, ngay từ đầu em cất riêng 15% bệnh nhân làm tập test. Trong mã nguồn, tập này mặc định bị khoá. Muốn mở phải ra lệnh riêng, và mỗi lần mở đều bị ghi lại.
+> Mọi con số từ đầu tới giờ đều đo trên dữ liệu nhóm em đã nhìn thấy khi phát triển. Còn đây là bài thi thật: 15% bệnh nhân được khoá từ đầu, chỉ mở để chấm sau khi mô hình, cách hiệu chuẩn và ngưỡng đã chốt. Sau đó nhóm em có chạy thêm phân tích trên đúng mô hình ấy; kết quả trùng khớp và lần chạy đó cũng được ghi lại.
 >
-> Nhóm em chỉ mở để chấm điểm một lần, sau khi đã chốt mô hình, bộ hiệu chuẩn và ngưỡng. Về sau có thêm một lượt chạy bổ sung phân tích trên cùng mô hình đó, kết quả trùng khớp và cũng nằm trong nhật ký.
+> P1 đạt PR-AUC **0,344**. Con số này trông thấp, nhưng phải so với mốc 0,049, tức gấp 7 lần. Đổi sang ngôn ngữ của khoa: trong 100 ca mô hình xếp mức CAO, có 32 ca tử vong thật; trong 100 ca mức THẤP, chỉ khoảng 1 ca. Hai nhóm chênh nhau khoảng 25 lần.
 >
-> P1 đạt ROC-AUC **0,856**, khoảng tin cậy từ 0,840 đến 0,871, và PR-AUC 0,344, gấp 7 lần đoán ngẫu nhiên. P3 đạt 0,802. P2 thấp nhất, 0,681, và nhóm em ghi rõ đây là hạn chế.
+> Nhưng em cũng phải nói mặt còn lại. Ở ngưỡng CAO, mô hình bắt được 46% số ca tử vong, tức hơn một nửa nằm ngoài. Vì vậy nhóm em không dừng ở một ngưỡng, mà xây thêm mức trung bình và hàng đợi duyệt.
 >
-> Điểm trên test không thấp hơn điểm kiểm định chéo, nên chưa thấy dấu hiệu quá khớp. Cột cuối là O/E, số ca thực tế chia cho số ca dự đoán: cả ba bài nằm trong khoảng **1,00 đến 1,02**.
+> *[Bỏ được khi thiếu giờ]* P2 có PR-AUC 0,415, cao nhất bảng, nhưng thực ra yếu nhất, vì mốc của nó đã khoảng 0,25. Nó chỉ hơn đoán mò 1,7 lần. Nếu chỉ đọc con số lớn nhất trong bảng, ta sẽ khen nhầm mô hình kém nhất.
 
 **Dẫn sang:** "Xếp hạng tốt, nhưng con số xác suất có đúng mức không? Em xin mời bạn Hà."
 
@@ -704,7 +708,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 14. Hiệu chuẩn: xác suất có đúng mức không?
 
-**Hà, 1:15.** *[Chỉ đường nét đứt trước, rồi lần lượt ba đường kết quả, cuối cùng là ô O/E.]*
+**Hà, 1:45.** *[Chỉ đường nét đứt trước, rồi lần lượt ba đường kết quả, cuối cùng là ô O/E.]*
 
 ### 1. Phân tích kĩ
 
@@ -733,13 +737,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Dạ, em xin trình bày phần hiệu chuẩn. Hiệu chuẩn nghĩa là: khi mô hình nói nguy cơ 20%, thì trong 100 người như vậy phải có khoảng 20 người thật sự gặp biến cố.
+> Dạ, em xin nói về một điểm mù của AUC. Giả sử em lấy mô hình này và chia đôi mọi xác suất. Thứ tự bệnh nhân không đổi, nên AUC giữ nguyên từng chữ số. Nhưng một người có nguy cơ thật 30% giờ chỉ được báo 15%. Theo ngưỡng của nhóm em là khoảng 16%, người đó vừa rơi khỏi mức CAO. AUC không báo gì, còn bệnh nhân thì bị bỏ sót.
 >
-> AUC không cho biết điều này. Em lấy ví dụ: nếu chia đôi mọi xác suất, thứ tự bệnh nhân không đổi nên AUC giữ nguyên, nhưng bác sĩ sẽ thấy nguy cơ chỉ bằng một nửa sự thật.
+> Biểu đồ này kiểm đúng điểm mù ấy. Em chia bệnh nhân thành mười nhóm bằng nhau theo nguy cơ. Ở mỗi nhóm, em hỏi: mô hình nói bao nhiêu, và thực tế xảy ra bao nhiêu. Các điểm bám sát đường chéo nghĩa là mô hình đúng mức ở cả nhóm nhẹ lẫn nhóm nặng, chứ không phải chỗ thừa bù cho chỗ thiếu.
 >
-> Để kiểm tra, em xếp bệnh nhân theo xác suất và chia thành mười nhóm bằng nhau. Ở mỗi nhóm, em so xác suất trung bình với tỷ lệ biến cố thật. Khớp hoàn hảo thì điểm nằm trên đường nét đứt.
->
-> Cả ba đường của nhóm em đều bám sát. Trên tập test, O/E lần lượt là **1,01, 1,02 và 1,00**. Vì vậy, bác sĩ có thể đọc con số trên màn hình như một tỷ lệ thật.
+> Tóm lại bằng O/E: **1,01, 1,02 và 1,00**. Với 1,02 ở P2, mô hình dự đoán 100 ca thì thực tế có 102. Hai hướng sai của O/E không ngang nhau. Lớn hơn 1 là đánh giá thấp nguy cơ, tức nguy cơ bỏ sót. Nhỏ hơn 1 là báo động thừa. Trong y tế, vế đầu thường đáng sợ hơn, nên các slide sau nhóm em luôn theo dõi O/E lớn hơn 1.
 
 **Dẫn sang:** "Mức khớp này được đo và chọn bằng cách nào?"
 
@@ -751,7 +753,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 15. Hiệu chuẩn: cách đo và cách chọn
 
-**Hà, 1:40.** *[Chỉ nhanh bốn công thức, sang bảng giữa, dừng lâu ở hai thanh đỏ. Không đọc công thức.]*
+**Hà, 1:50.** *[Chỉ nhanh bốn công thức, sang bảng giữa, dừng lâu ở hai thanh đỏ. Không đọc công thức.]*
 
 ### 1. Phân tích kĩ
 
@@ -782,13 +784,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Bên trái là bốn công thức. Brier đo sai số tổng hợp của từng ca, ECE đo độ lệch theo từng nhóm nguy cơ, O/E đo độ lệch tổng thể. Công thức thứ tư, Platt, là cách sửa: kéo lại xác suất bằng hai tham số.
+> Bốn công thức bên trái là công cụ, em xin đi thẳng vào điều chúng phát hiện ra.
 >
-> Em so ba cách: để nguyên, Platt và isotonic. Để không tự chấm bài mình, em dùng cross-fit: học cách chỉnh trên bốn phần dữ liệu, rồi đo trên phần thứ năm. Kết quả là P1 và P2 đã tốt sẵn nên để nguyên, P3 dùng Platt. Em không chỉnh chỉ để cho có.
+> Khi ca dương hiếm, lời khuyên phổ biến là dùng trọng số lớp, tức là bảo mô hình coi mỗi ca tử vong nặng gấp khoảng 20 lần. Em đã thử. ROC-AUC của hồi quy là 0,833 trước và sau, coi như không đổi. Nếu dừng ở đó, em kết luận trọng số vô hại. Nhưng Brier tăng từ **0,040 lên 0,158**, gần bốn lần.
 >
-> Điều đáng nhớ nhất là hai thanh đỏ. Khi ca dương hiếm, nhiều người dùng trọng số lớp để mô hình chú ý tới ca hiếm hơn. Em đã thử. AUC gần như không đổi, nhưng Brier của hồi quy logistic tăng từ **0,040 lên 0,158**, gần bốn lần.
+> Chuyện gì đã xảy ra? Trọng số khiến mô hình học trong một thế giới tưởng tượng, nơi người tử vong và người sống nhiều ngang nhau. Về lý thuyết, một bệnh nhân nguy cơ thật 5% sẽ bị báo thành khoảng 50%. Thứ tự vẫn đúng, nên AUC im lặng. Nhưng trên màn hình, cả khoa sẽ đỏ rực.
 >
-> Lý do là trọng số làm mô hình tin rằng tử vong phổ biến hơn thực tế, nên đẩy mọi xác suất lên cao. Nếu chỉ báo cáo AUC, nhóm em đã giao cho bác sĩ một mô hình báo động quá mức mà không hề biết.
+> *[Bỏ được khi thiếu giờ]* Ngược lại, khi không dùng trọng số, hai mô hình cây tự nó đã đúng mức. Em so ba cách trên dữ liệu mô hình chưa học: để nguyên, Platt và isotonic. P1 và P2 để nguyên là tốt nhất. P3 có độ dốc 1,04, nghĩa là hơi rụt rè, nên Platt kéo giãn về đúng 1,00. Với em, "không cần sửa" cũng là một kết luận, miễn là đã đo.
 
 **Dẫn sang:** "Xác suất đã đúng mức: vì sao mô hình đưa ra con số đó? Em xin mời bạn Khoẻ."
 
@@ -801,7 +803,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 16. Giải thích từng bệnh nhân bằng SHAP
 
-**Khoẻ, 1:40.** *[Chỉ thẻ kết quả: thanh đỏ, thanh xanh. Sau đó chỉ lần lượt bốn ô bên phải.]*
+**Khoẻ, 2:10.** *[Chỉ thẻ kết quả: thanh đỏ, thanh xanh. Sau đó chỉ lần lượt bốn ô bên phải.]*
 
 ### 1. Phân tích kĩ
 
@@ -832,13 +834,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Đây là thẻ kết quả của một ca. Đây là ca demo tổng hợp, không phải bệnh nhân thật. Nguy cơ là 29,9%. Thanh đỏ đẩy nguy cơ lên, như lactate và BUN cao; thanh xanh kéo nguy cơ xuống.
+> Một bác sĩ sẽ không làm theo con số nếu không biết lý do. SHAP trả lời câu đó theo cách giống một bảng kê. Mô hình P1 xuất phát từ mức nguy cơ trung bình, khoảng 4,8%. Sau đó mỗi yếu tố của bệnh nhân đẩy lên hoặc kéo xuống, và cộng tất cả lại thì ra đúng dự đoán, sai số dưới một phần trăm nghìn. Ca trên màn hình là ca tổng hợp để minh hoạ.
 >
-> Phương pháp là TreeSHAP. Nó chia dự đoán thành phần đóng góp của từng yếu tố, và cộng tất cả lại thì ra đúng con số của mô hình. Em đã kiểm trên 5.000 ca, sai số lớn nhất dưới một phần trăm nghìn.
+> Nhưng một lời giải thích trôi chảy vẫn có thể sai. Phép thử em tin nhất là che. Nếu SHAP nói năm yếu tố này quan trọng nhất, thì xoá chúng đi dự đoán phải đổi mạnh. Kết quả là đổi mạnh gấp **6,1 lần** so với xoá năm yếu tố bất kỳ. Vậy SHAP đang chỉ đúng chỗ mô hình thật sự dựa vào.
 >
-> Nhưng một lời giải thích nghe hợp lý chưa chắc đã đúng, nên em kiểm thêm ba phép. Phép thứ nhất, đổi dữ liệu huấn luyện xem lý do có đổi không: tương quan thứ hạng là 0,97. Phép thứ hai, che năm yếu tố mà SHAP cho là quan trọng nhất: dự đoán đổi mạnh gấp **6,1 lần** so với che ngẫu nhiên, tức là SHAP chỉ đúng chỗ mô hình dựa vào.
+> Và khi nhìn vào chỗ đó, em thấy một điều đáng lo. Yếu tố mạnh nhất của P1 là tuổi, hợp lý. Nhưng thứ hai là **số lần xét nghiệm trong 24 giờ**. Đó không phải chỉ số cơ thể, mà là dấu vết cho thấy bác sĩ đã lo cho ca này đến đâu. Mô hình đang học một phần từ hành vi của bệnh viện. Slide 20 sẽ cho thấy hệ quả của việc này.
 >
-> Phép thứ ba, so chiều tác động với y văn: 35 trên 41 yếu tố khớp. Sáu yếu tố còn lại không khớp, như creatinine ở P1. Nhóm em giữ kết quả này trong báo cáo, và ghi rõ rằng cần bác sĩ xem.
+> *[Bỏ được khi thiếu giờ]* Về y văn, 35 trên 41 yếu tố đúng chiều. Trong sáu yếu tố ngược chiều, bạch cầu giải thích được, creatinine thì chưa. Nhóm em để ngỏ và ghi là cần bác sĩ xem.
 
 **Dẫn sang:** "Lời giải thích đúng hôm nay, còn khi dữ liệu thay đổi thì sao? Em xin mời bạn Chiến."
 
@@ -848,6 +850,8 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 - **SHAP có phải nguyên nhân không?** Không. SHAP cho biết mô hình dựa vào đâu, không cho biết điều trị yếu tố đó thì bệnh nhân khoẻ hơn.
 - **Vì sao dùng SHAP mà không dùng LIME?** SHAP cộng lại đúng bằng dự đoán, và với mô hình cây thì tính được chính xác. LIME lấy mẫu ngẫu nhiên quanh ca đó nên mỗi lần chạy có thể ra kết quả khác.
 - **Vì sao creatinine lại ngược chiều?** Một số xét nghiệm khác, như bạch cầu, ngược chiều vì điểm bị chia giữa giá trị đầu, thấp nhất và cao nhất. Creatinine ở P1 thì cách giải thích đó không đủ. Nhóm xếp vào loại chưa giải thích được và đề nghị bác sĩ xem.
+- **Ảnh ghi "LINEARSHAP", sao nhóm nói TreeSHAP?** Ảnh chụp gói mô hình demo, là hồi quy logistic trên dữ liệu tổng hợp, nên dùng LinearSHAP. Mô hình thật là cây nên dùng TreeSHAP. Mọi số kiểm chứng trên slide, như 6,1 lần và 35/41, đo trên mô hình thật.
+- **Trong ảnh, tiền sử nhồi máu cơ tim lại làm giảm nguy cơ?** Đó là mô hình demo học từ dữ liệu tổng hợp, không mang ý nghĩa y khoa. Ảnh chỉ minh hoạ cách hiển thị.
 
 ## Slide 17. Phát hiện thay đổi dữ liệu
 
@@ -884,13 +888,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Dạ, em xin trình bày phần thay đổi theo thời gian, thường gọi là drift. Em đặt câu hỏi ngược: nếu dữ liệu không đổi, thì không ai đoán được một bệnh nhân thuộc năm nào. Em huấn luyện một mô hình phụ để đoán đúng điều đó. AUC của nó tăng dần tới **0,99**, tức là dữ liệu năm 2020 khác hẳn năm 2008. Tỷ lệ tử vong P1 cũng tăng từ 3,79% lên 8,01%.
+> Dạ, mọi mô hình đều ngầm giả định rằng tương lai giống quá khứ. Em kiểm giả định đó bằng một phép thử ngược: huấn luyện một mô hình khác, chỉ để đoán bệnh nhân thuộc năm nào. Nếu dữ liệu không đổi, nó phải chịu thua, tức AUC 0,5. Thực tế nó đạt **0,99**. Dữ liệu năm 2020 khác năm 2008 tới mức gần như nhìn là biết. Cùng lúc, tỷ lệ tử vong P1 tăng hơn gấp đôi, từ 3,79% lên 8,01%.
 >
-> Tiếp theo, em đo từng cột bằng chỉ số PSI. Ngưỡng quen dùng là 0,25 cho mọi trường hợp, nhưng lô nhỏ thì tự nó đã dao động. Vì vậy em so dữ liệu cũ với chính nó nhiều lần để biết mức dao động bình thường, rồi lấy mức đó làm ngưỡng cho từng cột.
+> *[Bỏ được khi thiếu giờ]* Thay đổi ở đâu? Em đo từng cột bằng PSI. Ở đây có một cái bẫy: lấy hai nhóm ngẫu nhiên từ cùng một nguồn thì chúng vẫn khác nhau chút ít. Dùng một ngưỡng cố định cho mọi cột, mọi cỡ lô, thì lúc báo thừa, lúc bỏ sót. Vì vậy em cho dữ liệu cũ tự so với chính nó, và lấy mức dao động tự nhiên đó làm ngưỡng.
 >
-> Ngoài thay đổi chậm còn có sự cố đột ngột, như mất cột hay sai đơn vị. Em gài 170 sự cố vào dữ liệu giả. Cổng chất lượng ban đầu bắt được 35,3%, vì nó chỉ thấy lỗi cấu trúc. Bộ giám sát của nhóm em bắt được **99,4%**, với báo động giả 0,2%. Kịch bản do nhóm tự thiết kế, nên con số này là mức cao nhất có thể đạt, không phải cam kết ngoài thực tế.
+> Bên cạnh thay đổi chậm là sự cố đột ngột. Ba thanh cuối cho thấy một bài học: kiểm từng dòng chỉ bắt được 35,3% sự cố. Ví dụ, khi một nửa số dòng biến mất, mọi dòng còn lại đều hợp lệ. Phải nhìn cả lô mới lên được **99,4%**, với báo động giả 0,2%.
 >
-> Khi có sự cố, hệ thống ghi luôn nguyên nhân khả dĩ, số cột bị ảnh hưởng và cách khắc phục. Bộ giám sát đã nối vào pipeline: lô lỗi nặng bị chặn trước khi tới mô hình.
+> Em xin nói rõ: các sự cố này do nhóm tự gài trên dữ liệu giả, nên đó là mức trên của khả năng, chưa phải hiệu quả ngoài thực tế.
 
 **Dẫn sang:** "Dữ liệu đã đổi: mô hình có còn dùng được không?"
 
@@ -904,7 +908,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 18. Phát hiện thay đổi mô hình và cách bảo trì
 
-**Chiến, 1:25.** *[Chỉ ba đường từ trên xuống, rồi công thức, cuối cùng là ba dòng màu góc dưới bên phải.]*
+**Chiến, 1:50.** *[Chỉ ba đường từ trên xuống, rồi công thức, cuối cùng là ba dòng màu góc dưới bên phải.]*
 
 ### 1. Phân tích kĩ
 
@@ -935,13 +939,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Dạ, còn dùng được, nhưng cần chỉnh. Để trả lời, em đặt mình vào vị trí người vận hành ở năm 2013: chỉ có dữ liệu tới lúc đó, huấn luyện mô hình, rồi dùng cho các năm sau. Mỗi khi chấm một giai đoạn, em chỉ được dùng nhãn của các giai đoạn trước nó.
+> Dữ liệu đã đổi tới mức AUC miền 0,99, nên phản xạ tự nhiên là huấn luyện lại. Kết quả của em cho thấy phản xạ đó chưa chắc đúng.
 >
-> Tới 2020–2022, khả năng xếp hạng vẫn giữ, ROC-AUC 0,833. Nhưng O/E lên **1,26**, tức số ca tử vong thật nhiều hơn dự đoán 26%. Đây đúng là loại lỗi mà chỉ nhìn AUC thì không thấy.
+> Em giả lập một bệnh viện dừng ở năm 2013: học từ dữ liệu tới lúc đó, rồi dùng cho các năm sau. Tới 2020–2022, ROC-AUC vẫn là 0,833. Mô hình vẫn biết ai nặng hơn ai. Cái hỏng là mức: O/E tăng dần 1,04, 1,15, rồi **1,26**. Nó dự đoán 100 ca tử vong thì thực tế có 126. Sinh lý bệnh không đổi, nhưng mặt bằng nguy cơ đã dâng lên.
 >
-> Em so ba cách xử lý. Giữ nguyên thì lệch 26%. Chỉ học lại một hệ số chặn, giống như chỉnh lại vạch số 0 của chiếc cân, thì còn **1,16**. Huấn luyện lại từ đầu thì được 1,20, tốn kém hơn mà xác suất chưa khớp bằng, dù PR-AUC có tăng.
+> Hiểu đúng chỗ hỏng thì sửa rất rẻ. Mặt bằng nằm ở một tham số duy nhất là hệ số chặn. Chỉ chỉnh một số đó, O/E về 1,16. Huấn luyện lại toàn bộ thì được 1,20, đắt hơn mà mức xác suất còn kém hơn, vì vẫn mang theo nhiều năm cũ có tỷ lệ tử vong thấp. Đổi lại PR-AUC của nó tăng lên 0,374.
 >
-> Từ đó, nhóm em có quy tắc: xác suất lệch thì hiệu chỉnh trước. Chỉ khi xếp hạng cũng giảm, như P2, mới bổ sung đặc trưng và học lại.
+> *[Bỏ được khi thiếu giờ]* Không cách nào về được 1,00, và em không giấu điều đó. Em chỉ dùng nhãn của các năm trước, đúng như ngoài đời, trong khi tử vong vẫn tiếp tục tăng. Từ đây nhóm em rút ra luật: lệch mức thì chỉnh mức, mất thứ hạng như P2 thì mới học lại.
 
 **Dẫn sang:** "Mô hình ổn trên tổng thể, vậy có ổn với từng nhóm bệnh nhân?"
 
@@ -954,7 +958,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 19. Nhất quán giữa các nhóm bệnh nhân
 
-**Chiến, 1:25.** *[Chỉ đường nét đứt đỏ, rồi ô 42 → 6, cuối cùng là bảng Trước, Sau.]*
+**Chiến, 1:45.** *[Chỉ đường nét đứt đỏ, rồi ô 42 → 6, cuối cùng là bảng Trước, Sau.]*
 
 ### 1. Phân tích kĩ
 
@@ -985,13 +989,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Một mô hình tốt trung bình vẫn có thể kém với một nhóm người cụ thể. Em kiểm trên 13 cách chia nhóm: giới, tuổi, bảo hiểm, có nằm ICU hay không, và các nhóm khác. Với mỗi nhóm, em hỏi hai câu: mô hình xếp hạng có kém hơn không, và xác suất có lệch không.
+> O/E chung của P1 là 1,01, gần như hoàn hảo. Nhưng trung bình đẹp có thể che một nhóm người đang bị đánh giá sai. Em kiểm trên 13 cách chia nhóm.
 >
-> So nhiều lần như vậy thì kiểu gì cũng có vài chênh lệch xuất hiện do may rủi. Em dùng hiệu chỉnh Holm, tức là so càng nhiều thì đòi hỏi bằng chứng càng mạnh. Trên tập test, từ **42 chênh lệch chỉ còn 6**, trong đó năm chênh lệch thuộc về P2.
+> Kiểm nhiều thì phải cẩn thận: so 50 nhóm ở mức 5% thì tự nhiên đã có hai, ba nhóm trông như khác biệt chỉ do may rủi. Hiệu chỉnh Holm đòi bằng chứng mạnh hơn khi so nhiều hơn. Từ **42 chênh lệch chỉ còn 6**. Nghĩa là nếu không hiệu chỉnh, phần lớn những gì nhóm em báo cáo có thể chỉ là nhiễu.
 >
-> Tìm ra rồi thì phải sửa được. Nhóm lệch nhất ở P1 là bệnh nhân thuộc loại bảo hiểm khác và không nằm ICU: O/E là 1,48, tức mô hình đánh giá thấp nguy cơ của họ. Hiệu chuẩn riêng cho nhóm này thì O/E về 1,00.
+> Em xin mổ xẻ nhóm lệch nhất của P1: bảo hiểm loại khác, không nằm ICU. Mô hình dự đoán khoảng 31 ca tử vong, thực tế có 46, nên O/E là **1,48**. Điều bất ngờ là ROC-AUC trong nhóm này tới 0,968. Mô hình biết rất rõ ai trong nhóm đang nặng, chỉ nói mức quá thấp cho cả nhóm. Đây lại là lỗi mặt bằng như ở slide trước, và chỉnh hệ số chặn riêng cho nhóm thì O/E về 1,00.
 >
-> Chủng tộc và bảo hiểm chỉ được dùng để kiểm tra công bằng. Hai cột này không được đưa vào mô hình.
+> *[Bỏ được khi thiếu giờ]* Nhóm em không đưa chủng tộc và bảo hiểm vào mô hình, nhưng vẫn phải đo theo chúng. Bỏ cột đi không tự động làm mô hình công bằng; chỉ có đo mới biết.
 
 **Dẫn sang:** "Còn những bệnh nhân bị thiếu xét nghiệm thì sao?"
 
@@ -1004,7 +1008,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 20. Nhất quán khi thiếu dữ liệu: lỗi "thiếu = ổn"
 
-**Chiến, 1:35.** *[Chỉ ô −48%, ô 1,78, rồi ô 2,5%, sau đó khung Nguyên nhân.]*
+**Chiến, 1:55.** *[Chỉ ô −48%, ô 1,78, rồi ô 2,5%, sau đó khung Nguyên nhân.]*
 
 ### 1. Phân tích kĩ
 
@@ -1036,13 +1040,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Đây là phát hiện nhóm em thấy đáng lo nhất. Em che dần dữ liệu để xem mô hình phản ứng ra sao. Che hết xét nghiệm và sinh hiệu thì PR-AUC giảm 48%, điều này dễ đoán.
+> Ở phần SHAP, bạn Khoẻ có nói mô hình học một phần từ việc bác sĩ chỉ định xét nghiệm. Đây là hệ quả, và là phát hiện nhóm em lo nhất.
 >
-> Tình huống khó hơn là chỉ che những giá trị xấu nhất, ví dụ người có chỉ số thận tệ nhất lại đúng là người thiếu kết quả. Khi đó O/E lên tới **1,78**: số ca tử vong thật nhiều gần gấp đôi dự đoán. Mô hình đánh giá thấp nguy cơ ở chính những người nặng.
+> Em che dữ liệu theo hai kiểu. Che ngẫu nhiên tất cả thì PR-AUC giảm 48%. Mô hình kém đi vì mất thông tin, đúng như mong đợi. Nhưng khi chỉ che phần tư giá trị xấu nhất, tức là người nặng nhất lại đúng là người chưa có kết quả, thì O/E vọt lên **1,78**. Mô hình không chỉ kém đi, mà sai theo hướng nguy hiểm: trấn an ta về đúng những người đang nguy kịch.
 >
-> Nguyên nhân nằm trong cách bệnh viện hoạt động. Người nhẹ thường không được chỉ định xét nghiệm. Trong dữ liệu, nhóm thiếu xét nghiệm chính chỉ tử vong 2,5%, so với 4,9% chung. Mô hình học được một quy luật đúng về thống kê nhưng nguy hiểm về lâm sàng: "thiếu xét nghiệm nghĩa là ổn".
+> Vì sao? Trong dữ liệu, người thiếu xét nghiệm chính chỉ tử vong 2,5%, so với 4,9% chung. Bác sĩ thấy bệnh nhân ổn nên không chỉ định. Mô hình học được quy luật "thiếu nghĩa là ổn". Về thống kê, nó không sai. Nhưng nó nhầm tương quan với nhân quả: không xét nghiệm không làm ai khoẻ lên.
 >
-> Nhóm em không giấu điểm yếu này, mà xử lý bằng thiết kế. Thiếu một trong năm xét nghiệm cơ bản thì ca luôn được gắn cờ cho người xem, dù xác suất thấp đến đâu.
+> Nhóm em đã thử bỏ các cột đánh dấu thiếu, và thử bốn cách điền giá trị, lỗi vẫn còn. Khi thuật toán không tự nhìn ra điểm mù của mình, ta cần một luật đứng bên ngoài. Vì vậy, thiếu một trong năm xét nghiệm cơ bản thì ca được gắn cờ, bất kể xác suất thấp đến đâu.
 
 **Dẫn sang:** "Ca có cờ phải chuyển cho người: người duyệt xem ca nào trước? Em xin mời bạn Hà."
 
@@ -1055,7 +1059,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 21. Xem xét thủ công: hàng đợi vừa sức người duyệt
 
-**Hà, 1:30.** *[Chỉ dãy năm bước phía trên, ô 50,5%, rồi điểm 54,9% trên biểu đồ.]*
+**Hà, 1:40.** *[Chỉ dãy năm bước phía trên, ô 50,5%, rồi điểm 54,9% trên biểu đồ.]*
 
 ### 1. Phân tích kĩ
 
@@ -1087,13 +1091,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Hệ thống có tám luật gắn cờ: bảy lý do trên slide, cộng với cờ conformal mà em sẽ nói ở slide sau. Mỗi cờ đều ghi rõ lý do để người duyệt biết cần nhìn vào đâu.
+> Bản thiết kế đầu tiên của phần này là một thất bại. Mỗi luật gắn cờ nghe đều hợp lý. Nhưng khi bật tất cả, **50,5%** số ca bị gắn cờ. Gắn cờ một nửa khoa thì bằng không gắn cờ ai, và tệ hơn, nó dạy người duyệt thói quen bỏ qua cảnh báo.
 >
-> Nhưng khi bật hết, **50,5%** số ca bị gắn cờ. Gắn cờ một nửa khoa thì cũng như không gắn cờ ai. Đây là lỗi thiết kế nhóm em chỉ thấy khi đem luật ra đo.
+> Vì vậy em đổi điểm xuất phát. Thay vì hỏi ca nào vượt ngưỡng, em hỏi hôm nay khoa xem được bao nhiêu ca, rồi xếp ca đáng xem nhất lên đầu.
 >
-> Vì vậy em đổi câu hỏi, từ "ca nào vượt ngưỡng" sang "khoa xem được bao nhiêu ca". Các ca được xếp theo mức ưu tiên, rồi theo xác suất, và lấy từ trên xuống cho đủ sức người. Trên tập test, xem 10% số ca đã gặp **54,9%** số ca tử vong, tức 296 trong 539 người. Chọn ngẫu nhiên thì chỉ gặp khoảng 10%.
+> Đường cong này cho biết mỗi phần công sức mua được gì. Xem 5% số ca, gặp 38% số ca tử vong. Xem 10%, gặp **54,9%**. Thêm 5% nữa chỉ được thêm khoảng 8 điểm. Lợi ích giảm dần rất rõ, nên với P1, khoảng 10% là điểm đáng đầu tư nhất. Trong 100 ca được đưa lên, khoảng 27 ca tử vong thật, so với 5 ca nếu chọn ngẫu nhiên.
 >
-> Hệ thống không tự đóng ca nào. Quyết định luôn thuộc về người duyệt. Mỗi lần đổi trạng thái được ghi thêm một dòng nhật ký, và cơ sở dữ liệu chặn mọi lệnh sửa hoặc xoá dòng cũ.
+> *[Bỏ được khi thiếu giờ]* Còn phần không được xem? Tỷ lệ tử vong ở đó là 2,45%, thấp hơn nhưng không phải bằng 0. Vì vậy hệ thống chỉ sắp thứ tự ưu tiên. Nó không tự đóng ca nào và không thay việc thăm khám thường quy.
 
 **Dẫn sang:** "Trong các ca đó, ca nào được coi là tin cậy thấp?"
 
@@ -1106,7 +1110,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 22. Xem xét thủ công: ca nào là "tin cậy thấp"?
 
-**Hà, 1:40.** *[Chỉ công thức conformal, hai dấu tích xanh, rồi hai ô 0,62 và 0,91.]*
+**Hà, 2:05.** *[Chỉ công thức conformal, hai dấu tích xanh, rồi hai ô 0,62 và 0,91.]*
 
 ### 1. Phân tích kĩ
 
@@ -1139,13 +1143,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Hầu hết mô hình luôn phải trả lời, kể cả khi không biết. Nhóm em dùng conformal để mô hình được nói "tôi không chắc". Với mỗi ca, phương pháp này xét từng kết cục xem có loại được không. Nếu không loại được kết cục nào, ca đó được gắn cờ.
+> Một chuyên gia giỏi biết nói "tôi không chắc". Mô hình thông thường thì không: nó luôn trả về một con số, kể cả khi đang đoán. Conformal cho mô hình khả năng đó, kèm một cam kết đo được: trong các ca tử vong, khoảng 90% không bị loại nhầm.
 >
-> Điểm mạnh là có mức bảo đảm. Em đặt mục tiêu bao phủ 90%, tính riêng cho từng lớp để ca tử vong hiếm không bị bỏ qua. Đo lại trên tập test, P1 đạt 90,0% ở lớp sống và 89,8% ở lớp tử vong, đúng như thiết kế.
+> Với P1, nó chia bệnh nhân thành ba vùng. Dưới 2,1%, có thể loại trừ tử vong. Trên 9,6%, không thể coi là bình thường. Ở giữa, không loại được kết cục nào. Vùng giữa này chiếm một phần ba số ca, và tỷ lệ tử vong ở đó là 4,5%, gần bằng mức chung 4,9%. Nói cách khác, sau khi xem hết 114 đặc trưng, mô hình gần như không biết gì thêm về những người này. Đó chính xác là nghĩa của "không chắc".
 >
-> Cờ này có tác dụng thật. Ở ca có cờ, ROC-AUC chỉ **0,62**, gần như đoán mò. Ở ca không có cờ là **0,91**. Như vậy mô hình biết khá chính xác mình yếu ở đâu.
+> Bằng chứng nằm ở hai con số cuối. ROC-AUC ở nhóm có cờ là **0,62**, gần đoán mò. Ở nhóm không cờ là **0,91**. Con số chung 0,856 thực ra là trung bình của một mô hình rất giỏi và một mô hình gần như bó tay, và giờ ta biết ca nào thuộc bên nào.
 >
-> Em cũng kiểm từng lý do gắn cờ. Hai lý do có tác dụng rõ là cờ conformal và gần ngưỡng mức cao. Bốn lý do còn lại chưa chứng minh được, và nhóm em báo cáo đúng như vậy. Riêng cờ thiếu xét nghiệm vẫn giữ, vì lỗi "thiếu là ổn" mà bạn Chiến vừa trình bày.
+> *[Bỏ được khi thiếu giờ]* Em cũng đo từng lý do gắn cờ khác. Bốn trên sáu lý do chưa chứng minh được tác dụng, kể cả "năm mô hình lệch nhau" vốn nghe rất hợp lý. Nhóm em báo cáo đúng như vậy, và chỉ giữ cờ thiếu xét nghiệm vì lý do an toàn đã nêu.
 
 **Dẫn sang:** "Tất cả các bước trên hiện ra trước mắt bác sĩ như thế nào? Em xin mời bạn Chiến."
 
@@ -1158,7 +1162,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 23. Hệ thống demo: màn hình dự đoán cho bác sĩ
 
-**Chiến, 1:20.** *[Chỉ theo số 1 đến 5 bên phải. Nếu demo trực tiếp thì mở web từ đây, theo kịch bản demo riêng.]*
+**Chiến, 1:40.** *[Chỉ theo số 1 đến 5 bên phải. Nếu demo trực tiếp thì mở web từ đây, theo kịch bản demo riêng.]*
 
 ### 1. Phân tích kĩ
 
@@ -1190,13 +1194,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Đây là màn hình bác sĩ dùng. Bác sĩ nhập thông tin một ca, hoặc tải phiếu xét nghiệm PDF. Hệ thống dò tên xét nghiệm bằng tiếng Việt lẫn tiếng Anh, tự đổi đơn vị, rồi điền sẵn vào biểu mẫu. Mỗi con số đi kèm dòng gốc trong phiếu để bác sĩ đối chiếu trước khi bấm Dự đoán.
+> Tất cả những gì các bạn vừa phân tích hội tụ ở một màn hình. Em xin đọc nó theo cách một bác sĩ sẽ đọc.
 >
-> Khi bấm nút, API làm liền năm việc: kiểm dữ liệu đầu vào, chấm xác suất, xét các luật gắn cờ, tính giải thích, và lưu lại kết quả cùng phiên bản mô hình.
+> Ca này có nguy cơ 29,9%, mức CAO, nhưng độ tin cậy lại THẤP. Hai điều này không mâu thuẫn. Nó có nghĩa: ca này có thể nặng, và máy chưa chắc, nên cần người xem ngay. Nếu chỉ hiện con số 29,9%, ta mất đúng phần thông tin quan trọng nhất. Bên dưới là năm yếu tố. Lactate 4,70 và BUN 72 đẩy nguy cơ lên, nên bác sĩ có thể kiểm tra ngay hai chỉ số đó có thật không, hay do nhập nhầm.
 >
-> Những phần các bạn vừa trình bày đều nằm ở đây: xác suất đã hiệu chuẩn, mức tin cậy kèm lý do, năm yếu tố ảnh hưởng nhất. Ca trong ảnh có mức tin cậy thấp vì năm mô hình chấm lệch nhau, nên hệ thống tự đưa vào hàng đợi duyệt.
+> Về nhập liệu, hệ thống đọc được phiếu xét nghiệm PDF. Chi tiết nhỏ mà quyết định là đơn vị. Creatinine ở Việt Nam thường ghi bằng micromol trên lít, dữ liệu huấn luyện dùng miligam trên decilit, chênh nhau 88,4 lần. Quên đổi thì một người bình thường trở thành người suy thận rất nặng. Vì vậy hệ thống tự đổi, và luôn kèm dòng gốc để người dùng đối chiếu.
 >
-> Ảnh này chạy với gói mô hình demo và ca tổng hợp, để không lộ dữ liệu bệnh nhân.
+> *[Bỏ được khi thiếu giờ]* Ảnh này dùng gói mô hình demo và ca tổng hợp, để không lộ dữ liệu bệnh nhân.
 
 **Dẫn sang:** "Một ca là vậy, còn cả khoa mỗi ngày thì sao?"
 
@@ -1207,10 +1211,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 - **Tải PDF có lộ thông tin bệnh nhân không?** Hệ thống đọc tệp trong bộ nhớ và không lưu. Chỉ những trường đưa vào biểu mẫu mới đi tiếp.
 - **PDF scan có đọc được không?** Chưa. Hiện chỉ đọc PDF có chữ. Bản chụp cần thêm nhận dạng ký tự.
 - **Ai được vào phần quản trị và duyệt ca?** Phải có khoá quản trị; người duyệt có thể dùng khoá riêng để nhật ký ghi đúng tên. Phân quyền đầy đủ theo vai trò là hướng phát triển.
+- **Ngưỡng CAO trong ảnh là 0,097, sao slide trước nói 16,3%?** Ảnh dùng gói demo có ngưỡng riêng. Mỗi gói mang theo ngưỡng của chính nó. Gói P1 thật có ngưỡng 16,3%.
 
 ## Slide 24. Hệ thống demo: danh sách ưu tiên và hàng đợi duyệt
 
-**Chiến, 1:10.** *[Chỉ màn hình bên trái, rồi màn hình bên phải.]*
+**Chiến, 1:25.** *[Chỉ màn hình bên trái, rồi màn hình bên phải.]*
 
 ### 1. Phân tích kĩ
 
@@ -1241,11 +1246,11 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Với cả khoa, đầu ngày chỉ cần tải lên một tệp danh sách bệnh nhân và chọn tỷ lệ ca có thể xem, ví dụ 10%. Hệ thống chấm toàn bộ, xếp hạng và ghi lý do của từng ca. Cột họ tên nếu có trong tệp sẽ bị bỏ qua, không lưu lại.
+> Màn hình trước trả lời "ca này thế nào". Nhưng mỗi sáng, câu hỏi của khoa là "hôm nay xem ai trước". Khoa tải lên một danh sách và chọn số ca xem được. Khoa ít người chọn 5%, khoa nhiều người chọn 20%. Máy thích nghi với người, không phải ngược lại.
 >
-> Cách xếp hạng ở đây giống hệt cách nhóm em đã đo trên tập test. Vì vậy con số 54,9% không chỉ nằm trong báo cáo, mà gắn với đúng màn hình này.
+> *[Bỏ được khi thiếu giờ]* Điều nhóm em chú ý là cách xếp hạng ở đây giống hệt cách đã đo trên tập test. Rất dễ xảy ra chuyện báo cáo đánh giá một đằng, sản phẩm chạy một nẻo. Ở đây, con số 54,9% nói về đúng màn hình này.
 >
-> Bên phải là hàng đợi của người duyệt. Mỗi ca đi từ chờ xem, đang xem, tới đã duyệt, hoặc chuyển lên cấp trên. Muốn đóng ca thì phải ghi quyết định. Ai làm, lúc nào, quyết định gì đều nằm trong nhật ký không sửa được.
+> Bên phải là hàng đợi. Muốn đóng ca, người duyệt phải ghi mình đồng ý hay không đồng ý với máy, và nhật ký không sửa được. Trước mắt, đó là trách nhiệm. Về lâu dài, những chỗ người và máy bất đồng chính là nơi quý nhất để tìm hiểu mô hình còn sai ở đâu.
 
 **Dẫn sang:** "Nhìn lại cả hệ thống, dự án đã đạt được gì? Em xin mời bạn Chưởng tổng kết."
 
@@ -1257,7 +1262,7 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 25. Kết luận
 
-**Chưởng, 1:50.** *[Chỉ lần lượt bốn ô số. Khi nói hạn chế thì nhìn thầy cô, nói thẳng.]*
+**Chưởng, 1:55.** *[Chỉ lần lượt bốn ô số. Khi nói hạn chế thì nhìn thầy cô, nói thẳng.]*
 
 ### 1. Phân tích kĩ
 
@@ -1287,15 +1292,13 @@ Tổng thời gian nói khoảng **37 phút** ở tốc độ 130 từ mỗi ph�
 
 ### 2. Lời thuyết trình
 
-> Quay lại câu hỏi ban đầu: ca nào cần xem trước, và tin được đến đâu? Nhóm em xin trả lời bằng bốn ý.
+> Em xin trở lại câu hỏi đầu bài: bác sĩ nên làm gì với con số 20%? Giờ nhóm em có thể trả lời. Hai mươi phần trăm ấy đúng mức, vì O/E từ 1,00 đến 1,02. Có lý do kèm theo, và lý do đã được kiểm. Và nếu mô hình không chắc, nó sẽ nói ra.
 >
-> Một, dữ liệu 606,6 triệu dòng, vượt sức một máy dùng pandas, đã được xử lý bằng Spark, nhanh hơn 3,51 lần khi dùng 8 lõi. Hai, xác suất khớp với thực tế, và mô hình hơn các thang điểm lâm sàng đã so.
+> Nhưng con số em muốn thầy cô nhớ nhất là **5 trên 8**. Nhóm em dựng tám lớp kiểm chứng, và năm loại lỗi đã thật sự xuất hiện: troponin bị đọc thành thiếu, bước kiểm nguồn gốc lệch nhau, hai mô hình chênh ít hơn mức dao động, trọng số lớp làm hỏng xác suất, và dữ liệu trôi theo năm. Không lỗi nào được phát hiện nhờ AUC. Nếu chỉ nhìn AUC, nhóm em đã đứng đây với một kết quả đẹp và sai.
 >
-> Ba, nhóm em xây tám lớp kiểm chứng, và năm loại lỗi đã xảy ra thật trong lúc làm, từ troponin bị đọc thành thiếu tới trọng số lớp làm hỏng xác suất. Cả năm đều bị bắt bởi lớp kiểm chứng, không phải bởi AUC. Bốn, chỉ xem 10% số ca đã gặp hơn một nửa số ca tử vong.
+> Hạn chế thì em xin nói thẳng. Dữ liệu từ một bệnh viện. EMR mới đo hai mức. P2 còn yếu, và phân tích cho thấy nó cần thêm thông tin chứ không cần thuật toán mới. Sự cố là mô phỏng, và chưa có bác sĩ dùng thử. Bước tiếp theo là kiểm định ở bệnh viện khác, kể cả tại Việt Nam.
 >
-> Nhóm em cũng xin nói rõ hạn chế. Dữ liệu đến từ một bệnh viện, EMR mới đo hai mức, P2 còn thấp, sự cố dữ liệu là mô phỏng, và chưa có bác sĩ dùng thử. Hướng tiếp theo là kiểm định ở bệnh viện khác, kể cả dữ liệu Việt Nam, và đánh giá cùng bác sĩ.
->
-> Điều nhóm em học được là: một mô hình đáng tin không phải mô hình không bao giờ sai, mà là mô hình cho ta biết khi nào nó có thể sai.
+> Điều nhóm em học được là: mô hình đáng tin không phải mô hình không bao giờ sai, mà là mô hình cho ta biết khi nào nó có thể sai.
 
 **Kết:** "Nhóm em xin cảm ơn thầy cô đã lắng nghe, và xin nhận câu hỏi."
 
