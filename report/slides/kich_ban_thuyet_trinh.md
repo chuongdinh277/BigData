@@ -6,7 +6,7 @@ Kịch bản cho 25 slide trong `HeartGuard_AI_Nhom11.pptx`. Mỗi slide có ba 
 - **2. Lời thuyết trình:** lời nói nguyên văn. Mỗi slide đi theo mạch: vấn đề, con số nói lên điều gì, vì sao như vậy, và nó làm nhóm thay đổi điều gì. Chữ in **đậm** là số cần nhấn; chữ trong ngoặc *[như thế này]* là chỉ dẫn. Nói xong câu **Dẫn sang** mới bấm slide sau.
 - **3. Câu hỏi thầy có thể hỏi:** câu trả lời ngắn, có số liệu và có nêu giới hạn.
 
-Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi phút, chưa tính demo trực tiếp và hỏi đáp.
+Tổng thời gian nói khoảng **45 phút** ở tốc độ 130 từ mỗi phút, chưa tính demo trực tiếp và hỏi đáp.
 
 ## Phân công
 
@@ -16,7 +16,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 | Hùng | 7–9 | 6:05 |
 | Khoẻ | 10–13, 16 | 9:40 |
 | Hà | 14–15, 21–22 | 7:20 |
-| Chiến | 17–20, 23–24 | 10:35 |
+| Chiến | 17–20, 23–24 | 10:45 |
 
 ## Mạch của bài
 
@@ -41,7 +41,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 | 17 | Phát hiện thay đổi dữ liệu | Chiến | 2:00 |
 | 18 | Phát hiện thay đổi mô hình và cách bảo trì | Chiến | 1:50 |
 | 19 | Nhất quán giữa các nhóm bệnh nhân | Chiến | 1:45 |
-| 20 | Nhất quán khi thiếu dữ liệu: lỗi "thiếu = ổn" | Chiến | 1:55 |
+| 20 | Nhất quán khi thiếu dữ liệu: lỗi "thiếu = ổn" | Chiến | 2:05 |
 | 21 | Xem xét thủ công: hàng đợi vừa sức người duyệt | Hà | 1:40 |
 | 22 | Xem xét thủ công: ca nào là "tin cậy thấp"? | Hà | 2:05 |
 | 23 | Hệ thống demo: màn hình dự đoán cho bác sĩ | Chiến | 1:40 |
@@ -1008,7 +1008,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 
 ## Slide 20. Nhất quán khi thiếu dữ liệu: lỗi "thiếu = ổn"
 
-**Chiến, 1:55.** *[Chỉ ô −48%, ô 1,78, rồi ô 2,5%, sau đó khung Nguyên nhân.]*
+**Chiến, 2:05.** *[Chỉ ô −48%, ô 1,78, rồi ô 2,5%, sau đó khung Nguyên nhân.]*
 
 ### 1. Phân tích kĩ
 
@@ -1018,7 +1018,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 |---|---|
 | Che dữ liệu | `trustworthy_ai/robustness.py`: xoá cả giá trị đầu, thấp nhất, cao nhất và bật cờ thiếu, giống như bệnh nhân thật sự không được xét nghiệm. |
 | −48% PR-AUC | Che toàn bộ xét nghiệm, sinh hiệu và chỉ số ngoại trú: 0,344 còn 0,180. |
-| O/E 1,78 | `mask_mnar()` chỉ che phần tư giá trị xấu nhất, ví dụ creatinine cao nhất hoặc natri thấp nhất. Đây là tình huống nguy hiểm nhất. |
+| O/E 1,78 | `mask_mnar()` chỉ che phần tư giá trị xấu nhất, ví dụ creatinine cao nhất hoặc natri thấp nhất. Che toàn bộ thì O/E là 1,91, nên chỉ mất phần tư xấu nhất đã hại gần bằng mất trắng. |
 | 2,5% so với 4,9% | Tỷ lệ tử vong của ca thiếu xét nghiệm chính so với toàn bộ. |
 | Cờ thiếu xét nghiệm | `MISSING_KEY_LAB` bật khi thiếu creatinine, BUN, natri, hemoglobin hoặc bạch cầu. |
 
@@ -1032,7 +1032,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 
 **Ý nghĩa, và vì sao làm như vậy**
 
-- **Hai kiểu thiếu khác hẳn nhau.** Thiếu ngẫu nhiên, như mất phiếu, làm mô hình kém đi. Thiếu có quy luật, như người nặng lại chưa kịp đo, làm mô hình sai theo hướng nguy hiểm.
+- **Hai kiểu thiếu khác hẳn nhau.** Che toàn bộ xét nghiệm và sinh hiệu thì O/E lên 1,91. Chỉ che phần tư giá trị xấu nhất, O/E đã lên 1,78. Mất ít dữ liệu hơn nhiều mà hại gần bằng, vì đó đúng là phần báo hiệu ca nặng. Cả hai kiểu đều sai cùng hướng: đánh giá thấp nguy cơ.
 - **Mô hình không sai về thống kê.** Trong dữ liệu, người thiếu xét nghiệm đúng là tử vong ít hơn: 2,5% so với 4,9%. Sai ở chỗ mang quy luật đó sang người thiếu xét nghiệm vì lý do khác.
 - **Đây là bài học về tương quan và nhân quả.** Không được xét nghiệm không làm ai khoẻ lên. Bác sĩ thấy khoẻ nên mới không xét nghiệm.
 - **Vì sao sửa bằng cờ mà không sửa bằng mô hình?** Nhóm đã thử bỏ cờ thiếu, lỗi vẫn còn. Khi thuật toán không tự thấy chỗ hỏng, cần một luật an toàn đặt bên ngoài.
@@ -1042,7 +1042,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 
 > Ở phần SHAP, bạn Khoẻ có nói mô hình học một phần từ việc bác sĩ chỉ định xét nghiệm. Đây là hệ quả, và là phát hiện nhóm em lo nhất.
 >
-> Em che dữ liệu theo hai kiểu. Che ngẫu nhiên tất cả thì PR-AUC giảm 48%. Mô hình kém đi vì mất thông tin, đúng như mong đợi. Nhưng khi chỉ che phần tư giá trị xấu nhất, tức là người nặng nhất lại đúng là người chưa có kết quả, thì O/E vọt lên **1,78**. Mô hình không chỉ kém đi, mà sai theo hướng nguy hiểm: trấn an ta về đúng những người đang nguy kịch.
+> Em che dữ liệu theo hai kiểu. Che toàn bộ xét nghiệm và sinh hiệu của mọi người thì PR-AUC giảm 48%, và O/E lên 1,91. Mất hết dữ liệu thì kém đi, điều đó dễ hiểu. Cái đáng sợ là kiểu thứ hai: chỉ che phần tư giá trị xấu nhất, tức là người nặng nhất lại đúng là người chưa có kết quả. Chỉ mất một phần tư, mà O/E đã lên **1,78**, gần bằng mất trắng. Mô hình sai theo hướng nguy hiểm: trấn an ta về đúng những người đang nguy kịch.
 >
 > Vì sao? Trong dữ liệu, người thiếu xét nghiệm chính chỉ tử vong 2,5%, so với 4,9% chung. Bác sĩ thấy bệnh nhân ổn nên không chỉ định. Mô hình học được quy luật "thiếu nghĩa là ổn". Về thống kê, nó không sai. Nhưng nó nhầm tương quan với nhân quả: không xét nghiệm không làm ai khoẻ lên.
 >
@@ -1053,7 +1053,7 @@ Tổng thời gian nói khoảng **44 phút** ở tốc độ 130 từ mỗi ph�
 ### 3. Câu hỏi thầy có thể hỏi
 
 - **Bỏ các cột đánh dấu thiếu đi thì sao?** Nhóm đã thử bỏ cờ thiếu và số lần xét nghiệm: PR-AUC P1 từ 0,307 còn 0,297. Khi che một nửa dữ liệu, bản không cờ vẫn có O/E 1,42. Vậy bỏ cờ không chữa được lỗi, vì cách ghi dữ liệu đã mang sẵn tín hiệu.
-- **MCAR và MNAR là gì?** MCAR là thiếu hoàn toàn ngẫu nhiên, như rơi mất phiếu. MNAR là việc thiếu phụ thuộc vào chính giá trị bị thiếu, như người quá nặng chưa kịp lấy máu. Loại sau nguy hiểm hơn.
+- **MCAR và MNAR là gì?** MCAR là thiếu hoàn toàn ngẫu nhiên, như rơi mất phiếu. MNAR là việc thiếu phụ thuộc vào chính giá trị bị thiếu, như người quá nặng chưa kịp lấy máu. Cùng một lượng mất, loại sau hại hơn vì nó xoá đúng phần báo hiệu ca nặng.
 - **Điền giá trị thiếu tốt hơn, như MICE, có sửa được không?** Không. Bốn cách điền chênh nhau không quá 0,005 PR-AUC. Vấn đề nằm ở ý nghĩa của việc thiếu, không ở cách điền số.
 - **Có cờ rồi thì đã hết nguy hiểm chưa?** Giảm chứ chưa hết. Ca có cờ mà xác suất thấp vẫn có thể xếp cuối hàng đợi khi năng lực duyệt nhỏ. Cách dứt điểm là nhắc làm bổ sung xét nghiệm.
 
