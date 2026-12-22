@@ -31,7 +31,7 @@ from pyspark.sql import functions as F
 
 from data_spark import features as f1
 from data_spark.common.io import REPO_ROOT, icd_prefix_condition, load_yaml, read_table
-from data_spark.common.session import get_spark
+from data_spark.common.session import get_spark, maybe_broadcast
 
 TASKS = {"p2": "label_readmit30", "p3": "label_mort90"}
 LAST_HOURS = 48
@@ -68,7 +68,6 @@ def stay_features(base: DataFrame, icustays: DataFrame, dx: DataFrame, comorb: d
         ((F.unix_timestamp("dischtime") - F.unix_timestamp("admittime")) / 86400.0).alias("los_days"),
         discharge_location_group(F.col("discharge_location")).alias("discharge_location_group"),
     )
-    # Thời gian ICU, cắt vào [admittime, dischtime] để không tính phần sau xuất viện
     icu = (b.join(icustays.select("hadm_id", "intime", "outtime"), "hadm_id")
            .withColumn("s", F.greatest("intime", "admittime"))
            .withColumn("e", F.least("outtime", "dischtime"))
@@ -102,7 +101,7 @@ def event_max_times(lab_win: DataFrame, vit_events: DataFrame | None) -> DataFra
 def vitals_events(chartevents: DataFrame, base: DataFrame, vit_cfg: dict, strict_store: bool) -> DataFrame:
     ids = [i for c in vit_cfg.values() for i in c["itemids"]]
     j = (chartevents.filter(F.col("itemid").isin(ids)).select("hadm_id", "charttime", "storetime")
-         .join(F.broadcast(base.select("hadm_id", "admittime", "prediction_time")), "hadm_id")
+         .join(maybe_broadcast(base.select("hadm_id", "admittime", "prediction_time")), "hadm_id")
          .filter((F.col("charttime") >= F.col("admittime")) & (F.col("charttime") <= F.col("prediction_time"))))
     if strict_store:
         j = j.filter(F.col("storetime").isNull() | (F.col("storetime") <= F.col("prediction_time")))
@@ -177,6 +176,7 @@ def write_report(path: Path, gold: DataFrame, task: str, n_base: int, check: dic
 
 def main(argv=None) -> None:
     from data_spark.quality_discharge import check_discharge_gold
+    from observability import gate
 
     cfg = load_yaml("configs/data.yaml")
     ap = argparse.ArgumentParser(description="Gold P2/P3 (mốc = dischtime)")
@@ -189,6 +189,7 @@ def main(argv=None) -> None:
     ap.add_argument("--out", default=None, help="Mặc định <gold>/<task>/<version>")
     ap.add_argument("--sample-frac", type=float, default=None)
     ap.add_argument("--no-storetime-filter", action="store_true")
+    ap.add_argument("--new-baseline", action="store_true", help="Lập lại mốc tham chiếu của bộ giám sát từ lô này")
     ap.add_argument("--report", default=None, help="Mặc định results/data/features_<task>.md")
     args = ap.parse_args(argv)
 
@@ -209,9 +210,21 @@ def main(argv=None) -> None:
     check = check_discharge_gold(gold, task=args.task, cohort=cohort, labels=labels, evidence=evidence,
                                  strict_store=not args.no_storetime_filter)
     print(f"[quality] {check['status']} {check['counts']}")
-    if check["status"] != "PASSED":
-        raise SystemExit(f"Gold {args.task.upper()} không qua kiểm tra: {check['counts']}")
-    gold.repartition(4).write.mode("overwrite").parquet(out)
+    passed = check["status"] == "PASSED"
+    key = gate.batch_key(args.task, args.sample_frac)
+    store = gate.JsonStore(f"{gate.private_base(cfg)}/{key}", spark)
+    watch = gate.assess(gold, task=args.task, store=store, version=args.version, new_baseline=args.new_baseline,
+                        steps=[{"step": "features", "status": "OK", "seconds": round(time.time() - t0, 1)}],
+                        stage_rows={"cohort": n_base})
+    publish = passed and not watch["blocked"]
+    if publish:
+        gold.repartition(4).write.mode("overwrite").parquet(out)
+    gate.finalize(watch, store=store, key=key, published=publish, quality_status=check["status"],
+                  threshold=int(cfg["privacy"]["small_cell_threshold"]))
+    if not publish:
+        why = "bị bộ giám sát chặn" if passed else f"không qua kiểm tra: {check['counts']}"
+        print(f"[DỪNG] Gold {args.task.upper()} {why}; {out} giữ nguyên")
+        raise SystemExit(gate.EXIT_BLOCKED)
     print(f"[OK] Đã ghi → {out}")
     write_report(report, gold, args.task, n_base, check, args)
     print(f"[OK] Báo cáo → {report} · {time.time() - t0:.1f}s")

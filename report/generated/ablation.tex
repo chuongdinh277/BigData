@@ -1,14 +1,16 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Ablation các tối ưu của Spark (8 core)}\label{tab:ablation}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lr}
+\caption{Ablation các tối ưu Spark trên 8 lõi (tắt broadcast gồm cả ngưỡng tự động và gợi ý trong mã)}\label{tab:ablation}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lrr}
 \toprule
-Cấu hình & Giây \\
+Cấu hình & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{So với đầy đủ} \\
 \midrule
-full & 194,6 \\
-no\_aqe & 194,0 \\
-no\_auto\_broadcast & 194,1 \\
+Đầy đủ & 198,2 & mốc \\
+Tắt AQE & 193,9 & $-$2\% \\
+Tắt AQE và broadcast & 241,9 & +22\% \\
+Tắt broadcast & 253,4 & +28\% \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

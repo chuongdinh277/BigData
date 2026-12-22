@@ -1,15 +1,16 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
 \caption{Đặc trưng trôi nhiều nhất theo lô (P1): vượt ngưỡng PSI null và quan trọng nhất với bộ phân loại miền}\label{tab:drift_features}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrp{0.32\textwidth}p{0.36\textwidth}}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lr>{\raggedright\arraybackslash}p{0.32\columnwidth}>{\raggedright\arraybackslash}p{0.36\columnwidth}}
 \toprule
-Giai đoạn & AUC miền & PSI vượt ngưỡng null & Bộ phân loại miền dựa vào \\
+Giai đoạn & \multicolumn{1}{c}{AUC miền} & PSI vượt ngưỡng null & Bộ phân loại miền dựa vào \\
 \midrule
-2011 - 2013 & 0,732 & n\_prior\_hf\_adm, n\_prior\_adm\_365d, admission\_location\_group, days\_since\_last\_discharge & n\_prior\_hf\_adm, admission\_location\_group, days\_since\_last\_discharge, age \\
-2014 - 2016 & 0,863 & admission\_location\_group, n\_prior\_hf\_adm, admission\_type\_group, days\_since\_last\_discharge & n\_prior\_hf\_adm, admission\_type\_group, admission\_location\_group, days\_since\_last\_discharge \\
-2017 - 2019 & 0,956 & admission\_location\_group, n\_prior\_hf\_adm, admission\_type\_group, days\_since\_last\_discharge & admission\_location\_group, n\_prior\_hf\_adm, days\_since\_last\_discharge, admission\_type\_group \\
-2020 - 2022 & 0,989 & admission\_location\_group, n\_prior\_hf\_adm, days\_since\_last\_discharge, omr\_weight\_last & admission\_location\_group, days\_since\_last\_discharge, first\_admission, omr\_weight\_last \\
+2011--2013 & 0,732 & \texttt{n\_prior\_hf\_adm}, \texttt{n\_prior\_adm\_365d}, \texttt{admission\_location\_group}, \texttt{days\_since\_last\_discharge} & \texttt{n\_prior\_hf\_adm}, \texttt{admission\_location\_group}, \texttt{days\_since\_last\_discharge}, \texttt{age} \\
+2014--2016 & 0,863 & \texttt{admission\_location\_group}, \texttt{n\_prior\_hf\_adm}, \texttt{admission\_type\_group}, \texttt{days\_since\_last\_discharge} & \texttt{n\_prior\_hf\_adm}, \texttt{admission\_type\_group}, \texttt{admission\_location\_group}, \texttt{days\_since\_last\_discharge} \\
+2017--2019 & 0,956 & \texttt{admission\_location\_group}, \texttt{n\_prior\_hf\_adm}, \texttt{admission\_type\_group}, \texttt{days\_since\_last\_discharge} & \texttt{admission\_location\_group}, \texttt{n\_prior\_hf\_adm}, \texttt{days\_since\_last\_discharge}, \texttt{admission\_type\_group} \\
+2020--2022 & 0,989 & \texttt{admission\_location\_group}, \texttt{n\_prior\_hf\_adm}, \texttt{days\_since\_last\_discharge}, \texttt{omr\_weight\_last} & \texttt{admission\_location\_group}, \texttt{days\_since\_last\_discharge}, \texttt{first\_admission}, \texttt{omr\_weight\_last} \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{adjustbox}
+\end{table}

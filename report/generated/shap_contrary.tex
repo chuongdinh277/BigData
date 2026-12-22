@@ -1,0 +1,27 @@
+\begin{table}[!tp]
+\centering\footnotesize
+\caption{Các đặc trưng có chiều tác động ngược y văn: H1 chia điểm trong họ cột, H2 tín hiệu xu hướng, H3 chưa giải thích được}\label{tab:shap_contrary}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llrrrrl}
+\toprule
+Bài & Đặc trưng & \multicolumn{1}{c}{$\rho$ biên} & \multicolumn{1}{c}{$\rho$ họ} & \multicolumn{1}{c}{$\rho$ có điều kiện} & \multicolumn{1}{c}{$\rho$ xu hướng} & Kết luận \\
+\midrule
+P1 & \texttt{creatinine\_first} & $-$0,88 & $-$0,21 & $-$0,46 & $-$0,12 & H3 \\
+ & \texttt{bicarbonate\_first} & 0,86 & $-$0,41 & 0,61 & 0,26 & H1+H2 \\
+ & \texttt{anion\_gap\_first} & $-$0,33 & 0,53 & $-$0,35 & 0,17 & H1 \\
+ & \texttt{wbc\_first} & $-$0,21 & 0,83 & $-$0,21 & 0,11 & H1 \\
+\addlinespace[3pt]
+P2 & \texttt{bicarbonate\_first} & 0,87 & $-$0,06 & 0,72 & 0,32 & H2 \\
+ & \texttt{wbc\_first} & $-$0,60 & 0,43 & $-$0,44 & 0,06 & H1 \\
+ & \texttt{troponin\_t\_last} & $-$0,26 & 0,54 & $-$0,16 & 0,06 & H1 \\
+\addlinespace[3pt]
+P3 & \texttt{creatinine\_first} & $-$0,45 & $-$0,22 & $-$0,37 & 0,03 & H3 \\
+ & \texttt{creatinine\_max} & $-$0,44 & $-$0,25 & $-$0,35 & 0,12 & H3 \\
+ & \texttt{bicarbonate\_first} & 0,77 & 0,04 & 0,60 & 0,27 & H2 \\
+ & \texttt{wbc\_first} & $-$0,53 & 0,56 & $-$0,41 & 0,13 & H1 \\
+ & \texttt{lactate\_last} & $-$0,78 & 0,54 & $-$0,46 & $-$0,04 & H1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Tương quan Spearman: $\rho$ biên giữa giá trị và SHAP của cột; $\rho$ họ giữa giá trị xấu nhất và tổng SHAP của họ cột; $\rho$ có điều kiện giữa giá trị và SHAP trong từng tầng của giá trị xấu nhất; $\rho$ xu hướng giữa mức xấu đi trong cửa sổ và SHAP.}
+\end{table}

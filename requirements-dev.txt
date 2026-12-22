@@ -1,4 +1,3 @@
-# Môi trường phát triển: đầy đủ + Jupyter để chạy notebooks/
 -r requirements.txt
 jupyterlab>=4.2
 ipykernel>=6.29

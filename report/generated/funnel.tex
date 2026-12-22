@@ -1,15 +1,16 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Phễu thu gọn bảng labevents}\label{tab:funnel}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.62\columnwidth}r}
+\caption{Phễu thu gọn bảng \texttt{labevents} cho job đặc trưng P1}\label{tab:funnel}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.62\columnwidth}r}
 \toprule
-Bước & Số dòng \\
+Bước & \multicolumn{1}{c}{Số dòng} \\
 \midrule
 labevents toàn bộ & 158.374.764 \\
 20 xét nghiệm dùng làm đặc trưng & 61.937.884 \\
 thuộc bệnh nhân cohort suy tim & 20.272.318 \\
-trong cửa sổ [-6h, +24h] của lượt nhập viện & 2.588.878 \\
+trong cửa sổ [$-$6h, +24h] của lượt nhập viện & 2.588.878 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

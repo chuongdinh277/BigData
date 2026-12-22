@@ -1,0 +1,206 @@
+{
+  "machine": {
+    "platform": "Windows-10-10.0.19044-SP0",
+    "python": "3.12.0",
+    "cpu_count": 6,
+    "ram_gb": 31.8,
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel"
+  },
+  "engine": "rdd",
+  "results": [
+    {
+      "path": "gold_182790",
+      "rows": 182790,
+      "cores": 1,
+      "seconds": 28.043734200007748,
+      "all_seconds": [
+        28.043734200007748
+      ],
+      "engine": "rdd",
+      "partitions": 6
+    },
+    {
+      "path": "gold_365580",
+      "rows": 365580,
+      "cores": 1,
+      "seconds": 46.039798299985705,
+      "all_seconds": [
+        46.039798299985705
+      ],
+      "engine": "rdd",
+      "partitions": 12
+    },
+    {
+      "path": "gold_913950",
+      "rows": 913950,
+      "cores": 1,
+      "seconds": 111.95077450000099,
+      "all_seconds": [
+        111.95077450000099
+      ],
+      "engine": "rdd",
+      "partitions": 30
+    },
+    {
+      "path": "gold_2010690",
+      "rows": 2010690,
+      "cores": 1,
+      "seconds": 215.1918491999968,
+      "all_seconds": [
+        215.1918491999968
+      ],
+      "engine": "rdd",
+      "partitions": 66
+    },
+    {
+      "path": "gold_182790",
+      "rows": 182790,
+      "cores": 2,
+      "seconds": 14.809878500003833,
+      "all_seconds": [
+        14.809878500003833
+      ],
+      "engine": "rdd",
+      "partitions": 6
+    },
+    {
+      "path": "gold_365580",
+      "rows": 365580,
+      "cores": 2,
+      "seconds": 24.662314899993362,
+      "all_seconds": [
+        24.662314899993362
+      ],
+      "engine": "rdd",
+      "partitions": 12
+    },
+    {
+      "path": "gold_913950",
+      "rows": 913950,
+      "cores": 2,
+      "seconds": 59.966152300010435,
+      "all_seconds": [
+        59.966152300010435
+      ],
+      "engine": "rdd",
+      "partitions": 30
+    },
+    {
+      "path": "gold_2010690",
+      "rows": 2010690,
+      "cores": 2,
+      "seconds": 125.8275188000116,
+      "all_seconds": [
+        125.8275188000116
+      ],
+      "engine": "rdd",
+      "partitions": 66
+    },
+    {
+      "path": "gold_182790",
+      "rows": 182790,
+      "cores": 4,
+      "seconds": 12.47332690001349,
+      "all_seconds": [
+        12.47332690001349
+      ],
+      "engine": "rdd",
+      "partitions": 6
+    },
+    {
+      "path": "gold_365580",
+      "rows": 365580,
+      "cores": 4,
+      "seconds": 17.95382569998037,
+      "all_seconds": [
+        17.95382569998037
+      ],
+      "engine": "rdd",
+      "partitions": 12
+    },
+    {
+      "path": "gold_913950",
+      "rows": 913950,
+      "cores": 4,
+      "seconds": 44.49309830000857,
+      "all_seconds": [
+        44.49309830000857
+      ],
+      "engine": "rdd",
+      "partitions": 30
+    },
+    {
+      "path": "gold_2010690",
+      "rows": 2010690,
+      "cores": 4,
+      "seconds": 95.43123879999621,
+      "all_seconds": [
+        95.43123879999621
+      ],
+      "engine": "rdd",
+      "partitions": 66
+    },
+    {
+      "path": "gold_182790",
+      "rows": 182790,
+      "cores": 6,
+      "seconds": 13.234066900011385,
+      "all_seconds": [
+        13.234066900011385
+      ],
+      "engine": "rdd",
+      "partitions": 6
+    },
+    {
+      "path": "gold_365580",
+      "rows": 365580,
+      "cores": 6,
+      "seconds": 19.112895500002196,
+      "all_seconds": [
+        19.112895500002196
+      ],
+      "engine": "rdd",
+      "partitions": 12
+    },
+    {
+      "path": "gold_913950",
+      "rows": 913950,
+      "cores": 6,
+      "seconds": 45.33184049997362,
+      "all_seconds": [
+        45.33184049997362
+      ],
+      "engine": "rdd",
+      "partitions": 30
+    },
+    {
+      "path": "gold_2010690",
+      "rows": 2010690,
+      "cores": 6,
+      "seconds": 95.20890159998089,
+      "all_seconds": [
+        95.20890159998089
+      ],
+      "engine": "rdd",
+      "partitions": 66
+    }
+  ],
+  "pandas": [
+    {
+      "rows": 182790,
+      "read_s": 0.39056510000955313,
+      "profile_s": 1.8288943999796174
+    },
+    {
+      "rows": 365580,
+      "read_s": 0.7949700999888591,
+      "profile_s": 2.0649569999950472
+    },
+    {
+      "rows": 913950,
+      "read_s": 1.288004500005627,
+      "profile_s": 4.742865200008964
+    }
+  ],
+  "note": "Spark local mode trên một máy; dữ liệu giả nhân bản từ 200.000 dòng Gold giả."
+}

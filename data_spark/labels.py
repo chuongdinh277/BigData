@@ -229,7 +229,6 @@ def _build_p2(
         F.col("admittime").cast("timestamp").alias("_next_admittime"),
         F.upper(F.trim(F.col("admission_type"))).alias("_next_admission_type"),
     )
-    # Không rõ loại nhập viện thì không tính là tái nhập viện ngoài kế hoạch.
     readmission_keys = (
         index.join(
             next_admissions,

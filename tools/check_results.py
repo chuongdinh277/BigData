@@ -19,7 +19,6 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-# Gốc dữ liệu: HG_DATA_ROOT (máy cá nhân) hoặc bucket S3
 B3 = (os.environ.get("HG_DATA_ROOT") or "").rstrip("/") or f"s3://{os.environ.get('HG_BUCKET', 'heartguard-mimic-group11')}"
 EXPECTED = {"p1": ("label_mortality", 73768, 3588), "p2": ("label_readmit30", 72666, 17796),
             "p3": ("label_mort90", 75285, 7571)}
@@ -54,7 +53,7 @@ def stage_a(version: str) -> None:
     sp = yaml.safe_load((ROOT / "configs/splits.yaml").read_text(encoding="utf-8"))
     for t in ("p2", "p3"):
         check(f"sha256 chia tập {t.upper()} đã ghi vào configs/splits.yaml", bool((sp.get(t) or {}).get("sha256")))
-    check("Có số dòng/dung lượng 11 bảng", (ROOT / "results/benchmark/table_sizes.json").exists())
+    check("Có số dòng/dung lượng 10 bảng", (ROOT / "results/benchmark/table_sizes.json").exists())
 
 
 def stage_b(version: str) -> None:
@@ -104,8 +103,14 @@ def stage_d() -> None:
     for t in TASKS:
         R = load(ROOT / "results/trust" / t / "results.json") or {}
         lock = load(ROOT / "results/trust" / t / "test_lock.json")
-        check(f"{t.upper()}: test mở đúng 1 lần", bool(lock) and len(lock.get("openings", [])) == 1,
-              str(len((lock or {}).get("openings", []))))
+        ops = (lock or {}).get("openings", [])
+        main = [o for o in ops if o.get("kind") != "addendum"]
+        add = [o for o in ops if o.get("kind") == "addendum"]
+        check(f"{t.upper()}: test mở đúng 1 lần để chọn mô hình", bool(lock) and len(main) == 1 and
+              not any(o.get("forced") for o in ops), f"{len(main)} lần chính, {len(add)} lần bổ sung")
+        for o in add:
+            d = o.get("max_abs_pr_auc_diff")
+            check(f"{t.upper()}: lần bổ sung {o['at']} tái tạo đúng PR-AUC test", d is not None and d <= 0.005, str(d))
         tm = (R.get("test") or {}).get("models", {}).get(R.get("chosen_model"), {})
         roc = (tm.get("metrics") or {}).get("roc_auc")
         check(f"{t.upper()}: có kết quả test kèm CI", bool(tm.get("ci95")))

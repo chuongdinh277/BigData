@@ -1,17 +1,20 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Ngưỡng mức nguy cơ trên xác suất đã hiệu chuẩn (dev, ngoài fold)}\label{tab:thresholds}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrr}
+\caption{Ngưỡng mức nguy cơ trên xác suất đã hiệu chuẩn (tập phát triển, ngoài fold)}\label{tab:thresholds}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llrrrrr}
 \toprule
-Bài & Mức & Ngưỡng & \% cảnh báo & Độ nhạy & PPV & NNE \\
+Bài & Mức & \multicolumn{1}{c}{Ngưỡng} & \multicolumn{1}{c}{\% cảnh báo} & \multicolumn{1}{c}{Độ nhạy} & \multicolumn{1}{c}{PPV} & \multicolumn{1}{c}{NNE} \\
 \midrule
 P1 & MEDIUM & 0,036 & 30,9\% & 80,0\% & 12,6\% & 7,9 \\
-P1 & HIGH & 0,163 & 6,3\% & 40,5\% & 31,0\% & 3,2 \\
+ & HIGH & 0,163 & 6,3\% & 40,5\% & 31,0\% & 3,2 \\
+\addlinespace[3pt]
 P2 & MEDIUM & 0,178 & 63,9\% & 80,0\% & 30,6\% & 3,3 \\
-P2 & HIGH & 0,225 & 45,0\% & 64,5\% & 35,1\% & 2,8 \\
+ & HIGH & 0,225 & 45,0\% & 64,5\% & 35,1\% & 2,8 \\
+\addlinespace[3pt]
 P3 & MEDIUM & 0,078 & 40,0\% & 80,0\% & 20,1\% & 5,0 \\
-P3 & HIGH & 0,192 & 15,4\% & 49,7\% & 32,5\% & 3,1 \\
+ & HIGH & 0,192 & 15,4\% & 49,7\% & 32,5\% & 3,1 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

@@ -42,21 +42,19 @@ def base_frame(spark, hadm_ids=(10,), admit=ADMIT, subject=1):
     )
 
 
-# ------------------------------------------------------------------ 1. schema
 def test_schema_columns_match_contract():
     schema = json.loads(features.SCHEMA_PATH.read_text(encoding="utf-8"))
     cols = features.schema_columns(schema)
     names = [n for n, _ in cols]
     assert (
         len(names) == 124 and len(set(names)) == 124
-    )  # 5 id + 1 nhãn + 4 subgroup + 114 đặc trưng
+    )
     assert "label_mortality" in names
     assert not set(names) & set(schema["forbidden_columns"])
-    assert sum(n.endswith("_missing") for n in names) == 21  # 20 lab + vitals_missing
+    assert sum(n.endswith("_missing") for n in names) == 21
     assert dict(cols)["n_lab_tests_24h"] == "int" and dict(cols)["age"] == "double"
 
 
-# ------------------------------------------------------------------ 2. quần thể P1
 def test_build_base_keeps_only_admissions_eligible_at_hour_24(spark):
     ddl = (
         "subject_id long, hadm_id long, admittime timestamp, dischtime timestamp, "
@@ -65,7 +63,7 @@ def test_build_base_keeps_only_admissions_eligible_at_hour_24(spark):
     cohort = frame(
         spark,
         [
-            (1, 10, ADMIT, ADMIT + timedelta(hours=25), None, 0),  # đủ điều kiện
+            (1, 10, ADMIT, ADMIT + timedelta(hours=25), None, 0),
             (
                 2,
                 20,
@@ -73,7 +71,7 @@ def test_build_base_keeps_only_admissions_eligible_at_hour_24(spark):
                 ADMIT + timedelta(hours=24),
                 None,
                 0,
-            ),  # xuất viện đúng giờ 24 -> loại
+            ),
             (
                 3,
                 30,
@@ -81,7 +79,7 @@ def test_build_base_keeps_only_admissions_eligible_at_hour_24(spark):
                 ADMIT + timedelta(days=2),
                 ADMIT + timedelta(hours=24),
                 1,
-            ),  # chết đúng giờ 24 -> loại
+            ),
             (
                 4,
                 40,
@@ -89,7 +87,7 @@ def test_build_base_keeps_only_admissions_eligible_at_hour_24(spark):
                 ADMIT + timedelta(days=5),
                 ADMIT + timedelta(days=3),
                 1,
-            ),  # chết sau 24h -> giữ, nhãn 1
+            ),
             (
                 5,
                 50,
@@ -97,7 +95,7 @@ def test_build_base_keeps_only_admissions_eligible_at_hour_24(spark):
                 ADMIT + timedelta(days=2),
                 ADMIT + timedelta(hours=5),
                 1,
-            ),  # chết trước 24h -> loại
+            ),
         ],
         ddl,
     )
@@ -146,10 +144,9 @@ def test_build_base_sampling_is_deterministic_by_subject(spark):
         by_subject[r.subject_id] += 1
     assert all(
         n == 2 for n in by_subject.values()
-    )  # lấy mẫu theo bệnh nhân, không tách đợt nhập viện
+    )
 
 
-# ------------------------------------------------------------------ 3. nhân khẩu học + subgroup
 def test_demographics_groups_icu_and_icd_version(spark):
     ddl = (
         "subject_id long, hadm_id long, admittime timestamp, prediction_time timestamp, gender string, "
@@ -224,12 +221,12 @@ def test_demographics_groups_icu_and_icd_version(spark):
                 10,
                 ADMIT + timedelta(hours=4),
                 ADMIT + timedelta(days=2),
-            ),  # vào ICU trước mốc -> 1
+            ),
             (
                 20,
                 ADMIT + timedelta(hours=30),
                 ADMIT + timedelta(days=3),
-            ),  # vào ICU sau mốc -> 0
+            ),
         ],
         "hadm_id long, intime timestamp, outtime timestamp",
     )
@@ -264,7 +261,6 @@ def test_demographics_groups_icu_and_icd_version(spark):
     assert [r[h].icd_version_group for h in (10, 20, 30)] == ["ICD10", "ICD9", "MIXED"]
 
 
-# ------------------------------------------------------------------ 4. tiền sử
 HF = {"icd9": ["428"], "icd10": ["I50"]}
 COMORB = {
     "ckd": {"icd9": ["585"], "icd10": ["N18"]},
@@ -283,16 +279,16 @@ def test_history_uses_only_previously_discharged_admissions(spark):
                 90,
                 datetime(2019, 8, 1),
                 datetime(2019, 8, 5),
-            ),  # cách 330 ngày -> trong 365 ngày
-            (1, 91, datetime(2020, 1, 1), datetime(2020, 1, 3)),  # cách 180 ngày
+            ),
+            (1, 91, datetime(2020, 1, 1), datetime(2020, 1, 3)),
             (
                 1,
                 85,
                 datetime(2018, 1, 1),
                 datetime(2018, 1, 5),
-            ),  # quá 365 ngày: vẫn là đợt trước, không tính vào 365d
-            (1, 100, cur, cur + timedelta(days=4)),  # chính nó
-            (1, 101, datetime(2021, 1, 1), datetime(2021, 1, 3)),  # tương lai
+            ),
+            (1, 100, cur, cur + timedelta(days=4)),
+            (1, 101, datetime(2021, 1, 1), datetime(2021, 1, 3)),
         ],
         "subject_id long, hadm_id long, admittime timestamp, dischtime timestamp",
     )
@@ -304,13 +300,13 @@ def test_history_uses_only_previously_discharged_admissions(spark):
             (91, "25000", 9),
             (85, "I5022", 10),
             (100, "I5022", 10),
-            (101, "N189", 10),  # dx của đợt hiện tại/tương lai KHÔNG được dùng
+            (101, "N189", 10),
         ],
         "hadm_id long, icd_code string, icd_version int",
     )
     row = features.history(base, adm, dx, HF, COMORB).collect()[0]
     assert row.n_prior_adm_365d == 2
-    assert row.n_prior_hf_adm == 2  # 90 (428.22) và 85 (I50.22)
+    assert row.n_prior_hf_adm == 2
     assert row.first_admission == 0
     assert row.days_since_last_discharge == pytest.approx(180.0)
     assert (row.hx_ckd, row.hx_diabetes) == (1, 1)
@@ -336,7 +332,6 @@ def test_history_for_first_admission_has_nulls_and_zero_counts(spark):
     assert (row.hx_ckd, row.hx_diabetes) == (0, 0)
 
 
-# ------------------------------------------------------------------ 5. OMR
 def test_omr_uses_latest_valid_value_strictly_before_admission(spark):
     admit = datetime(2150, 1, 10)
     base = base_frame(spark, admit=admit)
@@ -350,11 +345,11 @@ def test_omr_uses_latest_valid_value_strictly_before_admission(spark):
                 1,
                 "BMI (kg/m2)",
                 "31",
-            ),  # cùng ngày nhập viện -> loại
-            (1, date(2148, 1, 1), 1, "BMI (kg/m2)", "20"),  # quá 365 ngày
+            ),
+            (1, date(2148, 1, 1), 1, "BMI (kg/m2)", "20"),
             (1, date(2150, 1, 8), 1, "Weight (Lbs)", "200"),
             (1, date(2150, 1, 7), 1, "Blood Pressure", "128/70"),
-            (1, date(2150, 1, 6), 1, "eGFR", ">60"),  # chữ -> không parse
+            (1, date(2150, 1, 6), 1, "eGFR", ">60"),
             (1, date(2150, 1, 5), 1, "eGFR", "60"),
         ],
         "subject_id long, chartdate date, seq_num int, result_name string, result_value string",
@@ -363,10 +358,9 @@ def test_omr_uses_latest_valid_value_strictly_before_admission(spark):
     assert row.omr_bmi_last == 27.5
     assert row.omr_weight_last == pytest.approx(90.718, abs=1e-3)
     assert row.omr_sbp_last == 128.0
-    assert row.omr_egfr_last == 60.0  # lấy giá trị số hợp lệ gần nhất
+    assert row.omr_egfr_last == 60.0
 
 
-# ------------------------------------------------------------------ 6. xét nghiệm
 LAB_DDL = "subject_id long, itemid int, charttime timestamp, storetime timestamp, valuenum double, valueuom string"
 LAB_CFG = {"sodium": {"itemids": [11], "valid_range": [95, 185]}}
 
@@ -376,7 +370,7 @@ def lab_events(spark):
     return frame(
         spark,
         [
-            (1, 11, h(-6), h(-5), 138.0, "mEq/L"),  # đúng biên -6h: giữ, là giá trị đầu
+            (1, 11, h(-6), h(-5), 138.0, "mEq/L"),
             (1, 11, h(1), h(1), 137.0, "mEq/L"),
             (
                 1,
@@ -385,7 +379,7 @@ def lab_events(spark):
                 h(25),
                 136.0,
                 "mEq/L",
-            ),  # storetime sau mốc -> chưa có kết quả tại 24h -> loại
+            ),
             (
                 1,
                 11,
@@ -393,11 +387,11 @@ def lab_events(spark):
                 h(3),
                 250.0,
                 "mEq/L",
-            ),  # ngoài khoảng hợp lệ -> NULL, không vào min/max
-            (1, 11, h(24), h(24), 140.0, "mEq/L"),  # đúng biên 24h: giữ
-            (1, 11, h(25), h(25), 141.0, "mEq/L"),  # sau mốc -> loại
-            (1, 11, h(-7), h(-7), 120.0, "mEq/L"),  # trước biên -6h -> loại
-            (1, 11, h(5), h(5), 139.0, "mmol/L"),  # đơn vị khác -> loại, được đếm
+            ),
+            (1, 11, h(24), h(24), 140.0, "mEq/L"),
+            (1, 11, h(25), h(25), 141.0, "mEq/L"),
+            (1, 11, h(-7), h(-7), 120.0, "mEq/L"),
+            (1, 11, h(5), h(5), 139.0, "mmol/L"),
             (1, 11, h(6), h(6), 138.5, "mEq/L"),
         ],
         LAB_DDL,
@@ -409,7 +403,7 @@ def test_lab_window_and_features_respect_time_availability_range_and_unit(spark)
     lw = features.lab_window(lab_events(spark), base, strict_store=True)
     assert (
         lw.count() == 6
-    )  # 9 dòng - (storetime muộn) - (sau mốc 24h) - (trước biên -6h)
+    )
     out, stats = features.lab_features(lw, LAB_CFG, min_unit_share=0.5)
     row = out.collect()[0]
     assert row.sodium_first == 138.0
@@ -450,7 +444,6 @@ def test_lab_without_hadm_id_is_attached_by_subject_and_time(spark):
     assert out.collect()[0].sodium_first == 133.0
 
 
-# ------------------------------------------------------------------ 7. sinh hiệu ICU
 VIT_DDL = "hadm_id long, itemid int, charttime timestamp, storetime timestamp, valuenum double"
 VIT_CFG = {
     "heart_rate": {
@@ -472,12 +465,12 @@ def test_vitals_use_only_available_values_in_first_24_hours(spark):
         spark,
         [
             (10, 220045, h(1), h(1), 80.0),
-            (10, 220045, h(24), h(24), 100.0),  # đúng biên 24h -> giữ
-            (10, 220045, h(2), h(25), 60.0),  # storetime sau mốc -> loại
-            (10, 220045, h(25), h(25), 200.0),  # sau mốc -> loại
-            (10, 220045, h(3), h(3), 300.0),  # ngoài khoảng sinh lý -> loại
-            (10, 223761, h(4), h(4), 98.6),  # °F -> 37.0 °C
-            (10, 223761, h(5), h(5), 110.0),  # 43.3 °C > 43 -> loại sau quy đổi
+            (10, 220045, h(24), h(24), 100.0),
+            (10, 220045, h(2), h(25), 60.0),
+            (10, 220045, h(25), h(25), 200.0),
+            (10, 220045, h(3), h(3), 300.0),
+            (10, 223761, h(4), h(4), 98.6),
+            (10, 223761, h(5), h(5), 110.0),
         ],
         VIT_DDL,
     )
@@ -488,10 +481,9 @@ def test_vitals_use_only_available_values_in_first_24_hours(spark):
     assert row.temp_max_c == pytest.approx(37.0)
     assert (
         stats["n_raw"] == 5
-    )  # 7 dòng - (sau mốc 24h) - (storetime muộn); n_raw đếm trước khi lọc khoảng hợp lệ
+    )
 
 
-# ------------------------------------------------------------------ 8. ghép đầu–cuối
 def test_assemble_end_to_end_matches_contract(spark):
     items = load_yaml("configs/feature_items.yaml")
     schema = json.loads(features.SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -586,12 +578,12 @@ def test_assemble_end_to_end_matches_contract(spark):
 
     assert out.columns == [
         n for n, _ in features.schema_columns(schema)
-    ]  # đúng tên và đúng thứ tự
+    ]
     assert {f.name: f.dataType.simpleString() for f in out.schema.fields}[
         "hadm_id"
     ] == "bigint"
     rows = {r.hadm_id: r for r in out.collect()}
-    assert sorted(rows) == [10, 20]  # mỗi hadm_id đúng 1 dòng
+    assert sorted(rows) == [10, 20]
     r10, r20 = rows[10], rows[20]
     assert (
         r10.creatinine_first == 1.4
@@ -600,7 +592,7 @@ def test_assemble_end_to_end_matches_contract(spark):
     )
     assert (
         r10.sodium_missing == 1 and r10.sodium_first is None
-    )  # thiếu để NULL, không điền
+    )
     assert r10.n_lab_tests_24h == 2 and r20.n_lab_tests_24h == 0
     assert (r10.in_icu_24h, r20.in_icu_24h) == (1, 0)
     assert (r10.vitals_missing, r20.vitals_missing) == (0, 1) and r10.hr_mean == 88.0

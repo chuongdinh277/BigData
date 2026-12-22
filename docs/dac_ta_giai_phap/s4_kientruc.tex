@@ -1,0 +1,212 @@
+\section{Kiến trúc}\label{sec:arch}
+
+\subsection{Nguyên tắc kiến trúc}
+Khi thiết kế HeartGuard AI, nhóm đặt ra sáu nguyên tắc. Các quyết định thiết kế trình bày ở những mục sau đều xuất phát
+từ một hoặc nhiều nguyên tắc này.
+\begin{enumerate}
+\item \nb{Tách phần xử lý theo lượt khỏi phần phục vụ trực tuyến.} Pipeline Spark và quá trình huấn luyện chạy theo
+từng lượt A, B, C, D rồi dừng. Dịch vụ dự đoán chỉ đọc gói mô hình đã được tạo sẵn. Hai phần này chỉ trao đổi với nhau
+qua S3 chứ không gọi trực tiếp.
+\item \nb{Giao tiếp giữa các phân hệ qua hợp đồng dữ liệu.} Mỗi lần dữ liệu đi từ phân hệ này sang phân hệ khác, nó phải
+khớp với một lược đồ đã thống nhất và được kiểm tra tự động. Hệ thống có sáu hợp đồng như vậy, và mỗi thành viên phụ
+trách một phía của hợp đồng, nhờ đó các phân hệ được phát triển song song.
+\item \nb{Kiểm tra chất lượng trước khi ghi.} Một tầng dữ liệu hay một gói mô hình chỉ được ghi đè khi bước kiểm tra
+trước đó đã đạt.
+\item \nb{Không sửa, chỉ thêm phiên bản mới.} Mỗi bản Gold, bản chia dữ liệu và gói mô hình đều có số phiên bản và mã
+băm SHA256. Mỗi dự đoán lưu lại phiên bản mô hình đã tạo ra nó.
+\item \nb{Dữ liệu bệnh nhân chỉ lưu trên S3.} Kho mã nguồn, báo cáo và giao diện chỉ chứa số liệu tổng hợp.
+\item \nb{Một mã nguồn cho mọi quy mô.} Cùng một mã nguồn chạy được trên máy cá nhân với dữ liệu giả, trên EC2 ở chế độ
+\code{local[8]} và trên cụm EMR. Muốn đổi môi trường chỉ cần đổi cấu hình.
+\end{enumerate}
+
+\subsection{Sơ đồ container}
+Hình~\ref{fig:c4cont} là sơ đồ container, mức thứ hai của mô hình C4. Sơ đồ này tách hộp HeartGuard AI ở Hình~\ref{fig:c4ctx}
+thành các container, mỗi container là một tiến trình hoặc một kho dữ liệu chạy độc lập. Bên trái là phần phục vụ trực
+tuyến, chạy bằng Docker Compose. Bên phải là phần xử lý theo lượt, chạy trên cùng máy EC2 hoặc trên cụm EMR. Hai phần chỉ
+gặp nhau ở S3. Công nghệ và nhiệm vụ của từng container được tóm tắt trong Bảng~\ref{tab:containers}.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=0.6cm and 0.55cm, every node/.append style={font=\scriptsize}]
+% người dùng
+\node[c4p=2.9cm] (clin) at (0,0) {\textbf{Nhân viên y tế}\\{[Person]}};
+\node[c4p=2.9cm] (adm) at (4.0,0) {\textbf{Người duyệt, quản trị}\\{[Person]}};
+\node[c4p=2.9cm] (eng) at (12.6,0) {\textbf{Kỹ sư dữ liệu, ML}\\{[Person]}};
+% khối ứng dụng
+\node[c4c=4.8cm] (web) at (2.0,-2.4) {\textbf{Web SPA}\\{[Container: React 18, Vite, nginx]}\\Hai cổng \code{/app} và \code{/admin}; nginx chuyển \code{/api} sang API};
+\node[c4c=4.8cm] (api) at (2.0,-4.8) {\textbf{API dự đoán}\\{[Container: Python 3.12, FastAPI, Uvicorn]}\\Dự đoán, giải thích, hàng đợi, giám sát; nạp gói mô hình};
+\node[c4db=2.9cm] (pg) at (0,-7.3) {\textbf{CSDL vận hành}\\{[PostgreSQL 16]}\\dự đoán, ca duyệt, nhật ký, kết cục};
+\node[c4db=2.6cm] (res) at (3.6,-7.3) {\textbf{results/}\\{[Tệp JSON, CSV, PNG]}\\số liệu tổng hợp};
+% khối theo lượt
+\node[c4c=3.3cm] (spark) at (8.6,-2.4) {\textbf{Pipeline dữ liệu}\\{[Container: PySpark 3.5]}\\\code{data_spark/}: Bronze → Gold, cổng chất lượng};
+\node[c4c=3.3cm] (ml) at (12.6,-2.4) {\textbf{Huấn luyện và độ tin cậy}\\{[Container: Python, scikit-learn, XGBoost, LightGBM, SHAP]}\\\code{ml/}, \code{trustworthy_ai/}};
+\node[c4db=5.6cm] (s3) at (10.6,-5.6) {\textbf{Data lake S3}\\{[Amazon S3, SSE-S3]}\\\code{bronze/ silver/ processed/ gold/ splits/ model-artifacts/}};
+\node[c4x=2.3cm] (phy) at (12.6,-8.1) {\textbf{PhysioNet}\\{[External]}};
+\node[c4x=2.9cm] (gh) at (8.4,-8.1) {\textbf{GitHub}\\{[External]}\\mã nguồn, số liệu tổng hợp; CI: lint, test, build};
+% ranh giới
+\begin{scope}[on background layer]
+\node[bound, fit=(web)(api)(pg)(res), inner sep=9pt, label={[font=\scriptsize\itshape, anchor=north west]south west:EC2 m5.2xlarge · Docker Compose}] {};
+\node[bound, fit=(spark)(ml), inner sep=9pt, label={[font=\scriptsize\itshape, anchor=south west]north west:cùng EC2 (venv, local[8]) hoặc cụm EMR · chạy theo lượt}] {};
+\end{scope}
+\draw[arr] (clin) -- node[lbl, left] {HTTPS} (web.north -| clin);
+\draw[arr] (adm) -- node[lbl, right] {HTTPS +\\khoá} (web.north -| adm);
+\draw[arr] (web) -- node[lbl, right] {JSON/HTTP \code{/api/v1}} (api);
+\draw[arr] (api.south -| pg) -- node[lbl, right] {SQL} (pg);
+\draw[arr] (res) -- node[lbl, right] {đọc} (api.south -| res);
+\draw[arr] (s3.west) -- node[lbl, above, sloped] {gói mô hình (boto3, IAM Role)} (api.east);
+\draw[arr] (spark) -- node[lbl, left] {Parquet\\(s3a)} (s3.north -| spark);
+\draw[arr] (ml.south) -- node[lbl, right] {đọc Gold, ghi gói} (s3.north -| ml);
+\draw[arr] (phy) -- node[lbl, right] {csv.gz} (s3.south -| phy);
+\draw[arr] (eng) -- node[lbl, right] {SSH/SSM, CLI} (ml);
+\draw[darr] (ml.east) -- ++(0.6,0) |- node[lbl, pos=0.75] {git push: số liệu tổng hợp} ($(gh.south)+(0,-0.45)$) -- (gh.south);
+\draw[darr] (gh.west) -- node[lbl, above] {git pull} (res.east |- gh.west) -- (res.east);
+\end{tikzpicture}}
+\caption{Sơ đồ container (C4 mức 2)}\label{fig:c4cont}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Trách nhiệm của từng container}\label{tab:containers}
+\begin{tabular}{|L{2.99cm}|L{3.39cm}|L{8.56cm}|}
+\hline
+\textbf{Container} & \textbf{Công nghệ} & \textbf{Trách nhiệm} \\\hline
+Web SPA & React 18, TypeScript, Vite; nginx & Giao diện hai cổng; giữ khoá quản trị trong bộ nhớ phiên; chuyển tiếp \code{/api} \\\hline
+API dự đoán & FastAPI, Pydantic, SQLAlchemy & Kiểm tra đầu vào, chạy gói mô hình, gắn cờ, lưu dự đoán, quản lý vòng đời ca duyệt, giám sát, phân quyền, giới hạn tần suất \\\hline
+CSDL vận hành & PostgreSQL 16 & Lưu dự đoán, ca duyệt, nhật ký kiểm toán chỉ thêm, kết cục thật \\\hline
+results/ & Tệp tổng hợp (git) & Kết quả đánh giá, drift, benchmark để trang quản trị hiển thị; không chứa dữ liệu bệnh nhân \\\hline
+Pipeline dữ liệu & PySpark 3.5, Java 17 & Nạp, chuẩn hoá, dựng cohort, nhãn, đặc trưng, kiểm tra chất lượng, benchmark \\\hline
+Huấn luyện và độ tin cậy & scikit-learn, XGBoost, LightGBM, Optuna, SHAP & Chia tập, CV, chọn mô hình, hiệu chuẩn, tám lớp kiểm chứng, đóng gói \\\hline
+Data lake S3 & Amazon S3 & Kho duy nhất chứa dữ liệu thật và gói mô hình; quyền theo IAM Role \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Sơ đồ component của API}
+Hình~\ref{fig:c4comp} là sơ đồ component, mức thứ ba của mô hình C4, đi sâu vào container API dự đoán. Mỗi router đảm
+nhận một nhóm chức năng và dùng chung các component xác thực, giới hạn tần suất, nạp mô hình và truy cập CSDL. Gói mô hình
+được chạy bằng chính thư viện \code{trustworthy_ai} mà phía huấn luyện sử dụng, nên cách gắn cờ và giải thích ở API nhất quán với cách đã được kiểm chứng khi đánh giá mô hình.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\node[c4c=3.0cm] (web) at (0,0) {\textbf{Web SPA}\\{[Container]}};
+% tầng router
+\node[c4k=2.7cm] (rs) at (-6.4,-2.0) {\textbf{system}\\health, tasks, lịch sử, báo cáo, drift};
+\node[c4k=2.7cm] (rp) at (-3.2,-2.0) {\textbf{predict}\\schema, validate, explain, predict, extract};
+\node[c4k=2.7cm] (rw) at (0,-2.0) {\textbf{worklist}\\mẫu CSV, xếp hạng lô};
+\node[c4k=2.7cm] (rr) at (3.2,-2.0) {\textbf{reviews}\\hàng đợi, thống kê, chuyển trạng thái};
+\node[c4k=2.7cm] (rm) at (6.4,-2.0) {\textbf{monitoring, admin}\\kết cục, giám sát, dữ liệu, mô hình, nhật ký};
+% tầng dịch vụ
+\node[c4k=2.7cm] (auth) at (-6.4,-4.2) {\textbf{auth, ratelimit}\\dùng chung cho mọi router: khoá quản trị, khoá người duyệt; 120 lệnh ghi/phút};
+\node[c4k=2.7cm] (reg) at (-3.2,-4.2) {\textbf{registry}\\nạp gói theo bài, kiểm SHA256, 503 nếu thiếu};
+\node[c4k=2.7cm] (pdf) at (0,-4.2) {\textbf{pdf\_extract}\\đọc phiếu, quy đổi đơn vị};
+\node[c4k=2.7cm] (orm) at (3.2,-4.2) {\textbf{db (ORM)}\\4 bảng, trigger chặn sửa nhật ký};
+\node[c4k=2.7cm] (mon) at (6.4,-4.2) {\textbf{monitoring}\\chỉ số theo cửa sổ, ngưỡng null, khuyến nghị};
+% thư viện
+\node[c4k=6.0cm, fill=c4lib] (tai) at (-4.8,-6.3) {\textbf{trustworthy\_ai.bundle.ModelBundle}\\\code{predict}: to\_frame → input\_quality → predict\_proba (hiệu chuẩn, std 5 fold) → flag\_cases → conformal → explain\_row (SHAP)};
+\begin{scope}[on background layer]
+\node[bound, fit=(rs)(rm)(auth)(mon)(tai), inner sep=10pt, label={[font=\scriptsize\itshape, anchor=north]south:API dự đoán [Container: FastAPI]}] {};
+\end{scope}
+\node[c4db=2.6cm] (s3) at (-4.8,-9.0) {\textbf{S3 model-artifacts}\\{[Container]}};
+\node[c4db=2.6cm] (pg) at (3.2,-8.4) {\textbf{PostgreSQL}\\{[Container]}};
+\node[c4db=2.4cm] (res) at (6.4,-8.4) {\textbf{results/}\\{[Container]}};
+\draw[arr] (web.south) -- (rw.north);
+\foreach \r in {rs,rp,rr,rm} \draw[arr] (web.south) ++(0,-0.45) -| (\r.north);
+\draw[arr] (rp) -- (reg); \draw[arr] (rp.south east) -- (pdf.north west); \draw[arr] (rw.south west) -- (reg.north east);
+\draw[arr] (rr) -- (orm); \draw[arr] (rm) -- (mon); \draw[arr] (rm.south west) -- (orm.north east);
+\draw[arr] (reg) -- (tai.north -| reg);
+\draw[arr] (orm) -- node[lbl, right] {SQL} (pg);
+\draw[arr] (mon) -- node[lbl, right] {đọc} (res);
+\draw[arr] (mon.south west) -- (orm.south east |- mon.south west);
+\draw[arr] (s3) -- node[lbl, right] {tải, cache} (tai);
+\end{tikzpicture}}
+\caption{Sơ đồ component của API dự đoán (C4 mức 3)}\label{fig:c4comp}
+\end{figure}
+
+\subsection{Cấu trúc mô-đun mã nguồn}
+Mã nguồn được chia thư mục theo phân hệ. Bảng~\ref{tab:modules} cho biết mỗi thư mục cấp cao chứa những gì.
+
+\begin{table}[H]\centering\small
+\caption{Mô-đun mã nguồn và trách nhiệm}\label{tab:modules}
+\begin{tabular}{|L{3.4cm}|L{11.6cm}|}
+\hline
+\textbf{Thư mục} & \textbf{Nội dung chính} \\\hline
+\code{data_spark/} & \code{bronze_to_silver} (nạp có schema), \code{cohort}, \code{labels}, \code{features} (P1), \code{features_discharge} (P2, P3), \code{quality}, \code{quality_discharge} (cổng), \code{pipeline_runner} (điều phối staging → Gold), \code{benchmark}, \code{scaling} (đo strong/weak/ablation) \\\hline
+\code{ml/} & \code{common/} (cấu hình, đọc dữ liệu, chia tập, chỉ số, ghi kết quả), \code{models/} (logistic, XGBoost, LightGBM, random forest), \code{baselines} (GWTG-HF, HOSPITAL, LACE), \code{compare}, \code{trust/run} (lượt B, D) \\\hline
+\code{trustworthy_ai/} & \code{bundle} (gói mô hình), \code{calibration}, \code{evaluation} (bootstrap), \code{explain} (SHAP), \code{review} (luật, conformal, năng lực), \code{subgroup}, \code{robustness}, \code{drift}, \code{utility} (net benefit) \\\hline
+\code{backend/app/} & \code{main}, \code{config}, \code{auth}, \code{ratelimit}, \code{registry}, \code{db}, \code{schemas}, \code{monitoring}, \code{pdf_extract}, \code{routers/} (6 router) \\\hline
+\code{frontend/src/} & \code{pages/} (10 trang người dùng và quản trị), \code{pages/admin/} (4 trang), \code{components/} (khung cổng, ngữ cảnh bài toán, giám sát trực tiếp) \\\hline
+\code{configs/}, \code{contracts/} & Cấu hình dữ liệu, 20 xét nghiệm và sinh hiệu, mã ICD suy tim, sha256 bản chia; lược đồ Gold P1--P3, hợp đồng API \\\hline
+\code{deploy/} & Docker Compose, khởi tạo EC2, cụm Spark standalone, cụm EMR, chính sách IAM \\\hline
+\code{observability/} & Giám sát chất lượng dữ liệu: \code{profile} (hồ sơ cộng dồn, pandas và Spark), \code{contract} (Data SLO), \code{monitor} (kiểm tra sáu trụ cột), \code{diagnose} (nguyên nhân gốc), \code{gate} (cổng gọi trong pipeline trước khi phát hành Gold, nhật ký từng lô), \code{incidents} (tác động, khắc phục, nhật ký sự cố), \code{simulate} (mô phỏng sự cố để đánh giá) \\\hline
+\code{tools/} & Kiểm tra kết quả, đếm giá trị bị chặn, tạo dữ liệu giả, gói demo, kiểm tra bản triển khai, chạy lượt \\\hline
+\code{tests/} & 228 ca kiểm thử (pytest) \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Mô hình dữ liệu}
+
+\subsubsection{Các tầng dữ liệu trên S3}
+Dữ liệu trên S3 được tổ chức theo kiến trúc medallion, tức là chia thành nhiều tầng, tầng sau được sinh ra từ tầng trước.
+Bảng~\ref{tab:layers} mô tả đường dẫn, định dạng, tiến trình tạo ra và quyền truy cập của từng tầng.
+
+\begin{table}[H]\centering\small
+\caption{Các tầng dữ liệu trên S3 (kiến trúc medallion)}\label{tab:layers}
+\begin{tabular}{|L{1.95cm}|L{3.99cm}|L{3.12cm}|L{2.92cm}|L{2.34cm}|}
+\hline
+\textbf{Tầng} & \textbf{Đường dẫn} & \textbf{Định dạng, hạt} & \textbf{Tạo bởi} & \textbf{Quyền} \\\hline
+Bronze & \code{bronze/mimiciv/3.1/} & csv.gz gốc, 10 GB & tải một lần & chỉ đọc \\\hline
+Silver & \code{silver/}\texttt{<bảng>/} & Parquet, schema khai báo; \code{labevents} chia theo \code{itemid} & \code{bronze_to_silver} & đọc, ghi \\\hline
+Processed & \code{processed/} & cohort, nhãn P1--P3 & \code{cohort}, \code{labels} & đọc, ghi \\\hline
+Staging & \code{gold/<task>/_staging/} & ứng viên Gold & \code{features*} & đọc, ghi \\\hline
+Gold & \code{gold/<task>/v1_1/} & 1 dòng / lượt nhập viện + manifest & \code{pipeline_runner} khi PASSED & đọc \\\hline
+Splits & \code{splits/<task>/} & manifest \code{subject_id} → tập & \code{ml/common/split} & đọc \\\hline
+Artifacts & \code{model-artifacts/<task>/<version>/} & gói mô hình + SHA256SUMS & lượt B, D & API chỉ đọc \\\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Lược đồ CSDL vận hành}
+Hình~\ref{fig:erd} là sơ đồ thực thể -- quan hệ của CSDL vận hành, được định nghĩa trong \code{backend/app/db.py}. Bảng
+nhật ký \code{review_audit} chỉ cho phép thêm dòng mới. Tầng ORM chặn các lệnh \code{UPDATE} và \code{DELETE} trên bảng
+này, và trigger \code{review_audit_no_change} trong PostgreSQL chặn cả những câu lệnh SQL viết tay.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[
+  ent/.style={rectangle split, rectangle split parts=2, draw, rounded corners=2pt, font=\scriptsize, text width=4.3cm,
+    rectangle split part fill={hgblue!80, white}, align=left, inner sep=3pt},
+  every node/.append style={font=\scriptsize}]
+\node[ent] (pr) at (0,0) {\textcolor{white}{\textbf{predictions}}
+\nodepart{second}\textbf{PK} id : int\\case\_id : varchar(64)\\task : varchar (p1|p2|p3)\\model\_version : varchar\\features\_json : json\\probability, calibrated\_probability : float\\uncertainty\_std : float\\risk\_level : LOW|MEDIUM|HIGH\\review\_flag : bool\\result\_json : json (thẻ tin cậy)\\created\_at : timestamptz};
+\node[ent] (rv) at (6.4,0.4) {\textcolor{white}{\textbf{reviews}}
+\nodepart{second}\textbf{PK} id : int\\\textbf{FK,UQ} prediction\_id → predictions.id\\trigger\_reasons : json\\priority : int (1 cao nhất)\\status : PENDING|IN\_REVIEW|\\\quad REVIEWED|ESCALATED\\reviewer, decision, note : text\\created\_at, updated\_at};
+\node[ent] (au) at (12.0,0.4) {\textcolor{white}{\textbf{review\_audit}} \textcolor{white}{(chỉ thêm)}
+\nodepart{second}\textbf{PK} id : int\\\textbf{FK} review\_id → reviews.id\\old\_status, new\_status\\actor : system|admin|reviewer:<tên>\\decision, note\\at : timestamptz};
+\node[ent] (oc) at (6.4,-3.4) {\textcolor{white}{\textbf{prediction\_outcomes}}
+\nodepart{second}\textbf{PK} id : int\\\textbf{FK,UQ} prediction\_id → predictions.id\\label : 0|1 (kết cục thật)\\recorded\_by, note\\recorded\_at};
+\draw[thick] (pr.east |- rv.west) ++(0,0.3) -- node[above, pos=0.15] {1} node[above, pos=0.85] {0..1} (rv.west |- 0,0.7);
+\draw[thick] (rv.east) -- node[above, pos=0.15] {1} node[above, pos=0.85] {0..*} (au.west);
+\draw[thick] (pr.east) ++(0,-1.4) -| node[above, pos=0.1] {1} node[right, pos=0.9] {0..1} (oc.north);
+\end{tikzpicture}}
+\caption{Sơ đồ thực thể--quan hệ của CSDL vận hành}\label{fig:erd}
+\end{figure}
+
+Mỗi dự đoán có nhiều nhất một ca duyệt và một kết cục thật, còn mỗi ca duyệt có thể có nhiều dòng nhật ký. Khi khởi tạo
+lược đồ, hệ thống dùng khoá \code{pg_advisory_xact_lock} để tránh việc nhiều tiến trình Uvicorn cùng khởi động và tạo
+bảng hai lần.
+
+\subsection{Quyết định kiến trúc}
+Bảng~\ref{tab:adr} ghi lại mười một quyết định kiến trúc quan trọng. Với mỗi quyết định, nhóm ghi kèm phương án đã cân
+nhắc nhưng không chọn, và số liệu đo được để giải thích lựa chọn đó.
+
+\begin{longtable}{|C{0.88cm}|L{3.51cm}|L{3.22cm}|L{7.02cm}|}
+\caption{Bản ghi quyết định kiến trúc}\label{tab:adr}\\\hline
+\textbf{Mã} & \textbf{Quyết định} & \textbf{Phương án bị loại} & \textbf{Lý do, bằng chứng} \\\hline\endfirsthead
+\hline\textbf{Mã} & \textbf{Quyết định} & \textbf{Phương án bị loại} & \textbf{Lý do, bằng chứng} \\\hline\endhead
+AD1 & Spark + Parquet trên S3 & pandas trên một máy & pandas hết bộ nhớ sau 245 s khi nạp \code{labevents}; Parquet giảm 6,2 GB → 3,5 GB và cho đọc theo cột \\\hline
+AD2 & Lọc trước, join sau; broadcast bảng cohort nhỏ & Join toàn bảng rồi lọc & 158,37 triệu → 2,59 triệu dòng trước join; tắt broadcast làm thời gian chạy tăng 28\% (198,2 → 253,4 s) \\\hline
+AD3 & Chia tập theo bệnh nhân, khoá sha256 & Chia theo lượt nhập viện & Một bệnh nhân nhiều lượt sẽ rò rỉ giữa các tập; bản chia không đổi giữa các lượt chạy và tài khoản \\\hline
+AD4 & Chỉ ghi Gold khi cổng PASSED (ghi qua staging) & Ghi trước, kiểm tra sau & Cổng lineage đã ngăn một lần ghi Gold sai (29/11) \\\hline
+AD5 & Không trọng số lớp; hiệu chuẩn cross-fit & Trọng số lớp cho dữ liệu lệch & Trọng số lớp làm Brier tăng 2--4 lần, xác suất không còn khớp với tần suất thực tế \\\hline
+AD6 & Ngưỡng hàng đợi theo năng lực người xem & Ngưỡng F1 cố định & Ngưỡng F1 của P2 xếp 45\% lượt vào mức nguy cơ cao, hàng đợi chiếm 82\% \\\hline
+AD7 & Ngưỡng PSI từ phân phối null bootstrap theo cỡ lô & 0,10 / 0,25 cố định & Ngưỡng cố định dễ báo động giả với lô nhỏ và bỏ sót với lô lớn \\\hline
+AD8 & Conformal Mondrian để gắn cờ tin cậy thấp & Độ lệch giữa 5 mô hình fold & Độ lệch giữa các fold ở P1 chủ yếu chọn ca nguy cơ nền cao; conformal đạt độ phủ xấp xỉ 90\% ở cả lớp hiếm \\\hline
+AD9 & Nhật ký kiểm toán chặn bằng trigger CSDL & Chỉ chặn trong ứng dụng & SQL viết tay cũng không sửa, xoá được nhật ký \\\hline
+AD10 & Gói mô hình bất biến, tải từ S3 bằng IAM Role, kiểm SHA256 & Đóng mô hình vào ảnh Docker; access key trong \code{.env} & Đổi mô hình chỉ cần đổi \code{MODEL_VERSION_*}; không có bí mật AWS trên máy \\\hline
+AD11 & Một máy EC2 Docker Compose cho ứng dụng & Kubernetes, dịch vụ quản lý & Tải nhỏ (nguyên mẫu); cấu hình đơn giản, có thể dừng để tiết kiệm chi phí; chỉ pipeline cần mở rộng theo số máy và dùng EMR \\\hline
+\end{longtable}

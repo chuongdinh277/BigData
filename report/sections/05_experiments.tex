@@ -1,0 +1,95 @@
+\section{Experimental Design}\label{sec:experiments}
+
+\subsection{Environment and Configuration}
+Bảng~\ref{tab:env} tóm tắt môi trường. Mọi thí nghiệm trên dữ liệu thật chạy trên cùng một loại máy với seed 42 và bản chia tập khoá sha256. Toàn bộ thí nghiệm đã được chạy lại trên một tài khoản AWS mới và cho cùng kết quả.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Môi trường thực nghiệm}\label{tab:env}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.63\columnwidth}}
+\toprule
+Thành phần & Cấu hình \\
+\midrule
+Máy chính & EC2 m5.2xlarge, 8 vCPU, 32~GB RAM, Ubuntu \\
+Cụm mở rộng & Amazon EMR 7 (Spark 3.5, YARN): master m4.xlarge, 1--2 node core m4.large (2 vCPU, 8~GB) \\
+Spark & PySpark 3.5.3, Java 17, hadoop-aws 3.3.4; AQE bật \\
+Python & 3.12; scikit-learn, XGBoost, LightGBM, Optuna, SHAP \\
+Lưu trữ & S3; Bronze csv.gz 10~GB nén; Silver Parquet \\
+Giám sát dữ liệu & Máy cá nhân i7-8750H (6 lõi), 32~GB RAM; chỉ dữ liệu giả \\
+Lặp lại & Benchmark 3 lần mỗi cấu hình (EMR 2 lần), lấy trung vị; CI 95\% bằng 1.000--2.000 lần bootstrap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Datasets}
+Ba bộ Gold được tạo từ MIMIC-IV v3.1 (Bảng~\ref{tab:labels}). Gold P1 Dataset v1.1 có 73.768 dòng, 3.588 ca dương (4,86\%) và 114 đặc trưng; Gold P2, P3 có 146 đặc trưng. Dữ liệu được chia theo bệnh nhân 70/15/15 cho huấn luyện, kiểm định và kiểm tra, để mọi lượt nhập viện của một bệnh nhân nằm cùng một tập (Bảng~\ref{tab:split_p1}). Để đo weak scaling, pipeline tạo thêm bản Silver và cohort gồm 25\% và 50\% bệnh nhân bằng cùng một hàm băm \texttt{subject\_id}. Trong toàn cohort P1, tỷ lệ tử vong tăng từ 3,79\% (2008--2010) lên 8,01\% (2020--2022) trong khi số lượt giảm từ 34.553 xuống 5.117; đây là drift nhãn mà hệ thống cần phát hiện (Bảng~\ref{tab:year_groups}). Các phân tích drift ở Mục~\ref{sec:results} dùng tập phát triển nên có tỷ lệ và cỡ lô nhỏ hơn (Bảng~\ref{tab:drift}). Các thành viên không có quyền truy cập dữ liệu thật làm việc với dữ liệu giả cùng lược đồ.
+
+\gen{split_p1}
+\gen{year_groups}
+
+\subsection{Scenarios and Procedure}
+\textbf{E1. Hiệu năng và khả năng mở rộng.} Job tạo đặc trưng P1 trên toàn cohort được đo theo strong scaling (1, 2, 4, 8 lõi), weak scaling (dữ liệu tăng tỷ lệ với số lõi), ablation (tắt broadcast, tắt AQE, tắt cả hai) và trên cụm EMR 1 và 2 node. Đối chứng là pandas nạp toàn bộ \texttt{labevents} trên cùng máy.
+
+\textbf{E2. Huấn luyện và chọn mô hình.} Trên tập phát triển (huấn luyện cộng kiểm định), kiểm định chéo 5 fold được chạy theo \texttt{subject\_id}; mỗi lượt nhập viện nhận một dự đoán ngoài fold. Mọi phân tích độ tin cậy chạy trên dự đoán ngoài fold. Tập test chỉ được mở sau khi mô hình được chốt theo luật đặt trước, và mỗi lần mở được ghi vào tệp khoá.
+
+\textbf{E3. Độ tin cậy.} Hiệu chuẩn, giải thích, độ bền khi thiếu dữ liệu, nhóm con, drift và xem xét thủ công được đánh giá theo phương pháp ở Mục~\ref{sec:trust}.
+
+\textbf{E4. Giám sát sự cố dữ liệu.} MIMIC-IV là dữ liệu tĩnh, không có sự cố được gán nhãn, nên luồng Gold P1 được mô phỏng bằng dữ liệu giả, mỗi giờ một lô khoảng 2.000 dòng, rồi tạo sự cố đã biết nguyên nhân. Mỗi lần thử gồm 6 lô sạch làm tham chiếu, 3 lô sạch khởi động và sự cố kéo dài 4 lô. Có 17 kịch bản phủ sáu trụ cột, mỗi kịch bản lặp 10 seed, tổng cộng 170 sự cố; tỷ lệ báo động giả đo trên 510 lô sạch.
+
+\textbf{Quy trình tái lập.} Trên máy EC2 có quyền đọc bucket, một lệnh tạo Silver, sau đó một kịch bản chạy lần lượt bốn lượt A, B, C, D; sau mỗi lượt, một bộ kiểm tra tự động đối chiếu kết quả với ngưỡng hợp lệ, và một công cụ sinh toàn bộ bảng, hình cho báo cáo từ kết quả. Khi không có AWS, toàn hệ thống chạy được trên máy cá nhân với dữ liệu giả cùng lược đồ. Lệnh cụ thể được ghi trong \texttt{README.md}.
+
+\subsection{Baselines}
+Bảng~\ref{tab:baseline_design} liệt kê đối chứng cho từng câu hỏi thực nghiệm. Mỗi giải pháp đề xuất được so với ít nhất một phương án đơn giản hơn hoặc đang dùng trong thực tế. Bảng~\ref{tab:optuna} cho không gian tham số của ba họ mô hình học máy.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Các phương pháp đối chứng theo từng câu hỏi thực nghiệm}\label{tab:baseline_design}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.37\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}}
+\toprule
+Câu hỏi & Đối chứng & Giải pháp đề xuất \\
+\midrule
+Xử lý dữ liệu lớn & pandas nạp toàn bộ \texttt{labevents}; Spark 1 lõi; một node EMR & Spark 2--8 lõi; hai node EMR \\
+Tối ưu Spark & Tắt broadcast join; tắt AQE; tắt cả hai & Bật broadcast và AQE \\
+Khả năng phân biệt & Tỷ lệ nền; GWTG-HF (P1); HOSPITAL, LACE (P2); hồi quy logistic & XGBoost, LightGBM đã dò tham số \\
+Hiệu chuẩn & Không hiệu chỉnh; trọng số lớp & Platt hoặc isotonic, chọn bằng cross-fit \\
+Xử lý giá trị thiếu & Trung vị không cờ; để trống cho cây; MICE & Trung vị kèm cờ thiếu \\
+Bảo trì khi drift & Giữ nguyên mô hình & Hiệu chỉnh lại intercept; huấn luyện lại \\
+Hàng đợi duyệt ca & Ngưỡng tối đa F1 & Ngưỡng theo năng lực xem; cờ conformal \\
+Giám sát sự cố dữ liệu & B0: cổng chất lượng khi ghi Gold; B1: B0 thêm PSI $>$ 0,25 & Sáu trụ cột theo Data SLO; ngưỡng PSI toàn lô; cửa sổ trượt; chẩn đoán \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Không gian tham số dò bằng Optuna TPE (50 lượt thử, tối đa PR-AUC)}\label{tab:optuna}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.7\columnwidth}}
+\toprule
+Mô hình & Tham số và miền tìm kiếm \\
+\midrule
+Hồi quy logistic & $C \in [10^{-4}; 10^{2}]$ (log); chuẩn hoá L1 hoặc L2; trọng số lớp: không hoặc cân bằng \\
+XGBoost & Số cây 100--450; độ sâu 3--8; tốc độ học $[0{,}015; 0{,}2]$ (log); \texttt{min\_child\_weight} 1--15; subsample, colsample $[0{,}6; 1]$; $\gamma \in [0; 5]$; $\lambda \in [10^{-3}; 20]$, $\alpha \in [10^{-4}; 5]$ (log) \\
+LightGBM & Số cây 100--500; độ sâu 3--10; số lá 7--$\min(127, 2^{\text{độ sâu}})$; tốc độ học $[0{,}01; 0{,}2]$ (log); \texttt{min\_child\_samples} 10--100; subsample, colsample $[0{,}6; 1]$; $\lambda \in [10^{-3}; 20]$, $\alpha \in [10^{-4}; 10]$ (log) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}\label{sec:metrics}
+\textbf{Xử lý dữ liệu.} Trung vị thời gian chạy, thông lượng, speedup $S(n)=T(1)/T(n)$, hiệu suất $E(n)=S(n)/n$, phần tuần tự $s$ theo định luật Amdahl $S(n) = 1/(s + (1-s)/n)$, khả năng hoàn thành trong giới hạn bộ nhớ 32~GB và chi phí hạ tầng.
+
+\textbf{Phân tích dữ liệu.} Gọi $y_i$ là nhãn, $p_i$ là xác suất đã hiệu chuẩn, $N$ là số lượt và $\bar y$ là tỷ lệ dương. Chỉ số chính là PR-AUC, ký hiệu AP, kèm $\mathrm{lift} = \mathrm{AP}/\bar y$:
+\begin{equation}
+\mathrm{AP} = \sum_k (R_k - R_{k-1})\, P_k .
+\end{equation}
+Hiệu chuẩn đo bằng $\mathrm{O/E} = \bar y / \bar p$, calibration slope, Brier và sai số hiệu chuẩn kỳ vọng trên 10 bin:
+\begin{equation}
+\mathrm{BS} = \frac{1}{N}\sum_i (p_i - y_i)^2, \qquad \mathrm{ECE} = \sum_{b} \frac{|S_b|}{N}\, \big| \bar y_{S_b} - \bar p_{S_b} \big| .
+\end{equation}
+Các chỉ số khác gồm ROC-AUC, F1, độ nhạy, PPV và lợi ích ròng tại ngưỡng $p_t$:
+\begin{equation}
+\mathrm{NB}(p_t) = \frac{\mathrm{TP}}{N} - \frac{\mathrm{FP}}{N}\cdot\frac{p_t}{1-p_t} .
+\end{equation}
+Drift đo bằng PSI giữa phân phối tham chiếu $a$ và hiện tại $b$:
+\begin{equation}
+\mathrm{PSI} = \sum_{k} (b_k - a_k)\ln\frac{b_k}{a_k} .
+\end{equation}
+Mọi CI 95\% dùng bootstrap theo bệnh nhân.
+
+\textbf{Giám sát dữ liệu.} Tỷ lệ phát hiện trong 4 lô kể từ khi xảy ra sự cố, MTTD và MTTDiag theo (3), (4), độ đúng chẩn đoán top-1, tỷ lệ báo động giả trên lô sạch.

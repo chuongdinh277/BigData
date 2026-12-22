@@ -11,15 +11,15 @@ from sqlalchemy.orm import Session
 
 from trustworthy_ai import DISCLAIMER
 
+from ..auth import optional_admin
 from ..config import TASK_INFO, settings
-from ..db import Prediction, get_session
-from ..registry import registry
+from ..db import Prediction, PredictionOutcome, get_session
+from ..registry import is_demo_version, registry
 from .predict import _clean
 from ..schemas import PredictionOut, Task
 
 router = APIRouter()
 
-# Mỗi "kind" là một khóa trong results/trust/<task>/results.json (do ml.trust.run sinh ra)
 REPORT_KEYS = {
     "summary": ["task_name", "data_version", "run_id", "git_commit", "real_data", "dev", "chosen_model", "chosen_by",
                 "model_version", "n_features"],
@@ -34,13 +34,16 @@ REPORT_KEYS = {
     "drift": ["drift", "temporal_validation", "coding_drift", "maintenance"],
     "review": ["review_dev", "review_test", "confidence_validation_dev", "confidence_validation_test",
                "risk_coverage_dev", "risk_coverage_test", "capacity_dev", "review_rules_summary"],
+    "v2": ["addendum_consistency", "conformal_dev", "conformal_test", "confidence_by_reason_test", "capacity_queue_test",
+           "subgroup_tests_test", "imputation_dev", "category_shift", "history_window_check"],
 }
 
 
 @router.get("/health", tags=["hệ thống"])
 def health():
     return {"status": "ok", "models_loaded": {t: m.model_version for t, m in registry.models.items()},
-            "model_errors": registry.errors, "disclaimer": DISCLAIMER}
+            "demo_models": sorted(t for t, m in registry.models.items() if is_demo_version(m.model_version)),
+            "model_source": settings.model_source, "model_errors": registry.errors, "disclaimer": DISCLAIMER}
 
 
 @router.get("/tasks", tags=["hệ thống"])
@@ -50,6 +53,7 @@ def tasks():
         m = registry.get(t)
         out.append({"task": t, **TASK_INFO[t], "enabled": m is not None and t in settings.tasks,
                     "model_version": m.model_version if m else None, "thresholds": m.thresholds if m else None,
+                    "demo": bool(m) and is_demo_version(m.model_version),
                     "error": registry.errors.get(t)})
     return out
 
@@ -60,19 +64,28 @@ def predictions(task: str | None = None, limit: int = Query(50, le=500), offset:
     q = select(Prediction)
     if task:
         q = q.where(Prediction.task == task)
-    q = q.order_by(Prediction.created_at.desc()).limit(limit).offset(offset)
+    q = q.order_by(Prediction.created_at.desc(), Prediction.id.desc()).limit(limit).offset(offset)
+    rows = list(db.scalars(q))
+    labels = dict(db.execute(select(PredictionOutcome.prediction_id, PredictionOutcome.label)
+                             .where(PredictionOutcome.prediction_id.in_([p.id for p in rows]))).all()) if rows else {}
     return [PredictionOut(id=p.id, case_id=p.case_id, task=p.task, model_version=p.model_version,
                           calibrated_probability=p.calibrated_probability, risk_level=p.risk_level,
-                          review_flag=bool(p.review_flag), created_at=p.created_at) for p in db.scalars(q)]
+                          review_flag=bool(p.review_flag), created_at=p.created_at, outcome=labels.get(p.id))
+            for p in rows]
 
 
 @router.get("/predictions/{prediction_id}", tags=["lịch sử"])
-def prediction_detail(prediction_id: int, db: Session = Depends(get_session)):
+def prediction_detail(prediction_id: int, db: Session = Depends(get_session), admin: bool = Depends(optional_admin)):
+    """Cổng người dùng xem lại kết quả và giải thích; toàn bộ đầu vào ca bệnh (`features`) chỉ trả cho quản trị,
+    giống hàng đợi review (đầu vào ca bệnh là dữ liệu nhạy cảm)."""
     p = db.get(Prediction, prediction_id)
     if p is None:
         raise HTTPException(404, "Không có dự đoán này")
-    return {"id": p.id, "case_id": p.case_id, "task": p.task, "features": p.features_json, "result": p.result_json,
-            "review_id": p.review.id if p.review else None, "created_at": p.created_at}
+    return {"id": p.id, "case_id": p.case_id, "task": p.task, "features": p.features_json if admin else None,
+            "result": p.result_json,
+            "review_id": p.review.id if p.review else None, "created_at": p.created_at,
+            "outcome": ({"label": p.outcome.label, "recorded_by": p.outcome.recorded_by, "note": p.outcome.note,
+                         "recorded_at": p.outcome.recorded_at} if p.outcome else None)}
 
 
 def _results_dir(task: str):
@@ -87,7 +100,6 @@ def _results(task: str) -> dict:
     path = _results_dir(task) / "results.json"
     if not path.exists():
         raise HTTPException(404, f"Chưa có kết quả đánh giá cho {task}. Chạy: HG_TASK={task} python -m ml.trust.run")
-    # results.json do json.dumps ghi có thể chứa NaN (chỉ số không xác định) → đổi thành null khi trả API
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -96,7 +108,11 @@ def report(task: Task, kind: str):
     if kind not in REPORT_KEYS:
         raise HTTPException(404, f"kind phải là một trong {sorted(REPORT_KEYS)}")
     R = _results(task)
-    return _clean({"task": task, "kind": kind, **{k: R.get(k) for k in REPORT_KEYS[kind]}})
+    out = {"task": task, "kind": kind, **{k: R.get(k) for k in REPORT_KEYS[kind]}}
+    if kind == "v2":
+        sh = R.get("shap") or {}
+        out.update({"shap_contrary": sh.get("contrary_explanations"), "monotone": sh.get("monotone_experiment")})
+    return _clean(out)
 
 
 @router.get("/reports/{task}/figures/{name}", tags=["báo cáo"])

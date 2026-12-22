@@ -1,0 +1,273 @@
+{
+  "url": "http://localhost:8080",
+  "at": "2026-12-13T09:36:11+00:00",
+  "health": {
+    "status": "ok",
+    "models_loaded": {
+      "p1": "p1-xgboost-20261212-f4920db",
+      "p2": "p2-lightgbm-20261212-f4920db",
+      "p3": "p3-xgboost-20261212-f4920db"
+    },
+    "demo_models": [],
+    "model_source": "s3",
+    "model_errors": {},
+    "disclaimer": "Research prototype – not for clinical use"
+  },
+  "tasks": {
+    "p1": {
+      "task": "p1",
+      "name": "Tử vong trong viện",
+      "prediction_time": "24 giờ sau nhập viện",
+      "outcome": "tử vong trong lần nằm viện này",
+      "enabled": true,
+      "model_version": "p1-xgboost-20261212-f4920db",
+      "thresholds": {
+        "low_medium": 0.03560365363955498,
+        "medium_high": 0.16299429535865784,
+        "target_recall_medium": 0.8,
+        "at_medium": {
+          "threshold": 0.03560365363955498,
+          "tp": 2440.0,
+          "fp": 16952.0,
+          "fn": 609.0,
+          "tn": 42759.0,
+          "precision": 0.12582508250825084,
+          "recall": 0.8002623811085602,
+          "specificity": 0.7160992112006163,
+          "npv": 0.9859573879358052,
+          "fpr": 0.2839007887993837,
+          "flag_rate": 0.3089866156787763,
+          "f1": 0.2174591150127
+        },
+        "at_high": {
+          "threshold": 0.16299429535865784,
+          "tp": 1236.0,
+          "fp": 2748.0,
+          "fn": 1813.0,
+          "tn": 56963.0,
+          "precision": 0.3102409638554217,
+          "recall": 0.40537881272548376,
+          "specificity": 0.9539783289511146,
+          "npv": 0.969154076493807,
+          "fpr": 0.046021671048885465,
+          "flag_rate": 0.06347992351816444,
+          "f1": 0.3514858524100668
+        }
+      },
+      "demo": false,
+      "error": null
+    },
+    "p2": {
+      "task": "p2",
+      "name": "Tái nhập viện 30 ngày",
+      "prediction_time": "Lúc xuất viện",
+      "outcome": "tái nhập viện ngoài kế hoạch trong 30 ngày",
+      "enabled": true,
+      "model_version": "p2-lightgbm-20261212-f4920db",
+      "thresholds": {
+        "low_medium": 0.17755738243683294,
+        "medium_high": 0.22459454525928105,
+        "target_recall_medium": 0.8,
+        "at_medium": {
+          "threshold": 0.17755738243683294,
+          "tp": 12080.0,
+          "fp": 27368.0,
+          "fn": 3019.0,
+          "tn": 19245.0,
+          "precision": 0.3062259176637599,
+          "recall": 0.8000529836413007,
+          "specificity": 0.4128676549460451,
+          "npv": 0.864399928135106,
+          "fpr": 0.587132345053955,
+          "flag_rate": 0.6392273787918071,
+          "f1": 0.4429207839111225
+        },
+        "at_high": {
+          "threshold": 0.22459454525928105,
+          "tp": 9743.0,
+          "fp": 18022.0,
+          "fn": 5356.0,
+          "tn": 28591.0,
+          "precision": 0.35090941833243294,
+          "recall": 0.6452745214914895,
+          "specificity": 0.6133696608242336,
+          "npv": 0.8422246442984652,
+          "fpr": 0.3866303391757664,
+          "flag_rate": 0.44991249675913925,
+          "f1": 0.4546005972377753
+        }
+      },
+      "demo": false,
+      "error": null
+    },
+    "p3": {
+      "task": "p3",
+      "name": "Tử vong 90 ngày sau xuất viện",
+      "prediction_time": "Lúc xuất viện",
+      "outcome": "tử vong trong 90 ngày sau xuất viện",
+      "enabled": true,
+      "model_version": "p3-xgboost-20261212-f4920db",
+      "thresholds": {
+        "low_medium": 0.07842506709724745,
+        "medium_high": 0.1916375965662874,
+        "target_recall_medium": 0.8,
+        "at_medium": {
+          "threshold": 0.07842506709724745,
+          "tp": 5136.0,
+          "fp": 20435.0,
+          "fn": 1283.0,
+          "tn": 37029.0,
+          "precision": 0.2008525282546635,
+          "recall": 0.8001246300046736,
+          "specificity": 0.6443860503967701,
+          "npv": 0.966511797870119,
+          "fpr": 0.35561394960322984,
+          "flag_rate": 0.40027863437847316,
+          "f1": 0.3211003438574555
+        },
+        "at_high": {
+          "threshold": 0.1916375965662874,
+          "tp": 3190.0,
+          "fp": 6633.0,
+          "fn": 3229.0,
+          "tn": 50831.0,
+          "precision": 0.3247480403135498,
+          "recall": 0.4969621436360804,
+          "specificity": 0.8845712098009189,
+          "npv": 0.9402700702922678,
+          "fpr": 0.11542879019908116,
+          "flag_rate": 0.15376547751357952,
+          "f1": 0.39280876739317816
+        }
+      },
+      "demo": false,
+      "error": null
+    }
+  },
+  "predictions": {
+    "p1": {
+      "model_version": "p1-xgboost-20261212-f4920db",
+      "calibrated_probability": 0.00458,
+      "risk_level": "LOW",
+      "threshold": 0.16299429535865784,
+      "review": {
+        "flag": false,
+        "reasons": [],
+        "priority": 0,
+        "review_id": null
+      }
+    },
+    "p2": {
+      "model_version": "p2-lightgbm-20261212-f4920db",
+      "calibrated_probability": 0.12446,
+      "risk_level": "LOW",
+      "threshold": 0.22459454525928105,
+      "review": {
+        "flag": false,
+        "reasons": [],
+        "priority": 0,
+        "review_id": null
+      }
+    },
+    "p3": {
+      "model_version": "p3-xgboost-20261212-f4920db",
+      "calibrated_probability": 0.00762,
+      "risk_level": "LOW",
+      "threshold": 0.1916375965662874,
+      "review": {
+        "flag": false,
+        "reasons": [],
+        "priority": 0,
+        "review_id": null
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "API trả lời /health",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "Đủ 3 bài toán đã nạp",
+      "ok": true,
+      "detail": "p1=p1-xgboost-20261212-f4920db, p2=p2-lightgbm-20261212-f4920db, p3=p3-xgboost-20261212-f4920db"
+    },
+    {
+      "check": "Không gói nào là gói DEMO",
+      "ok": true,
+      "detail": "demo: không"
+    },
+    {
+      "check": "Nạp gói từ S3 (MODEL_SOURCE=s3)",
+      "ok": true,
+      "detail": "model_source=s3"
+    },
+    {
+      "check": "P1: đúng gói của lượt D",
+      "ok": true,
+      "detail": "đang chạy p1-xgboost-20261212-f4920db · results/ ghi p1-xgboost-20261212-f4920db"
+    },
+    {
+      "check": "P1: ngưỡng HIGH khớp results/",
+      "ok": true,
+      "detail": "0.1630 so với 0.1630"
+    },
+    {
+      "check": "P1: dự đoán đủ thẻ tin cậy",
+      "ok": true,
+      "detail": "HTTP 200 · p=0.00458 · LOW · p1-xgboost-20261212-f4920db"
+    },
+    {
+      "check": "P1: kiểm tra drift lô mới",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "P2: đúng gói của lượt D",
+      "ok": true,
+      "detail": "đang chạy p2-lightgbm-20261212-f4920db · results/ ghi p2-lightgbm-20261212-f4920db"
+    },
+    {
+      "check": "P2: ngưỡng HIGH khớp results/",
+      "ok": true,
+      "detail": "0.2246 so với 0.2246"
+    },
+    {
+      "check": "P2: dự đoán đủ thẻ tin cậy",
+      "ok": true,
+      "detail": "HTTP 200 · p=0.12446 · LOW · p2-lightgbm-20261212-f4920db"
+    },
+    {
+      "check": "P2: kiểm tra drift lô mới",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "P3: đúng gói của lượt D",
+      "ok": true,
+      "detail": "đang chạy p3-xgboost-20261212-f4920db · results/ ghi p3-xgboost-20261212-f4920db"
+    },
+    {
+      "check": "P3: ngưỡng HIGH khớp results/",
+      "ok": true,
+      "detail": "0.1916 so với 0.1916"
+    },
+    {
+      "check": "P3: dự đoán đủ thẻ tin cậy",
+      "ok": true,
+      "detail": "HTTP 200 · p=0.00762 · LOW · p3-xgboost-20261212-f4920db"
+    },
+    {
+      "check": "P3: kiểm tra drift lô mới",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "Hàng đợi review đọc được (khoá quản trị)",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ],
+  "status": "PASSED"
+}

@@ -1,14 +1,16 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Kiểm chứng giải thích SHAP}\label{tab:shap_checks}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrr}
+\caption{Kiểm chứng giải thích TreeSHAP: tính cộng, độ ổn định giữa 5 fold, độ trung thực và chiều tác động}\label{tab:shap_checks}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llrrrl}
 \toprule
-Bài & Phương pháp & Sai số cộng & Spearman fold & Jaccard top-20 & Deletion k=5 & Đúng chiều \\
+Bài & Sai số cộng & \multicolumn{1}{c}{Spearman} & \multicolumn{1}{c}{Jaccard top-20} & \multicolumn{1}{c}{Che top-5} & Đúng chiều \\
 \midrule
-P1 & TreeSHAP & 8,0e-06 & 0,97 & 0,71 & 6,1 & 35/41 \\
-P2 & TreeSHAP & 9,8e-15 & 0,94 & 0,87 & 11,6 & 40/53 \\
-P3 & TreeSHAP & 7,4e-06 & 0,98 & 0,82 & 7,1 & 43/53 \\
+P1 & 8,0e-06 & 0,97 & 0,71 & 6,1 & 35/41 \\
+P2 & 9,8e-15 & 0,94 & 0,87 & 11,6 & 40/53 \\
+P3 & 7,4e-06 & 0,98 & 0,82 & 7,1 & 43/53 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Che top-5: tỷ số thay đổi logit khi che 5 đặc trưng SHAP lớn nhất so với che 5 đặc trưng ngẫu nhiên.}
+\end{table}

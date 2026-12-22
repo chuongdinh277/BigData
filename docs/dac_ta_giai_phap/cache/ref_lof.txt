@@ -1,0 +1,18 @@
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Ký hiệu dùng trong các sơ đồ của tài liệu}}{8}{figure.caption.2}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Phân chia đề tài thành bốn mảng và phân hệ tương ứng}}{11}{figure.caption.3}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Sơ đồ ngữ cảnh hệ thống (C4 mức 1)}}{12}{figure.caption.6}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ ca sử dụng (UML)}}{15}{figure.caption.9}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Sơ đồ container (C4 mức 2)}}{21}{figure.caption.10}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Sơ đồ component của API dự đoán (C4 mức 3)}}{22}{figure.caption.12}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Sơ đồ thực thể--quan hệ của CSDL vận hành}}{24}{figure.caption.15}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces DFD mức 0}}{26}{figure.caption.16}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces DFD mức 1}}{27}{figure.caption.17}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces DFD mức 2 cho nhánh xét nghiệm của tiến trình 3 (P1)}}{28}{figure.caption.19}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Lượt chạy và cổng chất lượng}}{29}{figure.caption.20}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Sơ đồ tuần tự dự đoán một ca}}{30}{figure.caption.21}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Sơ đồ tuần tự danh sách ưu tiên}}{31}{figure.caption.22}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Sơ đồ tuần tự ghi kết cục và giám sát}}{32}{figure.caption.23}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Máy trạng thái của ca duyệt (UML)}}{33}{figure.caption.24}%
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Bản đồ màn hình của ứng dụng web}}{44}{figure.caption.31}%
+\contentsline {figure}{\numberline {8.1}{\ignorespaces Sơ đồ triển khai trên AWS (UML)}}{46}{figure.caption.33}%
+\contentsline {figure}{\numberline {8.2}{\ignorespaces Quy trình CI (\code {.github/workflows/ci.yml})}}{48}{figure.caption.36}%

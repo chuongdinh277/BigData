@@ -140,7 +140,6 @@ def test_build_lineage_handles_null_and_clock_skew_storetime(spark, tmp_path):
 
     root = tmp_path / "silver"
     admit = ADMIT
-    # 1 bệnh nhân, 1 ca đủ điều kiện P1, 1 lab storetime=NULL và 1 vital storetime < charttime (đều <= prediction_time)
     spark.createDataFrame(
         [(1, 10, admit, admit + timedelta(days=3), None, "EW EMER.", "EMERGENCY ROOM", "HOME", "Medicare", "WHITE", admit, admit, 0)],
         "subject_id long, hadm_id long, admittime timestamp, dischtime timestamp, deathtime timestamp, "

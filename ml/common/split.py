@@ -133,7 +133,7 @@ def main(argv=None):
             raise SystemExit(f"[LỖI] Split {TASK.upper()} khác bản đã khóa: {m['sha256']} ≠ {locked} "
                              "(Gold khác bản đã chạy trên EC2 — kiểm tra lại số dòng/ca dương trước khi đi tiếp)")
         print(f"[OK] Split {TASK.upper()} trùng bản đã khóa" if locked else f"[CHÚ Ý] {TASK.upper()} chưa có sha256 khóa")
-    save_manifest(m, a.out)   # chỉ ghi khi đã qua kiểm tra (không để manifest sai nằm ở đường dẫn chuẩn)
+    save_manifest(m, a.out)
 
 
 if __name__ == "__main__":

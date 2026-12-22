@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Đưa các bảng MIMIC-IV 3.1 mà dự án dùng vào $HG_DATA_ROOT/bronze/mimiciv/3.1/{hosp,icu}/ rồi kiểm SHA256
-# theo SHA256SUMS.txt của PhysioNet. Chỉ người có quyền truy cập PhysioNet (DUA) được chạy.
-#
-#   bash tools/local/download_mimic.sh <username-physionet>       # tải từ physionet.org (tự gõ mật khẩu khi wget hỏi)
-#   bash tools/local/download_mimic.sh --from /mnt/d/mimic-iv-3.1 # đã có bản tải sẵn (thư mục chứa hosp/ và icu/)
-#
-# Mật khẩu chỉ gõ vào terminal khi được hỏi; không ghi vào file, không dán vào chat/AI.
 set -euo pipefail
 : "${HG_DATA_ROOT:?Đặt HG_DATA_ROOT trước (bootstrap_wsl.sh đã ghi vào ~/.bashrc)}"
 DEST="$HG_DATA_ROOT/bronze/mimiciv/3.1"
@@ -36,7 +29,6 @@ fi
 
 if [ -f "$DEST/SHA256SUMS.txt" ]; then
   echo "Kiểm SHA256..."
-  # SHA256SUMS.txt của PhysioNet ngăn cách mã và tên file bằng MỘT dấu cách; sha256sum -c cần hai → chuẩn hoá trước.
   (cd "$DEST" && grep -E "^[0-9a-f]{64} +($(IFS='|'; echo "${files[*]}"))$" SHA256SUMS.txt \
      | sed -E 's/^([0-9a-f]{64}) +/\1  /' | sha256sum -c -) || {
     echo "SAI SHA256 — xoá file hỏng rồi chạy lại (wget -c sẽ tải tiếp)."; exit 1; }

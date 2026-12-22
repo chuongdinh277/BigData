@@ -12,7 +12,7 @@ def _labs(values: dict[str, float], last: bool) -> dict:
     out = {}
     for lab, v in values.items():
         for k in _LAB_KEYS:
-            out[f"{lab}_{k}"] = v * {"first": 1.0, "min": 0.92, "max": 1.12}[k]
+            out[f"{lab}_{k}"] = round(v * {"first": 1.0, "min": 0.92, "max": 1.12}[k], 3)
         if last:
             out[f"{lab}_last"] = v
     return out

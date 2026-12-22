@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { adminApi, num, pct } from "../../api";
 import { ErrorBox, Table } from "../../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
-/** Danh mục gói mô hình: mỗi gói có SHA256SUMS, chỉ số CV và test (nếu đã mở), ngưỡng; gói nào đang phục vụ. */
 export default function Models() {
   const [rows, setRows] = useState<R[] | null>(null);
   const [error, setError] = useState<string | null>(null);

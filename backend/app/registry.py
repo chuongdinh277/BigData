@@ -17,17 +17,24 @@ from .config import settings
 LOG = logging.getLogger("heartguard.api.registry")
 
 
+DEMO_PREFIX = "synthetic-"
+
+
+def is_demo_version(model_version: str | None) -> bool:
+    """Gói huấn luyện trên dữ liệu GIẢ (tools/make_demo_bundles.py) — xác suất/ngưỡng của nó không phải số thật."""
+    return bool(model_version) and model_version.startswith(DEMO_PREFIX)
+
+
 def _latest_local(task: str) -> Path | None:
     d = settings.model_dir / task
     if not d.exists():
         return None
-    # "mới nhất" theo THỜI GIAN đóng gói (mtime của SHA256SUMS), không theo tên: tên bắt đầu bằng tên mô hình
     cands = sorted((p for p in d.iterdir() if p.is_dir() and (p / "SHA256SUMS").exists()),
                    key=lambda p: (p / "SHA256SUMS").stat().st_mtime)
     want = settings.model_versions.get(task)
     if want:
         return next((p for p in cands if p.name == want), None)
-    real = [p for p in cands if not p.name.startswith("synthetic-")]
+    real = [p for p in cands if not is_demo_version(p.name)]
     return (real or cands)[-1] if cands else None
 
 
@@ -38,7 +45,6 @@ def _latest_s3(task: str) -> str | None:
     want = settings.model_versions.get(task)
     if want:
         return f"s3://{bucket}/{key.rstrip('/')}/{task}/{want}/"
-    # phiên bản mới nhất = thư mục có SHA256SUMS được ghi gần nhất (gói chỉ được tải lên sau khi mở test)
     s3 = boto3.client("s3")
     sums = [o for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{key.rstrip('/')}/{task}/")
             for o in page.get("Contents", []) if o["Key"].endswith("/SHA256SUMS")]

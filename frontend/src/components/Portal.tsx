@@ -6,7 +6,6 @@ type Portal = "user" | "admin";
 
 const TITLE: Record<Portal, string> = { user: "Cổng người dùng", admin: "Cổng quản trị" };
 
-/** Khung chung của hai cổng: thanh bên riêng, banner cảnh báo nguyên mẫu, nút chuyển cổng. */
 export function PortalLayout({ portal, nav }: { portal: Portal; nav: { to: string; label: string }[] }) {
   const navigate = useNavigate();
   const logout = () => {
@@ -55,7 +54,6 @@ export function PortalLayout({ portal, nav }: { portal: Portal; nav: { to: strin
   );
 }
 
-/** Chặn cổng quản trị: hỏi máy chủ khoá có hợp lệ không (máy chủ không bật khoá thì vào thẳng). */
 export function AdminGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<"checking" | "ok" | "login">("checking");
   const [authOn, setAuthOn] = useState(true);
@@ -82,7 +80,6 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     check();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const submit = (e: FormEvent) => {

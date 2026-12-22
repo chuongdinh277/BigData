@@ -71,3 +71,21 @@ class PredictionOut(BaseModel):
     risk_level: str
     review_flag: bool
     created_at: datetime
+    outcome: int | None = None
+
+
+class OutcomeIn(BaseModel):
+    """Kết cục thật của MỘT dự đoán: 1 = có biến cố (tử vong / tái nhập viện), 0 = không."""
+    label: Literal[0, 1]
+    recorded_by: str = Field(..., min_length=1, max_length=64)
+    note: str | None = Field(None, max_length=2000)
+
+
+class OutcomeItem(BaseModel):
+    prediction_id: int
+    label: Literal[0, 1]
+
+
+class OutcomeBulk(BaseModel):
+    recorded_by: str = Field(..., min_length=1, max_length=64)
+    items: list[OutcomeItem] = Field(..., min_length=1, max_length=10000)

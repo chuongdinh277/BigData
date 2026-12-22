@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Query
@@ -31,7 +32,8 @@ def _json(p: Path):
 @router.get("/whoami")
 def whoami(role: str = Depends(require_admin)):
     """Cổng quản trị gọi khi đăng nhập để kiểm tra khoá."""
-    return {"role": role, "auth_enabled": bool(settings.admin_token)}
+    from ..auth import auth_enabled
+    return {"role": role, "auth_enabled": auth_enabled()}
 
 
 @router.get("/data")
@@ -43,17 +45,110 @@ def data_overview():
     if (bench / "scaling.csv").exists():
         with (bench / "scaling.csv").open(encoding="utf-8") as f:
             scaling = list(csv.DictReader(f))
+    if (bench / "emr_scaling.csv").exists():
+        with (bench / "emr_scaling.csv").open(encoding="utf-8") as f:
+            scaling += [{**r, "mode": "emr"} for r in csv.DictReader(f) if r.get("mode") == "strong"]
     return _clean({"verified": _json(data_dir / "verified_v1.json"), "pipeline_runs": runs,
                    "benchmark": {"scaling_runs": scaling, "funnel": _json(bench / "funnel.json"),
                                  "pandas_full_load": _json(bench / "pandas_full_load.json")},
-                   "layers": [
-                       {"layer": "Bronze", "path": "s3://heartguard-mimic-group11/bronze/mimiciv/3.1/", "format": "csv.gz (nguyên bản)", "owner": "Hùng"},
-                       {"layer": "Silver", "path": "s3://heartguard-mimic-group11/silver/mimiciv/3.1/", "format": "Parquet, ép kiểu, phân vùng", "owner": "Hùng"},
-                       {"layer": "Processed", "path": "s3://heartguard-mimic-group11/processed/{cohort,labels}/", "format": "Parquet", "owner": "Hà"},
-                       {"layer": "Gold", "path": "s3://heartguard-mimic-group11/gold/{p1,p2,p3}/<version>/", "format": "Parquet + _manifest.json", "owner": "Khoẻ / Chiến"},
-                       {"layer": "Splits", "path": "s3://heartguard-mimic-group11/splits/<task>/v1/", "format": "JSON (chứa subject_id, không commit)", "owner": "Chưởng"},
-                       {"layer": "Model artifacts", "path": "s3://heartguard-mimic-group11/model-artifacts/<task>/<version>/", "format": "joblib + JSON + SHA256SUMS", "owner": "Chưởng"},
-                   ]})
+                   "scaling_summary": _scaling_summary(scaling),
+                   "bucket": _bucket(),
+                   "layers": [{**x, "path": x["path"].format(b=_bucket())} for x in LAYERS]})
+
+
+def _bucket() -> str:
+    pre = settings.model_s3_prefix
+    return pre[5:].split("/", 1)[0] if pre.startswith("s3://") else "<bucket>"
+
+
+LAYERS = [
+    {"layer": "Bronze", "path": "s3://{b}/bronze/mimiciv/3.1/", "format": "csv.gz (nguyên bản)", "owner": "Hùng"},
+    {"layer": "Silver", "path": "s3://{b}/silver/mimiciv/3.1/", "format": "Parquet, ép kiểu, phân vùng", "owner": "Hùng"},
+    {"layer": "Processed", "path": "s3://{b}/processed/{{cohort,labels}}/", "format": "Parquet", "owner": "Hà"},
+    {"layer": "Gold", "path": "s3://{b}/gold/{{p1,p2,p3}}/<version>/", "format": "Parquet + _manifest.json", "owner": "Khoẻ / Chiến"},
+    {"layer": "Splits", "path": "s3://{b}/splits/<task>/v1/", "format": "JSON (chứa subject_id, không commit)", "owner": "Chưởng"},
+    {"layer": "Model artifacts", "path": "s3://{b}/model-artifacts/<task>/<version>/", "format": "joblib + JSON + SHA256SUMS", "owner": "Chưởng"},
+]
+
+
+def _scaling_summary(rows: list[dict]) -> list[dict]:
+    """Gộp các lần lặp: trung vị thời gian mỗi cấu hình, speedup/hiệu suất so với mốc của từng chế độ.
+    strong (một máy) và emr (cụm, mỗi node một executor): mốc cấu hình nhỏ nhất, speedup = t1/tN, hiệu suất = speedup/N; weak: mốc cấu hình nhỏ nhất, hiệu suất = t0/tN
+    (lý tưởng 1); ablation: so với cấu hình đầy đủ (full)."""
+    from statistics import median
+    groups: dict[tuple, list[float]] = {}
+    order: list[tuple] = []
+    for r in rows:
+        if str(r.get("ok")).lower() != "true":
+            continue
+        k = (r["mode"], r["label"], int(float(r["cores"])))
+        if k not in groups:
+            groups[k] = []
+            order.append(k)
+        groups[k].append(float(r["seconds"]))
+    out = []
+    for mode in dict.fromkeys(k[0] for k in order):
+        ks = [k for k in order if k[0] == mode]
+        med = {k: median(groups[k]) for k in ks}
+        base = next((k for k in ks if k[1] == "full"), None) if mode == "ablation" else min(ks, key=lambda k: k[2])
+        for k in ks:
+            t, t0 = med[k], med[base]
+            row = {"mode": mode, "label": k[1], "cores": k[2], "n_runs": len(groups[k]), "median_s": round(t, 1)}
+            if mode in ("strong", "emr"):
+                row.update(speedup=round(t0 / t, 2), efficiency=round(t0 / t / (k[2] / base[2]), 2))
+            elif mode == "weak":
+                row.update(efficiency=round(t0 / t, 2))
+            else:
+                row.update(vs_full=round(t / t0, 2))
+            out.append(row)
+    return out
+
+
+PILLARS = ["freshness", "volume", "schema", "distribution", "lineage", "pipeline"]
+_RANK = {"PASS": 0, "WARN": 1, "FAIL": 2}
+
+
+def _pillars(run: dict) -> dict:
+    out = {}
+    for p in PILLARS:
+        st = [c["status"] for c in run.get("checks", []) if c["pillar"] == p]
+        out[p] = max(st, key=lambda s: _RANK.get(s, 0)) if st else "N/A"
+    return out
+
+
+def _schedule(run: dict, now: datetime) -> dict:
+    """Lô có đến đúng hạn không: chỉ xét khi đặt pipeline_run.schedule_minutes trong configs/data_slos.yaml."""
+    limit = run.get("max_gap_minutes")
+    try:
+        gap = (now - datetime.fromisoformat(run["finished_at"])).total_seconds() / 60
+    except (KeyError, TypeError, ValueError):
+        return {"enabled": False}
+    return {"enabled": bool(limit), "minutes_since_last": round(gap, 1), "limit_minutes": limit,
+            "late": bool(limit) and gap > limit}
+
+
+@router.get("/observability")
+def observability():
+    """Giám sát dữ liệu: nhật ký chấm từng lô Gold do pipeline ghi (observability/gate.py), nguyên nhân, tác động,
+    khắc phục. Chưa có lượt chạy thật thì dùng nhật ký DEMO (artifacts/demo_observability) và ghi rõ."""
+    real, demo_dir = RESULTS / "observability" / "pipeline", REPO_ROOT / "artifacts" / "demo_observability"
+    demo = not any(real.glob("*.json"))
+    now = datetime.now(timezone.utc)
+    batches = []
+    for p in sorted((demo_dir if demo else real).glob("*.json")):
+        doc = _json(p)
+        if not doc or not doc.get("runs"):
+            continue
+        runs = [{**r, "pillars": _pillars(r)} for r in reversed(doc["runs"])]
+        batches.append({"key": doc["key"], "task": doc["task"], "synthetic": demo or doc["key"].endswith("_synthetic"),
+                        "schedule": _schedule(runs[0], now), "runs": runs})
+    ev = (_json(RESULTS / "observability" / "incidents_summary.json") or {}).get("overall")
+    evaluation = None
+    if ev:
+        evaluation = {k: ev.get(k) for k in ("n_incidents", "n_scenarios", "detected", "mttd_min", "mttdiag_s", "top1",
+                                             "clean_batches")}
+        evaluation["false_alarm_rate"] = (ev.get("false_alarm_rate") or {}).get("ours")
+    return _clean({"demo": demo and bool(batches), "batches": batches, "evaluation": evaluation})
 
 
 @router.get("/models")

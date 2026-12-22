@@ -1,0 +1,48 @@
+\section{Background, Problem Formulation and Related Works}\label{sec:related}
+
+\subsection{Background}
+\subsubsection{Core Concepts}
+\textbf{Dự đoán nguy cơ lâm sàng.} Mô hình ước lượng $P(Y=1 \mid X)$ cho kết cục nhị phân $Y$ từ thông tin $X$ có tại mốc dự đoán. Một mô hình tốt cần hai tính chất. Thứ nhất là khả năng phân biệt, đo bằng ROC-AUC và PR-AUC. Thứ hai là hiệu chuẩn: trong 100 ca được dự đoán nguy cơ 20\%, khoảng 20 ca có kết cục; tính chất này đo bằng tỷ số O/E, calibration slope và Brier. Khi tỷ lệ dương thấp, PR-AUC phản ánh tính hữu ích tốt hơn ROC-AUC~\cite{saito2015precision}; lợi ích lâm sàng tại một ngưỡng được đo bằng phân tích đường cong quyết định~\cite{vickers2006decision}.
+
+\textbf{Rò rỉ thông tin.} Rò rỉ xảy ra khi đặc trưng dùng thông tin chưa có ở mốc dự đoán, hoặc khi một bệnh nhân nằm ở cả tập huấn luyện và tập kiểm tra. Hướng dẫn TRIPOD+AI~\cite{collins2024tripodai} yêu cầu đánh giá trên tập độc lập và báo cáo hiệu chuẩn, nhóm con cùng các giới hạn của mô hình.
+
+\textbf{Giải thích, drift và dự đoán có lựa chọn.} SHAP~\cite{lundberg2017unified} phân rã một dự đoán thành tổng đóng góp của các đặc trưng; TreeSHAP~\cite{lundberg2020local} tính chính xác giá trị này cho mô hình cây. Giải thích cần được kiểm chứng về độ ổn định và độ trung thực~\cite{adebayo2018sanity}. Phân phối $P(X)$, tỷ lệ nền $P(Y)$ hoặc quan hệ $P(Y\mid X)$ có thể thay đổi theo thời gian, gọi chung là drift~\cite{finlayson2021clinician}. PSI đo dịch chuyển của từng biến, còn bộ phân loại miền đo dịch chuyển đa biến~\cite{rabanser2019failing}. Hệ thống có thể từ chối dự đoán và chuyển ca không chắc chắn cho người~\cite{geifman2017selective,mozannar2020consistent}; dự đoán conformal~\cite{vovk2005algorithmic,angelopoulos2023conformal} trả về tập nhãn chứa nhãn thật với xác suất $1-\alpha$.
+
+\subsubsection{Big Data Technologies}
+\textbf{Xử lý phân tán.} Apache Spark~\cite{zaharia2016spark} biểu diễn tính toán thành đồ thị phép biến đổi trên DataFrame và chỉ thực thi khi cần kết quả. Bộ tối ưu Catalyst đẩy điều kiện lọc xuống nguồn đọc và chọn chiến lược join: broadcast hash join khi một bên nhỏ, sort-merge join kèm shuffle khi cả hai bên lớn. Thực thi truy vấn thích ứng (AQE) điều chỉnh kế hoạch trong lúc chạy. Cùng một mã PySpark chạy được ở chế độ \texttt{local[n]} trên một máy hoặc trên cụm YARN.
+
+\textbf{Lưu trữ.} Amazon S3 tách lưu trữ khỏi tính toán nên máy tính toán có thể tắt mà không mất dữ liệu. Parquet lưu dữ liệu theo cột, chỉ đọc các cột cần và bỏ qua row group nhờ thống kê min/max. Kiến trúc medallion Bronze--Silver--Gold~\cite{armbrust2021lakehouse} giữ bản gốc ở Bronze, dữ liệu đã làm sạch ở Silver và bảng phân tích ở Gold.
+
+\textbf{Học máy trên dữ liệu bảng.} Trên dữ liệu bảng cỡ vừa, cây tăng cường gradient như XGBoost và LightGBM thường cho kết quả tốt hơn mạng nơ-ron sâu~\cite{grinsztajn2022tree}, còn hồi quy logistic thường cho hiệu năng gần tương đương mô hình phức tạp trên dữ liệu lâm sàng~\cite{christodoulou2019systematic}.
+
+\subsubsection{Comparison of Candidate Technologies and Methods}
+Bảng~\ref{tab:tech_compare} so sánh các lựa chọn xử lý dữ liệu theo bốn tiêu chí: dữ liệu lớn hơn bộ nhớ một máy, dữ liệu nằm trên S3, mở rộng ra nhiều máy mà không viết lại mã, và khả năng kiểm chứng kế hoạch thực thi. Spark được chọn vì đáp ứng cả bốn tiêu chí. Bảng~\ref{tab:method_compare} so sánh các phương án cho từng thành phần phân tích và lý do lựa chọn.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{So sánh các công nghệ xử lý dữ liệu cho pipeline đặc trưng MIMIC-IV}\label{tab:tech_compare}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\columnwidth}>{\centering\arraybackslash}p{0.1\columnwidth}>{\centering\arraybackslash}p{0.1\columnwidth}>{\raggedright\arraybackslash}p{0.45\columnwidth}}
+\toprule
+Công nghệ & Lớn hơn RAM & Nhiều máy & Nhận xét \\
+\midrule
+pandas & Không & Không & Hết bộ nhớ khi nạp \texttt{labevents}; chỉ dùng cho bảng Gold đã thu gọn \\
+PostgreSQL~\cite{wang2020mimicextract} & Có & Không & Phải nạp toàn bộ csv vào cơ sở dữ liệu; không tách lưu trữ và tính toán \\
+Dask & Có & Có & Khả thi; ít công cụ quan sát kế hoạch truy vấn hơn Spark \\
+\textbf{Apache Spark} & Có & Có & \textbf{Được chọn}: đọc trực tiếp S3, kiểm chứng được physical plan, cùng mã cho một máy và cụm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{So sánh phương án cho các thành phần phân tích}\label{tab:method_compare}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}>{\raggedright\arraybackslash}p{0.38\columnwidth}}
+\toprule
+Thành phần & Phương án so sánh & Lựa chọn và lý do \\
+\midrule
+Mô hình & Thang điểm lâm sàng; hồi quy logistic; cây tăng cường; mạng nơ-ron sâu & Hồi quy logistic và cây tăng cường: phù hợp dữ liệu bảng cỡ vừa có nhiều giá trị thiếu~\cite{grinsztajn2022tree} \\
+Hiệu chuẩn & Không hiệu chỉnh; Platt; isotonic & Chọn theo Brier bằng cross-fit; isotonic dễ quá khớp khi ít ca dương \\
+Giải thích & Độ quan trọng hoán vị; LIME; SHAP & TreeSHAP: tính chính xác, cộng được cho từng bệnh nhân~\cite{lundberg2020local} \\
+Drift dữ liệu & PSI ngưỡng cố định; kiểm định KS; bộ phân loại miền & PSI với ngưỡng null theo cỡ lô và bộ phân loại miền: đo cả đơn biến lẫn đa biến~\cite{rabanser2019failing} \\
+Xem xét thủ công & Ngưỡng xác suất; luật độ tin cậy; conformal & Kết hợp luật và conformal: có bảo đảm độ phủ $1-\alpha$~\cite{angelopoulos2023conformal} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -99,6 +99,13 @@ def upload_bundle(local_dir: str | Path, s3_uri: str) -> None:
             s3.upload_file(str(p), bucket, f"{prefix.rstrip('/')}/{p.name}")
 
 
+def _conformal_set(p: float, conf: dict | None) -> list[int] | None:
+    """Tập dự đoán conformal của một ca (None nếu gói mô hình cũ chưa có tham số conformal)."""
+    if not conf:
+        return None
+    return [c for c, ok in ((0, p <= conf["q0"]), (1, 1 - p <= conf["q1"])) if ok]
+
+
 class HeartGuardModel:
     """Nạp gói một lần khi khởi động; predict() không bao giờ gọi fit()."""
 
@@ -140,12 +147,10 @@ class HeartGuardModel:
                 s3.download_file(bucket, k, str(local / k[len(prefix):]))
         return cls(local, verify=verify)
 
-    # ---------- chuẩn hóa đầu vào ----------
     def to_frame(self, records: list[dict] | dict) -> pd.DataFrame:
         records = [records] if isinstance(records, dict) else records
         feats = self.schema["features"]
-        df = pd.DataFrame(records).reindex(columns=feats)  # cột không gửi → NaN
-        # Cờ thiếu suy ra từ giá trị nếu người dùng không gửi (thiếu ≠ bình thường)
+        df = pd.DataFrame(records).reindex(columns=feats)
         for c in feats:
             if c.endswith("_missing") and c != "vitals_missing":
                 base = c[: -len("_missing")]
@@ -181,7 +186,6 @@ class HeartGuardModel:
             out.append({"missing_fields": missing, "out_of_range_fields": oor, "warnings": warn})
         return out
 
-    # ---------- dự đoán ----------
     def predict_proba(self, X: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         p_raw = self.model.predict_proba(X)[:, 1]
         p_cal = self.calibrator.transform(p_raw)
@@ -191,7 +195,6 @@ class HeartGuardModel:
     def predict(self, records, explain: bool = True, top_k: int = 10) -> list[dict]:
         X = self.to_frame(records)
         p_raw, p_cal, std = self.predict_proba(X)
-        # Giá trị ngoài khoảng: báo cờ nhưng mô hình vẫn nhận NULL để không dự đoán trên số sai
         quality = self.input_quality(X)
         X_model = X.copy()
         for i, q in enumerate(quality):
@@ -210,6 +213,7 @@ class HeartGuardModel:
                  "risk_level": str(levels[i]),
                  "review": {"flag": bool(flags["flag"].iloc[i]), "reasons": flags["reasons"].iloc[i],
                             "priority": int(flags["priority"].iloc[i])},
+                 "conformal_set": _conformal_set(float(p_cal[i]), self.rules.get("conformal")),
                  "input_quality": quality[i], "disclaimer": DISCLAIMER}
             if explain:
                 r["explanation"] = self.explainer.explain_row(X_model.iloc[[i]], top_k=top_k)

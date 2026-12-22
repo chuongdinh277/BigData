@@ -1,0 +1,48 @@
+{
+  "machine": {
+    "platform": "Windows-10-10.0.19044-SP0",
+    "python": "3.12.0",
+    "cpu_count": 6,
+    "ram_gb": 31.8,
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel"
+  },
+  "results": [
+    {
+      "rows": 2137,
+      "profile_s": 0.07066379999741912,
+      "evaluate_s": 0.002545700001064688,
+      "diagnose_s": 0.00014870002632960677,
+      "impact_s": 0.1710542000073474,
+      "top_cause": "parse_failure",
+      "n_checks": 17
+    },
+    {
+      "rows": 21373,
+      "profile_s": 0.1506498999951873,
+      "evaluate_s": 0.0021275999897625297,
+      "diagnose_s": 8.009999874047935e-05,
+      "impact_s": 0.25933050000458024,
+      "top_cause": "parse_failure",
+      "n_checks": 17
+    },
+    {
+      "rows": 78834,
+      "profile_s": 0.37611449998803437,
+      "evaluate_s": 0.001934100000653416,
+      "diagnose_s": 8.16000101622194e-05,
+      "impact_s": 0.6826732999761589,
+      "top_cause": "parse_failure",
+      "n_checks": 17
+    },
+    {
+      "rows": 213736,
+      "profile_s": 1.1915503999916837,
+      "evaluate_s": 0.0022468999959528446,
+      "diagnose_s": 8.349999552592635e-05,
+      "impact_s": 1.293236600002274,
+      "top_cause": "parse_failure",
+      "n_checks": 17
+    }
+  ],
+  "note": "Một tiến trình pandas/numpy; lô có sự cố đọc lỗi lactate để đi qua cả chẩn đoán."
+}

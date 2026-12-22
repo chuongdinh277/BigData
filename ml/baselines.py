@@ -21,7 +21,6 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from trustworthy_ai.evaluation import discrimination
 
-# Loại nhập viện: cấp cứu / khẩn cấp = 1 điểm (HOSPITAL "index admission type: urgent"); không rõ → NaN.
 ADMISSION_POINTS = {"ELECTIVE": 0, "OBSERVATION": 0, "URGENT": 1, "EMERGENCY": 1}
 
 
@@ -43,7 +42,6 @@ def gwtg_hf(df: pd.DataFrame, reduced: bool = False) -> pd.Series:
     nonblack = race.map({"BLACK": 0, "WHITE": 3, "ASIAN": 3, "HISPANIC": 3, "OTHER": 3})
     score = age + bun + na + copd + nonblack
     if not reduced:
-        # Gold P1 lưu huyết áp tâm thu thấp nhất và nhịp tim trung bình trong 24 giờ đầu; SBP < 50 ngoài bảng gốc
         sbp = _bins(df["sbp_min"], [-np.inf, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200],
                     [28, 26, 24, 23, 21, 19, 17, 15, 13, 11, 9, 8, 6, 4, 2, 0])
         hr = _bins(df["hr_mean"], [-np.inf, 80, 85, 90, 95, 100, 105], [0, 1, 3, 4, 5, 6, 8])
@@ -68,7 +66,7 @@ def lace_score(df: pd.DataFrame) -> pd.Series:
     E = lượt cấp cứu 6 tháng (xấp xỉ bằng số lần nhập viện 365 ngày, chặn ở 4)."""
     los = _bins(df["los_days"], [-np.inf, 1, 2, 3, 4, 7, 14], [0, 1, 2, 3, 4, 5, 7])
     acute = df["admission_type_group"].map(ADMISSION_POINTS) * 3
-    dx = list(df.filter(regex=r"^dx_")) or list(df.filter(regex=r"^hx_"))  # ưu tiên chẩn đoán của chính đợt
+    dx = list(df.filter(regex=r"^dx_")) or list(df.filter(regex=r"^hx_"))
     n_cm = df[dx].sum(axis=1, min_count=max(1, len(dx)))
     cm = _bins(n_cm, [-np.inf, 1, 2, 3, 4], [0, 1, 2, 3, 5])
     ed = df["n_prior_adm_365d"].clip(upper=4)

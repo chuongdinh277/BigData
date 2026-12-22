@@ -44,7 +44,7 @@ def test_unit_dominance_threshold_numeric_text_and_temperature(spark):
     events = [(50983, "mEq/L", 138.0, "138")] * 19 + [(50983, "mmol/L", 138.0, "138")]
     df = spark.createDataFrame(events, "itemid int, valueuom string, valuenum double, value string")
     sodium = next(i for i in audit_event_units(df)["items"] if i["feature"] == "sodium")
-    assert sodium["status"] == "PASSED"  # đúng 95%
+    assert sodium["status"] == "PASSED"
     assert sodium["wrong_unit_rows"] == 1
     bad = df.unionByName(spark.createDataFrame([(50983, "wrong", None, "<0.01")], df.schema))
     sodium = next(i for i in audit_event_units(bad)["items"] if i["feature"] == "sodium")

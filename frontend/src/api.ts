@@ -1,5 +1,3 @@
-// Lớp gọi API duy nhất của frontend. Mọi URL đi qua /api/v1 (proxy Vite khi dev, nginx khi triển khai).
-
 export type Task = "p1" | "p2" | "p3";
 export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
 export type ReviewStatus = "PENDING" | "IN_REVIEW" | "REVIEWED" | "ESCALATED";
@@ -13,6 +11,7 @@ export interface TaskInfo {
   enabled: boolean;
   model_version: string | null;
   thresholds: { low_medium: number; medium_high: number } | null;
+  demo?: boolean;
   error?: string | null;
 }
 
@@ -67,6 +66,7 @@ export interface PredictResult {
   threshold: number;
   risk_level: RiskLevel;
   review: { flag: boolean; reasons: string[]; priority: number; review_id: number | null };
+  conformal_set?: number[] | null;
   input_quality: InputQuality;
   explanation?: Explanation;
   disclaimer: string;
@@ -110,6 +110,55 @@ export interface PredictionRow {
   risk_level: RiskLevel;
   review_flag: boolean;
   created_at: string;
+  outcome?: 0 | 1 | null;
+}
+
+export interface PdfExtract {
+  task: Task;
+  model_version: string;
+  n_fields: number;
+  n_measurements: number;
+  n_schema_fields: number;
+  fields: Record<string, FeatureValue>;
+  evidence: Record<string, string>;
+  notes: string[];
+  n_pages: number;
+  disclaimer: string;
+}
+
+export interface WorklistRow {
+  rank: number;
+  case_id: string;
+  prediction_id: number | null;
+  review_id: number | null;
+  in_capacity: boolean;
+  calibrated_probability: number;
+  risk_level: RiskLevel;
+  priority: number | null;
+  reasons: string[];
+  conformal_set: number[] | null;
+  n_missing: number;
+  top_features: Contribution[] | null;
+}
+
+export interface Worklist {
+  task: Task;
+  model_version: string;
+  batch_id: string | null;
+  saved: boolean;
+  n: number;
+  capacity: number;
+  k: number;
+  n_flagged: number;
+  n_high: number;
+  expected_events_total: number;
+  expected_events_in_capacity: number;
+  expected_capture_share: number | null;
+  validated_capture: { capacity: number; positives_captured_share: number; positive_rate_reviewed: number; positive_rate_not_reviewed: number } | null;
+  columns_used: number;
+  columns_expected: number;
+  ignored_columns: string[];
+  rows: WorklistRow[];
 }
 
 export class ApiError extends Error {
@@ -118,7 +167,6 @@ export class ApiError extends Error {
   }
 }
 
-// Khoá cổng quản trị: giữ trong sessionStorage (mất khi đóng tab). Có thể bị chặn (chế độ riêng tư) → chỉ giữ trong bộ nhớ.
 const TOKEN_KEY = "hg_admin_token";
 let memoryToken: string | null = null;
 export const adminToken = {
@@ -135,7 +183,6 @@ export const adminToken = {
       if (t) sessionStorage.setItem(TOKEN_KEY, t);
       else sessionStorage.removeItem(TOKEN_KEY);
     } catch {
-      /* bộ nhớ trình duyệt bị chặn: dùng memoryToken */
     }
   },
 };
@@ -164,15 +211,20 @@ export const api = {
   cases: (t: Task) => call<DemoCase[]>(`/cases/${t}`),
   predict: (t: Task, case_id: string, features: Record<string, FeatureValue>) =>
     post<PredictResult>(`/predict/${t}`, { case_id, features, options: { explain: true, top_k: 10 } }),
+  extractPdf: (t: Task, file: File) =>
+    call<PdfExtract>(`/extract/${t}`, { method: "POST", body: file, headers: { "Content-Type": "application/pdf" } }),
+  worklist: (t: Task, file: File, capacity: number, save: boolean) =>
+    call<Worklist>(`/worklist/${t}?capacity=${capacity}&save=${save}`, { method: "POST", body: file, headers: { "Content-Type": "text/csv" } }),
+  worklistTemplate: (t: Task) => `/api/v1/worklist/${t}/template`,
   validate: (t: Task, features: Record<string, FeatureValue>) =>
     post<{ input_quality: InputQuality; model_version: string }>(`/validate/${t}`, { features }),
   predictions: (t?: Task) => call<PredictionRow[]>(`/predictions${t ? `?task=${t}` : ""}`),
   prediction: (id: number) =>
-    call<{ id: number; case_id: string; task: Task; features: Record<string, FeatureValue>; result: PredictResult; review_id: number | null }>(
+    call<{ id: number; case_id: string; task: Task; features: Record<string, FeatureValue> | null; result: PredictResult; review_id: number | null }>(
       `/predictions/${id}`,
     ),
-  reviews: (status?: string, task?: string) => {
-    const q = new URLSearchParams();
+  reviews: (status?: string, task?: string, limit = 100, offset = 0) => {
+    const q = new URLSearchParams({ limit: String(limit), offset: String(offset) });
     if (status) q.set("status", status);
     if (task) q.set("task", task);
     return call<Review[]>(`/reviews?${q}`);
@@ -181,20 +233,26 @@ export const api = {
   review: (id: number) => call<Review>(`/reviews/${id}`),
   updateReview: (id: number, body: { status: ReviewStatus; reviewer: string; decision?: string; note?: string }) =>
     call<Review>(`/reviews/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   report: (t: Task, kind: string) => call<Record<string, any>>(`/reports/${t}/${kind}`),
   figure: (t: Task, name: string) => `/api/v1/reports/${t}/figures/${name}`,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drift: (t: Task, records: Record<string, FeatureValue>[]) => post<Record<string, any>>(`/drift/${t}`, { records }),
+  setOutcome: (id: number, label: 0 | 1, recorded_by: string, note?: string) =>
+    call<{ prediction_id: number; label: number; created: boolean }>(`/predictions/${id}/outcome`, {
+      method: "PUT",
+      body: JSON.stringify({ label, recorded_by, note }),
+    }),
+  importOutcomes: (t: Task, file: File) =>
+    call<{ matched_by: string; created: number; updated: number; n_not_found: number; not_found: string[]; n_invalid: number }>(
+      `/outcomes/${t}/csv`, { method: "POST", body: file, headers: { "Content-Type": "text/csv" } }),
+  monitoring: (t: Task, size = 200, mode: "batch" | "day" = "batch") => call<Record<string, any>>(`/monitoring/${t}?size=${size}&mode=${mode}`),
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = Record<string, any>;
 
-/** Cổng quản trị: mọi lời gọi cần khoá (X-Admin-Token) khi máy chủ bật ADMIN_TOKEN. */
 export const adminApi = {
   whoami: () => call<{ role: string; auth_enabled: boolean }>("/admin/whoami"),
   data: () => call<Json>("/admin/data"),
+  observability: () => call<Json>("/admin/observability"),
   models: () => call<Json[]>("/admin/models"),
   system: () => call<Json>("/admin/system"),
   audit: (limit = 200) => call<Json[]>(`/admin/audit?limit=${limit}`),
@@ -211,6 +269,7 @@ export const REASON_TEXT: Record<string, string> = {
   HIGH_MISSINGNESS: "Thiếu nhiều dữ liệu",
   OUT_OF_RANGE: "Giá trị ngoài khoảng sinh lý",
   OUT_OF_DISTRIBUTION: "Khác dữ liệu huấn luyện",
+  CONFORMAL_AMBIGUOUS: "Mô hình không phân định được (tập conformal gồm cả hai kết cục)",
 };
 
 export const reasonText = (r: string) => {

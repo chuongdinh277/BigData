@@ -1,0 +1,320 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\pgfsyspdfmark {pgfid1}{7458718}{50063931}
+\@writefile{toc}{\contentsline {section}{Lời cam đoan}{3}{Doc-Start}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {0.1}{\ignorespaces Thành viên nhóm và vai trò chính}}{3}{table.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:members}{{0.1}{3}{Thành viên nhóm và vai trò chính}{table.caption.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Giới thiệu}{8}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{8}{Giới thiệu}{section.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Mục đích và phạm vi}{8}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Cách trình bày}{8}{subsection.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Ký hiệu dùng trong các sơ đồ của tài liệu}}{8}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:legend}{{1.1}{8}{Ký hiệu dùng trong các sơ đồ của tài liệu}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Cấu trúc tài liệu}{8}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Mô tả vấn đề}{10}{section.2}\protected@file@percent }
+\newlabel{sec:problem}{{2}{10}{Mô tả vấn đề}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Bối cảnh}{10}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Phát biểu vấn đề}{10}{subsection.2.2}\protected@file@percent }
+\newlabel{eq:task}{{2.1}{10}{Phát biểu vấn đề}{equation.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Phân chia đề tài thành bốn mảng}{10}{subsection.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.1}{\ignorespaces Phân chia đề tài thành bốn mảng và phân hệ tương ứng}}{11}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:decomp}{{2.1}{11}{Phân chia đề tài thành bốn mảng và phân hệ tương ứng}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Ba bài toán dự đoán}{11}{subsection.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.1}{\ignorespaces Đặc tả ba bài toán theo PICOTS (MIMIC-IV v3.1, Dataset v1.1)}}{11}{table.caption.4}\protected@file@percent }
+\newlabel{tab:tasks}{{2.1}{11}{Đặc tả ba bài toán theo PICOTS (MIMIC-IV v3.1, Dataset v1.1)}{table.caption.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.2}{\ignorespaces Phễu cohort (\code  {results/data/verified_v1.json})}}{11}{table.caption.5}\protected@file@percent }
+\newlabel{tab:funnel}{{2.2}{11}{Phễu cohort (\code {results/data/verified_v1.json})}{table.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Ngữ cảnh hệ thống}{12}{subsection.2.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.2}{\ignorespaces Sơ đồ ngữ cảnh hệ thống (C4 mức 1)}}{12}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:c4ctx}{{2.2}{12}{Sơ đồ ngữ cảnh hệ thống (C4 mức 1)}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Giả định và ràng buộc}{13}{subsection.2.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.3}{\ignorespaces Giả định và ràng buộc}}{13}{table.caption.7}\protected@file@percent }
+\newlabel{tab:constraints}{{2.3}{13}{Giả định và ràng buộc}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Ngoài phạm vi}{13}{subsection.2.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Yêu cầu}{14}{section.3}\protected@file@percent }
+\newlabel{sec:req}{{3}{14}{Yêu cầu}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Tác nhân và ca sử dụng}{14}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Tác nhân của hệ thống}}{14}{table.caption.8}\protected@file@percent }
+\newlabel{tab:actors}{{3.1}{14}{Tác nhân của hệ thống}{table.caption.8}{}}
+\gdef \LT@i {\LT@entry 
+    {1}{51.19475pt}\LT@entry 
+    {1}{251.67114pt}\LT@entry 
+    {1}{33.72292pt}\LT@entry 
+    {1}{67.86613pt}\LT@entry 
+    {1}{45.10385pt}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ ca sử dụng (UML)}}{15}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:usecase}{{3.1}{15}{Sơ đồ ca sử dụng (UML)}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Yêu cầu chức năng}{15}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:fr}{{3.2}{15}{Yêu cầu chức năng}{subsection.3.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces Yêu cầu chức năng}}{15}{table.3.2}\protected@file@percent }
+\newlabel{tab:fr}{{3.2}{15}{Yêu cầu chức năng}{table.3.2}{}}
+\gdef \LT@ii {\LT@entry 
+    {1}{45.78865pt}\LT@entry 
+    {1}{82.37732pt}\LT@entry 
+    {1}{216.1052pt}\LT@entry 
+    {1}{99.44872pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Yêu cầu phi chức năng}{17}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:nfr}{{3.3}{17}{Yêu cầu phi chức năng}{subsection.3.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Yêu cầu phi chức năng}}{17}{table.3.3}\protected@file@percent }
+\newlabel{tab:nfr}{{3.3}{17}{Yêu cầu phi chức năng}{table.3.3}{}}
+\gdef \LT@iii {\LT@entry 
+    {1}{45.78865pt}\LT@entry 
+    {1}{139.28284pt}\LT@entry 
+    {1}{119.36555pt}\LT@entry 
+    {1}{139.28284pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Ma trận truy vết}{18}{subsection.3.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces Ma trận truy vết yêu cầu → thành phần → kiểm thử → bằng chứng}}{18}{table.3.4}\protected@file@percent }
+\newlabel{tab:trace}{{3.4}{18}{Ma trận truy vết yêu cầu → thành phần → kiểm thử → bằng chứng}{table.3.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Kiến trúc}{20}{section.4}\protected@file@percent }
+\newlabel{sec:arch}{{4}{20}{Kiến trúc}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Nguyên tắc kiến trúc}{20}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Sơ đồ container}{20}{subsection.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Sơ đồ container (C4 mức 2)}}{21}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:c4cont}{{4.1}{21}{Sơ đồ container (C4 mức 2)}{figure.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Trách nhiệm của từng container}}{21}{table.caption.11}\protected@file@percent }
+\newlabel{tab:containers}{{4.1}{21}{Trách nhiệm của từng container}{table.caption.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Sơ đồ component của API}{21}{subsection.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Sơ đồ component của API dự đoán (C4 mức 3)}}{22}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:c4comp}{{4.2}{22}{Sơ đồ component của API dự đoán (C4 mức 3)}{figure.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Cấu trúc mô-đun mã nguồn}{22}{subsection.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Mô-đun mã nguồn và trách nhiệm}}{23}{table.caption.13}\protected@file@percent }
+\newlabel{tab:modules}{{4.2}{23}{Mô-đun mã nguồn và trách nhiệm}{table.caption.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Mô hình dữ liệu}{23}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.1}Các tầng dữ liệu trên S3}{23}{subsubsection.4.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Các tầng dữ liệu trên S3 (kiến trúc medallion)}}{24}{table.caption.14}\protected@file@percent }
+\newlabel{tab:layers}{{4.3}{24}{Các tầng dữ liệu trên S3 (kiến trúc medallion)}{table.caption.14}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.5.2}Lược đồ CSDL vận hành}{24}{subsubsection.4.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Sơ đồ thực thể--quan hệ của CSDL vận hành}}{24}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:erd}{{4.3}{24}{Sơ đồ thực thể--quan hệ của CSDL vận hành}{figure.caption.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Quyết định kiến trúc}{24}{subsection.4.6}\protected@file@percent }
+\gdef \LT@iv {\LT@entry 
+    {1}{33.83855pt}\LT@entry 
+    {1}{108.269pt}\LT@entry 
+    {1}{100.0179pt}\LT@entry 
+    {1}{208.13846pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Bản ghi quyết định kiến trúc}}{25}{table.4.4}\protected@file@percent }
+\newlabel{tab:adr}{{4.4}{25}{Bản ghi quyết định kiến trúc}{table.4.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Luồng dữ liệu}{26}{section.5}\protected@file@percent }
+\newlabel{sec:flow}{{5}{26}{Luồng dữ liệu}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}DFD mức 0}{26}{subsection.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces DFD mức 0}}{26}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:dfd0}{{5.1}{26}{DFD mức 0}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}DFD mức 1}{26}{subsection.5.2}\protected@file@percent }
+\gdef \LT@v {\LT@entry 
+    {1}{30.42392pt}\LT@entry 
+    {1}{89.77489pt}\LT@entry 
+    {1}{105.99274pt}\LT@entry 
+    {1}{100.58707pt}\LT@entry 
+    {1}{122.49538pt}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces DFD mức 1}}{27}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:dfd1}{{5.2}{27}{DFD mức 1}{figure.caption.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Đặc tả tiến trình DFD mức 1}}{27}{table.5.1}\protected@file@percent }
+\newlabel{tab:procs}{{5.1}{27}{Đặc tả tiến trình DFD mức 1}{table.5.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Từ điển kho dữ liệu}}{28}{table.caption.18}\protected@file@percent }
+\newlabel{tab:stores}{{5.2}{28}{Từ điển kho dữ liệu}{table.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}DFD mức 2: tạo đặc trưng xét nghiệm P1}{28}{subsection.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces DFD mức 2 cho nhánh xét nghiệm của tiến trình 3 (P1)}}{28}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:dfd2}{{5.3}{28}{DFD mức 2 cho nhánh xét nghiệm của tiến trình 3 (P1)}{figure.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Các lượt chạy và cổng chất lượng}{29}{subsection.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Lượt chạy và cổng chất lượng}}{29}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:runs}{{5.4}{29}{Lượt chạy và cổng chất lượng}{figure.caption.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Sơ đồ tuần tự: dự đoán một ca}{29}{subsection.5.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Sơ đồ tuần tự dự đoán một ca}}{30}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:seqpredict}{{5.5}{30}{Sơ đồ tuần tự dự đoán một ca}{figure.caption.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Sơ đồ tuần tự: danh sách ưu tiên đầu ca}{30}{subsection.5.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Sơ đồ tuần tự danh sách ưu tiên}}{31}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:seqworklist}{{5.6}{31}{Sơ đồ tuần tự danh sách ưu tiên}{figure.caption.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Sơ đồ tuần tự: ghi kết cục và giám sát}{31}{subsection.5.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces Sơ đồ tuần tự ghi kết cục và giám sát}}{32}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:seqmon}{{5.7}{32}{Sơ đồ tuần tự ghi kết cục và giám sát}{figure.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.8}Luồng giám sát chất lượng dữ liệu theo lô}{32}{subsection.5.8}\protected@file@percent }
+\newlabel{sec:obsflow}{{5.8}{32}{Luồng giám sát chất lượng dữ liệu theo lô}{subsection.5.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.9}Vòng đời của ca duyệt}{32}{subsection.5.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces Máy trạng thái của ca duyệt (UML)}}{33}{figure.caption.24}\protected@file@percent }
+\newlabel{fig:statemachine}{{5.8}{33}{Máy trạng thái của ca duyệt (UML)}{figure.caption.24}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Thuật toán}{34}{section.6}\protected@file@percent }
+\newlabel{sec:algo}{{6}{34}{Thuật toán}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces Tổng quan thuật toán và tham số chính}}{34}{table.caption.25}\protected@file@percent }
+\newlabel{tab:algsum}{{6.1}{34}{Tổng quan thuật toán và tham số chính}{table.caption.25}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Chia tập theo bệnh nhân}{34}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Mô hình và chọn mô hình}{35}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Chỉ số đánh giá}{35}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Hiệu chuẩn và ngưỡng}{36}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Độ bất định của từng dự đoán}{36}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Giải thích từng bệnh nhân}{36}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}Gắn cờ và hàng đợi theo năng lực}{37}{subsection.6.7}\protected@file@percent }
+\newlabel{sec:algreview}{{6.7}{37}{Gắn cờ và hàng đợi theo năng lực}{subsection.6.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.2}{\ignorespaces Tám lý do gắn cờ (\code  {trustworthy_ai/review.py})}}{37}{table.caption.26}\protected@file@percent }
+\newlabel{tab:reasons}{{6.2}{37}{Tám lý do gắn cờ (\code {trustworthy_ai/review.py})}{table.caption.26}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Drift}{38}{subsection.6.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.9}Độ bền khi thiếu dữ liệu}{38}{subsection.6.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.10}Giám sát sau triển khai}{38}{subsection.6.10}\protected@file@percent }
+\newlabel{sec:algmon}{{6.10}{38}{Giám sát sau triển khai}{subsection.6.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.3}{\ignorespaces Bảng quyết định khuyến nghị bảo trì (\code  {monitoring.recommend}, xét từ trên xuống)}}{39}{table.caption.27}\protected@file@percent }
+\newlabel{tab:recommend}{{6.3}{39}{Bảng quyết định khuyến nghị bảo trì (\code {monitoring.recommend}, xét từ trên xuống)}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.11}Phát hiện và chẩn đoán sự cố dữ liệu}{39}{subsection.6.11}\protected@file@percent }
+\newlabel{sec:algobs}{{6.11}{39}{Phát hiện và chẩn đoán sự cố dữ liệu}{subsection.6.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.12}Đọc phiếu xét nghiệm PDF}{40}{subsection.6.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Giao diện}{41}{section.7}\protected@file@percent }
+\newlabel{sec:iface}{{7}{41}{Giao diện}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Hợp đồng dữ liệu giữa các phân hệ}{41}{subsection.7.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.1}{\ignorespaces Sáu hợp đồng bàn giao giữa các phân hệ}}{41}{table.caption.28}\protected@file@percent }
+\newlabel{tab:contracts}{{7.1}{41}{Sáu hợp đồng bàn giao giữa các phân hệ}{table.caption.28}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Gói mô hình}{41}{subsection.7.2}\protected@file@percent }
+\newlabel{sec:bundle}{{7.2}{41}{Gói mô hình}{subsection.7.2}{}}
+\gdef \LT@vi {\LT@entry 
+    {1}{42.08965pt}\LT@entry 
+    {1}{144.40413pt}\LT@entry 
+    {1}{33.43855pt}\LT@entry 
+    {1}{230.33157pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.2}{\ignorespaces Các tệp trong gói mô hình (\code  {trustworthy_ai/bundle.py})}}{42}{table.caption.29}\protected@file@percent }
+\newlabel{tab:bundle}{{7.2}{42}{Các tệp trong gói mô hình (\code {trustworthy_ai/bundle.py})}{table.caption.29}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}API REST}{42}{subsection.7.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.3}{\ignorespaces Danh mục endpoint}}{42}{table.7.3}\protected@file@percent }
+\newlabel{tab:api}{{7.3}{42}{Danh mục endpoint}{table.7.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.3.1}Ví dụ: \texttt  {POST /api/v1/predict/p1}}{43}{subsubsection.7.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.4}{\ignorespaces Các trường của yêu cầu}}{43}{table.7.4}\protected@file@percent }
+\newlabel{tab:req-ex}{{7.4}{43}{Các trường của yêu cầu}{table.7.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.5}{\ignorespaces Các trường của phản hồi 200 (rút gọn)}}{43}{table.7.5}\protected@file@percent }
+\newlabel{tab:resp-ex}{{7.5}{43}{Các trường của phản hồi 200 (rút gọn)}{table.7.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.3.2}Mã lỗi}{43}{subsubsection.7.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.6}{\ignorespaces Mã lỗi của API}}{44}{table.caption.30}\protected@file@percent }
+\newlabel{tab:errors}{{7.6}{44}{Mã lỗi của API}{table.caption.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Giao diện người dùng}{44}{subsection.7.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces Bản đồ màn hình của ứng dụng web}}{44}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:uimap}{{7.1}{44}{Bản đồ màn hình của ứng dụng web}{figure.caption.31}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Giao diện dòng lệnh cho người vận hành}{44}{subsection.7.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.7}{\ignorespaces Lệnh vận hành chính}}{45}{table.caption.32}\protected@file@percent }
+\newlabel{tab:cli}{{7.7}{45}{Lệnh vận hành chính}{table.caption.32}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Mô hình triển khai}{46}{section.8}\protected@file@percent }
+\newlabel{sec:deploy}{{8}{46}{Mô hình triển khai}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Sơ đồ triển khai}{46}{subsection.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.1}{\ignorespaces Sơ đồ triển khai trên AWS (UML)}}{46}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:deploy}{{8.1}{46}{Sơ đồ triển khai trên AWS (UML)}{figure.caption.33}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8.1}{\ignorespaces Nút triển khai và cấu hình}}{46}{table.caption.34}\protected@file@percent }
+\newlabel{tab:nodes}{{8.1}{46}{Nút triển khai và cấu hình}{table.caption.34}{}}
+\gdef \LT@vii {\LT@entry 
+    {1}{139.11365pt}\LT@entry 
+    {1}{99.16435pt}\LT@entry 
+    {1}{212.40619pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Môi trường}{47}{subsection.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.2}{\ignorespaces Ba môi trường chạy cùng một mã nguồn}}{47}{table.caption.35}\protected@file@percent }
+\newlabel{tab:envs}{{8.2}{47}{Ba môi trường chạy cùng một mã nguồn}{table.caption.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Cấu hình}{47}{subsection.8.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.3}{\ignorespaces Biến cấu hình}}{47}{table.8.3}\protected@file@percent }
+\newlabel{tab:envvars}{{8.3}{47}{Biến cấu hình}{table.8.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Quy trình triển khai và cập nhật mô hình}{48}{subsection.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}Tích hợp liên tục}{48}{subsection.8.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.2}{\ignorespaces Quy trình CI (\code  {.github/workflows/ci.yml})}}{48}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:ci}{{8.2}{48}{Quy trình CI (\code {.github/workflows/ci.yml})}{figure.caption.36}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.6}Bảo mật và tuân thủ}{48}{subsection.8.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.4}{\ignorespaces Biện pháp bảo mật theo lớp}}{49}{table.caption.37}\protected@file@percent }
+\newlabel{tab:security}{{8.4}{49}{Biện pháp bảo mật theo lớp}{table.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.7}Vận hành và chi phí}{49}{subsection.8.7}\protected@file@percent }
+\gdef \LT@viii {\LT@entry 
+    {1}{33.83855pt}\LT@entry 
+    {1}{136.72176pt}\LT@entry 
+    {1}{153.50922pt}\LT@entry 
+    {1}{125.6252pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Kế hoạch đánh giá}{50}{section.9}\protected@file@percent }
+\newlabel{sec:eval}{{9}{50}{Kế hoạch đánh giá}{section.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Câu hỏi đánh giá và chỉ số}{50}{subsection.9.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9.1}{\ignorespaces Câu hỏi đánh giá, chỉ số và dữ liệu}}{50}{table.9.1}\protected@file@percent }
+\newlabel{tab:evalq}{{9.1}{50}{Câu hỏi đánh giá, chỉ số và dữ liệu}{table.9.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Quy trình đánh giá và cổng chất lượng}{50}{subsection.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Chiến lược kiểm thử phần mềm}{51}{subsection.9.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9.2}{\ignorespaces Các mức kiểm thử}}{51}{table.caption.38}\protected@file@percent }
+\newlabel{tab:testlevels}{{9.2}{51}{Các mức kiểm thử}{table.caption.38}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4}Tiêu chí chấp nhận}{51}{subsection.9.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9.3}{\ignorespaces Tiêu chí chấp nhận và kết quả nghiệm thu}}{52}{table.caption.39}\protected@file@percent }
+\newlabel{tab:accept}{{9.3}{52}{Tiêu chí chấp nhận và kết quả nghiệm thu}{table.caption.39}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5}Kết quả đã đạt}{52}{subsection.9.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9.4}{\ignorespaces Kết quả trên tập test (mở sau khi chốt mô hình, CI 95\% bootstrap theo bệnh nhân)}}{52}{table.caption.40}\protected@file@percent }
+\newlabel{tab:restest}{{9.4}{52}{Kết quả trên tập test (mở sau khi chốt mô hình, CI 95\% bootstrap theo bệnh nhân)}{table.caption.40}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9.5}{\ignorespaces Kết quả xử lý dữ liệu lớn (\code  {results/benchmark/})}}{53}{table.caption.41}\protected@file@percent }
+\newlabel{tab:resbig}{{9.5}{53}{Kết quả xử lý dữ liệu lớn (\code {results/benchmark/})}{table.caption.41}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9.6}{\ignorespaces Kết quả độ tin cậy L1--L8 (P1 trừ khi ghi khác)}}{53}{table.caption.42}\protected@file@percent }
+\newlabel{tab:restrust}{{9.6}{53}{Kết quả độ tin cậy L1--L8 (P1 trừ khi ghi khác)}{table.caption.42}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9.7}{\ignorespaces Kết quả giám sát chất lượng dữ liệu (\code  {results/observability/}, dữ liệu giả)}}{53}{table.caption.43}\protected@file@percent }
+\newlabel{tab:resobs}{{9.7}{53}{Kết quả giám sát chất lượng dữ liệu (\code {results/observability/}, dữ liệu giả)}{table.caption.43}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6}Rủi ro và giới hạn}{54}{subsection.9.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9.8}{\ignorespaces Rủi ro, giới hạn và biện pháp}}{54}{table.caption.44}\protected@file@percent }
+\newlabel{tab:risks}{{9.8}{54}{Rủi ro, giới hạn và biện pháp}{table.caption.44}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Kết luận}{55}{section.10}\protected@file@percent }
+\newlabel{sec:conclusion}{{10}{55}{Kết luận}{section.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}Kết quả đạt được}{55}{subsection.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2}Hạn chế}{55}{subsection.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3}Hướng phát triển}{55}{subsection.10.3}\protected@file@percent }
+\gdef \LT@ix {\LT@entry 
+    {1}{99.84871pt}\LT@entry 
+    {1}{344.1426pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Phụ lục}{56}{appendix.A}\protected@file@percent }
+\newlabel{sec:appendix}{{A}{56}{Phụ lục}{appendix.A}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Thuật ngữ và chữ viết tắt}{56}{subsection.A.1}\protected@file@percent }
+\newlabel{sec:glossary}{{A.1}{56}{Thuật ngữ và chữ viết tắt}{subsection.A.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {A.1}{\ignorespaces Thuật ngữ và chữ viết tắt}}{56}{table.A.1}\protected@file@percent }
+\newlabel{tab:glossary}{{A.1}{56}{Thuật ngữ và chữ viết tắt}{table.A.1}{}}
+\gdef \LT@x {\LT@entry 
+    {1}{95.58098pt}\LT@entry 
+    {1}{51.93266pt}\LT@entry 
+    {1}{68.15094pt}\LT@entry 
+    {1}{78.96269pt}\LT@entry 
+    {1}{154.9315pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Từ điển đặc trưng xét nghiệm và sinh hiệu}{57}{subsection.A.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.2}{\ignorespaces Hai mươi xét nghiệm máu (mỗi xét nghiệm sinh 4--5 cột: đầu, nhỏ nhất, lớn nhất, cuối, cờ thiếu)}}{57}{table.A.2}\protected@file@percent }
+\newlabel{tab:labs}{{A.2}{57}{Hai mươi xét nghiệm máu (mỗi xét nghiệm sinh 4--5 cột: đầu, nhỏ nhất, lớn nhất, cuối, cờ thiếu)}{table.A.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {A.3}{\ignorespaces Bảy sinh hiệu ICU (cửa sổ $[t^{\text  {vào}}, t^{\text  {vào}}+24\text  {h}]$)}}{57}{table.caption.45}\protected@file@percent }
+\newlabel{tab:vitals}{{A.3}{57}{Bảy sinh hiệu ICU (cửa sổ $[t^{\text {vào}}, t^{\text {vào}}+24\text {h}]$)}{table.caption.45}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}Phân công và trách nhiệm theo hợp đồng}{58}{subsection.A.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {A.4}{\ignorespaces Vai trò trong nhóm}}{58}{table.caption.46}\protected@file@percent }
+\newlabel{tab:team}{{A.4}{58}{Vai trò trong nhóm}{table.caption.46}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {A.5}{\ignorespaces Người giao và người nhận của sáu hợp đồng}}{58}{table.caption.47}\protected@file@percent }
+\newlabel{tab:contractowners}{{A.5}{58}{Người giao và người nhận của sáu hợp đồng}{table.caption.47}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}Tái lập kết quả}{59}{subsection.A.4}\protected@file@percent }
+\citation{*}
+\bibstyle{unsrt}
+\bibdata{spec_refs,../../report/refs}
+\bibcite{iso29148}{1}
+\bibcite{iso42010}{2}
+\bibcite{ieee1016}{3}
+\bibcite{iso25010}{4}
+\bibcite{arc42}{5}
+\bibcite{c4model}{6}
+\bibcite{ganesarson}{7}
+\bibcite{uml25}{8}
+\bibcite{savarese2023global}{9}
+\bibcite{johnson2023mimiciv}{10}
+\bibcite{peterson2010gwtg}{11}
+\bibcite{donze2013hospital}{12}
+\bibcite{vanwalraven2010lace}{13}
+\bibcite{grinsztajn2022tree}{14}
+\bibcite{christodoulou2019systematic}{15}
+\bibcite{wang2020mimicextract}{16}
+\@writefile{toc}{\contentsline {section}{TÀI LIỆU THAM KHẢO}{60}{section*.48}\protected@file@percent }
+\bibcite{zaharia2016spark}{17}
+\bibcite{armbrust2021lakehouse}{18}
+\bibcite{collins2024tripodai}{19}
+\bibcite{van2019calibration}{20}
+\bibcite{wynants2020prediction}{21}
+\bibcite{lundberg2017unified}{22}
+\bibcite{lundberg2020local}{23}
+\bibcite{adebayo2018sanity}{24}
+\bibcite{finlayson2021clinician}{25}
+\bibcite{rabanser2019failing}{26}
+\bibcite{obermeyer2019dissecting}{27}
+\bibcite{geifman2017selective}{28}
+\bibcite{mozannar2020consistent}{29}
+\bibcite{saito2015precision}{30}
+\bibcite{vickers2006decision}{31}
+\bibcite{holm1979simple}{32}
+\bibcite{benjamini1995controlling}{33}
+\bibcite{hanley1982meaning}{34}
+\bibcite{vovk2005algorithmic}{35}
+\bibcite{angelopoulos2023conformal}{36}
+\bibcite{vanbuuren2011mice}{37}
+\bibcite{little2019statistical}{38}
+\bibcite{kdigo2012aki}{39}
+\gdef \@abspage@last{62}

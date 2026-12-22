@@ -1,0 +1,128 @@
+\appendix
+\section{Phụ lục}\label{sec:appendix}
+
+\subsection{Thuật ngữ và chữ viết tắt}\label{sec:glossary}
+
+\begin{longtable}{|L{3.2cm}|L{11.8cm}|}
+\caption{Thuật ngữ và chữ viết tắt}\label{tab:glossary}\\\hline
+\textbf{Thuật ngữ} & \textbf{Định nghĩa} \\\hline\endfirsthead
+\hline\textbf{Thuật ngữ} & \textbf{Định nghĩa} \\\hline\endhead
+MIMIC-IV & Cơ sở dữ liệu bệnh án điện tử đã khử định danh của Beth Israel Deaconess Medical Center, phiên bản 3.1, cấp qua PhysioNet theo thoả thuận DUA \\\hline
+DUA & Data Use Agreement: thoả thuận sử dụng dữ liệu của PhysioNet; cấm chia sẻ dữ liệu, yêu cầu che ô nhỏ \\\hline
+Cohort & Tập lượt nhập viện của bệnh nhân suy tim $\ge$ 18 tuổi dùng cho cả ba bài toán \\\hline
+P1, P2, P3 & Ba bài toán: tử vong trong viện (mốc giờ 24), tái nhập viện 30 ngày, tử vong 90 ngày sau xuất viện \\\hline
+Mốc dự đoán & Thời điểm hệ thống đưa ra dự đoán; chỉ dữ liệu đã có trong hệ thống trước mốc này được dùng \\\hline
+Bronze, Silver, Gold & Ba tầng dữ liệu (kiến trúc medallion): thô, đã làm sạch và định kiểu, đặc trưng sẵn sàng huấn luyện \\\hline
+Lineage & Khả năng truy mỗi giá trị đặc trưng về phép đo nguồn hợp lệ; dùng để chống rò rỉ \\\hline
+Rò rỉ (leakage) & Đặc trưng chứa thông tin chỉ có sau mốc dự đoán, làm kết quả đánh giá cao hơn thực tế \\\hline
+OOF & Out-of-fold: dự đoán cho mỗi ca bằng mô hình fold không thấy ca đó khi huấn luyện \\\hline
+CV & Kiểm định chéo (cross-validation), ở đây 5 fold theo bệnh nhân \\\hline
+PR-AUC, ROC-AUC & Diện tích dưới đường precision--recall và đường ROC \\\hline
+Lift & Tỷ số giữa PR-AUC và tỷ lệ nền, tức so với dự đoán ngẫu nhiên \\\hline
+O/E & Tỷ số giữa số ca thực tế và tổng xác suất dự đoán; bằng 1 khi khớp \\\hline
+ECE & Expected Calibration Error: chênh lệch trung bình giữa xác suất dự đoán và tỷ lệ thực tế theo nhóm xác suất \\\hline
+SHAP & Phân rã dự đoán thành đóng góp của từng đặc trưng (giá trị Shapley) \\\hline
+Conformal & Phương pháp trả về tập nhãn chứa nhãn đúng với xác suất $1-\alpha$ \\\hline
+PSI & Population Stability Index: độ lệch phân phối một biến giữa hai tập \\\hline
+Drift & Sự thay đổi theo thời gian của dữ liệu đầu vào (drift dữ liệu) hoặc của quan hệ đầu vào--kết cục (drift mô hình) \\\hline
+Gói mô hình & Thư mục chứa mô hình, bộ hiệu chuẩn, mô hình fold, ngưỡng, luật gắn cờ, tham chiếu drift và tổng kiểm SHA256 \\\hline
+Thẻ tin cậy & Kết quả trả cho người dùng: xác suất, mức nguy cơ, độ bất định, lý do gắn cờ, 5 yếu tố SHAP, phiên bản mô hình \\\hline
+EMR & Amazon Elastic MapReduce: dịch vụ cụm Spark được quản lý trên AWS \\\hline
+Lượt A, B, C, D & Bốn lượt chạy trên dữ liệu thật: dữ liệu, mô hình và độ tin cậy, benchmark, mở tập test \\\hline
+\end{longtable}
+
+\subsection{Từ điển đặc trưng xét nghiệm và sinh hiệu}
+Danh sách xét nghiệm và sinh hiệu được khai báo trong \code{configs/feature_items.yaml}. Giá trị nằm ngoài khoảng hợp lệ
+bị loại khỏi tầng Gold và được đếm trong báo cáo chất lượng. Khi dự đoán, giá trị ngoài khoảng được coi như bị thiếu và
+ca đó bị gắn cờ \code{OUT_OF_RANGE}. Một xét nghiệm chỉ được dùng khi có ít nhất 95\% số phép đo cùng một đơn vị.
+
+\begin{longtable}{|L{3.05cm}|C{1.53cm}|L{2.10cm}|L{2.48cm}|L{5.15cm}|}
+\caption{Hai mươi xét nghiệm máu (mỗi xét nghiệm sinh 4--5 cột: đầu, nhỏ nhất, lớn nhất, cuối, cờ thiếu)}\label{tab:labs}\\\hline
+\textbf{Xét nghiệm} & \textbf{itemid} & \textbf{Đơn vị} & \textbf{Khoảng hợp lệ} & \textbf{Ý nghĩa lâm sàng} \\\hline\endfirsthead
+\hline\textbf{Xét nghiệm} & \textbf{itemid} & \textbf{Đơn vị} & \textbf{Khoảng hợp lệ} & \textbf{Ý nghĩa lâm sàng} \\\hline\endhead
+NT-proBNP & 50963 & pg/mL & 5--70.000 & Mức độ căng thành tim, mức nặng suy tim \\\hline
+Creatinine & 50912 & mg/dL & 0,1--25 & Chức năng thận (hội chứng tim--thận) \\\hline
+BUN (urê) & 51006 & mg/dL & 1--300 & Chức năng thận, tưới máu \\\hline
+Natri & 50983 & mEq/L & 95--185 & Hạ natri: tiên lượng xấu ở suy tim \\\hline
+Kali & 50971 & mEq/L & 1,5--10 & Rối loạn do lợi tiểu, nguy cơ loạn nhịp \\\hline
+Clo & 50902 & mEq/L & 60--150 & Cân bằng điện giải \\\hline
+Bicarbonate & 50882 & mEq/L & 3--60 & Toan kiềm \\\hline
+Anion gap & 50868 & mEq/L & 0--60 & Toan chuyển hoá \\\hline
+Glucose & 50931 & mg/dL & 10--2.000 & Đái tháo đường, stress \\\hline
+Hemoglobin & 51222 & g/dL & 2--25 & Thiếu máu \\\hline
+Hematocrit & 51221 & \% & 5--75 & Thiếu máu, cô đặc máu \\\hline
+Bạch cầu & 51301 & K/$\mu$L & 0,1--300 & Nhiễm trùng, viêm \\\hline
+Tiểu cầu & 51265 & K/$\mu$L & 1--2.000 & Đông máu, bệnh nặng \\\hline
+RDW & 51277 & \% & 5--40 & Dấu ấn tiên lượng độc lập ở suy tim \\\hline
+Troponin T & 51003 & ng/mL & 0--50 & Tổn thương cơ tim \\\hline
+Lactate & 50813 & mmol/L & 0,1--30 & Giảm tưới máu, sốc \\\hline
+Albumin & 50862 & g/dL & 0,5--7 & Dinh dưỡng, viêm mạn \\\hline
+Magie & 50960 & mg/dL & 0,3--10 & Rối loạn do lợi tiểu \\\hline
+Bilirubin toàn phần & 50885 & mg/dL & 0,05--60 & Sung huyết gan \\\hline
+INR & 51237 & -- & 0,5--20 & Đông máu, dùng thuốc chống đông \\\hline
+\end{longtable}
+
+\begin{table}[H]\centering\small
+\caption{Bảy sinh hiệu ICU (cửa sổ $[t^{\text{vào}}, t^{\text{vào}}+24\text{h}]$)}\label{tab:vitals}
+\begin{tabular}{|L{3.24cm}|C{1.53cm}|L{1.72cm}|L{2.29cm}|L{5.53cm}|}
+\hline
+\textbf{Sinh hiệu} & \textbf{itemid} & \textbf{Đơn vị} & \textbf{Khoảng hợp lệ} & \textbf{Cột đặc trưng} \\\hline
+Nhịp tim & 220045 & lần/phút & 20--250 & \code{hr_mean}, \code{hr_max} \\\hline
+Huyết áp tâm thu & 220179 & mmHg & 40--300 & \code{sbp_min}, \code{sbp_mean} \\\hline
+Huyết áp tâm trương & 220180 & mmHg & 10--200 & \code{dbp_mean} \\\hline
+Huyết áp trung bình & 220181 & mmHg & 20--250 & \code{mbp_min} \\\hline
+Nhịp thở & 220210 & lần/phút & 3--70 & \code{rr_mean}, \code{rr_max} \\\hline
+SpO2 & 220277 & \% & 50--100 & \code{spo2_min} \\\hline
+Nhiệt độ & 223761 & °F → °C & 30--43 °C & quy đổi Fahrenheit sang Celsius \\\hline
+\end{tabular}
+\end{table}
+
+Ngoài xét nghiệm và sinh hiệu, mô hình còn dùng ba nhóm đặc trưng khác. Nhóm chỉ số ngoại trú OMR được lấy trong 365 ngày
+trước khi nhập viện, gồm huyết áp, cân nặng, BMI, chiều cao và eGFR. Nhóm tiền sử chỉ lấy từ những lần nhập viện đã kết
+thúc trước lần hiện tại, gồm số lần nhập viện trong 365 ngày, số lần nhập viện vì suy tim, số ngày kể từ lần ra viện
+trước và tám bệnh nền. Nhóm thông tin nhập viện gồm tuổi, giới, loại nhập viện, nơi đến, việc có đến từ khoa cấp cứu hay
+không và việc có nằm ICU trong 24 giờ đầu hay không.
+
+\subsection{Phân công và trách nhiệm theo hợp đồng}
+Công việc được chia theo sáu hợp đồng dữ liệu ở Bảng~\ref{tab:contracts}. Mỗi thành viên phụ trách một số lớp kiểm chứng
+và là bên giao hoặc bên nhận của các hợp đồng, như trong Bảng~\ref{tab:team} và Bảng~\ref{tab:contractowners}.
+
+\begin{table}[H]\centering\small
+\caption{Vai trò trong nhóm}\label{tab:team}
+\begin{tabular}{|L{3.36cm}|L{3.16cm}|L{6.32cm}|C{1.78cm}|}
+\hline
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Phụ trách chính} & \textbf{Lớp} \\\hline
+Đinh Văn Quốc Chưởng (trưởng nhóm) & Trưởng nhóm, kỹ sư dữ liệu & Giám sát toàn bộ dự án, báo cáo, slide, tài liệu đặc tả; kiến trúc, hợp đồng dữ liệu, Silver → Gold, cổng chất lượng và lineage, chia tập, vận hành AWS; duyệt kết quả cả bốn mảng & L1, L2; duyệt L1--L8 \\\hline
+Tôn Thiện Khoẻ & Kỹ sư học máy & Ba họ mô hình, Optuna, CV theo bệnh nhân, bootstrap ghép cặp, luật chọn, mở test, đóng gói, SHAP & L3, L5 \\\hline
+Đặng Thái Hà & Phân tích dữ liệu lâm sàng & Cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình duyệt ca & L4, L8 \\\hline
+Bùi Anh Chiến & Vận hành và độ tin cậy & Nhóm con, drift, phân tích độ nhạy, API, PostgreSQL, web hai cổng, Docker & L6, L7 \\\hline
+Đoàn Thái Hùng & Kỹ sư dữ liệu & Bronze lên S3, Bronze → Silver, quy mô bảng, phễu, benchmark scaling, so với pandas & nền L1, L2 \\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Người giao và người nhận của sáu hợp đồng}\label{tab:contractowners}
+\begin{tabular}{|C{0.67cm}|L{4.39cm}|L{2.86cm}|L{2.48cm}|L{3.91cm}|}
+\hline
+\textbf{\#} & \textbf{Hợp đồng} & \textbf{Bên giao} & \textbf{Bên nhận} & \textbf{Điều kiện nghiệm thu} \\\hline
+1 & Silver Parquet trên S3 & Hùng & Chưởng & Đủ bảng, schema cố định, kiểu thời gian chuẩn \\\hline
+2 & Gold P1/P2/P3 và lược đồ & Chưởng (nhãn cùng Hà) & Khoẻ, Hà, Chiến & Chỉ cột được phép, cổng chất lượng qua \\\hline
+3 & Bản chia và sha256 & Chưởng & Khoẻ, Hà, Chiến & Một bệnh nhân không ở hai tập; ai chạy cũng ra cùng bản chia \\\hline
+4 & Dự đoán ngoài fold & Khoẻ & Hà, Chiến & Mỗi lượt có đúng một dự đoán từ mô hình chưa học trên lượt đó \\\hline
+5 & Gói mô hình và SHA256SUMS & Khoẻ (ngưỡng, luật gắn cờ của Hà) & Chiến (API) & API nạp đúng mô hình, đúng ngưỡng; sai tổng kiểm thì không nạp \\\hline
+6 & \code{results/} & Cả nhóm & Báo cáo, slide & Số liệu được sinh tự động từ kết quả thực nghiệm \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tái lập kết quả}
+Để chạy lại các kết quả trong tài liệu, người đọc có thể làm theo bốn bước:
+\begin{enumerate}
+\item \nb{Trên máy cá nhân:} không cần tài khoản AWS. Chạy \code{bash tools/local/smoke_test.sh} để chạy cả chuỗi từ
+Bronze đến API trên dữ liệu MIMIC giả, sau đó chạy \code{python -m pytest -q tests} để chạy bộ kiểm thử.
+\item \nb{Trên AWS:} cần có quyền truy cập MIMIC-IV trên PhysioNet. Tải MIMIC-IV v3.1 vào \code{bronze/}, tạo máy EC2
+theo Chương~\ref{sec:deploy}, rồi chạy \code{bash tools/run_batch.sh} lần lượt với A, B, C, D. Mã băm trong
+\code{configs/splits.yaml} bảo đảm dữ liệu được chia giống lần chạy của nhóm.
+\item \nb{Kiểm tra kết quả:} chạy \code{python tools/check_results.py --stage A|B|D} để so với số liệu trong
+\code{results/}.
+\item \nb{Ứng dụng:} chạy \code{make up}, sau đó chạy \code{python tools/verify_deploy.py}.
+\end{enumerate}

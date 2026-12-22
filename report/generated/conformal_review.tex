@@ -1,0 +1,16 @@
+\begin{table}[!tp]
+\centering\footnotesize
+\caption{Dự đoán conformal Mondrian ($\alpha = 0{,}1$) và hàng đợi theo năng lực xem (tập test)}\label{tab:conformal_review}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llrll}
+\toprule
+Bài & Độ phủ lớp 0 / 1 & \multicolumn{1}{c}{Tập \{0,1\}} & Brier chuẩn hoá & Ca dương (10 / 20\%) \\
+\midrule
+P1 & 90,0\% / 89,8\% & 33,4\% & 1,33 / 0,95 & 54,9\% / 69,6\% \\
+P2 & 90,1\% / 90,5\% & 63,9\% & 1,19 / 1,00 & 19,7\% / 35,4\% \\
+P3 & 89,7\% / 91,1\% & 43,1\% & 1,30 / 1,01 & 36,4\% / 56,8\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Brier chuẩn hoá: tỷ số Brier$/\bar y(1-\bar y)$ của nhóm gắn cờ so với phần còn lại, cho cờ conformal / cờ lệch giữa các mô hình fold; lớn hơn 1 nghĩa là cờ chọn đúng ca khó. Cột cuối: tỷ lệ ca dương nằm trong hàng đợi khi người xem được 10\% và 20\% số ca.}
+\end{table}

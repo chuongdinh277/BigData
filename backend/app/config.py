@@ -17,22 +17,20 @@ def _list(name: str, default: str) -> list[str]:
 
 @dataclass(frozen=True)
 class Settings:
-    # PostgreSQL trong Docker Compose; SQLite chỉ dùng cho test/chạy thử trên máy cá nhân
     database_url: str = field(default_factory=lambda: os.getenv(
         "DATABASE_URL", f"sqlite:///{REPO_ROOT / 'artifacts' / 'heartguard_dev.db'}"))
-    # local: đọc gói ở MODEL_DIR/<task>/<version>/ ; s3: tải từ MODEL_S3_PREFIX/<task>/<version>/
     model_source: str = field(default_factory=lambda: os.getenv("MODEL_SOURCE", "local"))
     model_dir: Path = field(default_factory=lambda: Path(os.getenv("MODEL_DIR", str(REPO_ROOT / "artifacts" / "models"))))
     model_s3_prefix: str = field(default_factory=lambda: os.getenv(
         "MODEL_S3_PREFIX", "s3://heartguard-mimic-group11/model-artifacts"))
-    # Phiên bản cố định từng bài, vd MODEL_VERSION_P1=p1-xgboost-20261201-abc123; trống = bản mới nhất
     model_versions: dict = field(default_factory=lambda: {
         t: os.getenv(f"MODEL_VERSION_{t.upper()}", "") for t in ("p1", "p2", "p3")})
     tasks: list[str] = field(default_factory=lambda: _list("TASKS", "p1,p2,p3"))
     results_dir: Path = field(default_factory=lambda: Path(os.getenv("RESULTS_DIR", str(REPO_ROOT / "results" / "trust"))))
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080"))
-    # Khoá cổng quản trị (header X-Admin-Token); trống = không khoá (chỉ dùng trên máy cá nhân/test)
     admin_token: str = field(default_factory=lambda: os.getenv("ADMIN_TOKEN", ""))
+    reviewer_tokens: dict = field(default_factory=lambda: {
+        k.strip(): v.strip() for k, _, v in (x.partition(":") for x in _list("REVIEWER_TOKENS", "")) if k.strip() and v.strip()})
     verify_bundle: bool = field(default_factory=lambda: os.getenv("VERIFY_BUNDLE", "1") == "1")
 
 

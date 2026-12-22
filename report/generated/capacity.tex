@@ -1,14 +1,16 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Ngưỡng tối đa F1 so với ngưỡng theo năng lực xem (dev, ngoài fold): \% ca dương bắt được và PPV}\label{tab:capacity}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrrrr}
+\caption{Ngưỡng tối đa F1 so với ngưỡng theo năng lực xem (tập phát triển, ngoài fold)}\label{tab:capacity}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lrrll}
 \toprule
-Bài & Cảnh báo F1 & Bắt (F1) & Bắt top 5\% & PPV & Bắt top 10\% & PPV & Bắt top 20\% & PPV \\
+Bài & \multicolumn{1}{c}{Cảnh báo (F1)} & \multicolumn{1}{c}{Độ nhạy (F1)} & Xem 10\% & Xem 20\% \\
 \midrule
-P1 & 6\% & 41\% & 35\% & 34\% & 51\% & 25\% & 69\% & 17\% \\
-P2 & 45\% & 65\% & 12\% & 60\% & 22\% & 53\% & 37\% & 45\% \\
-P3 & 15\% & 50\% & 23\% & 45\% & 37\% & 37\% & 57\% & 29\% \\
+P1 & 6\% & 41\% & 51\% / 25\% & 69\% / 17\% \\
+P2 & 45\% & 65\% & 22\% / 53\% & 37\% / 45\% \\
+P3 & 15\% & 50\% & 37\% / 37\% & 57\% / 29\% \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Cột Xem $x$\%: tỷ lệ ca dương nằm trong $x$\% ca nguy cơ cao nhất / PPV của nhóm này.}
+\end{table}

@@ -1,38 +1,40 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Từ điển xét nghiệm (hosp/labevents) và sinh hiệu ICU (icu/chartevents) dùng làm đặc trưng}\label{tab:feature_dictionary}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lllll}
+\caption{Xét nghiệm và sinh hiệu ICU dùng làm đặc trưng, kèm khoảng giá trị sinh lý hợp lệ}\label{tab:feature_dictionary}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lllr}
 \toprule
-Biến & itemid & Đơn vị & Khoảng hợp lệ & Cột đặc trưng \\
+Biến & Nguồn & Đơn vị & \multicolumn{1}{c}{Khoảng hợp lệ} \\
 \midrule
-ntprobnp & 50963 & pg/mL & 5--70000 & first, min, max, last, missing \\
-creatinine & 50912 & mg/dL & 0.1--25 & first, min, max, last, missing \\
-bun & 51006 & mg/dL & 1--300 & first, min, max, last, missing \\
-sodium & 50983 & mEq/L & 95--185 & first, min, max, last, missing \\
-potassium & 50971 & mEq/L & 1.5--10 & first, min, max, last, missing \\
-chloride & 50902 & mEq/L & 60--150 & first, min, max, last, missing \\
-bicarbonate & 50882 & mEq/L & 3--60 & first, min, max, last, missing \\
-anion\_gap & 50868 & mEq/L & 0--60 & first, min, max, last, missing \\
-glucose & 50931 & mg/dL & 10--2000 & first, min, max, last, missing \\
-hemoglobin & 51222 & g/dL & 2--25 & first, min, max, last, missing \\
-hematocrit & 51221 & \% & 5--75 & first, min, max, last, missing \\
-wbc & 51301 & K/uL & 0.1--300 & first, min, max, last, missing \\
-platelet & 51265 & K/uL & 1--2000 & first, min, max, last, missing \\
-rdw & 51277 & \% & 5--40 & first, min, max, last, missing \\
-troponin\_t & 51003 & ng/mL & 0--50 & first, min, max, last, missing \\
-lactate & 50813 & mmol/L & 0.1--30 & first, min, max, last, missing \\
-albumin & 50862 & g/dL & 0.5--7 & first, min, max, last, missing \\
-magnesium & 50960 & mg/dL & 0.3--10 & first, min, max, last, missing \\
-bilirubin & 50885 & mg/dL & 0.05--60 & first, min, max, last, missing \\
-inr & 51237 & -- & 0.5--20 & first, min, max, last, missing \\
-heart\_rate & 220045 & bpm & 20--250 & hr\_mean, hr\_max \\
-sbp & 220179 & mmHg & 40--300 & sbp\_min, sbp\_mean \\
-dbp & 220180 & mmHg & 10--200 & dbp\_mean \\
-mbp & 220181 & mmHg & 20--250 & mbp\_min \\
-resp\_rate & 220210 & insp/min & 3--70 & rr\_mean, rr\_max \\
-spo2 & 220277 & \% & 50--100 & spo2\_min \\
-temperature & 223761 & °C & 30--43 & temp\_max\_c \\
+\texttt{ntprobnp} & Xét nghiệm & pg/mL & 5--70000 \\
+\texttt{creatinine} & Xét nghiệm & mg/dL & 0,1--25 \\
+\texttt{bun} & Xét nghiệm & mg/dL & 1--300 \\
+\texttt{sodium} & Xét nghiệm & mEq/L & 95--185 \\
+\texttt{potassium} & Xét nghiệm & mEq/L & 1,5--10 \\
+\texttt{chloride} & Xét nghiệm & mEq/L & 60--150 \\
+\texttt{bicarbonate} & Xét nghiệm & mEq/L & 3--60 \\
+\texttt{anion\_gap} & Xét nghiệm & mEq/L & 0--60 \\
+\texttt{glucose} & Xét nghiệm & mg/dL & 10--2000 \\
+\texttt{hemoglobin} & Xét nghiệm & g/dL & 2--25 \\
+\texttt{hematocrit} & Xét nghiệm & \% & 5--75 \\
+\texttt{wbc} & Xét nghiệm & K/uL & 0,1--300 \\
+\texttt{platelet} & Xét nghiệm & K/uL & 1--2000 \\
+\texttt{rdw} & Xét nghiệm & \% & 5--40 \\
+\texttt{troponin\_t} & Xét nghiệm & ng/mL & 0--50 \\
+\texttt{lactate} & Xét nghiệm & mmol/L & 0,1--30 \\
+\texttt{albumin} & Xét nghiệm & g/dL & 0,5--7 \\
+\texttt{magnesium} & Xét nghiệm & mg/dL & 0,3--10 \\
+\texttt{bilirubin} & Xét nghiệm & mg/dL & 0,05--60 \\
+\texttt{inr} & Xét nghiệm & -- & 0,5--20 \\
+\texttt{heart\_rate} & Sinh hiệu ICU & bpm & 20--250 \\
+\texttt{sbp} & Sinh hiệu ICU & mmHg & 40--300 \\
+\texttt{dbp} & Sinh hiệu ICU & mmHg & 10--200 \\
+\texttt{mbp} & Sinh hiệu ICU & mmHg & 20--250 \\
+\texttt{resp\_rate} & Sinh hiệu ICU & insp/min & 3--70 \\
+\texttt{spo2} & Sinh hiệu ICU & \% & 50--100 \\
+\texttt{temperature} & Sinh hiệu ICU & °C & 30--43 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Mỗi xét nghiệm tạo năm cột: giá trị đầu, nhỏ nhất, lớn nhất, cuối và cờ thiếu. Giá trị ngoài khoảng hợp lệ bị loại.}
+\end{table}

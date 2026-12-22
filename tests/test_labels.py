@@ -66,7 +66,7 @@ def test_p1_hospice_as_death_adds_p1_hospice_without_changing_p1(spark):
         (1, 111, admit, admit + timedelta(days=3), admit + timedelta(hours=36), 1, "DIED"),
         (2, 112, admit, admit + timedelta(days=4), None, 0, "HOSPICE"),
         (3, 113, admit, admit + timedelta(days=2), None, 0, "HOME"),
-        (4, 114, admit, admit + timedelta(hours=20), None, 0, "HOSPICE"),  # xuất viện trước mốc → loại
+        (4, 114, admit, admit + timedelta(hours=20), None, 0, "HOSPICE"),
     ]
     cohort, admissions, patients = _tables(spark, cohort_rows)
 
@@ -76,7 +76,7 @@ def test_p1_hospice_as_death_adds_p1_hospice_without_changing_p1(spark):
 
     assert p1 == {111: 1, 112: 0, 113: 0}
     assert p1h == {111: 1, 112: 1, 113: 0}
-    assert set(p1h) == set(p1)                      # cùng tập lượt nhập viện → dùng lại split P1
+    assert set(p1h) == set(p1)
     assert stats["P1_hospice"]["hospice_counted_as_death"] == 1
     assert stats["P1_hospice"]["summary"]["positives"] == 2
     assert "hospice_counted_as_death" not in stats["P1"]

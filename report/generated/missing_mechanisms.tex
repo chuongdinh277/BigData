@@ -1,0 +1,23 @@
+\begin{table}[!tp]
+\centering\footnotesize
+\caption{PR-AUC trên tập test theo tỷ lệ ca bị che và cơ chế thiếu dữ liệu}\label{tab:missing_mechanisms}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llrrrr}
+\toprule
+Bài & Kịch bản & \multicolumn{1}{c}{0\%} & \multicolumn{1}{c}{50\%} & \multicolumn{1}{c}{100\%} & \multicolumn{1}{c}{O/E 100\%} \\
+\midrule
+P1 & Che giá trị xấu (MNAR) & 0,344 & 0,312 & 0,274 & 1,78 \\
+ & Top-5 SHAP & 0,344 & 0,313 & 0,289 & 1,75 \\
+ & Che ngẫu nhiên mọi nhóm & 0,344 & 0,280 & 0,180 & 1,91 \\
+\addlinespace[3pt]
+P2 & Che giá trị xấu (MNAR) & 0,415 & 0,412 & 0,407 & 1,17 \\
+ & Top-5 SHAP & 0,415 & 0,411 & 0,406 & 1,14 \\
+ & Che ngẫu nhiên mọi nhóm & 0,415 & 0,408 & 0,393 & 1,27 \\
+\addlinespace[3pt]
+P3 & Che giá trị xấu (MNAR) & 0,353 & 0,309 & 0,273 & 1,56 \\
+ & Top-5 SHAP & 0,353 & 0,312 & 0,278 & 1,41 \\
+ & Che ngẫu nhiên mọi nhóm & 0,353 & 0,278 & 0,218 & 1,81 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

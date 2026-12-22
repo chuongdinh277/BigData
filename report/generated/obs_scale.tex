@@ -1,0 +1,25 @@
+\begin{table}[!tp]
+\centering\footnotesize
+\caption{Thời gian của bộ giám sát theo cỡ lô: lập hồ sơ một lượt quét; kiểm tra SLO, chẩn đoán và ước tính tác động}\label{tab:obs_scale}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lrrr}
+\toprule
+Cấu hình & \multicolumn{1}{c}{Số dòng} & \multicolumn{1}{c}{Hồ sơ (s)} & \multicolumn{1}{c}{Kiểm tra (ms)} \\
+\midrule
+pandas, 1 tiến trình & 2.137 & 0,07 & 174 \\
+pandas, 1 tiến trình & 21.373 & 0,15 & 262 \\
+pandas, 1 tiến trình & 78.834 & 0,38 & 685 \\
+pandas, 1 tiến trình & 213.736 & 1,19 & 1296 \\
+Spark local[1] & 913.950 & 112,0 & -- \\
+Spark local[1] & 2.010.690 & 215,2 & -- \\
+Spark local[2] & 913.950 & 60,0 & -- \\
+Spark local[2] & 2.010.690 & 125,8 & -- \\
+Spark local[4] & 913.950 & 44,5 & -- \\
+Spark local[4] & 2.010.690 & 95,4 & -- \\
+Spark local[6] & 913.950 & 45,3 & -- \\
+Spark local[6] & 2.010.690 & 95,2 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Kiểm tra: tổng thời gian kiểm tra SLO, chẩn đoán và ước tính tác động. Với Spark chỉ đo bước lập hồ sơ.}
+\end{table}

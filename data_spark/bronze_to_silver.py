@@ -15,10 +15,8 @@ from pathlib import Path
 from data_spark.common.io import TABLE_SPECS, load_yaml, read_table
 from data_spark.common.session import get_spark
  
-# Số partition gợi ý theo kích thước bảng (dùng cho bảng nhỏ/vừa, có repartition)
 PARTITIONS = {"omr": 16, "diagnoses_icd": 16, "admissions": 8, "icustays": 4}
  
-# Bảng rất lớn: số dòng tối đa mỗi file Parquet, không shuffle.
 RECORDS_PER_FILE = {"labevents": 1_000_000, "chartevents": 2_000_000}
  
  
@@ -46,7 +44,6 @@ def main() -> None:
             rpf = args.records_per_file
  
         if rpf is not None:
-            # Không repartition: tránh shuffle ghi dữ liệu trung gian ra đĩa
             df.write.mode("overwrite").option("maxRecordsPerFile", rpf).parquet(dst)
             parts = None
         else:

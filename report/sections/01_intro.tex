@@ -1,44 +1,60 @@
-\section{Giới thiệu}
+\section{Introduction}\label{sec:intro}
 
-Suy tim (heart failure, HF) ảnh hưởng tới hơn 60 triệu người trên thế giới và là nguyên nhân nhập viện hàng đầu ở
-người trên 65 tuổi~\cite{savarese2023global}. Một lần nhập viện vì suy tim thường kéo theo nguy cơ tử vong trong viện,
-tái nhập viện trong 30 ngày và tử vong trong vài tháng sau xuất viện. Nếu ước lượng được các nguy cơ này sớm, bác sĩ
-có thể ưu tiên theo dõi sát, lập kế hoạch xuất viện và hẹn tái khám phù hợp, hoặc trao đổi về mục tiêu điều trị.
+\subsection{Motivation}
+Suy tim ảnh hưởng tới hơn 60 triệu người trên thế giới và là nguyên nhân nhập viện hàng đầu ở người trên 65 tuổi~\cite{savarese2023global}. Mỗi lượt nhập viện vì suy tim gắn với ba rủi ro nối tiếp, và mỗi rủi ro tương ứng với một quyết định lâm sàng. Ở giờ thứ 24 sau nhập viện, bác sĩ cần xác định ca nào cần theo dõi sát hoặc chuyển hồi sức. Lúc xuất viện, khoa cần xác định ca nào cần hẹn tái khám sớm hoặc trao đổi về mục tiêu điều trị. Nguồn lực cho các việc này có hạn, nên một công cụ ước lượng nguy cơ chính xác, hiệu chuẩn tốt và giải thích được giúp ưu tiên đúng bệnh nhân.
 
-Bệnh án điện tử (EHR) chứa nhiều tín hiệu cho các dự đoán này: xét nghiệm, sinh hiệu, chẩn đoán, tiền sử nhập viện.
-Tuy nhiên có hai rào cản. Thứ nhất là \textbf{quy mô và độ phức tạp của dữ liệu}: bảng \texttt{labevents} của
-MIMIC-IV v3.1 có khoảng 158 triệu dòng và \texttt{chartevents} khoảng 433 triệu dòng, với đơn vị, cách ghi và thời
-điểm lưu trữ khác nhau; nạp toàn bộ bằng pandas trên một máy là không khả thi, và mọi sai sót trong cửa sổ thời gian
-đều dẫn tới rò rỉ thông tin tương lai làm kết quả đẹp giả tạo. Thứ hai là \textbf{độ tin cậy}: một mô hình có
-ROC-AUC cao vẫn có thể cho xác suất lệch mức, dựa vào các tín hiệu vô nghĩa về lâm sàng, kém hẳn ở một nhóm bệnh nhân,
-suy giảm khi dữ liệu thay đổi theo thời gian, hoặc tự tin sai ở những ca thiếu thông tin. Những vấn đề này khiến
-nhiều mô hình y tế không được dùng trong thực tế~\cite{wynants2020prediction,van2019calibration}.
+Bệnh án điện tử chứa thông tin cần cho các dự đoán này. MIMIC-IV v3.1~\cite{johnson2023mimiciv} có 546.028 lượt nhập viện và hàng trăm triệu kết quả xét nghiệm, sinh hiệu. Đề tài vì vậy đòi hỏi đồng thời hai nội dung: xử lý dữ liệu lớn phân tán và bảo đảm độ tin cậy của kết quả phân tích.
 
-Đề tài 4 của môn học yêu cầu xây dựng một hệ thống \emph{Trustworthy Heart Failure Risk Intelligence} với bảy mục tiêu:
-xây pipeline tạo đặc trưng phân tán cho dữ liệu EHR; huấn luyện và so sánh các mô hình nền phù hợp; đánh giá bằng
-ROC-AUC, PR-AUC, F1 và hiệu chuẩn; giải thích mô hình ở mức từng bệnh nhân; phát hiện drift dữ liệu và drift mô hình;
-đánh giá tính nhất quán giữa các nhóm bệnh nhân; và đưa con người vào xem xét các dự đoán nguy cơ cao hoặc độ tin cậy
-thấp. Báo cáo này trình bày cách nhóm giải quyết từng mục tiêu và bằng chứng thực nghiệm đi kèm.
+\subsection{Challenges, Research Gaps and Problem}
+\textbf{Quy mô và chất lượng dữ liệu.} Bảng \texttt{labevents} có 158 triệu dòng, \texttt{chartevents} có 433 triệu dòng; pandas trên máy 32~GB không nạp được \texttt{labevents}. Kết quả nằm ngoài khoảng đo của máy xét nghiệm được ghi dạng chuỗi như $<$0,01 nên cột giá trị số bị rỗng, và sai sót trong cửa sổ thời gian gây rò rỉ thông tin tương lai.
 
-\textbf{Đóng góp chính} của dự án gồm:
+\textbf{Độ tin cậy của mô hình.} Mô hình có ROC-AUC cao vẫn có thể cho xác suất sai lệch, kém ở một số nhóm bệnh nhân, suy giảm khi dữ liệu thay đổi theo thời gian, hoặc dự đoán sai với độ chắc chắn cao ở ca thiếu thông tin~\cite{wynants2020prediction,van2019calibration}.
+
+\textbf{Khoảng trống nghiên cứu.} Các nghiên cứu hiện có giải quyết từng khía cạnh riêng lẻ (Mục~\ref{sec:gaps}). Thang điểm lâm sàng đơn giản nhưng kém chính xác; mô hình học máy trên MIMIC ít báo cáo hiệu chuẩn, nhóm con và drift; pipeline tiền xử lý chạy trên một máy. Trong phạm vi khảo sát của nhóm, chưa có hệ thống nào bao quát toàn bộ quy trình từ dữ liệu thô quy mô lớn tới dự đoán cho bác sĩ, trong đó từng khâu được kiểm chứng bằng số đo.
+
+\textbf{Bài toán.} Cho dữ liệu MIMIC-IV v3.1 thô trên kho đối tượng, xây dựng hệ thống (i) tạo bảng đặc trưng không rò rỉ bằng xử lý phân tán có khả năng mở rộng; (ii) ước lượng xác suất đã hiệu chuẩn cho ba kết cục: tử vong trong viện (P1), tái nhập viện ngoài kế hoạch trong 30 ngày (P2) và tử vong trong 90 ngày sau xuất viện (P3); (iii) kèm mỗi dự đoán giải thích, độ bất định, đánh giá nhóm con, giám sát drift và chuyển ca không chắc chắn cho người xem xét. Đặc tả hình thức ở Mục~\ref{sec:problem}.
+
+\subsection{Objectives}\label{sec:objectives}
+Nhóm phân tích thành bảy nội dung chính, được nhóm đánh số O1--O7 và dùng làm khung cho toàn bộ báo cáo:
+\begin{enumerate}
+\item[\textbf{O1}] Xây dựng một quy trình xử lý dữ liệu phân tán dựa trên đặc trưng của dữ liệu đăng ký hoặc hồ sơ bệnh án điện tử.
+\item[\textbf{O2}] Huấn luyện và so sánh các mô hình dự đoán cơ bản phù hợp.
+\item[\textbf{O3}] Đánh giá ROC-AUC, PR-AUC, F1 và hiệu chuẩn.
+\item[\textbf{O4}] Cung cấp giải thích mô hình ở cấp độ bệnh nhân.
+\item[\textbf{O5}] Phát hiện sự thay đổi dữ liệu và sự thay đổi mô hình.
+\item[\textbf{O6}] Đánh giá tính nhất quán về hiệu quả giữa các nhóm bệnh nhân có liên quan.
+\item[\textbf{O7}] Đưa ra quy trình xem xét thủ công đối với các dự đoán có rủi ro cao hoặc độ tin cậy thấp.
+\end{enumerate}
+Bảng~\ref{tab:objectives} tóm tắt cách nhóm giải quyết từng yêu cầu, kết quả chính và mục trình bày chi tiết. Về triển khai, nhóm đặt thêm hai mục tiêu: hệ thống chạy trên AWS với chi phí được kiểm soát và tái lập được từ mã nguồn; mỗi lô dữ liệu Gold được giám sát theo Data SLO, có đo thời gian phát hiện (MTTD) và thời gian chẩn đoán (MTTDiag) sự cố.
+
+\begin{table}[!tp]
+\centering\footnotesize
+\caption{Bảy yêu cầu của đề, cách giải quyết và kết quả chính}\label{tab:objectives}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{3.55cm}>{\raggedright\arraybackslash}p{2.85cm}>{\centering\arraybackslash}p{0.95cm}@{}}
+\toprule
+ & Cách giải quyết & Kết quả chính & Mục \\
+\midrule
+O1 & PySpark trên S3, Bronze--Silver--Gold; cổng chất lượng và lineage; chạy trên EC2 và EMR & 606,6 triệu dòng; nhanh 3,51$\times$ với 8 lõi, 1,65$\times$ với 2 node & \ref{sec:pipeline}, \ref{sec:perf} \\
+O2 & Hồi quy logistic, XGBoost, LightGBM; CV 5 fold theo bệnh nhân; bootstrap ghép cặp & XGBoost (P1, P3), LightGBM (P2) & \ref{sec:trust}, \ref{sec:quality} \\
+O3 & Tập test mở một lần; hiệu chuẩn cross-fit (không, Platt, isotonic) & ROC-AUC 0,856 / 0,681 / 0,802; O/E 1,00--1,02 & \ref{sec:trust}, \ref{sec:quality} \\
+O4 & TreeSHAP, LinearSHAP; 5 yếu tố cho mỗi ca; bốn phép kiểm & Ổn định giữa fold 0,94--0,98 & \ref{sec:trust}, \ref{sec:quality} \\
+O5 & PSI với ngưỡng null; phân loại miền; ba chiến lược bảo trì; giám sát lô Gold & O/E 1,26 $\rightarrow$ 1,16; 99,4\% sự cố được phát hiện & \ref{sec:trust}, \ref{sec:quality} \\
+O6 & 13 trục nhóm bệnh nhân; CI bootstrap; hiệu chỉnh Holm & 42 $\rightarrow$ 6 chênh lệch & \ref{sec:trust}, \ref{sec:quality} \\
+O7 & Bảy lý do gắn cờ; conformal; hàng đợi theo năng lực người duyệt & 10\% ca duyệt chứa 54,9\% ca tử vong P1 & \ref{sec:trust}, \ref{sec:system} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contribution Highlights}
 \begin{itemize}
-\item Một khung \textbf{tám lớp kiểm chứng} quanh mô hình (mục~\ref{sec:layers}): mỗi lớp là một giả thuyết về một lỗi ẩn
-mà AUC không thấy, được đo trên dữ liệu thật và chạy tự động qua cổng chất lượng. Năm lỗi đã xảy ra thật trong dự án
-và đều bị bắt (mục~\ref{sec:results}).
-\item Pipeline Spark Bronze--Silver--Gold trên S3 cho ba bài toán, với \emph{kiểm tra lineage}: mọi giá trị đặc trưng
-khác rỗng phải truy được về một phép đo nguồn có thời điểm hợp lệ trước mốc dự đoán; Gold chỉ được ghi khi kiểm tra
-PASSED. Benchmark strong/weak scaling, ablation các tối ưu của Spark và so sánh với pandas.
-\item Phát hiện và sửa lỗi đọc \emph{giá trị bị chặn} của máy xét nghiệm (``$<$0,01'', ``$>$60''), khôi phục 24.073
-phép đo troponin T (31,2\%) và làm cột eGFR từ gần như rỗng thành dùng được (Dataset v1.1).
-\item Quy trình đánh giá trung thực: chia tập theo bệnh nhân khoá bằng sha256, kiểm định chéo 5 lần theo bệnh nhân,
-bootstrap ghép cặp với luật chọn mô hình đặt trước, so sánh với thang điểm lâm sàng, tập test chỉ mở một lần.
-\item Một lớp độ tin cậy đầy đủ dùng chung cho đánh giá và ứng dụng: hiệu chuẩn, SHAP có kiểm chứng, thiếu dữ liệu,
-nhóm con kèm khoảng tin cậy, drift với ngưỡng null bootstrap và bộ phân loại miền, và luật xem xét thủ công có
-chứng minh tác dụng.
-\item Ứng dụng web hai cổng với ``thẻ tin cậy'' cho từng dự đoán, hàng đợi review có vòng đời và nhật ký kiểm toán.
+\item Pipeline Spark Bronze--Silver--Gold trên S3 cho ba bài toán, kiểm tra lineage từng giá trị trước khi ghi Gold; được đánh giá bằng strong scaling, weak scaling, ablation tối ưu Spark, đối chứng pandas và mở rộng ra cụm Amazon EMR.
+\item Khung tám lớp kiểm chứng quanh mô hình, mỗi lớp ứng với một loại lỗi mà chỉ số phân biệt không phản ánh; năm loại lỗi đã thực sự xuất hiện trong quá trình thực hiện và đều được phát hiện.
+\item Phát hiện và sửa lỗi đọc giá trị bị chặn của máy xét nghiệm, khôi phục 24.073 phép đo troponin T (31,2\%).
+\item Quy trình đánh giá chặt chẽ: chia tập theo bệnh nhân, kiểm định chéo, bootstrap ghép cặp với luật chọn đặt trước, đối chứng thang điểm lâm sàng, tập test chỉ mở sau khi chốt mô hình.
+\item Module giám sát chất lượng dữ liệu theo Data SLO, phát hiện 99,4\% trong 170 sự cố mô phỏng so với 35,3\% của cổng chất lượng sẵn có.
+\item Ứng dụng web hai cổng với thẻ tin cậy cho từng dự đoán, hàng đợi duyệt ca và nhật ký kiểm toán, triển khai bằng Docker trên EC2.
 \end{itemize}
 
-Phần còn lại của báo cáo: mục~\ref{sec:related} điểm qua nghiên cứu liên quan; mục~\ref{sec:data} mô tả dữ liệu và ba
-bài toán; mục~\ref{sec:pipeline} trình bày pipeline Spark; mục~\ref{sec:models} mô tả mô hình và quy trình đánh giá;
-mục~\ref{sec:trust} trình bày lớp độ tin cậy; mục~\ref{sec:system} mô tả hệ thống phần mềm; mục~\ref{sec:results}
-báo cáo kết quả; mục~\ref{sec:discussion} thảo luận giới hạn; mục~\ref{sec:conclusion} kết luận.
+\subsubsection{Paper Organization}
+Mục~\ref{sec:related} trình bày cơ sở lý thuyết, mô hình hoá bài toán và các nghiên cứu liên quan. Mục~\ref{sec:method} trình bày giải pháp đề xuất. Mục~\ref{sec:experiments} mô tả thiết kế thực nghiệm. Mục~\ref{sec:results} trình bày kết quả và đánh giá. Mục~\ref{sec:conclusion} kết luận và nêu hướng phát triển.

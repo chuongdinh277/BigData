@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { api, num, pct } from "../api";
+import { api, num, pct, reasonText } from "../api";
 import { TaskPicker, useTask } from "../components/TaskContext";
 import { ErrorBox, Kpis, Table } from "../components/ui";
 
-const TABS = ["Chỉ số", "Hiệu chuẩn", "Thiếu dữ liệu", "Nhóm bệnh nhân", "Review"] as const;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const TABS = ["Chỉ số", "Hiệu chuẩn", "Thiếu dữ liệu", "Nhóm bệnh nhân", "Review", "Kiểm định V2"] as const;
 type R = Record<string, any>;
 
-/** Đánh giá mô hình (cổng quản trị): ROC-AUC, PR-AUC, F1, hiệu chuẩn, mốc lâm sàng, thiếu dữ liệu, nhóm phụ, review. */
 export default function Evaluation() {
   const { task } = useTask();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Chỉ số");
@@ -17,7 +15,7 @@ export default function Evaluation() {
   useEffect(() => {
     setD({});
     setError(null);
-    ["summary", "metrics", "baselines", "calibration", "robustness", "subgroup", "review"].forEach((k) =>
+    ["summary", "metrics", "baselines", "calibration", "robustness", "subgroup", "review", "v2"].forEach((k) =>
       api.report(task, k).then((r) => setD((o) => ({ ...o, [k]: r }))).catch((e) => setError(e.message)));
   }, [task]);
 
@@ -60,7 +58,7 @@ export default function Evaluation() {
           )}
           {m.test ? (
             <div className="card">
-              <h2>Tập test (mở một lần) · CI 95% bootstrap theo bệnh nhân</h2>
+              <h2>Tập test (mở sau khi chốt mô hình) · CI 95% bootstrap theo bệnh nhân</h2>
               <Table head={["Mô hình", "PR-AUC", "ROC-AUC", "F1", "Brier", "Độ nhạy", "PPV"]}
                 rows={(Object.entries(m.test.models) as [string, R][]).map(([k, v]: [string, R]) => [k,
                   `${num(v.metrics.pr_auc)} [${num(v.ci95.pr_auc[0])}, ${num(v.ci95.pr_auc[1])}]`,
@@ -193,6 +191,87 @@ export default function Evaluation() {
           </div>
         </div>
       )}
+
+      {tab === "Kiểm định V2" && d.v2 && (() => {
+        const v = d.v2;
+        const cf = v.conformal_test;
+        const sg = v.subgroup_tests_test?.summary;
+        const mono = v.monotone?.diff_monotone_minus_base?.pr_auc;
+        const verdict: Record<string, string> = { H1: "Chia công trong họ cột", H2: "Tín hiệu xu hướng", H3: "Chưa giải thích được" };
+        return (
+          <div className="grid">
+            {v.addendum_consistency && (
+              <p className="sub" style={{ margin: 0 }}>
+                Tập test được mở lần hai dạng <em>addendum</em> (cùng mô hình, cùng ngưỡng, chỉ thêm phân tích). Kiểm tra tự động: PR-AUC lần hai lệch
+                lần đầu {num(v.addendum_consistency.max_abs_pr_auc_diff, 4)} (cho phép ≤ 0.005): PR-AUC {num(v.addendum_consistency.pr_auc?.previous, 4)} → {num(v.addendum_consistency.pr_auc?.now, 4)}.
+              </p>
+            )}
+            {cf && (
+              <div className="card">
+                <h2>Conformal prediction (Mondrian theo lớp, mức phủ {pct(cf.target_coverage, 0)})</h2>
+                <Kpis items={[
+                  { k: "Độ phủ lớp 0", v: pct(cf.coverage_class0), h: `mục tiêu ${pct(cf.target_coverage, 0)}` },
+                  { k: "Độ phủ lớp 1", v: pct(cf.coverage_class1), h: `mục tiêu ${pct(cf.target_coverage, 0)}` },
+                  { k: "Không phân định", v: pct(cf.share_ambiguous, 0), h: "tập {0, 1}" },
+                  { k: "Vùng không phân định", v: `${num(cf.band?.[0], 3)}–${num(cf.band?.[1], 3)}`, h: "xác suất đã hiệu chuẩn" },
+                ]} />
+                <p className="sub" style={{ marginTop: 8 }}>Độ phủ đạt cam kết ở cả hai lớp trên tập test. Ca có tập {"{0, 1}"} là ca mô hình thật sự không phân định được ở mức tin cậy này: gắn cờ <code>CONFORMAL_AMBIGUOUS</code>.</p>
+              </div>
+            )}
+            {v.confidence_by_reason_test && (
+              <div className="card">
+                <h2>Từng luật review có thật sự bắt ca khó? (test)</h2>
+                <Table head={["Luật", "n", "Tỷ lệ cờ", "Tỷ lệ dương", "ROC-AUC trong nhóm cờ", "ROC-AUC còn lại", "Brier chuẩn hoá cờ/còn lại", "Hiệu quả?"]}
+                  rows={v.confidence_by_reason_test.map((r: R) => [reasonText(r.reason), r.n, pct(r.share), pct(r.positive_rate), num(r.roc_auc_flagged), num(r.roc_auc_rest), num(r.brier_scaled_ratio, 2),
+                    r.works == null ? "–" : r.works ? <span key="y" className="pill LOW">Có</span> : <span key="n" className="pill HIGH">Không</span>])} />
+                <p className="sub" style={{ marginTop: 8 }}>Brier chia cho Brier của mô hình chỉ đoán tỷ lệ nền, để so công bằng giữa nhóm có tỷ lệ dương khác nhau. Lớn hơn 1: mô hình sai nhiều hơn ở nhóm bị gắn cờ, tức luật bắt đúng ca khó.</p>
+              </div>
+            )}
+            {v.capacity_queue_test && (
+              <div className="card">
+                <h2>Hàng đợi theo năng lực (test): thứ tự dùng trong Danh sách ưu tiên</h2>
+                <Table head={["Năng lực", "Số ca được xem", "% ca dương bắt được", "Tỷ lệ dương trong nhóm được xem", "Tỷ lệ dương nhóm không xem", "Ca có cờ bị tràn"]}
+                  rows={v.capacity_queue_test.map((r: R) => [pct(r.capacity, 0), r.n_reviewed, pct(r.positives_captured_share), pct(r.positive_rate_reviewed), pct(r.positive_rate_not_reviewed), r.overflow_flagged_not_reviewed])} />
+              </div>
+            )}
+            {sg && (
+              <div className="card">
+                <h2>Nhóm bệnh nhân: hiệu chỉnh đa so sánh ({sg.n_groups_tested} nhóm, α = {sg.alpha})</h2>
+                <Table head={["Kiểm định", "Có ý nghĩa (thô)", "Sau Holm", "Sau Benjamini–Hochberg", "Còn lại sau Holm"]}
+                  rows={[sg.roc, sg.oe].filter(Boolean).map((x: R) => [x.label, x.raw, x.holm, x.bh, (x.significant_after_holm ?? []).join(", ") || "–"])} />
+              </div>
+            )}
+            {v.imputation_dev && (
+              <div className="card">
+                <h2>So sánh cách xử lý dữ liệu thiếu (dev, che {pct(v.imputation_dev[0]?.mask_rate, 0)} giá trị)</h2>
+                <Table head={["Cách", "Số cột", "PR-AUC", "ROC-AUC", "PR-AUC khi che", "ROC-AUC khi che", "O/E khi che"]}
+                  rows={v.imputation_dev.map((r: R) => [r.strategy, r.n_features, num(r.pr_auc), num(r.roc_auc), num(r.pr_auc_masked), num(r.roc_auc_masked), num(r.oe_ratio_masked, 2)])} />
+              </div>
+            )}
+            {v.shap_contrary && (
+              <div className="card">
+                <h2>Đặc trưng có chiều SHAP ngược y văn: kiểm định giả thuyết</h2>
+                <Table head={["Đặc trưng", "Y văn", "ρ SHAP–giá trị", "Kết luận", "Giải thích"]}
+                  rows={v.shap_contrary.map((r: R) => [<code key="f">{r.feature}</code>, r.expected, num(r.rho_marginal, 2), String(r.verdict).split("+").map((x) => verdict[x] ?? x).join(" + "), <span key="e" style={{ fontSize: 12 }}>{r.explanation}</span>])} />
+                {mono && (
+                  <p className="sub" style={{ marginTop: 8 }}>
+                    Thí nghiệm ép đơn điệu theo y văn ({v.monotone.n_constrained_columns} cột): PR-AUC thay đổi {num(mono.diff, 4)} [CI95 {num(mono.ci95?.[0], 4)}; {num(mono.ci95?.[1], 4)}]
+                    {mono.significant ? " — giảm có ý nghĩa: chiều \"ngược\" mang thông tin thật." : " — không khác có ý nghĩa: có thể dùng bản ràng buộc dễ giải thích hơn."}
+                  </p>
+                )}
+              </div>
+            )}
+            {v.category_shift && (
+              <div className="card">
+                <h2>Drift danh mục: hạng mục biến mất / xuất hiện</h2>
+                <Table head={["Đặc trưng", "Biến mất", "Mới xuất hiện", "Thay đổi lớn nhất (tham chiếu → gần nhất)"]}
+                  rows={(Object.values(v.category_shift) as R[]).filter((c) => c?.available).map((c: R) => [<code key="f">{c.feature}</code>, (c.vanished_categories ?? []).join(", ") || "–", (c.new_categories ?? []).join(", ") || "–",
+                    (c.largest_changes ?? []).slice(0, 3).map((x: R) => `${x.category} ${pct(x.ref, 0)} → ${pct(x.cur, 0)}`).join(" · ")])} />
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </>
   );
 }

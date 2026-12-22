@@ -1,9 +1,3 @@
-// HeartGuard AI — slide thuyết trình ~30 phút, theo form slide mẫu của nhóm (thanh tiêu đề, khối màu, dòng "→" kết luận).
-//   npm install pptxgenjs@3.12.0
-//   python tools/build_report_assets.py          # (tuỳ chọn) xuất số liệu từ results/ → report/generated/slide_numbers.json
-//   node report/slides/build_slides.js report/HeartGuard_AI_Nhom11.pptx
-// Số liệu: hằng số ở đây là số THẬT đã chạy trên MIMIC-IV (results/data/verified_v1.json, lượt EC2 29/11/2026).
-// Các số của lớp độ tin cậy lấy từ slide_numbers.json; chưa có (hoặc bản --demo) thì slide ghi "chờ lượt …".
 const pptxgen = require("pptxgenjs");
 const fs = require("fs");
 const path = require("path");
@@ -15,22 +9,21 @@ try { NUM = JSON.parse(fs.readFileSync(NUM_FILE, "utf8")); if (NUM.demo) NUM = {
 const get = (p) => p.split(".").reduce((o, k) => (o == null ? undefined : o[k]), NUM);
 const vn = (x, d = 3) => (x == null || Number.isNaN(x) ? null : Number(x).toFixed(d).replace(".", ","));
 const pctv = (x, d = 1) => (x == null ? null : (100 * x).toFixed(d).replace(".", ",") + "%");
-const or = (v, wait) => (v == null ? wait : v);
 
-// ---------------- màu theo slide mẫu ----------------
 const K = {
   indigo: "2E2B9F", ink: "1B1A5E", tint: "ECEBF7", text: "1F2233", muted: "6B7280", line: "C9CBD6",
   red: "B3261E", redTint: "FBECEB", orange: "C9781A", orangeTint: "FBF1E4", teal: "1F6F6A", tealTint: "E5F1EF",
   green: "2E7D32", grey: "6B7280", greyTint: "EEF0F3", white: "FFFFFF",
 };
 const FONT = "Calibri";
+const F = { body: 13, cap: 11, lead: 15, stat: 16 };
 const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
+pres.layout = "LAYOUT_WIDE";
 pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
 const W = 13.333;
-const TOTAL = 28;
+const TOTAL = 26;
 
 pres.defineSlideMaster({
   title: "FRAME",
@@ -43,436 +36,795 @@ pres.defineSlideMaster({
     { text: { text: "Nhóm 11 · HeartGuard AI", options: { x: 0.3, y: 7.22, w: 4.0, h: 0.28, fontSize: 10, color: K.white, fontFace: FONT, align: "center", valign: "middle", margin: 0 } } },
     { text: { text: "Tháng 12, 2026", options: { x: 8.6, y: 7.22, w: 2.4, h: 0.28, fontSize: 10, color: K.white, fontFace: FONT, align: "center", valign: "middle", margin: 0 } } },
   ],
-  slideNumber: { x: 11.6, y: 7.22, w: 1.4, h: 0.28, fontSize: 10, color: K.white, fontFace: FONT, align: "right" },
 });
 pres.defineSlideMaster({ title: "PLAIN", background: { color: K.white }, objects: [] });
 
-// ---------------- helpers ----------------
 let n = 0;
 const id = (p) => `${p}-${++n}`;
-const T = (s, t, o) => s.addText(t, { isTextBox: true, fontFace: FONT, fontSize: 16, color: K.text, valign: "top", margin: 0.06, objectName: id("t"), ...o });
+const T = (s, t, o) => s.addText(t, { isTextBox: true, fontFace: FONT, color: K.text, valign: "top", margin: 0.06, objectName: id("t"), fontSize: F.body, ...o });
 const rect = (s, x, y, w, h, fill, line) => s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: fill }, line: line ? { color: line, width: 1 } : { type: "none" }, objectName: id("r") });
 const rrect = (s, x, y, w, h, fill, line, lw = 1.25) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill }, line: line ? { color: line, width: lw } : { type: "none" }, objectName: id("rr"), shadow: { type: "outer", color: "9CA3AF", blur: 3, offset: 1.5, angle: 90, opacity: 0.35 } });
-// Khối kiểu beamer: dải tiêu đề màu + thân nhạt
-const block = (s, x, y, w, h, title, body, color = K.indigo, tint = K.tint, size = 15) => {
+const block = (s, x, y, w, h, title, body, color = K.indigo, tint = K.tint) => {
   rrect(s, x, y, w, h, tint, color, 0.75);
   s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: 0.44, fill: { color }, line: { type: "none" }, objectName: id("bh") });
-  T(s, title, { x: x + 0.12, y, w: w - 0.24, h: 0.44, fontSize: 15, bold: true, color: K.white, valign: "middle", margin: 0 });
-  T(s, body, { x: x + 0.12, y: y + 0.5, w: w - 0.24, h: h - 0.56, fontSize: size });
+  T(s, title, { x: x + 0.12, y, w: w - 0.24, h: 0.44, fontSize: F.body, bold: true, color: K.white, valign: "middle", margin: 0 });
+  T(s, body, { x: x + 0.12, y: y + 0.5, w: w - 0.24, h: h - 0.56, fontSize: F.body });
 };
-const takeaway = (s, msg, y = 6.45) => T(s, [{ text: "→ ", options: { bold: true } }, { text: msg, options: { bold: true } }], { x: 0.55, y, w: 12.2, h: 0.5, fontSize: 17 });
-const resultCard = (s, x, y, w, label, items, verdict, color) => {
-  rrect(s, x, y, w, 2.35, K.white, color, 2);
-  T(s, label, { x, y: y + 0.12, w, h: 0.35, fontSize: 12, bold: true, color: K.muted, align: "center", charSpacing: 2 });
-  const cw = (w - 0.4) / items.length;
-  items.forEach(([big, small, c], i) => {
-    const pending = big == null || big === "—";   // chưa có kết quả: ghi rõ "chờ", không vẽ vạch màu
-    T(s, pending ? "chờ lượt B" : big, { x: x + 0.2 + i * cw, y: y + 0.5, w: cw, h: 0.8, fontSize: pending ? 16 : 34, italic: pending,
-      color: pending ? K.muted : (c || K.text), align: "center", valign: "middle" });
-    T(s, small, { x: x + 0.2 + i * cw, y: y + 1.28, w: cw, h: 0.3, fontSize: 11, color: K.muted, align: "center" });
-  });
-  T(s, verdict, { x: x + 0.2, y: y + 1.65, w: w - 0.4, h: 0.55, fontSize: 15, bold: true, color, align: "center", valign: "middle" });
-};
+const takeaway = (s, msg, y = 6.45) => T(s, [{ text: "→ ", options: { bold: true } }, { text: msg, options: { bold: true } }], { x: 0.55, y, w: 12.2, h: 0.5, fontSize: F.lead });
 const table = (s, head, rows, o = {}) => {
-  const hdr = head.map((h, j) => ({ text: h, options: { bold: true, color: K.white, fill: { color: K.indigo }, align: j === 0 || (o.leftCols || []).includes(j) ? "left" : (o.align || "right") } }));
+  const hdr = head.map((h, j) => ({ text: h, options: { bold: true, color: K.white, fill: { color: o.head || K.indigo }, align: j === 0 || (o.leftCols || []).includes(j) ? "left" : (o.align || "right") } }));
   const body = rows.map((r, i) => r.map((c, j) => {
     const cell = typeof c === "object" && c !== null && !Array.isArray(c) ? c : { text: String(c) };
     return { text: cell.text, options: { color: cell.color || K.text, bold: !!cell.bold, fill: { color: (o.highlight || []).includes(i) ? K.tealTint : K.white },
       align: j === 0 || (o.leftCols || []).includes(j) ? "left" : (o.align || "right") } };
   }));
-  s.addTable([hdr, ...body], { x: o.x ?? 0.55, y: o.y ?? 1.15, w: o.w ?? 12.2, colW: o.colW, fontFace: FONT, fontSize: o.size || 13,
+  s.addTable([hdr, ...body], { x: o.x ?? 0.55, y: o.y ?? 1.15, w: o.w ?? 12.2, colW: o.colW, fontFace: FONT, fontSize: F.body,
     border: { type: "solid", color: K.line, pt: 0.5 }, margin: [3, 6, 3, 6], rowH: o.rowH || 0.34, objectName: id("tbl") });
 };
-const note = (s, t, y, x = 0.55, w = 12.2) => T(s, t, { x, y, w, h: 0.5, fontSize: 12, color: K.muted });
-const numStat = (s, x, y, w, big, l1, l2, color = K.text) => {
-  T(s, big, { x, y, w, h: 0.95, fontSize: 48, bold: true, color, align: "center", valign: "middle" });
-  T(s, [{ text: l1, options: { breakLine: !!l2 } }, ...(l2 ? [{ text: l2 }] : [])], { x, y: y + 0.95, w, h: 0.7, fontSize: 13, color: K.muted, align: "center" });
-};
 const chartBase = (title) => ({
-  showTitle: !!title, title, titleFontSize: 13, titleColor: K.text, titleFontFace: FONT,
-  catAxisLabelColor: K.text, valAxisLabelColor: K.muted, catAxisLabelFontSize: 12, valAxisLabelFontSize: 11,
-  catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT, dataLabelFontFace: FONT, dataLabelFontSize: 12, dataLabelColor: K.text,
+  showTitle: !!title, title, titleFontSize: F.body, titleColor: K.text, titleFontFace: FONT,
+  catAxisLabelColor: K.text, valAxisLabelColor: K.muted, catAxisLabelFontSize: F.cap, valAxisLabelFontSize: F.cap,
+  catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT, dataLabelFontFace: FONT, dataLabelFontSize: F.cap, dataLabelColor: K.text,
   valGridLine: { color: "E5E7EB", size: 0.5 }, catGridLine: { style: "none" }, showValue: true, showLegend: false,
 });
-const S = (title) => { const s = pres.addSlide({ masterName: "FRAME" }); s.addText(title, { placeholder: "title" }); return s; };
-const MODELS = get("models") || [];
-const FUN = get("funnel") || {};
-const fmtInt = (x) => (x == null ? "—" : Number(x).toLocaleString("vi-VN"));
-const bigM = (x) => (x == null ? "—" : (x / 1e6).toFixed(x >= 1e8 ? 0 : 2).replace(".", ",") + " tr");
-const AX = { gioi_tinh: "giới", nhom_tuoi: "nhóm tuổi", giai_doan: "giai đoạn", icu_24h: "nằm ICU 24 giờ", suy_tim_chinh: "suy tim chính/phụ",
-  phien_ban_icd: "phiên bản ICD", loai_nhap_vien: "loại nhập viện", co_ntprobnp: "có NT-proBNP", muc_thieu_du_lieu: "mức thiếu dữ liệu",
-  chung_toc: "chủng tộc", bao_hiem: "bảo hiểm", gioi_x_tuoi: "giới × tuổi", bao_hiem_x_icu: "bảo hiểm × ICU", noi_xuat_vien: "nơi xuất viện" };
-const ax = (a) => AX[a] || String(a || "").replace(/_/g, " ");
-const STRAT = { static: "Giữ nguyên", recalibrate: "Hiệu chỉnh intercept", retrain: "Huấn luyện lại" };
-const WAIT_B = "chờ lượt B", WAIT_D = "chờ lượt D", WAIT_C = "chờ lượt C";
+const stat = (s, x, y, w, big, lab, color = K.indigo) => {
+  rrect(s, x, y, w, 1.45, K.white, color, 1.5);
+  T(s, big, { x, y: y + 0.08, w, h: 0.8, fontSize: 34, bold: true, color, align: "center", valign: "middle" });
+  T(s, lab, { x: x + 0.1, y: y + 0.88, w: w - 0.2, h: 0.5, fontSize: 13, color: K.muted, align: "center" });
+};
+const chip = (s, x, y, w, big, lab, color = K.indigo) => {
+  const bw = Math.min(1.55, w * 0.5);
+  rect(s, x, y, bw, 0.72, color);
+  T(s, big, { x, y, w: bw, h: 0.72, fontSize: F.stat, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  rect(s, x + bw, y, w - bw, 0.72, K.greyTint);
+  T(s, lab, { x: x + bw + 0.08, y, w: w - bw - 0.12, h: 0.72, fontSize: F.body, valign: "middle" });
+};
+const steps = (s, x, y, w, title, items, color = K.indigo, rowH = 0.74) => {
+  T(s, title, { x, y, w, h: 0.36, fontSize: 13, bold: true, color, charSpacing: 1 });
+  items.forEach((t, i) => {
+    const yy = y + 0.45 + i * rowH;
+    s.addShape(pres.shapes.OVAL, { x, y: yy + 0.06, w: 0.46, h: 0.46, fill: { color }, line: { type: "none" }, objectName: id("o") });
+    T(s, String(i + 1), { x, y: yy + 0.06, w: 0.46, h: 0.46, fontSize: 15, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+    if (i < items.length - 1) s.addShape(pres.shapes.LINE, { x: x + 0.23, y: yy + 0.53, w: 0, h: rowH - 0.47, line: { color, width: 1.5 }, objectName: id("ln") });
+    T(s, t, { x: x + 0.6, y: yy - 0.02, w: w - 0.6, h: rowH - 0.04, fontSize: 15, valign: "middle" });
+  });
+};
+const hi = (s, x, y, w, h, txt) => {
+  rect(s, x, y, w, h, K.orangeTint, K.orange);
+  T(s, [{ text: "Điểm nhấn  ", options: { bold: true, color: K.orange } }, { text: txt }], { x: x + 0.12, y, w: w - 0.24, h, fontSize: F.body, valign: "middle" });
+};
+const q = (t) => get(t) || {};
+const P1 = q("p1");
+const LX = 0.55, LW = 5.6, RX = 6.45, RW = 6.3;
 
-// ==================================================== 1. Bìa
-let s = pres.addSlide({ masterName: "PLAIN" });
+const CHAPS = [["1", "Giới thiệu"], ["2", "Cơ sở"], ["3", "Bài toán"], ["4", "Giải pháp"], ["5", "Thực nghiệm"], ["6", "Kết quả"], ["7", "Kết luận"]];
+const CHC = { 1: K.indigo, 2: K.ink, 3: K.green, 4: K.teal, 5: K.orange, 6: K.red, 7: K.indigo };
+let CUR = "0", CURT = "Mở đầu";
+const chapter = (k) => { CUR = k; const c = CHAPS.find((x) => x[0] === k); CURT = c ? `${k} · ${c[1]}` : "Mở đầu"; pres.addSection({ title: CURT }); };
+const nav = (s) => {
+  CHAPS.forEach(([k, name], i) => {
+    const x = 0.55 + i * 1.06, on = k === CUR;
+    rect(s, x, 0.86, 1.02, 0.26, on ? CHC[k] : K.greyTint);
+    T(s, `${k} ${name}`, { x, y: 0.86, w: 1.02, h: 0.26, fontSize: 9, bold: on, color: on ? K.white : K.muted, align: "center", valign: "middle", margin: 0 });
+  });
+};
+const who = (s, name) => {
+  if (CUR !== "0") nav(s);
+  T(s, [{ text: "Trình bày: ", options: { color: K.muted } }, { text: name, options: { bold: true, color: CHC[CUR] || K.indigo } }], { x: 8.0, y: 0.84, w: 4.8, h: 0.3, fontSize: F.cap, align: "right" });
+};
+const S = (title) => {
+  const s = pres.addSlide({ masterName: "FRAME", sectionTitle: CURT });
+  s.addText(title, { placeholder: "title" });
+  s.addText(String(pres._slides.length), { x: 11.3, y: 7.22, w: 1.75, h: 0.28, fontSize: 10, color: K.white, fontFace: FONT, align: "right", valign: "middle", margin: 0 });
+  return s;
+};
+const SEC0 = "Mở đầu", SECA = "A · Dữ liệu lớn", SECB = "B · Mô hình", SECC = "C · Độ tin cậy", SECD = "D · Hệ thống", SECE = "Kết quả";
+
+const box = (s, x, y, w, h, title, sub, color = K.indigo, fill = K.white, code = false) => {
+  const ts = code === true ? F.cap : F.body, ss = F.cap;
+  rrect(s, x, y, w, h, fill, color, 1.5);
+  if (sub) {
+    T(s, [{ text: title, options: { bold: true, fontSize: ts, breakLine: true } }, { text: sub, options: { fontSize: ss, color: K.muted } }],
+      { x: x + 0.04, y, w: w - 0.08, h, align: "center", valign: "middle", margin: 0.03 });
+  } else T(s, title, { x: x + 0.04, y, w: w - 0.08, h, fontSize: ts, bold: true, align: "center", valign: "middle", margin: 0.03 });
+};
+const arr = (s, x1, y1, x2, y2, color = K.indigo, back = false, dash) => {
+  if (dash) return s.addShape(pres.shapes.LINE, { x: x1, y: y1, w: x2 - x1, h: y2 - y1, objectName: id("ar"), line: { color, width: 1.75, dashType: "dash", ...(back ? { beginArrowType: "triangle" } : { endArrowType: "triangle" }) } });
+  const horiz = y1 === y2, TH = 0.024, HD = 0.1, L = horiz ? x2 - x1 : y2 - y1, body = Math.max(L - HD * 0.8, 0.01);
+  const fill = { fill: { color }, line: { type: "none" } };
+  const off = back ? L - body : 0, tip = back ? 0 : L - HD;
+  s.addShape(pres.shapes.RECTANGLE, horiz ? { x: x1 + off, y: y1 - TH / 2, w: body, h: TH, ...fill, objectName: id("ar") } : { x: x1 - TH / 2, y: y1 + off, w: TH, h: body, ...fill, objectName: id("ar") });
+  s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { ...(horiz ? { x: x1 + tip, y: y1 - HD / 2 } : { x: x1 - HD / 2, y: y1 + tip }), w: HD, h: HD, rotate: horiz ? (back ? 270 : 90) : (back ? 0 : 180), ...fill, objectName: id("ah") });
+};
+const group = (s, x, y, w, h, label, color = K.muted) => {
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: K.white }, line: { color, width: 1, dashType: "dash" }, objectName: id("grp") });
+  T(s, label, { x: x + 0.08, y: y + 0.03, w: w - 0.16, h: 0.28, fontSize: F.cap, italic: true, color, margin: 0 });
+};
+const formula = (s, x, y, w, h, lines, title = "CÔNG THỨC", color = K.indigo) => {
+  rect(s, x, y, w, h, K.greyTint);
+  T(s, title, { x: x + 0.12, y: y + 0.06, w: w - 0.24, h: 0.26, fontSize: F.body, bold: true, color, charSpacing: 1, margin: 0 });
+  T(s, lines.map((l, i) => ({ text: l, options: { breakLine: i < lines.length - 1 } })),
+    { x: x + 0.12, y: y + 0.34, w: w - 0.24, h: h - 0.4, fontSize: F.body, fontFace: "Cambria", italic: false, margin: 0, paraSpaceAfter: 3 });
+};
+const label = (s, t, x, y, w, color = K.indigo) => T(s, t, { x, y, w, h: 0.3, fontSize: F.body, bold: true, color, charSpacing: 1, margin: 0 });
+
+chapter("0");
+let s;
+s = pres.addSlide({ masterName: "PLAIN", sectionTitle: SEC0 });
 rrect(s, 0.55, 0.55, 12.2, 1.75, K.indigo);
 T(s, "HeartGuard AI: dự đoán nguy cơ đáng tin cậy cho bệnh nhân suy tim\ntrên MIMIC-IV với pipeline Spark phân tán", { x: 0.8, y: 0.6, w: 11.7, h: 1.65, fontSize: 28, color: K.white, align: "center", valign: "middle" });
-T(s, "Nhóm thực hiện (Nhóm 11)", { x: 1.4, y: 2.8, w: 5, h: 0.4, fontSize: 18, bold: true });
-T(s, ["Đinh Văn Quốc Chưởng (trưởng nhóm)", "Tôn Thiện Khoẻ", "Đặng Thái Hà", "Bùi Anh Chiến", "Đoàn Thái Hùng"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { x: 1.4, y: 3.25, w: 5.2, h: 2.2, fontSize: 17 });
+T(s, "Nhóm 11", { x: 1.4, y: 2.8, w: 5, h: 0.4, fontSize: 18, bold: true });
+T(s, ["Đinh Văn Quốc Chưởng, trưởng nhóm", "Tôn Thiện Khoẻ", "Đặng Thái Hà", "Bùi Anh Chiến", "Đoàn Thái Hùng"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { x: 1.4, y: 3.25, w: 5.2, h: 2.2, fontSize: 17 });
 T(s, "Học phần", { x: 7.4, y: 2.8, w: 5, h: 0.4, fontSize: 18, bold: true });
-T(s, [{ text: "Dữ liệu lớn · INT3229", options: { bullet: true, breakLine: true } }, { text: "Đề tài 4: Trustworthy Heart Failure Risk Intelligence", options: { bullet: true } }], { x: 7.4, y: 3.25, w: 5.4, h: 1.2, fontSize: 17 });
+T(s, [{ text: "Kỹ thuật và công nghệ dữ liệu lớn, INT3229", options: { bullet: true, breakLine: true } }, { text: "Đề tài 4: Trustworthy Heart Failure Risk Intelligence", options: { bullet: true } }], { x: 7.4, y: 3.25, w: 5.4, h: 1.2, fontSize: 17 });
 T(s, "Dữ liệu", { x: 7.4, y: 4.45, w: 5, h: 0.4, fontSize: 18, bold: true });
-T(s, [{ text: "MIMIC-IV v3.1 (PhysioNet, DUA) · Apache Spark trên AWS", options: { bullet: true } }], { x: 7.4, y: 4.9, w: 5.4, h: 0.6, fontSize: 17 });
+T(s, [{ text: "MIMIC-IV v3.1 · Apache Spark trên AWS", options: { bullet: true } }], { x: 7.4, y: 4.9, w: 5.4, h: 0.6, fontSize: 17 });
 T(s, "Tháng 12, 2026", { x: 0.55, y: 6.2, w: 12.2, h: 0.4, fontSize: 17, align: "center" });
-s.addNotes("Chào thầy cô. Nhóm 11 trình bày HeartGuard AI. Thông điệp chính của cả bài: một mô hình có AUC 0,845 vẫn có thể không dùng được trong bệnh viện; nhóm xây một chuỗi lớp kiểm chứng, mỗi lớp bắt một lỗi mà AUC không thấy.");
+s.addNotes("Kính chào thầy cô. Nhóm 11 trình bày đề tài HeartGuard AI. Bài trình bày đi theo bảy chương của báo cáo: giới thiệu, cơ sở lý thuyết, mô hình hoá bài toán, giải pháp, thiết kế thực nghiệm, kết quả và kết luận.");
 
-// ==================================================== 2. Nội dung
 s = S("Nội dung trình bày");
-const agenda = [["01", "Bài toán", "Ba câu hỏi nguy cơ ở bệnh nhân suy tim; vì sao AUC cao chưa đủ"], ["02", "Dữ liệu lớn và pipeline", "MIMIC-IV, Spark Bronze → Silver → Gold, cổng chất lượng"],
-  ["03", "Giải pháp hiện có", "Thang điểm lâm sàng, mô hình học máy, sản phẩm thương mại và khoảng trống"], ["04", "Giải pháp của nhóm", "Tám lớp kiểm chứng, mỗi lớp bắt một lỗi ẩn"],
-  ["05", "Kết quả từng lớp", "Bằng chứng trên dữ liệu thật: lỗi nào xảy ra, lớp nào bắt được"], ["06", "Hệ thống và kết luận", "Ứng dụng hai cổng, so sánh với thế giới, hạn chế, hướng phát triển"]];
-agenda.forEach(([no, h, b], i) => {
-  const x = 0.55 + (i % 2) * 6.25, y = 1.2 + Math.floor(i / 2) * 1.75;
-  rrect(s, x, y, 5.95, 1.45, K.tint, K.indigo, 0.75);
-  T(s, [{ text: no + "  ", options: { bold: true, color: K.indigo, fontSize: 22 } }, { text: h, options: { bold: true, fontSize: 19 } }], { x: x + 0.2, y: y + 0.12, w: 5.6, h: 0.55 });
-  T(s, b, { x: x + 0.2, y: y + 0.7, w: 5.6, h: 0.7, fontSize: 14, color: K.muted });
+const AG = [
+  ["1", "Giới thiệu", "Động lực, thách thức, khoảng trống, bài toán, mục tiêu, đóng góp", "3–4"],
+  ["2", "Cơ sở lý thuyết và nghiên cứu liên quan", "Khái niệm, công nghệ Big Data, so sánh giải pháp, khoảng trống", "5–6"],
+  ["3", "Phát biểu và mô hình hoá bài toán", "Đầu vào, đầu ra, mục tiêu tối ưu, tác vụ, giả định, ràng buộc", "7"],
+  ["4", "Phương pháp và giải pháp đề xuất", "Tám lớp kiểm chứng, kiến trúc, pipeline Spark, thuật toán, triển khai", "8–15"],
+  ["5", "Thiết kế thực nghiệm", "Môi trường, dữ liệu, kịch bản, đối chứng, chỉ số", "16–18"],
+  ["6", "Kết quả và đánh giá", "Hiệu năng, mở rộng, chất lượng phân tích, giám sát dữ liệu, SOTA, thảo luận", "19–25"],
+  ["7", "Kết luận và hướng phát triển", "Kết quả đạt được, giá trị thực tiễn, hướng tiếp theo", "26"],
+];
+AG.forEach(([k, t, d, pg], i) => {
+  const y = 1.3 + i * 0.72, c = CHC[k];
+  rect(s, 0.9, y, 0.62, 0.6, c);
+  T(s, k, { x: 0.9, y, w: 0.62, h: 0.6, fontSize: 20, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  rect(s, 1.52, y, 10.9, 0.6, K.greyTint);
+  T(s, t, { x: 1.65, y, w: 4.3, h: 0.6, fontSize: 16, bold: true, color: c, valign: "middle", margin: 0 });
+  T(s, d, { x: 5.95, y, w: 5.3, h: 0.6, fontSize: F.body, valign: "middle", margin: 0 });
+  T(s, "slide " + pg, { x: 11.25, y, w: 1.1, h: 0.6, fontSize: F.cap, color: K.muted, align: "right", valign: "middle", margin: 0 });
 });
+s.addNotes("Bài trình bày đi theo đúng bảy chương của cấu trúc báo cáo mà đề yêu cầu. Phần lớn thời gian dành cho chương 4 về giải pháp và chương 6 về kết quả.");
 
-// ==================================================== 3. Vấn đề
-s = S("AUC 0,845 vẫn chưa đủ để bác sĩ dùng");
-T(s, "Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi. Ở mỗi lượt nhập viện, bác sĩ cần ước lượng sớm: bệnh nhân có tử vong trong viện không, có tái nhập viện trong 30 ngày không, có tử vong trong 90 ngày sau xuất viện không.", { x: 0.55, y: 1.1, w: 12.2, h: 1.0, fontSize: 17 });
-T(s, [{ text: "Một mô hình học máy có thể ước lượng các nguy cơ này từ bệnh án điện tử. Nhưng một con số AUC cao không nói gì về những thứ bác sĩ thật sự cần. Muốn dùng được, hệ thống phải thỏa mãn " }, { text: "ba yêu cầu", options: { bold: true } }, { text: ":" }], { x: 0.55, y: 2.15, w: 12.2, h: 0.8, fontSize: 17 });
-block(s, 0.55, 3.05, 3.9, 2.0, "1 · Con số đúng mức", "Bác sĩ đọc \"nguy cơ 30%\" chứ không đọc thứ hạng. Xác suất lệch mức dẫn tới quyết định sai dù AUC cao.", K.red, K.redTint);
-block(s, 4.7, 3.05, 3.9, 2.0, "2 · Giải thích được", "Vì sao bệnh nhân này nguy cơ cao? Lý do phải đúng về toán và hợp lý về lâm sàng.");
-block(s, 8.85, 3.05, 3.9, 2.0, "3 · Còn đúng theo thời gian", "Đúng với mọi nhóm bệnh nhân, được giám sát khi dữ liệu trôi, ca không chắc phải có người xem lại.");
-takeaway(s, "Đề tài 4 không yêu cầu một mô hình tốt, mà yêu cầu một hệ thống đáng tin cậy.", 5.45);
-s.addNotes("Nhấn mạnh: AUC đo khả năng xếp hạng. Nó không thấy xác suất lệch mức, không thấy lý do sai, không thấy nhóm bị kém, không thấy dữ liệu trôi.");
-
-// ==================================================== 4. Ba bài toán
-s = S("Ba câu hỏi, một cohort suy tim");
-table(s, ["Bài toán", "Mốc dự đoán", "Lượt nhập viện", "Bệnh nhân", "Ca dương", "Tỷ lệ dương", "Đặc trưng"], [
-  [{ text: "P1 · Tử vong trong viện", bold: true }, "admittime + 24 giờ", "73.768", "30.287", "3.588", { text: "4,86%", bold: true, color: K.red }, "114"],
-  [{ text: "P2 · Tái nhập viện 30 ngày", bold: true }, "lúc xuất viện", "72.666", "27.870", "17.796", { text: "24,49%", bold: true }, "146"],
-  [{ text: "P3 · Tử vong 90 ngày sau xuất viện", bold: true }, "lúc xuất viện", "75.285", "28.855", "7.571", { text: "10,06%", bold: true }, "146"],
-], { colW: [3.5, 1.9, 1.5, 1.3, 1.2, 1.4, 1.4], leftCols: [1], rowH: 0.45, size: 15 });
-block(s, 0.55, 3.1, 5.95, 2.3, "Chỉ dùng thông tin có trước mốc dự đoán", "P1 dự đoán ở giờ 24: loại 6.977 lượt đã ra viện và 417 ca tử vong trước giờ 24. Xét nghiệm chỉ được dùng nếu kết quả đã có trong hệ thống (storetime ≤ mốc).");
-block(s, 6.8, 3.1, 5.95, 2.3, "Lớp dương hiếm → PR-AUC là chỉ số chính", "P1 chỉ 4,86% dương: đoán bừa đã có ROC-AUC 0,5 nhưng PR-AUC chỉ 0,049. Mọi kết quả báo kèm lift = PR-AUC / tỷ lệ nền.", K.teal, K.tealTint);
-takeaway(s, "Ba bài toán dùng chung cohort, pipeline, bản chia tập và lớp độ tin cậy.", 5.75);
-
-// ==================================================== 5. Dữ liệu lớn
-s = S("MIMIC-IV: dữ liệu lớn thật, phải xử lý phân tán");
-numStat(s, 0.55, 1.15, 3.0, "546.028", "lượt nhập viện", "223.452 bệnh nhân");
-numStat(s, 3.6, 1.15, 3.0, "10 GB", "csv.gz nén", "22 bảng hosp + 9 bảng icu");
-numStat(s, 6.65, 1.15, 3.0, bigM(FUN["labevents toàn bộ"]), "dòng labevents", "bảng lớn nhất cần lọc");
-numStat(s, 9.7, 1.15, 3.0, bigM(FUN["trong cửa sổ [−6h, +24h] của lượt nhập viện"]), "phép đo xét nghiệm", "trong cửa sổ của P1 (v1.1)");
-rect(s, 0.55, 3.25, 8.55, 0.62, K.ink); T(s, [{ text: "Huấn luyện 70%", options: { bold: true } }, { text: " · 21.200 bệnh nhân · 51.631 lượt" }], { x: 0.7, y: 3.25, w: 8.3, h: 0.62, color: K.white, valign: "middle", fontSize: 15 });
-rect(s, 9.12, 3.25, 1.8, 0.62, K.indigo); T(s, [{ text: "Kiểm định", options: { bold: true } }, { text: " · 11.129" }], { x: 9.15, y: 3.25, w: 1.75, h: 0.62, color: K.white, valign: "middle", fontSize: 13, align: "center" });
-rect(s, 10.94, 3.25, 1.81, 0.62, K.indigo); T(s, [{ text: "Kiểm tra", options: { bold: true } }, { text: " · 11.008" }], { x: 10.97, y: 3.25, w: 1.76, h: 0.62, color: K.white, valign: "middle", fontSize: 13, align: "center" });
-T(s, "Bản chia P1 theo bệnh nhân, seed 42, khoá sha256 trong configs/splits.yaml (P2, P3 cũng đã khoá). Không bệnh nhân nào nằm ở hai tập. Tập kiểm tra chỉ mở một lần.", { x: 0.55, y: 4.0, w: 12.2, h: 0.75, fontSize: 15 });
-T(s, "Hai bảng lớn nhất: chartevents 3,3 GB nén, labevents 2,4 GB nén. Thử nạp toàn bộ labevents bằng pandas trên cùng máy: bị hệ điều hành dừng vì hết bộ nhớ sau 245 giây (lượt C).", { x: 0.55, y: 4.8, w: 12.2, h: 0.75, fontSize: 15 });
-takeaway(s, "Mọi mô hình dùng chung dữ liệu, bản chia tập khoá sha256 và cùng một quy trình đánh giá.", 5.85);
-
-// ==================================================== 6. Pipeline
-s = S("Pipeline Spark Bronze → Silver → Gold trên S3");
-const st = [["Bronze", "csv.gz gốc\nchỉ đọc", K.grey], ["Silver", "Parquet,\nschema cố định", K.indigo], ["Processed", "cohort +\nnhãn P1/P2/P3", K.indigo], ["Gold", "1 dòng / lượt,\nqua cổng PASSED", K.teal]];
-rrect(s, 0.55, 1.15, 12.2, 2.25, K.greyTint);
-st.forEach(([h, b, c], i) => {
-  const x = 0.9 + i * 3.0;
-  rrect(s, x, 1.4, 2.4, 1.6, K.white, c, 2);
-  T(s, h, { x, y: 1.5, w: 2.4, h: 0.5, fontSize: 19, bold: true, align: "center" });
-  T(s, b, { x, y: 2.0, w: 2.4, h: 0.9, fontSize: 14, align: "center", color: K.muted });
-  if (i < 3) s.addShape(pres.shapes.LINE, { x: x + 2.45, y: 2.2, w: 0.5, h: 0, line: { color: K.indigo, width: 2, endArrowType: "triangle" }, objectName: id("ar") });
+chapter("1");
+s = S("Động lực, thách thức và khoảng trống nghiên cứu");
+who(s, "Đinh Văn Quốc Chưởng");
+label(s, "ĐỘNG LỰC: BA RỦI RO NỐI TIẾP SAU MỘT LẦN NHẬP VIỆN", 0.55, 1.3, 5.9, K.indigo);
+[["Tử vong trong viện", "Giờ 24: theo dõi sát, chuyển hồi sức?"], ["Tái nhập viện 30 ngày", "Lúc ra viện: gọi điện, hẹn tái khám sớm?"], ["Tử vong 90 ngày", "Lúc ra viện: trao đổi mục tiêu điều trị?"]].forEach(([t, d], i) => {
+  const y = 1.68 + i * 0.82;
+  rect(s, 0.55, y, 0.5, 0.7, K.indigo);
+  T(s, "P" + (i + 1), { x: 0.55, y, w: 0.5, h: 0.7, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  rect(s, 1.05, y, 5.4, 0.7, K.tint);
+  T(s, [{ text: t, options: { bold: true, breakLine: true } }, { text: d, options: { color: K.muted } }], { x: 1.15, y, w: 5.2, h: 0.7, fontSize: F.body, valign: "middle", margin: 0 });
 });
-T(s, "PySpark 3.5 trên EC2 m5.2xlarge (8 vCPU, 32 GB) · s3a · chạy local[n] hoặc cụm standalone", { x: 0.55, y: 3.0, w: 12.2, h: 0.35, fontSize: 12, color: K.indigo, align: "center", bold: true });
-block(s, 0.55, 3.65, 5.95, 2.4, "Tối ưu của Spark", "Lọc sớm 20 itemid ngay khi đọc labevents · broadcast bảng cohort nhỏ nên bảng xét nghiệm không phải shuffle · AQE gộp partition · schema khai báo sẵn (không suy luận kiểu trên csv.gz).");
-block(s, 6.8, 3.65, 5.95, 2.4, "Cổng chất lượng trước khi ghi Gold", "Khoá duy nhất, nhãn 0/1, không cột cấm, đúng hợp đồng, đúng mốc dự đoán, số dòng khớp cohort, và lineage: mọi giá trị đặc trưng phải truy được về phép đo nguồn hợp lệ.", K.teal, K.tealTint);
-takeaway(s, "Gold P1, P2, P3 trên dữ liệu thật đều qua cổng chất lượng; chạy lại trên tài khoản AWS mới cho cùng kết quả.", 6.35);
+chip(s, 0.55, 4.25, 5.9, "60+ triệu", "người mắc suy tim; nguyên nhân nhập viện hàng đầu ở người trên 65 tuổi", K.indigo);
+chip(s, 0.55, 5.1, 5.9, "có hạn", "nguồn lực theo dõi, nên cần xếp hạng nguy cơ đúng mức và giải thích được", K.teal);
+label(s, "HAI THÁCH THỨC", 6.85, 1.3, 5.9, K.red);
+block(s, 6.85, 1.68, 2.85, 2.35, "Quy mô dữ liệu", "labevents 158 triệu dòng, chartevents 433 triệu dòng. pandas hết bộ nhớ trên máy 32 GB. Sai cửa sổ thời gian gây rò rỉ.", K.red, K.redTint);
+block(s, 9.9, 1.68, 2.85, 2.35, "Độ tin cậy", "AUC cao vẫn có thể lệch mức xác suất, dựa vào lý do sai, kém ở một nhóm, hỏng dần theo thời gian.", K.red, K.redTint);
+label(s, "KHOẢNG TRỐNG", 6.85, 4.2, 5.9, K.orange);
+T(s, [
+  { text: "Thang điểm lâm sàng đơn giản nhưng ROC-AUC chỉ 0,60–0,75", options: { bullet: true, breakLine: true } },
+  { text: "Mô hình trên MIMIC chủ yếu báo cáo AUC; ít hiệu chuẩn, nhóm con, drift", options: { bullet: true, breakLine: true } },
+  { text: "Pipeline tiền xử lý chạy một máy, không kiểm tra rò rỉ từng giá trị", options: { bullet: true, breakLine: true } },
+  { text: "Khung AI tin cậy là danh mục khuyến nghị, chưa thành hệ thống chạy được", options: { bullet: true } }],
+  { x: 6.85, y: 4.52, w: 5.9, h: 1.75, fontSize: F.body, paraSpaceAfter: 3 });
+takeaway(s, "Chưa có hệ thống nối từ dữ liệu thô quy mô lớn tới thẻ dự đoán, với mỗi khâu được kiểm chứng trên dữ liệu thật.", 6.45);
+s.addNotes("Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi. Sau một lần nhập viện có ba rủi ro nối tiếp, mỗi rủi ro gắn với một quyết định cụ thể của khoa. Nguồn lực có hạn nên cần một công cụ xếp hạng nguy cơ đúng mức. Hai thách thức là quy mô dữ liệu, vượt khả năng một máy, và độ tin cậy, vì AUC không phát hiện được phần lớn các lỗi quan trọng. Các giải pháp hiện có giải quyết từng mảnh, chưa nối thành một hệ thống.");
 
-// ==================================================== 7. Thế giới
-s = S("Thế giới đang giải bài toán này theo ba hướng");
-block(s, 0.55, 1.15, 5.95, 1.75, "1 · Thang điểm lâm sàng", "GWTG-HF (tử vong trong viện, c ≈ 0,75), HOSPITAL (c ≈ 0,71), LACE (c ≈ 0,68): vài biến, hồi quy logistic, dễ tính bằng tay.", K.grey, K.greyTint);
-block(s, 0.55, 3.05, 5.95, 1.75, "2 · Học máy trên bệnh án điện tử", "Cây tăng cường, mạng sâu trên MIMIC/eICU. Tổng quan hệ thống: thường không hơn hồi quy logistic khi đánh giá chặt (Christodoulou 2019).", K.grey, K.greyTint);
-block(s, 6.8, 1.15, 5.95, 1.75, "3 · Sản phẩm trong bệnh án điện tử", "Epic Deterioration Index, Epic Sepsis Model triển khai ở hàng trăm bệnh viện. Kiểm định ngoài: Sepsis Model chỉ AUC 0,63 (Wong 2021).", K.grey, K.greyTint);
-block(s, 6.8, 3.05, 5.95, 1.75, "Hướng dẫn báo cáo TRIPOD+AI (2024)", "Yêu cầu báo cáo hiệu chuẩn, nhóm con, giới hạn — nhiều công trình vẫn chỉ báo AUC.", K.indigo, K.tint);
-takeaway(s, "Mỗi hướng tối ưu một thứ: dễ dùng, điểm số, hoặc triển khai — ít ai kiểm chứng đủ độ tin cậy.", 5.2);
-
-// ==================================================== 8. Khoảng trống
-s = S("Điểm yếu của các giải pháp hiện có");
-table(s, ["Hướng", "Hạn chế"], [
-  ["Thang điểm lâm sàng", "Ít biến, phân biệt kém; không giải thích từng ca; không cập nhật theo thời gian"],
-  ["Học máy trên EHR", [{ text: "Báo AUC, " }, { text: "ít báo hiệu chuẩn, nhóm con, drift" }].map((x) => x.text).join("") + "; thường chia tập theo lượt (rò rỉ bệnh nhân); pipeline một máy"],
-  ["Sản phẩm thương mại", "Đóng, không công bố cách kiểm chứng; kiểm định ngoài có thể kém hẳn công bố"],
-], { colW: [3.0, 9.2], leftCols: [1], rowH: 0.5, size: 15 });
-block(s, 0.55, 3.25, 5.95, 2.0, "Khoảng trống 1 · Phương pháp", "Chưa ai cho thấy từng lỗi ẩn (dữ liệu sai, xác suất lệch, nhóm kém, dữ liệu trôi) xảy ra thật đến mức nào và lớp kiểm tra nào bắt được nó.", K.red, K.redTint);
-block(s, 6.8, 3.25, 5.95, 2.0, "Khoảng trống 2 · Triển khai", "Kiểm chứng làm một lần trong bài báo rồi thôi; không có pipeline phân tán, cổng chất lượng tự động và giám sát khi hệ thống đang chạy.", K.red, K.redTint);
-takeaway(s, "HeartGuard lấp hai khoảng trống: mỗi lỗi ẩn có một lớp kiểm chứng, chạy tự động mỗi lần.", 5.6);
-
-// ==================================================== 9. Hướng giải quyết
-s = S("Hướng giải quyết: tám lớp kiểm chứng quanh mô hình");
-const layers = [["L1", "Đọc đúng\ndữ liệu"], ["L2", "Chống\nrò rỉ"], ["L3", "So sánh\ncó kiểm định"], ["L4", "Hiệu\nchuẩn"], ["L5", "Giải thích\ncó kiểm chứng"], ["L6", "Nhóm\nbệnh nhân"], ["L7", "Giám sát\ndrift"], ["L8", "Người\nxem lại"]];
-rrect(s, 0.55, 1.15, 4.55, 2.1, K.greyTint); rrect(s, 5.3, 1.15, 7.45, 2.1, K.tealTint);
-layers.forEach(([c, t], i) => {
-  const x = 0.75 + i * 1.5;
-  rrect(s, x, 1.35, 1.3, 1.45, K.white, i < 3 ? K.indigo : K.teal, 2);
-  T(s, c, { x, y: 1.42, w: 1.3, h: 0.45, fontSize: 18, bold: true, align: "center", color: i < 3 ? K.indigo : K.teal });
-  T(s, t, { x, y: 1.88, w: 1.3, h: 0.85, fontSize: 12, align: "center" });
+s = S("Phát biểu bài toán, mục tiêu và đóng góp chính");
+who(s, "Đinh Văn Quốc Chưởng");
+label(s, "PHÁT BIỂU BÀI TOÁN", 0.55, 1.3, 6.4, K.indigo);
+T(s, "Từ MIMIC-IV v3.1 thô trên S3: (i) tạo bảng đặc trưng không rò rỉ bằng xử lý phân tán; (ii) ước lượng xác suất đã hiệu chuẩn cho ba kết cục; (iii) kèm mỗi dự đoán bằng bằng chứng tin cậy và chuyển ca không chắc cho người.",
+  { x: 0.55, y: 1.62, w: 6.4, h: 1.15, fontSize: F.body });
+table(s, ["Bài", "Kết cục", "Mốc", "Lượt", "Dương"], [
+  [{ text: "P1", bold: true }, "Tử vong trong viện", "nhập viện + 24h", "73.768", "4,86%"],
+  [{ text: "P2", bold: true }, "Tái nhập viện 30 ngày", "ra viện", "72.666", "24,49%"],
+  [{ text: "P3", bold: true }, "Tử vong 90 ngày", "ra viện", "75.285", "10,06%"],
+], { x: 0.55, y: 2.85, w: 6.4, colW: [0.55, 2.2, 1.5, 1.05, 1.1], rowH: 0.4, leftCols: [1, 2] });
+label(s, "ĐÓNG GÓP CHÍNH", 0.55, 4.6, 6.4, K.teal);
+T(s, [
+  { text: "Khung tám lớp kiểm chứng; 5/8 lỗi ẩn xảy ra thật và đều bị bắt", options: { bullet: true, breakLine: true } },
+  { text: "Pipeline Spark có kiểm tra lineage từng giá trị; benchmark và EMR", options: { bullet: true, breakLine: true } },
+  { text: "Đọc đúng giá trị bị chặn: khôi phục 31,2% troponin T", options: { bullet: true, breakLine: true } },
+  { text: "Đánh giá trung thực và ứng dụng web có thẻ tin cậy, hàng đợi review", options: { bullet: true } }],
+  { x: 0.55, y: 4.92, w: 6.4, h: 1.45, fontSize: F.body, paraSpaceAfter: 2 });
+label(s, "BẢY MỤC TIÊU CỦA ĐỀ", 7.25, 1.3, 5.5, K.orange);
+[["O1", "Pipeline tạo đặc trưng phân tán"], ["O2", "Huấn luyện, so sánh mô hình nền"], ["O3", "ROC-AUC, PR-AUC, F1, hiệu chuẩn"], ["O4", "Giải thích từng bệnh nhân"],
+ ["O5", "Phát hiện drift dữ liệu và mô hình"], ["O6", "Nhất quán giữa các nhóm bệnh nhân"], ["O7", "Người xem xét ca nguy cơ cao, tin cậy thấp"]].forEach(([k, t], i) => {
+  const y = 1.62 + i * 0.6;
+  rect(s, 7.25, y, 0.7, 0.5, K.orange);
+  T(s, k, { x: 7.25, y, w: 0.7, h: 0.5, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  rect(s, 7.95, y, 4.8, 0.5, K.orangeTint);
+  T(s, t, { x: 8.05, y, w: 4.6, h: 0.5, fontSize: F.body, valign: "middle", margin: 0 });
 });
-T(s, "trước mô hình: dữ liệu và cách đánh giá", { x: 0.55, y: 2.85, w: 4.55, h: 0.35, fontSize: 12, color: K.indigo, align: "center", bold: true });
-T(s, "quanh mô hình: con số, lý do, nhóm, thời gian, con người", { x: 5.3, y: 2.85, w: 7.45, h: 0.35, fontSize: 12, color: K.teal, align: "center", bold: true });
-block(s, 0.55, 3.5, 5.95, 2.1, "Nguyên tắc", "Mỗi lớp được viết như một giả thuyết về một lỗi ẩn mà AUC không thấy, đo trên dữ liệu thật. Một thư viện dùng chung cho đánh giá và ứng dụng: số trên web = số trong báo cáo.");
-block(s, 6.8, 3.5, 5.95, 2.1, "Tự động mỗi lần chạy", "Cổng chất lượng sau mỗi lượt (A dữ liệu, B mô hình, C benchmark, D test). Sai một mục là dừng: ROC-AUC > 0,95 bị coi là rò rỉ, O/E phải trong [0,8; 1,25].", K.orange, K.orangeTint);
-takeaway(s, "Câu hỏi của mỗi lớp: lỗi này có xảy ra thật không, và AUC có thấy nó không?", 5.95);
+T(s, "Thêm: chạy được trên AWS, tái lập từ mã; số liệu sinh tự động; web dùng chung thư viện độ tin cậy.", { x: 7.25, y: 5.85, w: 5.5, h: 0.55, fontSize: F.cap, italic: true, color: K.muted });
+takeaway(s, "Mỗi mục tiêu được truy vết tới thành phần hệ thống và bằng chứng đo trên dữ liệu thật.", 6.5);
+s.addNotes("Bài toán gồm ba phần: xử lý phân tán không rò rỉ, dự đoán xác suất đã hiệu chuẩn cho ba kết cục, và bao quanh mỗi dự đoán bằng bằng chứng tin cậy. Bảy mục tiêu bên phải là yêu cầu của đề; báo cáo có bảng truy vết từng mục tiêu tới mã nguồn và kết quả. Bốn đóng góp chính được chứng minh ở các phần sau.");
 
-// ==================================================== 10. Bảng giả thuyết
-s = S("Mỗi lớp là một giả thuyết về một lỗi ẩn");
-table(s, ["Lớp", "Lỗi ẩn cần bắt", "AUC thấy?", "Cách kiểm chứng"], [
-  [{ text: "L1", bold: true, color: K.indigo }, "Giá trị xét nghiệm bị đọc thành \"thiếu\"", { text: "Không", color: K.red }, "Tỷ lệ thiếu bất thường → đọc giá trị bị chặn (Dataset v1.1)"],
-  [{ text: "L2", bold: true, color: K.indigo }, "Đặc trưng dùng thông tin tương lai", "Thấy quá tốt", "storetime ≤ mốc, lineage từng giá trị, hợp đồng cột cấm"],
-  [{ text: "L3", bold: true, color: K.indigo }, "Chọn mô hình vì con số nhỉnh hơn ngẫu nhiên", { text: "Không", color: K.red }, "CV 5 fold theo bệnh nhân, bootstrap ghép cặp, luật đặt trước"],
-  [{ text: "L4", bold: true, color: K.teal }, "Xác suất lệch mức (\"30%\" không phải 30%)", { text: "Không", color: K.red }, "Brier, O/E, slope, ECE; chọn hiệu chuẩn bằng cross-fit"],
-  [{ text: "L5", bold: true, color: K.teal }, "Mô hình đúng vì lý do sai", { text: "Không", color: K.red }, "SHAP: tính cộng, ổn định, deletion, hợp lý lâm sàng"],
-  [{ text: "L6", bold: true, color: K.teal }, "Tốt trung bình nhưng kém ở một nhóm", { text: "Không", color: K.red }, "13 trục kể cả giao nhau, CI, nhóm kém nhất"],
-  [{ text: "L7", bold: true, color: K.teal }, "Dữ liệu và tỷ lệ bệnh trôi theo năm", { text: "Không", color: K.red }, "PSI + ngưỡng null, bộ phân loại miền, 3 chiến lược bảo trì"],
-  [{ text: "L8", bold: true, color: K.teal }, "Tự tin sai ở ca thiếu dữ liệu, ngoài phân phối", { text: "Không", color: K.red }, "7 lý do gắn cờ, risk–coverage, hàng đợi có kiểm toán"],
-], { colW: [0.7, 4.6, 1.4, 5.5], leftCols: [1, 2, 3], rowH: 0.47, size: 14 });
-takeaway(s, "Các slide tiếp theo: lỗi nào đã xảy ra thật trên MIMIC-IV và lớp nào bắt được.", 5.95);
+chapter("2");
+s = S("Cơ sở lý thuyết và công nghệ Big Data liên quan");
+who(s, "Đinh Văn Quốc Chưởng");
+label(s, "KHÁI NIỆM NỀN TẢNG", 0.55, 1.3, 5.6, K.ink);
+[["Phân biệt và hiệu chuẩn", "Xếp hạng tốt (PR-AUC, ROC-AUC) khác với xác suất đúng mức (O/E, Brier)."],
+ ["Rò rỉ thông tin", "Dùng dữ liệu chưa có ở mốc dự đoán, hoặc cùng bệnh nhân ở hai tập."],
+ ["SHAP", "Phân rã dự đoán thành tổng đóng góp; TreeSHAP chính xác cho mô hình cây."],
+ ["Drift và conformal", "Phân phối đổi theo thời gian; tập dự đoán có độ phủ đảm bảo 1 − α."]].forEach(([h, b], i) =>
+  block(s, 0.55, 1.62 + i * 1.18, 5.6, 1.08, h, b, K.ink, K.tint));
+label(s, "SO SÁNH CÔNG NGHỆ XỬ LÝ DỮ LIỆU", 6.45, 1.3, 6.3, K.ink);
+table(s, ["Công nghệ", "Lớn hơn RAM", "Nhiều máy", "Kết luận"], [
+  [{ text: "pandas", bold: true }, { text: "không", color: K.red, bold: true }, "không", "hết bộ nhớ với labevents"],
+  [{ text: "PostgreSQL", bold: true }, "có", "không", "phải nạp CSDL trước; một máy"],
+  [{ text: "Dask", bold: true }, "có", "có", "ít công cụ xem kế hoạch truy vấn"],
+  [{ text: "Apache Spark", bold: true }, "có", "có", { text: "chọn: đọc thẳng S3, Catalyst, AQE", bold: true, color: K.teal }],
+], { x: 6.45, y: 1.62, w: 6.3, colW: [1.5, 1.2, 1.05, 2.55], rowH: 0.5, leftCols: [3], align: "center", head: K.ink, highlight: [3] });
+label(s, "CÁC THÀNH PHẦN BIG DATA ĐƯỢC DÙNG", 6.45, 4.35, 6.3, K.ink);
+[["S3 + Parquet", "tách lưu trữ, đọc theo cột"], ["Medallion", "Bronze, Silver, Gold"], ["Catalyst", "đẩy lọc, broadcast join"], ["YARN / EMR", "cùng mã, nhiều máy"]].forEach(([t, d], i) =>
+  box(s, 6.45 + i * 1.6, 4.68, 1.5, 1.0, t, d, K.ink));
+takeaway(s, "Spark được chọn vì cùng một mã chạy được từ một máy tới cụm nhiều máy, và kế hoạch thực thi kiểm chứng được.", 6.45);
+s.addNotes("Bên trái là bốn khái niệm nền tảng của phần độ tin cậy. Bên phải là so sánh các lựa chọn xử lý dữ liệu: pandas không nạp nổi dữ liệu, PostgreSQL như MIMIC-Extract chỉ chạy một máy, Dask khả thi nhưng ít công cụ quan sát. Spark được chọn vì đọc thẳng S3, tối ưu truy vấn bằng Catalyst và AQE, và chạy trên YARN của EMR mà không sửa mã.");
 
-// ==================================================== 11. L1
-s = S("L1 · Đọc đúng dữ liệu: 31% phép đo troponin bị mất");
-block(s, 0.55, 1.15, 6.1, 1.9, "Lỗi phát hiện", "Máy xét nghiệm trả chuỗi \"<0,01\" hoặc \">60\" khi giá trị nằm ngoài khoảng đo. Cột số rỗng → pipeline cũ coi là \"không làm xét nghiệm\".", K.red, K.redTint);
-block(s, 0.55, 3.2, 6.1, 2.05, "Cách xử lý", "Dataset v1.1 đọc chuỗi thành số bằng giới hạn khoảng đo, kèm cờ censored; kiểm tra lineage cập nhật để chấp nhận nguồn này. Có test tự động cho cả hai bước.");
-resultCard(s, 7.0, 1.15, 5.75, "TRÊN DỮ LIỆU THẬT (MIMIC-IV)", [["31,2%", "troponin T bị mất", K.red], ["99,9%", "eGFR thiếu", K.red], ["24.073", "phép đo khôi phục", K.green]], "Không chỉ số hiệu năng nào phát hiện", K.red);
-note(s, "Thêm: INR 1.373 phép đo (1,4%), NT-proBNP 550 phép đo (2,3%) dạng chữ bị bỏ ở bản cũ.", 3.65, 7.0, 5.75);
-takeaway(s, "Mô hình cũ vẫn \"chạy tốt\" vì học rằng thiếu troponin là một tín hiệu — chỉ nhìn dữ liệu bằng mắt lâm sàng mới thấy.", 5.6);
+s = S("Nghiên cứu liên quan và khoảng trống cần giải quyết");
+who(s, "Đinh Văn Quốc Chưởng");
+table(s, ["Nhóm giải pháp", "Đại diện", "Hạn chế", "HeartGuard AI giải quyết"], [
+  [{ text: "Thang điểm lâm sàng", bold: true }, "GWTG-HF, HOSPITAL, LACE", "ít biến; ROC-AUC 0,60–0,75", "114–146 đặc trưng; đối chứng trên cùng tập con"],
+  [{ text: "Học máy trên MIMIC", bold: true }, "cây tăng cường, hồi quy", "chủ yếu AUC; ít hiệu chuẩn, nhóm con", "tám lớp kiểm chứng; test mở một lần"],
+  [{ text: "Pipeline tiền xử lý", bold: true }, "MIMIC-Extract", "một máy PostgreSQL", "Spark trên S3, EMR; lineage từng giá trị"],
+  [{ text: "Khung AI tin cậy", bold: true }, "TRIPOD+AI", "danh mục khuyến nghị", "thư viện chạy được, dùng chung cho API"],
+  [{ text: "Giám sát drift", bold: true }, "PSI ngưỡng 0,1 / 0,25", "báo động giả khi lô nhỏ", "ngưỡng null bootstrap; bộ phân loại miền"],
+  [{ text: "Người trong vòng lặp", bold: true }, "selective prediction", "ít kiểm chứng luật gắn cờ", "đo từng lý do; conformal; năng lực xem"],
+], { y: 1.3, colW: [2.2, 2.45, 3.3, 4.25], rowH: 0.62, leftCols: [1, 2, 3], head: K.ink });
+takeaway(s, "Mỗi giải pháp hiện có làm tốt một khâu; khoảng trống là nối các khâu và kiểm chứng những lỗi mà AUC không thấy.", 6.2);
+s.addNotes("Bảng tóm tắt sáu nhóm giải pháp liên quan, hạn chế của từng nhóm và cách hệ thống của nhóm lấp khoảng trống. Thang điểm lâm sàng đơn giản nhưng kém chính xác; các mô hình học máy thường chỉ báo cáo AUC; pipeline MIMIC phổ biến chạy một máy. Đóng góp của nhóm là nối các khâu thành một hệ thống và kiểm chứng từng khâu.");
 
-// ==================================================== 12. L2
-s = S("L2 · Chống rò rỉ: cổng lineage chặn một lần ghi Gold sai");
-block(s, 0.55, 1.15, 6.1, 2.0, "Ba lớp chặn", "1) Chỉ dùng phép đo có storetime ≤ mốc dự đoán. 2) Hợp đồng Gold cấm các cột hậu nghiệm (dischtime, deathtime, hospital_expire_flag). 3) Lineage: mỗi giá trị đặc trưng phải truy được nguồn.");
-block(s, 0.55, 3.3, 6.1, 1.95, "Sự cố thật ngày 29/11", "eGFR \">60\" được đọc ở bước tạo đặc trưng nhưng chưa ở bước lineage → uncovered_feature_values > 0 → kiểm tra FAILED, Gold không được ghi cho tới khi sửa.", K.orange, K.orangeTint);
-resultCard(s, 7.0, 1.15, 5.75, "CỔNG CHẤT LƯỢNG GOLD P1 v1.1", [["73.768", "dòng", K.text], ["3.588", "ca dương", K.text], ["0", "giá trị không có nguồn", K.green]], "PASSED sau khi sửa (lượt 29/11)", K.green);
-note(s, "Ngoài ra: chia tập theo bệnh nhân; cổng B coi ROC-AUC > 0,95 là dấu hiệu rò rỉ.", 3.65, 7.0, 5.75);
-takeaway(s, "Rò rỉ làm kết quả đẹp giả tạo — cổng tự động chặn nó trước khi mô hình kịp học.", 5.6);
+chapter("3");
+s = S("Mô hình hoá bài toán: đầu vào, đầu ra, mục tiêu và ràng buộc");
+who(s, "Đinh Văn Quốc Chưởng");
+formula(s, 0.55, 1.3, 6.6, 2.05, [
+  "xᵢ = g({ e ∈ Eᵢ : τ(e) ≥ tᵢʷⁱⁿ ,  s(e) ≤ tᵢ })      τ: lấy mẫu, s: lưu vào hệ thống",
+  "p̂ = c ∘ f,     max  AP( y, p̂(x) )   với   | O/E − 1 | ≤ ε",
+  "Lineage: xᵢⱼ ≠ ∅  ⇒  ∃ e hợp lệ sinh ra xᵢⱼ;   G_train ∩ G_test = ∅",
+  "Mục tiêu tối ưu: PR-AUC (tỷ lệ dương thấp); ràng buộc: hiệu chuẩn"], "PHÁT BIỂU HÌNH THỨC", K.green);
+label(s, "ĐẦU VÀO → ĐẦU RA", 0.55, 3.55, 6.6, K.green);
+box(s, 0.55, 3.88, 2.0, 1.25, "Nguồn S3", "10 bảng MIMIC-IV, 606,6 triệu dòng sự kiện", K.grey);
+arr(s, 2.55, 4.5, 2.85, 4.5, K.green);
+box(s, 2.85, 3.88, 2.0, 1.25, "Gold", "1 dòng / lượt; 114 (P1) hoặc 146 (P2, P3) đặc trưng", K.green);
+arr(s, 4.85, 4.5, 5.15, 4.5, K.green);
+box(s, 5.15, 3.88, 2.0, 1.25, "Thẻ tin cậy", "xác suất, mức, độ bất định, SHAP, cờ review", K.teal);
+T(s, "Mức lô: báo cáo drift (PSI, ngưỡng null) và, khi có nhãn, ROC-AUC, O/E theo thời gian.", { x: 0.55, y: 5.25, w: 6.6, h: 0.55, fontSize: F.cap, italic: true, color: K.muted });
+label(s, "TÁC VỤ XỬ LÝ VÀ PHÂN TÍCH", 7.45, 1.3, 5.3, K.green);
+table(s, ["Tác vụ", "Mục tiêu"], [
+  ["T1–T4 nạp, cohort, nhãn, đặc trưng, kiểm tra", "O1"],
+  ["T5–T7 chia tập, huấn luyện, đánh giá", "O2, O3"],
+  ["T8–T11 SHAP, drift, nhóm con, review", "O4–O7"],
+  ["T12 đóng gói, phục vụ, giám sát", "O3–O7"],
+], { x: 7.45, y: 1.62, w: 5.3, colW: [4.1, 1.2], rowH: 0.38, leftCols: [0], align: "center", head: K.green });
+label(s, "GIẢ ĐỊNH VÀ RÀNG BUỘC", 7.45, 3.7, 5.3, K.green);
+T(s, [
+  { text: "Giả định: ", options: { bold: true } }, { text: "mã ICD xác định đúng suy tim; storetime phản ánh lúc có kết quả; anchor_year_group xấp xỉ thời gian.", options: { breakLine: true } },
+  { text: "Ràng buộc: ", options: { bold: true } }, { text: "DUA PhysioNet, dữ liệu chỉ trên S3; 8 vCPU, hạn mức 16 vCPU; ngân sách sinh viên; test mở một lần; chủng tộc, bảo hiểm chỉ để đánh giá." }],
+  { x: 7.45, y: 4.02, w: 5.3, h: 2.2, fontSize: F.body, paraSpaceAfter: 6 });
+takeaway(s, "Bài toán được đặc tả có hệ thống: đầu vào, đầu ra, mục tiêu tối ưu, tác vụ, giả định và ràng buộc.", 6.45);
+s.addNotes("Đặc trưng chỉ tổng hợp các sự kiện đã có trong hệ thống trước mốc dự đoán, tức thời điểm lưu storetime nhỏ hơn mốc. Mục tiêu tối ưu là PR-AUC, với ràng buộc hiệu chuẩn vì xác suất được hiển thị cho bác sĩ. Kiểm tra lineage là ràng buộc không rò rỉ ở mức từng giá trị. Mười hai tác vụ được ánh xạ tới bảy mục tiêu. Các giả định được kiểm tra bằng phân tích độ nhạy, và các ràng buộc đến từ thoả thuận dữ liệu và tài nguyên.");
 
-// ==================================================== 13. Bảng mô hình v1.1
-s = S("L3 · Chín cấu hình mô hình trên dữ liệu thật");
-const strat = (c) => (/optuna/i.test(c) ? "Optuna 50 lượt" : /weighted|balanced/i.test(c) ? "trọng số lớp" : "mặc định");
-const nm = (m) => (m === "LogisticRegression" ? "Hồi quy logistic" : m);
-const PREV_VAL = 538 / 11129;
-const mrows = MODELS.map((m, i) => {
-  const hi = i < 3;
-  return [{ text: nm(m.model), bold: hi }, strat(m.case), { text: vn(m.pr, 4), bold: hi }, vn(m.roc, 4), vn(m.f1, 4),
-    { text: vn(m.brier, 4), bold: /weighted|balanced/i.test(m.case) || hi, color: /weighted|balanced/i.test(m.case) ? K.red : K.text }];
+chapter("4");
+s = S("Ý tưởng: khung tám lớp kiểm chứng quanh mô hình");
+who(s, "Đinh Văn Quốc Chưởng");
+const LY2 = [
+  ["L1 Đọc dữ liệu", "Giá trị bị đọc sai hoặc mất", "Đếm giá trị bị chặn, đối chiếu lâm sàng", "Chưởng"],
+  ["L2 Rò rỉ", "Đặc trưng từ tương lai, bệnh nhân lặp", "Lineage, cột cấm, chia theo bệnh nhân", "Chưởng"],
+  ["L3 So sánh", "Mô hình hơn nhau do ngẫu nhiên", "CV theo bệnh nhân, bootstrap ghép cặp, luật đặt trước", "Khoẻ"],
+  ["L4 Hiệu chuẩn", "Xác suất lệch mức", "Cross-fit; O/E, độ dốc, ECE", "Hà"],
+  ["L5 Giải thích", "Mô hình đúng vì lý do sai", "4 phép kiểm SHAP; 3 giả thuyết cột ngược chiều", "Khoẻ"],
+  ["L6 Nhóm con", "Tốt trung bình, kém ở một nhóm", "13 trục, CI bootstrap, Holm, BH", "Chiến"],
+  ["L7 Drift, thiếu", "Dữ liệu đổi; thiếu xét nghiệm", "PSI + ngưỡng null, phân loại miền, MCAR, MNAR", "Chiến"],
+  ["L8 Người duyệt", "Tự tin sai ở ca khó", "7 lý do gắn cờ, conformal, năng lực xem", "Hà"],
+];
+table(s, ["Lớp", "Giả thuyết lỗi (AUC không thấy)", "Phương pháp kiểm chứng", "Phụ trách"],
+  LY2.map(([l, h, m, p]) => [{ text: l, bold: true }, h, m, p]),
+  { y: 1.3, colW: [1.9, 3.8, 5.3, 1.2], rowH: 0.5, leftCols: [1, 2, 3], head: K.teal });
+takeaway(s, "Ba nguyên tắc: tính toán nặng đẩy về Spark, kiểm chứng thay vì tin, một nguồn sự thật cho báo cáo và ứng dụng.", 6.1);
+s.addNotes("Ý tưởng trung tâm: độ tin cậy là thuộc tính của cả hệ thống. Mỗi lớp được viết thành một giả thuyết về một lỗi ẩn mà AUC không thấy, kèm phương pháp kiểm chứng và một cổng tự động. Ba lớp đầu đứng trước mô hình, năm lớp sau đứng quanh mô hình. Kết quả của từng lớp được trình bày ở chương 6.");
+
+s = S("Kiến trúc tổng thể: tách xử lý theo lượt khỏi phục vụ trực tuyến", SEC0);
+who(s, "Đinh Văn Quốc Chưởng");
+[["Nhân viên y tế", 0.75], ["Người duyệt, quản trị", 2.55], ["Kỹ sư dữ liệu, ML", 5.85]].forEach(([t, x]) => {
+  rrect(s, x, 1.22, 1.7, 0.42, K.greyTint, K.grey, 0.75);
+  T(s, t, { x, y: 1.22, w: 1.7, h: 0.42, fontSize: F.cap, bold: true, align: "center", valign: "middle", margin: 0 });
 });
-mrows.push(["Dummy (tỷ lệ nền)", "—", vn(PREV_VAL, 4), "0,5000", "—", "—"]);
-table(s, ["Mô hình", "Chiến lược", "PR-AUC", "ROC-AUC", "F1", "Brier"], mrows,
-  { colW: [3.0, 2.4, 1.7, 1.7, 1.7, 1.7], leftCols: [1], highlight: [0, 1, 2], rowH: 0.36, size: 14 });
-note(s, "Tập kiểm định P1, Dataset v1.1, chia theo bệnh nhân; chạy trên tài khoản AWS mới (3/12/2026). Đỏ: Brier tăng 2–4 lần khi dùng trọng số lớp.", 5.2);
-const best = MODELS[0];
-takeaway(s, best ? `PR-AUC kiểm định tốt nhất ${vn(best.pr)} = ${vn(best.pr / PREV_VAL, 1)} lần tỷ lệ nền; ba mô hình đã dò tham số chỉ cách nhau ${vn(best.pr - (MODELS[2] || best).pr, 2)}.` : "Số liệu mô hình: chờ kết quả.", 5.75);
+arr(s, 1.6, 1.64, 1.6, 2.36); arr(s, 3.4, 1.64, 3.4, 2.36); arr(s, 6.7, 1.64, 6.7, 2.36);
+group(s, 0.55, 1.95, 4.0, 4.05, "Phục vụ trực tuyến · EC2 m5.2xlarge · Docker Compose", K.teal);
+box(s, 0.75, 2.36, 3.6, 0.8, "Web SPA", "React 18, Vite, nginx · cổng /app và /admin", K.teal);
+arr(s, 2.55, 3.16, 2.55, 3.46, K.teal);
+box(s, 0.75, 3.46, 3.6, 0.85, "API dự đoán", "FastAPI, Pydantic · dự đoán, giải thích, hàng đợi, giám sát", K.teal);
+arr(s, 1.55, 4.31, 1.55, 4.82, K.teal); arr(s, 3.55, 4.31, 3.55, 4.82, K.teal, true);
+box(s, 0.75, 4.82, 1.7, 0.95, "PostgreSQL 16", "dự đoán, ca duyệt, nhật ký, kết cục", K.teal);
+box(s, 2.65, 4.82, 1.7, 0.95, "results/", "số liệu tổng hợp, không dữ liệu cá nhân", K.teal);
+group(s, 4.8, 1.95, 3.95, 1.45, "Xử lý theo lượt · EC2 local[8] hoặc cụm EMR", K.indigo);
+box(s, 4.95, 2.36, 1.75, 0.9, "Pipeline dữ liệu", "PySpark 3.5 · data_spark/", K.indigo);
+box(s, 6.85, 2.36, 1.75, 0.9, "Huấn luyện, tin cậy", "ml/, trustworthy_ai/", K.indigo);
+box(s, 4.95, 3.62, 3.65, 0.85, "Data lake Amazon S3", "bronze · silver · processed · gold · splits · model-artifacts", K.ink, K.tint);
+arr(s, 5.82, 3.26, 5.82, 3.62); arr(s, 7.72, 3.26, 7.72, 3.62);
+arr(s, 4.35, 3.9, 4.95, 3.9, K.ink, true);
+T(s, "gói mô hình\nIAM Role, SHA256", { x: 4.05, y: 4.45, w: 1.2, h: 0.45, fontSize: F.cap, italic: true, color: K.ink, align: "center", margin: 0 });
+box(s, 4.95, 4.82, 1.75, 0.95, "PhysioNet", "MIMIC-IV csv.gz", K.grey);
+box(s, 6.85, 4.82, 1.75, 0.95, "GitHub Actions", "lint, 187 test, build", K.grey);
+arr(s, 5.82, 4.47, 5.82, 4.82, K.grey, true);
+label(s, "SÁU NGUYÊN TẮC KIẾN TRÚC", 9.05, 1.25, 3.7, K.indigo);
+["Tách xử lý theo lượt khỏi phục vụ; hai phần chỉ gặp nhau ở S3",
+ "Các phần giao dữ liệu cho nhau theo định dạng thống nhất, kiểm tra tự động",
+ "Kiểm tra chất lượng trước khi ghi mỗi tầng dữ liệu hoặc gói mô hình",
+ "Dữ liệu và gói mô hình bất biến: chỉ thêm phiên bản mới, kèm SHA256",
+ "Dữ liệu thật không rời S3; kho mã chỉ chứa số liệu tổng hợp",
+ "Một mã nguồn chạy ở mọi quy mô: máy cá nhân, EC2, EMR"].forEach((t, i) => {
+  const y = 1.62 + i * 0.7;
+  s.addShape(pres.shapes.OVAL, { x: 9.05, y: y + 0.08, w: 0.4, h: 0.4, fill: { color: K.indigo }, line: { type: "none" }, objectName: id("o") });
+  T(s, String(i + 1), { x: 9.05, y: y + 0.08, w: 0.4, h: 0.4, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  T(s, t, { x: 9.55, y, w: 3.2, h: 0.6, fontSize: F.body, valign: "middle", margin: 0 });
+});
+takeaway(s, "Cập nhật mô hình chỉ cần thay biến MODEL_VERSION_*; các gói cũ được lưu giữ nên có thể quay lui ngay.", 6.3);
+s.addNotes("Đây là sơ đồ container theo mô hình C4. Bên trái là phần phục vụ trực tuyến chạy bằng Docker Compose trên EC2. Bên phải là phần xử lý theo lượt chạy Spark local[8] trên cùng EC2 hoặc trên cụm EMR. Hai phần không gọi trực tiếp nhau mà chỉ trao đổi qua S3: pipeline ghi Gold, phần huấn luyện ghi gói mô hình, API tải gói bằng IAM Role và kiểm SHA256 trước khi dùng. Sáu nguyên tắc bên phải là cơ sở của mọi quyết định thiết kế phía sau.");
 
-// ==================================================== 13b. Test mở một lần
-s = S("Tập kiểm tra mở đúng một lần: kết quả cuối của ba bài toán");
-const trow = (t, label) => {
-  const q = get(t);
-  const x = q && q.test;
-  if (!x) return [{ text: label, bold: true }, "—", "—", "—", "—", "—", "—"];
-  return [{ text: label, bold: true }, q.chosen, { text: `${vn(x.pr)} [${vn(x.pr_ci[0])}; ${vn(x.pr_ci[1])}]`, bold: true }, `${vn(x.roc)} [${vn(x.roc_ci[0])}; ${vn(x.roc_ci[1])}]`,
-    vn(x.brier, 4), vn(x.oe, 2), `${vn(x.pr / q.prevalence, 1)}×`];
+s = S("Tổ chức data lake trên S3 theo kiến trúc medallion", SECA);
+who(s, "Đoàn Thái Hùng", "A");
+table(s, ["Tầng", "Đường dẫn S3", "Định dạng, hạt", "Tạo bởi", "Quyền"], [
+  [{ text: "Bronze", bold: true }, "bronze/mimiciv/3.1/", "csv.gz gốc, 10 GB", "tải một lần", "chỉ đọc"],
+  [{ text: "Silver", bold: true }, "silver/<bảng>/", "Parquet, chia theo itemid", "bronze_to_silver", "đọc, ghi"],
+  [{ text: "Processed", bold: true }, "processed/", "cohort, nhãn P1–P3", "cohort, labels", "đọc, ghi"],
+  [{ text: "Staging", bold: true }, "gold/<task>/_staging/", "ứng viên Gold", "features*", "đọc, ghi"],
+  [{ text: "Gold", bold: true }, "gold/<task>/v1_1/", "1 dòng / lượt + manifest", "khi cổng PASSED", "đọc"],
+  [{ text: "Splits", bold: true }, "splits/<task>/", "subject_id → tập", "ml/common/split", "đọc"],
+  [{ text: "Artifacts", bold: true }, "model-artifacts/<task>/", "gói mô hình, SHA256", "lượt B, D", "đọc"],
+], { y: 1.25, w: 7.75, colW: [1.0, 2.35, 2.05, 1.5, 0.85], rowH: 0.42, size: 12, leftCols: [1, 2, 3, 4] });
+label(s, "PHỄU CHỌN COHORT: 31.423 BỆNH NHÂN SUY TIM", 0.55, 5.75, 7.75);
+[["S0 toàn bộ", "546.028"], ["S1 có mã suy tim", "80.767"], ["S2 thời gian hợp lệ", "80.746"], ["S3 tuổi ≥ 18", "80.746"]].forEach(([t, v], i) => {
+  const x = 0.55 + i * 1.98;
+  rect(s, x, 6.08, 1.85, 0.62, i === 0 ? K.greyTint : K.tint);
+  T(s, [{ text: v, options: { bold: true, fontSize: F.body, color: K.indigo, breakLine: true } }, { text: t + " · lượt", options: { fontSize: F.cap, color: K.muted } }], { x, y: 6.08, w: 1.85, h: 0.62, align: "center", valign: "middle", margin: 0 });
+  if (i < 3) arr(s, x + 1.85, 6.39, x + 1.98, 6.39);
+});
+s.addChart(pres.charts.BAR, [{ name: "Triệu dòng", labels: ["chartevents", "labevents", "omr", "diagnoses_icd", "admissions"], values: [433.0, 158.37, 7.75, 6.36, 0.55] }],
+  { x: 9.15, y: 1.2, w: 3.6, h: 3.0, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.indigo], ...chartBase("Quy mô bảng nguồn (triệu dòng)"), dataLabelFormatCode: "0.0", valAxisMinVal: 0 });
+chip(s, 8.55, 4.35, 4.2, "6,2→3,5 GB", "dung lượng sau khi chuyển csv.gz sang Parquet", K.indigo);
+chip(s, 8.55, 5.17, 4.2, "11 bảng", "schema khai báo trước, không suy luận kiểu", K.indigo);
+s.addNotes("Dữ liệu được tổ chức thành bảy tầng trên S3, tầng sau sinh từ tầng trước. Bronze giữ nguyên bản csv.gz và chỉ đọc. Silver chuyển sang Parquet với schema khai báo trước; riêng labevents được phân vùng theo itemid để phục vụ lọc sớm. Gold chỉ được ghi qua staging khi cổng chất lượng PASSED. Bản chia và gói mô hình cũng nằm trên S3 và có mã băm. Hai bảng lớn nhất là chartevents 433 triệu dòng và labevents 158 triệu dòng.");
+
+s = S("Xây dựng đặc trưng: luồng xử lý nhánh xét nghiệm của P1", SECA);
+who(s, "Đoàn Thái Hùng", "A");
+const dfd = [["3.1", "Lọc 20 itemid", "đẩy bộ lọc xuống Parquet", "61,94 tr"], ["3.2", "Join cohort", "theo subject_id, broadcast", "20,27 tr"], ["3.3", "Lọc cửa sổ", "[−6h, +24h] và storetime", "2,59 tr"],
+  ["3.4", "Lọc giá trị", "khoảng hợp lệ, đơn vị chuẩn", ""], ["3.5", "Tổng hợp", "theo lượt: đầu, min, max, cuối", ""], ["3.6", "Ghép, kiểm lược đồ", "ghi vào staging", ""]];
+rect(s, 0.55, 1.3, 1.0, 1.0, K.greyTint);
+T(s, [{ text: "labevents", options: { bold: true, fontSize: F.body, breakLine: true } }, { text: "158,37 tr", options: { fontSize: F.cap, color: K.muted } }], { x: 0.55, y: 1.3, w: 1.0, h: 1.0, align: "center", valign: "middle", margin: 0 });
+dfd.forEach(([n, t, sub, out], i) => {
+  const x = 1.85 + i * 1.83;
+  arr(s, x - 0.3, 1.8, x, 1.8);
+  box(s, x, 1.3, 1.6, 1.0, n + " " + t, sub, K.indigo, K.white, 12, 10);
+  if (out) T(s, "→ " + out + " dòng", { x, y: 2.33, w: 1.6, h: 0.28, fontSize: F.cap, bold: true, color: K.indigo, align: "center", margin: 0 });
+});
+label(s, "NĂM NHÁNH ĐẶC TRƯNG: P1 CÓ 114 CỘT, P2 VÀ P3 CÓ 146 CỘT", 0.55, 2.75, 7.4);
+table(s, ["Nhánh", "Nguồn", "Cửa sổ thời gian", "Đặc trưng"], [
+  [{ text: "Xét nghiệm", bold: true }, "labevents", "[−6h, +24h]; P2, P3 thêm 48h cuối", "20 loại × 5 thống kê"],
+  [{ text: "Sinh hiệu", bold: true }, "chartevents", "24h đầu, chỉ ca nằm ICU", "nhịp tim, huyết áp"],
+  [{ text: "Tiền sử", bold: true }, "admissions", "các lượt trước đã kết thúc", "số lần nhập viện trước"],
+  [{ text: "Ngoại trú", bold: true }, "omr", "365 ngày trước nhập viện", "cân nặng, huyết áp, eGFR"],
+  [{ text: "Nhân khẩu", bold: true }, "patients", "tại thời điểm nhập viện", "tuổi, giới, loại nhập viện"],
+], { x: 0.55, y: 3.08, w: 7.4, colW: [1.25, 1.3, 2.85, 2.0], rowH: 0.4, size: 12, leftCols: [1, 2, 3] });
+label(s, "HAI QUYẾT ĐỊNH TỐI ƯU", 8.25, 2.75, 4.5, K.orange);
+block(s, 8.25, 3.08, 4.5, 1.15, "Phân vùng theo itemid", "Lọc 20 xét nghiệm chỉ đọc các phân vùng cần thiết: 158,37 triệu còn 61,94 triệu dòng.", K.orange, K.orangeTint, 12);
+block(s, 8.25, 4.35, 4.5, 1.15, "Broadcast bảng cohort", "Bảng 80.746 lượt được gửi tới mọi executor, tránh shuffle bảng 61,94 triệu dòng.", K.orange, K.orangeTint, 12);
+chip(s, 8.25, 5.62, 2.15, "33,3 s", "toàn bộ phễu, 8 lõi", K.indigo);
+chip(s, 10.55, 5.62, 2.2, "+28%", "thời gian khi tắt broadcast", K.red);
+takeaway(s, "Physical plan xác nhận thiết kế: số bước Exchange giảm từ 4 xuống 2 khi bật broadcast.", 6.5);
+s.addNotes("Đây là sơ đồ luồng dữ liệu mức 2 của tiến trình tạo đặc trưng, nhánh xét nghiệm P1, với số dòng đo thật trên mỗi luồng. Hai quyết định làm phễu chạy nhanh: lọc theo itemid trước khi join nhờ phân vùng Parquet, và broadcast bảng cohort nhỏ. Bảng bên trái là năm nhánh đặc trưng cùng cửa sổ thời gian; mọi cửa sổ đều kết thúc trước mốc dự đoán để không rò rỉ thông tin. Tắt broadcast làm job chậm từ 198,2 lên 253,4 giây.");
+
+s = S("Lượt chạy và cổng chất lượng: chặn lỗi trước khi lan sang bước sau", SECA);
+who(s, "Đinh Văn Quốc Chưởng", "A");
+const runs = [["Lượt A", "Silver → Gold P1–P3", "st"], ["Cổng A", "Gold PASSED", "g"], ["Lượt B", "CV, chọn mô hình, L1–L8 trên dev", "st"], ["Cổng B", "không rò rỉ", "g"], ["Lượt D", "mở test một lần, đóng gói", "st"], ["Cổng D", "test_lock, gói đủ 11 tệp", "g"], ["Triển khai", "đổi MODEL_VERSION_*", "ok"]];
+runs.forEach(([t, sub, k], i) => {
+  const x = 0.55 + i * 1.77, c = k === "g" ? K.orange : (k === "ok" ? K.green : K.indigo), f = k === "g" ? K.orangeTint : K.white;
+  box(s, x, 1.3, 1.55, 0.95, t, sub, c, f, 13, 10);
+  if (i < runs.length - 1) arr(s, x + 1.55, 1.78, x + 1.77, 1.78, K.indigo);
+});
+box(s, 4.09, 2.5, 1.55, 0.62, "Lượt C", "benchmark, chạy độc lập", K.grey, K.white, 12, 10);
+table(s, ["Cổng", "Điều kiện để PASSED", "Khi FAILED"], [
+  [{ text: "A", bold: true, color: K.orange }, "khoá duy nhất, nhãn 0/1, không cột cấm, lineage đủ", "giữ Gold cũ"],
+  [{ text: "B", bold: true, color: K.orange }, "ROC-AUC CV ≤ 0,95; đủ kết quả L1–L8", "không mở test"],
+  [{ text: "D", bold: true, color: K.orange }, "test_lock.json; gói đủ 11 tệp, SHA256 khớp", "không phát hành"],
+], { x: 5.9, y: 2.45, w: 6.85, colW: [0.65, 4.4, 1.8], rowH: 0.36, size: 11, leftCols: [1, 2], head: K.orange });
+label(s, "HAI SỰ CỐ THỰC TẾ ĐÃ ĐƯỢC CHẶN", 0.55, 3.35, 5.1, K.red);
+block(s, 0.55, 3.68, 5.1, 1.15, "Lineage chặn một lần ghi Gold lỗi ngày 29/11", "Một số giá trị đặc trưng không truy được nguồn hợp lệ; cổng A giữ nguyên bản Gold trước đó.", K.red, K.redTint, 12);
+block(s, 0.55, 4.98, 5.1, 1.37, "Giá trị bị chặn bị đọc thành thiếu", "Máy xét nghiệm ghi chuỗi như <0,01 hoặc >60 khi kết quả vượt ngưỡng đo; v1.0 chỉ đọc cột số nên coi đó là chưa làm xét nghiệm.", K.red, K.redTint, 12);
+table(s, ["Xét nghiệm", "Bị đọc thành thiếu ở v1.0", "Khôi phục ở v1.1"], [
+  ["troponin T", { text: "31,2%", bold: true, color: K.red }, "24.073 phép đo"],
+  ["eGFR ngoại trú", { text: "99,9%", bold: true, color: K.red }, "đọc >60 thành giá trị số"],
+  ["INR", "1,4%", "1.373 phép đo"],
+  ["NT-proBNP", "2,3%", "550 phép đo"],
+], { x: 5.9, y: 4.25, w: 6.85, colW: [1.9, 2.55, 2.4], rowH: 0.33, size: 12, leftCols: [0], head: K.red });
+takeaway(s, "Dataset v1.1 chuyển giá trị bị chặn thành số kèm cờ đánh dấu; kiểm thử trong CI ngăn lỗi tái diễn.", 6.5);
+s.addNotes("Dữ liệu thật đi qua bốn lượt nối tiếp; cuối mỗi lượt, check_results.py kiểm tra và lượt sau chỉ chạy khi lượt trước đạt. Mỗi lượt mất vài giờ nên cách làm này giúp phát hiện lỗi sớm. Cổng đã chặn thật hai sự cố. Thứ nhất, cổng lineage chặn một lần ghi Gold sai ngày 29/11. Thứ hai, khi soát tỷ lệ thiếu, nhóm phát hiện máy xét nghiệm ghi kết quả ngoài ngưỡng đo dưới dạng chuỗi; pipeline v1.0 coi đó là chưa làm xét nghiệm, làm mất 31,2% phép đo troponin. Mô hình trên v1.0 vẫn đạt chỉ số tốt, nên không chỉ số hiệu năng nào phát hiện được lỗi này.");
+
+s = S("Thuật toán: mô hình, luật chọn, hiệu chuẩn và ngưỡng");
+who(s, "Tôn Thiện Khoẻ");
+label(s, "LƯỚI ỨNG VIÊN", 0.55, 1.3, 6.1, K.teal);
+table(s, ["Loại", "Mô hình", "Cấu hình thử"], [
+  [{ text: "Mốc thấp", bold: true }, "Dummy, tỷ lệ nền", "—"],
+  [{ text: "Lâm sàng", bold: true }, "GWTG-HF; HOSPITAL, LACE", "thang điểm gốc"],
+  [{ text: "Học máy", bold: true }, "Hồi quy logistic", "mặc định · trọng số lớp · Optuna"],
+  [{ text: "Học máy", bold: true }, "XGBoost, LightGBM", "mặc định · trọng số lớp · Optuna"],
+], { x: 0.55, y: 1.62, w: 6.1, colW: [1.0, 2.15, 2.95], rowH: 0.4, leftCols: [1, 2], head: K.teal });
+formula(s, 0.55, 4.2, 6.1, 1.3, ["Δ_b = AP_A(S_b) − AP_B(S_b),  b = 1 … 1000, lấy mẫu lại theo bệnh nhân",
+  "Chọn A phức tạp hơn khi CI 95% của Δ không chứa 0; ngược lại chọn mô hình đơn giản"], "LUẬT CHỌN ĐẶT TRƯỚC", K.teal);
+T(s, "Optuna TPE 50 lượt tối đa PR-AUC; cây tăng cường xử lý tự nhiên giá trị thiếu và phi tuyến trên dữ liệu bảng.", { x: 0.55, y: 5.6, w: 6.1, h: 0.6, fontSize: F.cap, italic: true, color: K.muted });
+label(s, "HIỆU CHUẨN CROSS-FIT", 6.95, 1.3, 5.8, K.teal);
+[["OOF thô", "5 fold"], ["Cross-fit", "học 4 fold, chấm 1"], ["Chọn m*", "none · Platt · isotonic"], ["Học lại", "toàn OOF, đóng gói"]].forEach(([t, sub], i) => {
+  const x = 6.95 + i * 1.47;
+  box(s, x, 1.62, 1.3, 0.95, t, sub, K.teal);
+  if (i < 3) arr(s, x + 1.3, 2.1, x + 1.47, 2.1, K.teal);
+});
+formula(s, 6.95, 2.75, 5.8, 1.05, ["O/E = Σyᵢ / Σpᵢ;   logit P(y = 1) = α + β · logit(p)",
+  "m* = argmin Brier, rồi ECE"], "CHỈ SỐ CHỌN", K.teal);
+label(s, "BA MỨC NGUY CƠ TRÊN XÁC SUẤT ĐÃ HIỆU CHUẨN", 6.95, 3.95, 5.8, K.teal);
+[["LOW", "p < t_MED", K.green], ["MEDIUM", "t_MED ≤ p < t_HIGH", K.orange], ["HIGH", "p ≥ t_HIGH", K.red]].forEach(([t, c, col], i) => {
+  const x = 6.95 + i * 1.95;
+  rect(s, x, 4.28, 1.87, 0.7, col);
+  T(s, [{ text: t, options: { bold: true, breakLine: true } }, { text: c, options: { fontSize: F.cap } }], { x, y: 4.28, w: 1.87, h: 0.7, fontSize: F.body, color: K.white, align: "center", valign: "middle", margin: 0 });
+});
+T(s, "t_HIGH: F1 lớn nhất · t_MED: lớn nhất còn độ nhạy ≥ 0,80 · kèm tỷ lệ cảnh báo, PPV, NNE", { x: 6.95, y: 5.05, w: 5.8, h: 0.55, fontSize: F.cap, color: K.muted });
+takeaway(s, "Không dùng trọng số lớp vì làm Brier tăng 2–4 lần; xác suất được hiệu chỉnh ở bước hiệu chuẩn.", 6.45);
+s.addNotes("Mỗi họ mô hình được thử ba cấu hình và so với mốc Dummy và thang điểm lâm sàng. Luật chọn viết ra trước khi xem kết quả: mô hình phức tạp hơn chỉ được chọn khi khoảng tin cậy của chênh lệch PR-AUC, tính bằng bootstrap ghép cặp theo bệnh nhân, không chứa 0. Hiệu chuẩn được chọn bằng cross-fit để không bao giờ chấm trên dữ liệu đã học. Hai ngưỡng chia ba mức nguy cơ trên xác suất đã hiệu chuẩn.");
+
+s = S("Tích hợp: API dự đoán, luồng xử lý một ca và cơ sở dữ liệu", SECD);
+who(s, "Bùi Anh Chiến", "D");
+label(s, "COMPONENT TRONG CONTAINER API", 0.55, 1.25, 7.3, K.teal);
+["system", "predict", "worklist", "reviews", "monitoring", "admin"].forEach((r, i) => box(s, 0.55 + i * 1.23, 1.58, 1.13, 0.55, r, null, K.teal, K.tealTint, 12));
+T(s, "6 router · /api/v1", { x: 0.55, y: 2.15, w: 7.3, h: 0.25, fontSize: F.cap, italic: true, color: K.muted, align: "center", margin: 0 });
+[["auth, ratelimit", "120 ghi/phút"], ["registry", "nạp gói, SHA256"], ["pdf_extract", "đọc phiếu PDF"], ["db ORM", "4 bảng, trigger"], ["monitoring", "cửa sổ, khuyến nghị"]].forEach(([t, sub], i) =>
+  box(s, 0.55 + i * 1.48, 2.45, 1.38, 0.8, t, sub, K.teal, K.white, 12, 10));
+label(s, "ModelBundle.predict TRONG trustworthy_ai", 0.55, 3.45, 7.3, K.teal);
+["to_frame", "input_quality", "predict_proba", "flag_cases", "conformal", "explain_row"].forEach((t, i) => {
+  const x = 0.55 + i * 1.23;
+  box(s, x, 3.78, 1.06, 0.55, t, null, K.ink, K.tint, true);
+  if (i < 5) arr(s, x + 1.06, 4.05, x + 1.23, 4.05, K.ink);
+});
+label(s, "POST /predict/{task}", 0.55, 4.55, 7.3, K.teal);
+T(s, [{ text: "Trả ", options: {} }, { text: "503", options: { bold: true, color: K.red } }, { text: " khi gói chưa nạp, ", options: {} }, { text: "422", options: { bold: true, color: K.red } }, { text: " khi có trường lạ hoặc giá trị vô hạn; dự đoán, ca duyệt và nhật ký được ghi trong ", options: {} }, { text: "một giao dịch", options: { bold: true } }],
+  { x: 0.55, y: 4.85, w: 7.3, h: 0.55, fontSize: F.body });
+label(s, "VÒNG ĐỜI CA DUYỆT", 0.55, 5.45, 7.3, K.teal);
+const stbox = (t, c, x, y, w, h) => { rect(s, x, y, w, h, c); T(s, t, { x, y, w, h, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 }); };
+stbox("PENDING", K.grey, 0.55, 5.82, 1.5, 0.5); arr(s, 2.05, 6.07, 2.4, 6.07, K.teal);
+stbox("IN_REVIEW", K.indigo, 2.4, 5.82, 1.5, 0.5);
+arr(s, 3.9, 5.92, 4.3, 5.92, K.teal); arr(s, 3.9, 6.22, 4.3, 6.22, K.teal);
+stbox("REVIEWED", K.green, 4.3, 5.77, 1.5, 0.3); stbox("ESCALATED", K.red, 4.3, 6.07, 1.5, 0.3);
+T(s, "đóng ca phải có quyết định; chuyển sai luồng trả 409", { x: 5.95, y: 5.77, w: 1.95, h: 0.6, fontSize: F.cap, italic: true, color: K.muted, valign: "middle", margin: 0 });
+label(s, "CSDL VẬN HÀNH, POSTGRESQL 16", 8.15, 1.25, 4.6, K.teal);
+const ent = (x, y, w, h, name, fields, c = K.teal) => {
+  rect(s, x, y, w, 0.38, c);
+  T(s, name, { x, y, w, h: 0.38, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  rect(s, x, y + 0.38, w, h - 0.38, K.white, c);
+  T(s, fields, { x: x + 0.08, y: y + 0.4, w: w - 0.16, h: h - 0.42, fontSize: F.cap, margin: 0, valign: "top" });
 };
-table(s, ["Bài toán", "Mô hình chọn", "PR-AUC [CI 95%]", "ROC-AUC [CI 95%]", "Brier", "O/E", "Lift"],
-  [trow("p1", "P1 · Tử vong trong viện"), trow("p2", "P2 · Tái nhập viện 30 ngày"), trow("p3", "P3 · Tử vong 90 ngày")],
-  { colW: [3.2, 1.6, 2.5, 2.5, 0.9, 0.8, 0.7], leftCols: [1], rowH: 0.55, size: 14 });
-block(s, 0.55, 3.35, 5.95, 2.15, "Quy trình mở test", "Mô hình chốt theo luật đặt trước trước khi mở; mỗi bài mở đúng một lần (test_lock.json ghi thời điểm, commit, sha256 bản chia); gói mô hình tải lên S3 kèm SHA256SUMS.", K.indigo, K.tint);
-block(s, 6.8, 3.35, 5.95, 2.15, "Đọc kết quả", "O/E sát 1 ở cả ba bài: xác suất đúng mức trên dữ liệu chưa thấy. P2 khó nhất (ROC-AUC ≈ 0,68): tái nhập viện phụ thuộc nhiều yếu tố ngoài bệnh án.", K.teal, K.tealTint);
-takeaway(s, "Con số cuối được báo kèm khoảng tin cậy bootstrap theo bệnh nhân — và không chỉnh gì sau khi mở test.", 5.85);
+ent(8.15, 1.58, 2.2, 1.95, "predictions", "PK id · case_id · task\nmodel_version\ncalibrated_probability\nuncertainty_std · risk_level\nreview_flag · result_json");
+ent(10.55, 1.58, 2.2, 1.95, "reviews", "PK id · FK, UQ prediction_id\ntrigger_reasons · priority\nstatus · reviewer\ndecision · note");
+ent(10.55, 3.85, 2.2, 1.45, "review_audit", "FK review_id\nold_status → new_status\nactor · at\nchỉ thêm, trigger chặn sửa", K.red);
+ent(8.15, 3.85, 2.2, 1.45, "prediction_outcomes", "FK, UQ prediction_id\nlabel 0 | 1 · recorded_at\nkết cục thật cho giám sát");
+arr(s, 10.35, 2.4, 10.55, 2.4, K.teal);
+arr(s, 11.65, 3.53, 11.65, 3.85, K.red); T(s, "1 : 0..*", { x: 11.7, y: 3.55, w: 0.8, h: 0.25, fontSize: F.cap, color: K.muted, margin: 0 });
+arr(s, 9.25, 3.53, 9.25, 3.85, K.teal); T(s, "1 : 0..1", { x: 9.3, y: 3.55, w: 0.8, h: 0.25, fontSize: F.cap, color: K.muted, margin: 0 });
+T(s, "Mỗi lần chuyển trạng thái ghi đúng một dòng review_audit; trigger review_audit_no_change chặn UPDATE và DELETE.", { x: 8.15, y: 5.45, w: 4.6, h: 0.8, fontSize: F.body, color: K.muted });
+takeaway(s, "API dùng chính thư viện trustworthy_ai của bước đánh giá, nên cờ và lời giải thích trùng khớp với kết quả đã kiểm chứng.", 6.5);
+s.addNotes("Container API gồm sáu router dùng chung các component xác thực, giới hạn tần suất, nạp mô hình và truy cập CSDL. Mỗi dự đoán đi qua sáu bước của ModelBundle: đưa về đúng lược đồ, đánh giá chất lượng đầu vào, tính xác suất đã hiệu chuẩn và độ lệch giữa năm mô hình fold, gắn cờ, xác định tập conformal và tính SHAP. Dự đoán, ca duyệt và nhật ký được ghi trong cùng một giao dịch. Bảng review_audit chỉ cho phép thêm dòng; trigger trong PostgreSQL chặn cả câu lệnh SQL viết tay.");
 
-// ==================================================== 13c. So với thang điểm lâm sàng
-s = S("Mô hình hơn thang điểm bác sĩ đang dùng — trên cùng nhóm bệnh nhân");
-const bl = [...((get("p1") || {}).baselines || []).map((b) => ["P1", b]), ...((get("p2") || {}).baselines || []).map((b) => ["P2", b])];
-const bname = (n) => n.replace("(đầy đủ, chỉ ca có sinh hiệu)", "đầy đủ (có sinh hiệu)").replace("(rút gọn, không sinh hiệu)", "rút gọn");
-table(s, ["Bài", "Thang điểm", "Phủ", "ROC-AUC thang điểm", "ROC-AUC mô hình", "PR-AUC thang điểm", "PR-AUC mô hình"],
-  bl.map(([t, b]) => [{ text: t, bold: true }, bname(b.name), pctv(b.coverage, 0), vn(b.roc), { text: vn(b.model_roc), bold: true, color: K.teal },
-    vn(b.pr), { text: vn(b.model_pr), bold: true, color: K.teal }]),
-  { colW: [0.7, 3.4, 0.9, 1.8, 1.8, 1.8, 1.8], leftCols: [1], rowH: 0.45, size: 14 });
-block(s, 0.55, 3.55, 5.95, 1.95, "So sánh công bằng", "Thang điểm chỉ tính được khi đủ biến; mô hình được đánh giá trên đúng tập con đó, bằng dự đoán ngoài fold. GWTG-HF bản đầy đủ chỉ tính được ở 18% lượt (có sinh hiệu ICU).", K.indigo, K.tint, 14);
-block(s, 6.8, 3.55, 5.95, 1.95, "Đọc kết quả", "P1: PR-AUC gần gấp đôi GWTG-HF (0,365 so với 0,189). P2: hơn HOSPITAL và LACE nhưng khoảng cách nhỏ — tái nhập viện khó dự đoán từ bệnh án.", K.teal, K.tealTint, 14);
-note(s, "Bảng điểm đối chiếu bài gốc (Peterson 2010, Donzé 2013, van Walraven 2010); HOSPITAL 5/7 biến, LACE xấp xỉ. P3 không có thang điểm chuẩn tương ứng.", 5.6);
-takeaway(s, "Mô hình \"phù hợp\" phải hơn công cụ bác sĩ đang dùng, không chỉ hơn đoán bừa.", 6.05);
-
-// ==================================================== 14. L3 kiểm định
-s = S("L3 · Hai mô hình cây sát nhau: chọn bằng kiểm định, không bằng một con số");
-const top3 = MODELS.slice(0, 3);
-s.addChart(pres.charts.BAR, [{ name: "PR-AUC", labels: [...top3.map((m) => nm(m.model)), "Dummy"], values: [...top3.map((m) => m.pr), PREV_VAL] }],
-  { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.teal, K.teal, K.indigo, K.grey], ...chartBase("PR-AUC trên tập kiểm định P1 (v1.1)"), dataLabelFormatCode: "0.000", valAxisMinVal: 0, valAxisMaxVal: 0.4 });
-const p1 = get("p1") || {};
-const pairs = Object.entries(p1.paired || {});
-block(s, 7.1, 1.15, 5.65, 1.95, "Luật chọn đặt trước", "Bootstrap ghép cặp theo bệnh nhân trên dự đoán ngoài fold (CV 5 fold): mô hình phức tạp hơn chỉ được chọn khi CI 95% của ΔPR-AUC không chứa 0.", K.indigo, K.tint, 14);
-const pairText = pairs.length ? pairs.map(([m, v]) => `${p1.reference} − ${nm(m)}: ${v.diff >= 0 ? "+" : ""}${vn(v.diff, 4)} [${vn(v.lo, 4)}; ${vn(v.hi, 4)}] ${v.sig ? "→ khác có ý nghĩa" : "→ không khác"}`).join("\n")
-  : `CV 5 fold và CI ghép cặp: ${WAIT_B}.`;
-const pp = (t) => { const q = get(t); return q ? `${t.toUpperCase()}: ${q.chosen}, PR-AUC CV ${vn(q.cv_pr)} ± ${vn(q.cv_pr_sd)} (lift ${vn(q.lift, 1)}×)` : ""; };
-block(s, 7.1, 3.25, 5.65, 2.4, "Kết quả kiểm định chéo (P1)", pp("p1") + "\n" + pairText + "\n" + [pp("p2"), pp("p3")].filter(Boolean).join("\n"), K.teal, K.tealTint, 12);
-takeaway(s, "Cách nhau 0,002 trên một tập kiểm định chưa đủ kết luận; CV ghép cặp mới cho biết chênh lệch có vượt độ nhiễu không.", 5.95);
-
-// ==================================================== 15. L4 hiệu chuẩn
-s = S("L4 · Trọng số lớp làm xác suất sai gấp 2–4 lần");
-s.addChart(pres.charts.BAR, [
-  { name: "Trọng số lớp", labels: ["Hồi quy logistic", "LightGBM", "XGBoost"], values: [0.1578, 0.1120, 0.0791] },
-  { name: "Không trọng số (Optuna)", labels: ["Hồi quy logistic", "LightGBM", "XGBoost"], values: [0.0394, 0.0386, 0.0387] },
-], { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", barGrouping: "clustered", chartColors: [K.red, K.teal], ...chartBase("Brier trên tập kiểm định P1 (thấp hơn là tốt hơn)"), showLegend: true, legendPos: "b", legendFontFace: FONT, legendFontSize: 12, dataLabelFormatCode: "0.000", valAxisMinVal: 0 });
-block(s, 7.1, 1.15, 5.65, 1.85, "Vì sao quan trọng", "Trọng số lớp đẩy mọi xác suất lên: \"nguy cơ 30%\" thực tế chỉ khoảng 10%. PR-AUC còn giảm (XGBoost 0,322 → 0,220).", K.red, K.redTint);
-const calTxt = p1.brier_raw ? (p1.cal_method === "none"
-  ? `P1 (${p1.chosen}): chưa cần hiệu chuẩn lại — O/E ${vn(p1.oe_dev, 2)} · slope ${vn(p1.slope_raw, 2)} · ECE ${vn(p1.ece_raw, 4)} · Brier ${vn(p1.brier_raw, 4)}`
-  : `P1 (${p1.chosen}), ${p1.cal_method}: Brier ${vn(p1.brier_raw, 4)} → ${vn(p1.brier_cal, 4)} · ECE ${vn(p1.ece_raw, 4)} → ${vn(p1.ece_cal, 4)} · slope ${vn(p1.slope_raw, 2)} → ${vn(p1.slope_cal, 2)}`)
-  : `O/E, slope, ECE: ${WAIT_B}.`;
-const calP3 = get("p3");
-const calTxt2 = calP3 && calP3.cal_method !== "none" ? `\nP3 (${calP3.chosen}), ${calP3.cal_method}: slope ${vn(calP3.slope_raw, 2)} → ${vn(calP3.slope_cal, 2)}, ECE ${vn(calP3.ece_raw, 4)} → ${vn(calP3.ece_cal, 4)}` : "";
-block(s, 7.1, 3.15, 5.65, 2.5, "Cách xử lý", "Không dùng trọng số; chọn phương pháp hiệu chuẩn bằng cross-fit trên dự đoán ngoài fold; ngưỡng đặt trên xác suất đã hiệu chuẩn (HIGH = tối đa F1, MEDIUM = bắt ≥ 80% ca dương).\n" + calTxt + calTxt2, K.teal, K.tealTint, 13);
-takeaway(s, "Tối ưu cho \"bắt nhiều ca\" làm hỏng con số mà bác sĩ đọc — hiệu chuẩn là bắt buộc.", 5.95);
-
-// ==================================================== 16. L5 SHAP
-s = S("L5 · Giải thích từng ca, và kiểm chứng chính lời giải thích");
-const sh = [["Đúng về toán", "nền + ΣSHAP = logit(p)", p1.shap_add != null ? `sai số < 10⁻⁵` : WAIT_B],
-  ["Ổn định", "Spearman giữa 5 mô hình fold", p1.shap_spearman != null ? `${vn(p1.shap_spearman, 2)} · Jaccard ${vn(p1.shap_jaccard, 2)}` : WAIT_B],
-  ["Trung thực", "che 5 yếu tố SHAP / che ngẫu nhiên", p1.deletion_k5 != null ? `${vn(p1.deletion_k5, 1)}×` : WAIT_B],
-  ["Hợp lý lâm sàng", "chiều tác động khớp y văn", p1.plausible_n ? `${p1.plausible}/${p1.plausible_n} đúng chiều` : WAIT_B]];
-sh.forEach(([h, d, v], i) => {
-  const x = 0.55 + (i % 2) * 3.1, y = 1.15 + Math.floor(i / 2) * 2.15;
-  rrect(s, x, y, 2.9, 1.95, K.tint, K.indigo, 0.75);
-  T(s, h, { x: x + 0.12, y: y + 0.1, w: 2.66, h: 0.4, fontSize: 16, bold: true, color: K.indigo });
-  T(s, d, { x: x + 0.12, y: y + 0.5, w: 2.66, h: 0.6, fontSize: 13, color: K.muted });
-  T(s, v, { x: x + 0.12, y: y + 1.15, w: 2.66, h: 0.65, fontSize: 20, bold: true, color: v === WAIT_B ? K.muted : K.teal });
+s = S("Triển khai trên AWS, tích hợp liên tục và bảo mật", SECD);
+who(s, "Đinh Văn Quốc Chưởng", "D");
+group(s, 0.55, 1.25, 6.3, 3.55, "AWS ap-southeast-2 · một tài khoản, cùng vùng để không mất phí truyền", K.ink);
+group(s, 0.75, 1.65, 3.6, 2.95, "EC2 m5.2xlarge · 8 vCPU · 32 GB", K.teal);
+box(s, 0.95, 2.05, 3.2, 0.6, "Docker Compose", "web nginx :8080 · api · postgres", K.teal, K.white, 12, 10);
+box(s, 0.95, 2.8, 3.2, 0.6, "venv Spark local[8]", "lượt A, B, C, D theo run_batch.sh", K.indigo, K.white, 12, 10);
+box(s, 0.95, 3.55, 3.2, 0.8, "IAM Role", "không access key trên máy; Bronze chỉ đọc", K.grey, K.white, 12, 10);
+box(s, 4.6, 1.75, 2.05, 1.2, "Amazon S3", "SSE-S3, chặn công khai", K.ink, K.tint, 13, 10);
+box(s, 4.6, 3.15, 2.05, 1.45, "Cụm EMR 7.14", "master m4.xlarge, 2 core m4.large; tự tắt sau khi đo", K.grey, K.white, 13, 10);
+arr(s, 4.35, 2.35, 4.6, 2.35, K.ink, true);
+label(s, "CI: GITHUB ACTIONS, 3 JOB SONG SONG", 0.55, 4.95, 6.3, K.teal);
+[["Python", "lint, 187 test pytest"], ["Frontend", "kiểm kiểu, build Vite"], ["Docker", "build image api, web"]].forEach(([t, sub], i) =>
+  box(s, 0.55 + i * 2.15, 5.28, 2.0, 0.75, t, sub, K.teal, K.white, 13, 10));
+label(s, "QUY TRÌNH TRIỂN KHAI, CẬP NHẬT MÔ HÌNH", 7.15, 1.25, 5.6, K.teal);
+["Tạo EC2 gắn IAM Role; Security Group chỉ mở 22, 8080 cho IP nhóm",
+ "Chạy lượt A → B → D; publish_results.sh đẩy số liệu tổng hợp",
+ "Điền .env, đặt MODEL_SOURCE=s3, make up, verify_deploy.py",
+ "Gói mới: đặt MODEL_VERSION_<TASK>, khởi động lại api",
+ "Dừng EC2 khi không dùng; pgdata và S3 được giữ"].forEach((t, i) => {
+  const y = 1.58 + i * 0.55;
+  s.addShape(pres.shapes.OVAL, { x: 7.15, y: y + 0.06, w: 0.36, h: 0.36, fill: { color: K.teal }, line: { type: "none" }, objectName: id("o") });
+  T(s, String(i + 1), { x: 7.15, y: y + 0.06, w: 0.36, h: 0.36, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  T(s, t, { x: 7.6, y, w: 5.15, h: 0.5, fontSize: F.body, valign: "middle", margin: 0 });
 });
-block(s, 6.95, 1.15, 5.8, 2.4, "Thẻ tin cậy cho mỗi dự đoán", "Xác suất đã hiệu chuẩn + vạch ngưỡng · mức nguy cơ · độ lệch giữa 5 mô hình fold · độ tin cậy kèm lý do · 5 yếu tố SHAP · trạng thái review · phiên bản mô hình.", K.teal, K.tealTint);
-block(s, 6.95, 3.7, 5.8, 1.6, "Ba ca mẫu mỗi bài", "Dương bắt đúng, âm đúng, dương bị bỏ sót — giải thích bằng mô hình fold không thấy ca đó; không công bố giá trị bệnh nhân.", K.grey, K.greyTint, 14);
-takeaway(s, "Giải thích sai còn nguy hiểm hơn không giải thích — nên lời giải thích cũng phải qua kiểm định.", 5.75);
+table(s, ["Lớp bảo mật", "Biện pháp"], [
+  [{ text: "Dữ liệu", bold: true }, "dữ liệu thật chỉ ở S3; che ô dưới 10 ca"],
+  [{ text: "Mạng", bold: true }, "CSDL không mở ra ngoài; cổng Spark chỉ trong VPC"],
+  [{ text: "Ứng dụng", bold: true }, "hmac.compare_digest; bỏ cột CSV lạ; PDF chỉ trong RAM"],
+  [{ text: "Toàn vẹn", bold: true }, "gói kiểm SHA256; nhật ký chỉ thêm"],
+], { x: 7.15, y: 4.45, w: 5.6, colW: [1.25, 4.35], rowH: 0.34, size: 12, leftCols: [1], head: K.teal });
+takeaway(s, "Không tự động triển khai sau mỗi lần hợp nhất mã: mỗi lần đổi mô hình đều cần người kiểm tra kết quả cổng D.", 6.55);
+s.addNotes("Toàn bộ hạ tầng nằm trong một vùng AWS. Một máy EC2 làm hai việc: chạy pipeline Spark local[8] trong môi trường ảo và chạy ba container ứng dụng. Cụm EMR chỉ được tạo khi đo khả năng mở rộng và tự tắt, chi phí khoảng 0,6 USD mỗi giờ. Cùng một mã chạy trên ba môi trường: máy cá nhân với dữ liệu giả, CI và AWS. Bảo mật áp dụng theo lớp vì dữ liệu MIMIC-IV thuộc thoả thuận sử dụng dữ liệu DUA.");
 
-// ==================================================== 17. L6 nhóm con
-s = S("L6 · Tốt trung bình chưa đủ: kiểm tra 13 nhóm bệnh nhân");
-const axes = ["Giới", "Nhóm tuổi (≥ 80)", "Giai đoạn", "Nằm ICU", "Suy tim chính/phụ", "Phiên bản ICD", "Loại nhập viện", "Có NT-proBNP", "Mức thiếu dữ liệu", "Chủng tộc", "Bảo hiểm", "Giới × tuổi", "Bảo hiểm × ICU"];
-axes.forEach((a, i) => {
-  const x = 0.55 + (i % 4) * 1.6, y = 1.15 + Math.floor(i / 4) * 0.72;
-  rrect(s, x, y, 1.48, 0.58, i >= 11 ? K.orangeTint : K.tint, i >= 11 ? K.orange : K.indigo, 0.75);
-  T(s, a, { x, y, w: 1.48, h: 0.58, fontSize: 12, align: "center", valign: "middle", margin: 0.03 });
-});
-note(s, "Cam: nhóm giao nhau, bắt chênh lệch ẩn mà từng trục riêng không thấy. Chủng tộc, bảo hiểm chỉ để kiểm tra công bằng, không làm đầu vào.", 4.1, 0.55, 6.3);
-const w1 = p1.worst;
-resultCard(s, 7.1, 1.15, 5.65, "CHÊNH LỆCH LỚN NHẤT (P1)", [
-  [or(p1.gap_roc != null ? vn(p1.gap_roc) : null, "—"), "ΔROC-AUC giữa nhóm", K.orange],
-  [w1 ? vn(w1.before.oe_ratio, 2) : "—", "O/E nhóm kém nhất", K.red],
-  [w1 ? vn(w1.after_group_recalibration.oe_ratio, 2) : "—", "sau hiệu chuẩn lại", K.green]],
-  w1 ? `Kém nhất: ${ax(w1.attribute)} = ${w1.group}, n = ${fmtInt(w1.n)}` : `Số liệu nhóm con: ${WAIT_B}`, K.orange);
-block(s, 7.1, 3.65, 5.65, 1.65, "Cách đọc", "Mỗi nhóm có ROC-AUC, PR-AUC + lift, O/E, độ nhạy, FPR kèm CI bootstrap. Hiệu chuẩn lại theo nhóm sửa được lệch mức, không sửa được phân biệt kém.", K.indigo, K.tint, 13);
-takeaway(s, "Một mô hình công bằng trung bình vẫn có thể bỏ quên một nhóm — phải đo từng nhóm, kèm khoảng tin cậy.", 5.75);
+chapter("5");
+s = S("Môi trường, bộ dữ liệu và kịch bản thực nghiệm");
+who(s, "Đoàn Thái Hùng");
+label(s, "MÔI TRƯỜNG", 0.55, 1.3, 6.1, K.orange);
+table(s, ["Thành phần", "Cấu hình"], [
+  [{ text: "Máy chính", bold: true }, "EC2 m5.2xlarge, 8 vCPU, 32 GB"],
+  [{ text: "Cụm", bold: true }, "EMR 7, YARN: 1–2 node m4.large"],
+  [{ text: "Spark", bold: true }, "PySpark 3.5.3, Java 17, s3a"],
+  [{ text: "Học máy", bold: true }, "Python 3.12, XGBoost, LightGBM, SHAP"],
+  [{ text: "Ứng dụng", bold: true }, "Docker: PostgreSQL 16, FastAPI, React"],
+  [{ text: "Lặp lại", bold: true }, "3 lần / cấu hình, trung vị; seed 42"],
+], { x: 0.55, y: 1.62, w: 6.1, colW: [1.5, 4.6], rowH: 0.38, leftCols: [1], head: K.orange });
+label(s, "BỘ DỮ LIỆU", 0.55, 4.45, 6.1, K.orange);
+T(s, [
+  { text: "MIMIC-IV v3.1: 546.028 lượt nhập viện; cohort 80.746 lượt, 31.423 bệnh nhân", options: { bullet: true, breakLine: true } },
+  { text: "Gold v1.1: P1 73.768 dòng, 114 đặc trưng; P2, P3 146 đặc trưng", options: { bullet: true, breakLine: true } },
+  { text: "5 lô thời gian 2008–2022; bản lấy mẫu 25%, 50% cho weak scaling", options: { bullet: true } }],
+  { x: 0.55, y: 4.77, w: 6.1, h: 1.5, fontSize: F.body, paraSpaceAfter: 3 });
+steps(s, 6.95, 1.3, 5.8, "BỐN KỊCH BẢN, CHẠY THEO LƯỢT A → B → C → D", [
+  "E1 Hiệu năng, mở rộng: Bronze → Silver, strong, weak, ablation, pandas, EMR",
+  "E2 Mô hình: CV 5 fold theo bệnh nhân, bootstrap ghép cặp, test mở một lần",
+  "E3 Độ tin cậy: hiệu chuẩn, SHAP, thiếu dữ liệu, nhóm con, drift, review",
+  "E4 Hệ thống: 187 test pytest, verify_deploy.py với gói thật từ S3",
+], K.orange, 0.95);
+takeaway(s, "Tái lập được: cùng seed, sha256 bản chia tập; chạy lại trên tài khoản AWS mới cho cùng kết quả.", 6.45);
+s.addNotes("Thực nghiệm chạy trên một EC2 m5.2xlarge và một cụm EMR nhỏ. Dữ liệu là toàn bộ MIMIC-IV v3.1 thật. Bốn kịch bản tương ứng các lượt chạy: E1 đo hiệu năng và khả năng mở rộng, E2 chọn mô hình, E3 kiểm chứng độ tin cậy, E4 kiểm chứng hệ thống đã triển khai. Toàn bộ thí nghiệm đã được chạy lại trên một tài khoản AWS mới và cho cùng kết quả.");
 
-// ==================================================== 18. L7 drift
-s = S("L7 · Drift có thật: tử vong P1 tăng gấp đôi trong 12 năm");
-s.addChart(pres.charts.LINE, [{ name: "Tỷ lệ tử vong P1 (%)", labels: ["2008–10", "2011–13", "2014–16", "2017–19", "2020–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
-  { x: 0.55, y: 1.05, w: 6.3, h: 4.6, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 9, ...chartBase("Tỷ lệ tử vong P1 theo giai đoạn (%) · cỡ lô 34.553 → 5.117 lượt"), dataLabelFormatCode: "0.00", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
-block(s, 7.1, 1.15, 5.65, 2.25, "Phát hiện (không cần nhãn)", "PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô · bộ phân loại miền (AUC ≈ 0,5 là không drift) · hệ mã đổi ICD-9 → ICD-10 (10/2015)." + (p1.domain_auc_max ? `\nAUC miền lớn nhất (P1): ${vn(p1.domain_auc_max, 2)} — các lô gần như tách hẳn nhau, drift đa biến rất mạnh.` : ""));
-const ml = (p1.maint_last || []).map((m) => `${STRAT[m.strategy] || m.strategy}: O/E ${vn(m.oe_ratio, 2)}, PR-AUC ${vn(m.pr_auc)}`).join("\n");
-block(s, 7.1, 3.55, 5.65, 2.1, "Xử lý: 3 chiến lược bảo trì", "Huấn luyện 2008–2013, đánh giá các lô sau: giữ nguyên · hiệu chỉnh intercept · huấn luyện lại.\n" + (ml || `Kết quả từng lô: ${WAIT_B}`), K.teal, K.tealTint, 13);
-takeaway(s, "Mô hình huấn luyện một lần sẽ đánh giá thấp nguy cơ khi tỷ lệ tử vong tăng — phải giám sát và hiệu chỉnh lại.", 5.95);
-
-// ==================================================== 19. L8 review
-s = S("L8 · Máy không chắc thì người quyết");
-const rs = [["1", "Nguy cơ cao (≥ ngưỡng HIGH)", K.red], ["2", "Sát ngưỡng (75–100% ngưỡng)", K.orange], ["2", "5 mô hình fold bất đồng (> p90)", K.orange], ["2", "Thiếu nhiều dữ liệu (> p95)", K.orange], ["2", "≥ 3 đặc trưng ngoài phân phối", K.orange], ["3", "Giá trị ngoài khoảng sinh lý", K.grey], ["3", "Thiếu xét nghiệm chính", K.grey]];
-rs.forEach(([p, r, c], i) => {
-  const y = 1.12 + i * 0.6;
-  s.addShape(pres.shapes.OVAL, { x: 0.6, y, w: 0.45, h: 0.45, fill: { color: c }, line: { type: "none" }, objectName: id("o") });
-  T(s, p, { x: 0.6, y, w: 0.45, h: 0.45, fontSize: 14, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
-  T(s, r, { x: 1.2, y, w: 5.4, h: 0.45, fontSize: 15, valign: "middle" });
-});
-resultCard(s, 7.1, 1.15, 5.65, "HÀNG ĐỢI REVIEW (P1, NGOÀI FOLD)", [
-  [p1.flag_share != null ? pctv(p1.flag_share, 0) : "—", "ca bị gắn cờ", K.text],
-  [p1.deaths_captured != null ? pctv(p1.deaths_captured, 0) : "—", "ca tử vong nằm trong hàng đợi", K.green],
-  [p1.brier_lowconf != null ? vn(p1.brier_lowconf / p1.brier_conf, 1) + "×" : "—", "Brier tin cậy thấp / còn lại", K.orange]],
-  p1.flag_share != null ? "Luật bắt đúng ca khó" : `Số liệu: ${WAIT_B}`, K.teal);
-const q2 = get("p2") || {}; const c2 = (q2.capacity || {})["0.1"];
-block(s, 7.1, 3.65, 5.65, 1.65, "Phát hiện ở P2: ngưỡng F1 không dùng được", q2.high_flag_rate != null
-  ? `Ngưỡng tối đa F1 (${vn(q2.high_threshold)}) sát tỷ lệ nền nên cảnh báo ${pctv(q2.high_flag_rate, 0)} lượt. Đặt theo năng lực: xem 10% lượt nguy cơ cao nhất bắt ${c2 ? pctv(c2[0], 0) : "—"} ca tái nhập, PPV ${c2 ? pctv(c2[1], 0) : "—"}.`
-  : "Vòng đời PENDING → IN_REVIEW → REVIEWED / ESCALATED, có nhật ký kiểm toán.", K.orange, K.orangeTint, 13);
-takeaway(s, "Hàng đợi phải vừa sức người xem: chọn ngưỡng theo năng lực, và chứng minh luật bắt đúng ca mô hình hay sai.", 5.75);
-
-// ==================================================== 20. Tổng hợp lỗi
-s = S("Tám lớp, tám lỗi: AUC không thấy lỗi nào");
-table(s, ["Lớp", "Lỗi ẩn", "Đã xảy ra trên MIMIC-IV?", "Bằng chứng"], [
-  ["L1 Dữ liệu", "Giá trị bị chặn đọc thành thiếu", { text: "Có", bold: true, color: K.red }, "31,2% troponin T, 99,9% eGFR"],
-  ["L2 Rò rỉ", "Lineage lệch giữa hai bước", { text: "Có", bold: true, color: K.red }, "Cổng FAILED 29/11, Gold không được ghi"],
-  ["L3 So sánh", "Chênh lệch nhỏ giữa mô hình", { text: "Có", bold: true, color: K.red }, (pairs[0] ? `${p1.reference} − ${pairs[0][0]}: ΔPR-AUC CV ${vn(pairs[0][1].diff, 4)}` : "XGBoost − LightGBM: 0,002 (validation)")],
-  ["L4 Hiệu chuẩn", "Xác suất lệch mức", { text: "Có", bold: true, color: K.red }, "Brier ×2–4 khi dùng trọng số lớp"],
-  ["L5 Giải thích", "Lý do sai / không ổn định", "Kiểm chứng", p1.shap_spearman != null ? `Spearman ${vn(p1.shap_spearman, 2)}, deletion ${vn(p1.deletion_k5, 1)}×` : WAIT_B],
-  ["L6 Nhóm con", "Kém ở một nhóm", "Kiểm chứng", p1.gap_roc != null ? `ΔROC-AUC ${vn(p1.gap_roc)} (trục ${ax(p1.gap_attr)})` : WAIT_B],
-  ["L7 Drift", "Tỷ lệ bệnh trôi", { text: "Có", bold: true, color: K.red }, "Tử vong 3,79% → 8,01%; ICD-9 → ICD-10"],
-  ["L8 Review", "Tự tin sai ở ca khó", "Kiểm chứng", p1.deaths_captured != null ? `${pctv(p1.deaths_captured, 0)} ca tử vong trong hàng đợi` : WAIT_B],
-], { colW: [1.9, 3.7, 2.5, 4.1], leftCols: [1, 2, 3], rowH: 0.47, size: 14 });
-takeaway(s, "Năm trong tám lỗi đã xảy ra thật trong dự án — mỗi lỗi đều bị một lớp bắt, không phải bởi AUC.", 5.95);
-
-// ==================================================== 21. Big data benchmark
-s = S("Spark mở rộng theo số core, pandas không nạp nổi");
-const strong = get("strong");
-if (strong && Object.keys(strong).length) {
-  const cores = Object.keys(strong).sort((a, b) => a - b);
-  s.addChart(pres.charts.BAR, [{ name: "Giây", labels: cores.map((c) => `${c} core`), values: cores.map((c) => strong[c]) }],
-    { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.indigo], ...chartBase("Strong scaling: job đặc trưng P1, toàn cohort (giây, trung vị)"), dataLabelFormatCode: "0" });
-} else {
-  s.addChart(pres.charts.BAR, [{ name: "Giây", labels: ["local[1]", "local[2]", "local[3]"], values: [77.1, 41.1, 29.3] }],
-    { x: 0.55, y: 1.05, w: 6.3, h: 4.6, barDir: "col", chartColors: [K.indigo], ...chartBase("Đo sơ bộ GĐ1: tổng hợp 20 xét nghiệm, mẫu 10% (giây)"), dataLabelFormatCode: "0.0" });
+s = S("Quy trình đánh giá: chia theo bệnh nhân, dự đoán ngoài fold, test mở một lần", SECB);
+who(s, "Đinh Văn Quốc Chưởng", "B");
+label(s, "CHIA TẬP THEO BỆNH NHÂN, SEED 42", 0.55, 1.25, 7.4, K.orange);
+const DW = 7.4, tw = DW * 0.7, vw = DW * 0.15;
+rect(s, 0.55, 1.6, tw, 0.55, K.indigo); T(s, "Train 70%", { x: 0.55, y: 1.6, w: tw, h: 0.55, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+rect(s, 0.55 + tw, 1.6, vw, 0.55, K.teal); T(s, "Val 15%", { x: 0.55 + tw, y: 1.6, w: vw, h: 0.55, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+rect(s, 0.55 + tw + vw, 1.6, vw, 0.55, K.red); T(s, "Test 15%", { x: 0.55 + tw + vw, y: 1.6, w: vw, h: 0.55, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+T(s, "GroupKFold 5 fold theo subject_id trên tập phát triển = train + val", { x: 0.55, y: 2.25, w: tw + vw, h: 0.3, fontSize: F.body, italic: true, color: K.muted, margin: 0 });
+const fw = (tw + vw) / 5;
+for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+  const on = r === c;
+  rect(s, 0.55 + c * fw + 0.02, 2.6 + r * 0.38, fw - 0.04, 0.32, on ? K.orange : K.tint);
+  if (on) T(s, `fold ${c + 1} · OOF`, { x: 0.55 + c * fw, y: 2.6 + r * 0.38, w: fw, h: 0.32, fontSize: F.cap, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
 }
-const sc = get("strong"); const ab = get("ablation");
-const spd = sc && sc["1"] && sc["8"] ? sc["1"] / sc["8"] : null;
-block(s, 7.1, 1.15, 5.65, 2.35, "Kết quả đo thật (toàn cohort)", spd ? `Strong scaling: ${vn(sc["1"], 0)} s (1 core) → ${vn(sc["8"], 0)} s (8 core), speedup ${vn(spd, 2)}×, hiệu suất ${pctv(spd / 8, 0)}; phần tuần tự ≈ 18% (Amdahl). pandas nạp toàn bộ labevents: bị hệ điều hành dừng vì hết bộ nhớ sau 245 s.` : "Bản GĐ1 đo trên mẫu nhỏ nên chỉ thấy chi phí khởi động. Số đầy đủ: chờ lượt C.", K.indigo, K.tint, 14);
-block(s, 7.1, 3.65, 5.65, 2.0, "Bằng chứng tối ưu, nói thẳng", "Physical plan: BroadcastHashJoin khi bật broadcast, SortMergeJoin + Exchange khi tắt. Nhưng ablation (tắt AQE, tắt broadcast) không đổi thời gian: " + (ab ? `${vn(ab.full, 0)} / ${vn(ab.no_aqe, 0)} / ${vn(ab.no_auto_broadcast, 0)} s` : "chờ lượt C") + " — job này bị chặn bởi đọc S3, không phải join.", K.teal, K.tealTint, 13);
-takeaway(s, strong ? "Spark mở rộng theo số core (đo trên một máy, nên chung đĩa và mạng S3) còn pandas không nạp nổi bảng lớn." : "GĐ1: 77,1 s → 29,3 s khi tăng 1 → 3 core; số đầy đủ thay sau lượt C.", 5.95);
+rect(s, 0.55 + tw + vw + 0.02, 2.6, vw - 0.04, 1.84, K.redTint, K.red);
+T(s, "khoá, chỉ mở ở lượt D", { x: 0.55 + tw + vw + 0.05, y: 2.6, w: vw - 0.1, h: 1.84, fontSize: F.cap, bold: true, color: K.red, align: "center", valign: "middle", margin: 0 });
+formula(s, 0.55, 4.65, 7.4, 1.45, ["tập(i) = tập(gᵢ),   G_train ∩ G_val = G_train ∩ G_test = G_val ∩ G_test = ∅",
+  "mỗi lượt i nhận đúng một dự đoán OOF p̂ᵢ từ mô hình chưa thấy bệnh nhân gᵢ",
+  "sha256 bản chia lưu trong configs/splits.yaml; script dừng nếu sai khác"], "ĐỊNH NGHĨA", K.orange);
+label(s, "BỐN ĐƯỜNG RÒ RỈ VÀ CÁCH CHẶN", 8.25, 1.25, 4.5, K.orange);
+[["Theo thời gian", "Chỉ dùng dữ liệu có trước mốc dự đoán; cột phát sinh sau mốc bị cấm trong lược đồ Gold."],
+ ["Theo bệnh nhân", "Mọi lượt của một bệnh nhân nằm cùng một tập; bootstrap cũng lấy mẫu theo bệnh nhân."],
+ ["Khi chọn mô hình", "Mọi phân tích độ tin cậy chạy trên OOF; cổng B coi ROC-AUC > 0,95 là dấu hiệu rò rỉ."],
+ ["Từ tập test", "Chỉ mở một lần, thời điểm và commit được ghi vào test_lock.json."]].forEach(([h, b], i) =>
+  block(s, 8.25, 1.6 + i * 1.17, 4.5, 1.07, h, b, K.orange, K.orangeTint, 12));
+takeaway(s, "Mọi phân tích độ tin cậy dùng dự đoán ngoài fold; tập test chỉ dùng để báo cáo kết quả cuối cùng.", 6.4);
+s.addNotes("Một bệnh nhân có thể nhập viện nhiều lần; nếu chia theo lượt, cùng một người sẽ nằm ở cả train và test, làm kết quả cao hơn thực tế. Vì vậy nhóm hoán vị mã bệnh nhân với seed 42 rồi cắt 70/15/15. Trên tập phát triển, GroupKFold 5 fold cho mỗi lượt đúng một dự đoán ngoài fold, nên mọi phân tích độ tin cậy chạy được mà không chạm vào tập test. Tập test chỉ mở một lần ở lượt D và được ghi vào test_lock.json.");
 
-// ==================================================== 22. Ứng dụng
-s = S("Ứng dụng web: một API, hai cổng");
-block(s, 0.55, 1.15, 5.95, 3.6, "Cổng người dùng /app · nhân viên y tế", "Nhập ca hoặc chọn ca demo cho P1, P2, P3 → thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, độ bất định, độ tin cậy kèm lý do, 5 yếu tố SHAP, trạng thái review.\nTrang Giải thích (ba ca mẫu), Kiểm tra đầu vào, Lịch sử.", K.indigo, K.tint);
-block(s, 6.8, 1.15, 5.95, 3.6, "Cổng quản trị /admin · khoá quản trị", "Hàng đợi review và nhật ký kiểm toán · dữ liệu & pipeline (phễu, manifest, benchmark) · danh mục mô hình · đánh giá (so sánh ghép cặp, hiệu chuẩn, nhóm con, thiếu dữ liệu) · drift · hệ thống.", K.teal, K.tealTint);
-note(s, "FastAPI + PostgreSQL + React, Docker Compose. Gói mô hình kiểm SHA256 khi nạp, không huấn luyện lại trong API; mỗi dự đoán lưu phiên bản mô hình. Hàng đợi chứa đầu vào ca bệnh nên khoá ở máy chủ.", 4.95);
-takeaway(s, "Cùng thư viện độ tin cậy với báo cáo: con số bác sĩ thấy chính là con số đã được kiểm chứng.", 5.95);
+s = S("Phương pháp đối chứng và chỉ số đánh giá");
+who(s, "Đặng Thái Hà");
+table(s, ["Câu hỏi", "Đối chứng", "Đề xuất"], [
+  [{ text: "Xử lý dữ liệu lớn", bold: true }, "pandas; Spark 1 core; 1 node EMR", "Spark 2–8 core; 2 node"],
+  [{ text: "Tối ưu Spark", bold: true }, "tắt broadcast; tắt AQE", "bật cả hai"],
+  [{ text: "Phân biệt", bold: true }, "Dummy; GWTG-HF; HOSPITAL, LACE; LR", "XGBoost, LightGBM"],
+  [{ text: "Huấn luyện", bold: true }, "mặc định; trọng số lớp", "Optuna, không trọng số"],
+  [{ text: "Hiệu chuẩn", bold: true }, "không hiệu chỉnh", "Platt, isotonic, cross-fit"],
+  [{ text: "Thiếu dữ liệu", bold: true }, "median không cờ; NaN; MICE", "median + cờ thiếu"],
+  [{ text: "Bảo trì drift", bold: true }, "giữ nguyên mô hình", "hiệu chỉnh; học lại"],
+  [{ text: "Hàng đợi", bold: true }, "ngưỡng tối đa F1", "năng lực xem; conformal"],
+  [{ text: "Sự cố dữ liệu", bold: true }, "cổng hiện có; PSI > 0,25", "6 trụ cột theo SLO"],
+], { y: 1.3, w: 7.2, colW: [1.75, 3.1, 2.35], rowH: 0.45, leftCols: [1, 2], head: K.orange });
+formula(s, 8.05, 1.3, 4.7, 3.95, [
+  "Phân biệt: AP = Σ (R_k − R_{k−1}) P_k;  lift = AP / ȳ;  ROC-AUC",
+  "Ngưỡng: F1, PPV, độ nhạy, NNE = 1 / PPV",
+  "Hiệu chuẩn: BS = (1/N) Σ (pᵢ − yᵢ)²",
+  "O/E = ȳ / p̄;  độ dốc β;  ECE 10 bin",
+  "Lợi ích ròng: NB = TP/N − FP/N · p_t/(1 − p_t)",
+  "Drift: PSI = Σ (b_k − a_k) ln(b_k / a_k)",
+  "Mở rộng: S(n) = T(1)/T(n);  E(n) = S(n)/n",
+  "MTTD = TB(t_phát hiện − t_xảy ra)",
+  "MTTDiag = TB(t_chẩn đoán − t_phát hiện)",
+  "Mọi CI 95%: bootstrap theo bệnh nhân"], "CHỈ SỐ ĐÁNH GIÁ", K.orange);
+takeaway(s, "Mỗi giải pháp đề xuất đều có ít nhất một đối chứng đơn giản hơn hoặc đang dùng trong thực tế.", 6.45);
+s.addNotes("Bảng bên trái liệt kê đối chứng cho từng câu hỏi thực nghiệm, từ hạ tầng tới hàng đợi review. Bên phải là các chỉ số: PR-AUC là chỉ số chính vì tỷ lệ dương thấp, kèm lift để so giữa các bài; hiệu chuẩn đo bằng Brier, O/E, độ dốc và ECE; lợi ích lâm sàng bằng decision curve; drift bằng PSI; khả năng mở rộng bằng speedup và hiệu suất. Mọi khoảng tin cậy dùng bootstrap theo bệnh nhân.");
 
-// ==================================================== 23. So với thế giới
-s = S("So với thế giới theo tiêu chí ứng dụng");
-const Y = { text: "Có", bold: true, color: K.green };
-table(s, ["Tiêu chí", "Thang điểm lâm sàng", "Học máy trên EHR", "Sản phẩm thương mại", "HeartGuard AI"], [
-  ["Xác suất được hiệu chuẩn, báo cáo", "Khi xây dựng", "Ít báo", "Không công bố", Y],
-  ["Giải thích từng bệnh nhân có kiểm chứng", "Bảng điểm", "SHAP, ít kiểm chứng", "Một phần", Y],
-  ["Đánh giá nhóm con kèm CI", "Hiếm", "Hiếm", "Không công bố", Y],
-  ["Giám sát drift và chiến lược bảo trì", "Không", "Hiếm", "Có, đóng", Y],
-  ["Chuyển ca không chắc cho người", "Không", "Hiếm", "Cảnh báo", Y],
-  ["Pipeline phân tán, cổng chất lượng", "Không cần", "Thường một máy", "Có, đóng", Y],
-  ["Mã nguồn mở, tái lập", "Có", "Tuỳ công trình", "Không", Y],
-  ["Kiểm định ngoài, cấp phép", "Có", "Tuỳ", { text: "Có", bold: true }, { text: "Chưa", color: K.red, bold: true }],
-], { colW: [3.6, 2.1, 2.1, 2.2, 2.2], leftCols: [1, 2, 3, 4], rowH: 0.46, size: 13 });
-takeaway(s, "HeartGuard không thắng bằng một con số AUC — mà ở chỗ mỗi tiêu chí tin cậy đều có bằng chứng đo được.", 5.95);
+chapter("6");
+s = S("Hiệu năng xử lý và khả năng mở rộng", SECA);
+who(s, "Đoàn Thái Hùng", "A");
+table(s, ["Phép đo", "Cấu hình", "Kết quả"], [
+  [{ text: "Đối chứng pandas", bold: true }, "nạp labevents, 1 máy 32 GB", { text: "hết bộ nhớ sau 245 s", color: K.red, bold: true }],
+  [{ text: "Strong scaling", bold: true }, "EC2, 1 · 2 · 4 · 8 lõi", "678,7 → 193,4 s; 3,51×"],
+  [{ text: "Weak scaling", bold: true }, "dữ liệu tăng cùng số lõi", "116,3 → 192,1 s; còn 61%"],
+  [{ text: "Ablation", bold: true }, "tắt broadcast; tắt AQE", "253,4 s, +28%; 193,9 s, −2%"],
+  [{ text: "Cụm EMR", bold: true }, "YARN, 1 → 2 node core", "445,2 → 269,3 s; 1,65×"],
+  [{ text: "Bronze → Silver", bold: true }, "10 bảng, 8 lõi, một lần", "1.918 s; 282–347 nghìn dòng/s"],
+  [{ text: "Phễu labevents", bold: true }, "lọc itemid, join cohort", "158,4 → 2,59 triệu dòng"],
+], { y: 1.25, w: 6.6, colW: [1.65, 2.25, 2.7], rowH: 0.44, leftCols: [1, 2] });
+hi(s, 0.55, 5.35, 6.6, 0.85, "Chỉ cần thay biến HG_SPARK_MASTER, cùng một mã nguồn chạy trên máy cá nhân với dữ liệu giả, EC2 local[8] và cụm EMR.");
+const st = get("strong") || { 1: 678.7, 2: 391.3, 4: 250.2, 8: 193.4 };
+const cores = Object.keys(st).sort((a, b) => a - b);
+s.addChart(pres.charts.BAR, [{ name: "Giây", labels: cores.map((c) => `${c} lõi`), values: cores.map((c) => st[c]) }],
+  { x: 7.45, y: 1.2, w: 3.05, h: 3.6, barDir: "col", chartColors: [K.indigo], ...chartBase("Một máy EC2 (giây)"), dataLabelFormatCode: "0", dataLabelFontSize: F.cap });
+const em = get("emr") || { 2: 445.15, 4: 269.3 };
+const ec = Object.keys(em).map(Number).sort((a, b) => a - b);
+s.addChart(pres.charts.BAR, [{ name: "Giây", labels: ec.map((c) => `${c / ec[0]} node`), values: ec.map((c) => em[c]) }],
+  { x: 10.95, y: 1.2, w: 1.8, h: 3.6, barDir: "col", chartColors: [K.teal], ...chartBase("EMR (giây)"), dataLabelFormatCode: "0", dataLabelFontSize: F.cap });
+chip(s, 7.45, 5.35, 1.7, "3,51×", "8 lõi", K.indigo);
+chip(s, 9.25, 5.35, 1.7, "1,65×", "2 node", K.teal);
+chip(s, 11.05, 5.35, 1.7, "OOM", "pandas", K.red);
+takeaway(s, "Hiệu suất weak scaling còn 61% do phần tuần tự và shuffle; mở rộng ngang chỉ cần cho pipeline, ứng dụng chạy trên một máy.", 6.35);
+s.addNotes("Nhóm thiết kế năm phép đo. Đối chứng pandas cho thấy một máy 32 GB không nạp nổi labevents. Strong scaling giữ nguyên dữ liệu và tăng lõi: nhanh 3,51 lần với 8 lõi, phần tuần tự ước khoảng 18% theo định luật Amdahl. Weak scaling tăng dữ liệu cùng số lõi, hiệu suất còn 61% ở 8 lõi. Ablation cho thấy broadcast đóng góp 28%, còn AQE gần như không ảnh hưởng. Trên EMR, mỗi node một executor, cụm tự tắt sau khi đo.");
 
-// ==================================================== 24. Hơn / kém
-s = S("HeartGuard hơn ở đâu, kém ở đâu");
-block(s, 0.55, 1.15, 5.95, 4.3, "Hơn ở đâu", [
-  (p1.test ? `Test P1: PR-AUC ${vn(p1.test.pr)} [${vn(p1.test.pr_ci[0])}; ${vn(p1.test.pr_ci[1])}], ROC-AUC ${vn(p1.test.roc)}, O/E ${vn(p1.test.oe, 2)} — gấp ${vn(p1.test.pr / p1.prevalence, 1)} lần tỷ lệ nền.` : "PR-AUC kiểm định 0,322 trên P1, gấp 6,7 lần tỷ lệ nền."),
-  "Phát hiện và sửa lỗi dữ liệu mà chỉ số không thấy (31,2% troponin).",
-  "Đủ 8 lớp kiểm chứng, chạy tự động bằng cổng chất lượng.",
-  "Pipeline Spark trên toàn MIMIC-IV, tái lập: seed, sha256, manifest.",
-].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1, paraSpaceAfter: 6 } })), K.green, "EAF4EA", 15);
-block(s, 6.8, 1.15, 5.95, 4.3, "Kém ở đâu", [
-  "Một bệnh viện (BIDMC), chưa kiểm định ngoài.",
-  "Cohort chọn bằng mã ICD lúc xuất viện (kiểm tra bằng phân tích C2).",
-  "Sinh hiệu chỉ có ở ca ICU (77% thiếu); thang điểm lâm sàng là bản xấp xỉ.",
-  "Người duyệt là thành viên nhóm, chưa thử với bác sĩ; chưa cấp phép.",
-].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1, paraSpaceAfter: 6 } })), K.red, K.redTint, 15);
-takeaway(s, "Giá trị của HeartGuard: bằng chứng cho từng tiêu chí tin cậy, trên một pipeline dữ liệu lớn mở.", 5.75);
+s = S("Chất lượng phân tích: mô hình, hiệu chuẩn và tám lỗi ẩn");
+who(s, "Tôn Thiện Khoẻ");
+label(s, "KẾT QUẢ TRÊN TẬP TEST MỞ MỘT LẦN", 0.55, 1.3, 7.3, K.red);
+table(s, ["Bài", "Mô hình", "PR-AUC [CI 95%]", "ROC-AUC", "F1", "Brier", "O/E"], [
+  [{ text: "P1", bold: true }, "XGBoost", "0,344 [0,304; 0,388]", "0,856", "0,380", "0,038", "1,01"],
+  [{ text: "P2", bold: true }, "LightGBM", "0,415 [0,385; 0,444]", "0,681", "0,457", "0,171", "1,02"],
+  [{ text: "P3", bold: true }, "XGBoost", "0,353 [0,320; 0,387]", "0,802", "0,385", "0,078", "1,00"],
+], { x: 0.55, y: 1.62, w: 7.3, colW: [0.5, 1.1, 2.1, 0.9, 0.8, 0.9, 1.0], rowH: 0.42, leftCols: [1], head: K.red });
+chip(s, 0.55, 3.45, 3.55, "7,0×", "PR-AUC P1 so với tỷ lệ nền", K.teal);
+chip(s, 4.3, 3.45, 3.55, "+0,0079", "XGBoost − LightGBM, CI không chứa 0", K.orange);
+label(s, "5 / 8 LỖI ẨN ĐÃ XẢY RA THẬT, AUC KHÔNG THẤY LỖI NÀO", 0.55, 4.35, 7.3, K.red);
+table(s, ["Lớp", "Bằng chứng"], [
+  ["L1, L2", "31,2% troponin đọc thành thiếu; cổng lineage chặn Gold sai 29/11"],
+  ["L3, L4", "hai mô hình cách 0,002 trên validation; trọng số lớp làm Brier ×2–4"],
+  ["L7, L8", "tử vong 3,79% → 8,01%; hai luật review không bắt ca khó"],
+], { x: 0.55, y: 4.67, w: 7.3, colW: [1.0, 6.3], rowH: 0.4, leftCols: [1], head: K.red });
+s.addImage({ path: path.join(__dirname, "..", "figures", "p1", "reliability.png"), x: 8.4, y: 1.25, w: 3.9, h: 3.72, objectName: id("img") });
+chip(s, 8.15, 5.1, 4.6, "1,00–1,02", "O/E trên test ở cả ba bài, không cần trọng số lớp", K.green);
+takeaway(s, "Hiệu chuẩn tốt ngay khi không dùng trọng số lớp; lựa chọn mô hình dựa trên kiểm định, không dựa trên một con số.", 6.45);
+s.addNotes("Bảng trên cùng là kết quả cuối trên tập test chỉ mở một lần, đủ bốn nhóm chỉ số đề yêu cầu. P1 đạt PR-AUC gấp 7 lần tỷ lệ nền. Đường cong hiệu chuẩn P1 bám sát đường chéo. Bảng dưới trả lời câu hỏi trung tâm: năm trong tám lỗi ẩn đã thật sự xảy ra trong dự án và đều bị lớp kiểm chứng tương ứng bắt, không phải bởi AUC.");
 
-// ==================================================== 25. Kết luận
-s = S("Kết luận");
-block(s, 0.55, 1.15, 7.2, 1.35, "1 · Dữ liệu đúng trước mô hình tốt", "Đọc đúng giá trị bị chặn khôi phục 31,2% phép đo troponin; cổng lineage chặn một lần ghi Gold sai.", K.indigo, K.tint, 14);
-block(s, 0.55, 2.65, 7.2, 1.35, "2 · Con số phải đúng mức và có kiểm định", "Không dùng trọng số lớp (Brier ×2–4); chọn mô hình bằng bootstrap ghép cặp, tập kiểm tra mở một lần.", K.orange, K.orangeTint, 14);
-block(s, 0.55, 4.15, 7.2, 1.35, "3 · Tin cậy là thuộc tính của cả hệ thống", "Giải thích, nhóm con, drift (tử vong 3,79% → 8,01%) và review được đo, giám sát và hiển thị cho người dùng.", K.teal, K.tealTint, 14);
-T(s, "HẠN CHẾ", { x: 8.1, y: 1.15, w: 4.6, h: 0.35, fontSize: 14, bold: true, color: K.red });
-T(s, "Một bệnh viện, chưa kiểm định ngoài; người duyệt chưa phải bác sĩ.", { x: 8.1, y: 1.5, w: 4.6, h: 0.9, fontSize: 14 });
-T(s, "HƯỚNG PHÁT TRIỂN", { x: 8.1, y: 2.55, w: 4.6, h: 0.35, fontSize: 14, bold: true, color: K.orange });
-T(s, [{ text: "Kiểm định ngoài", options: { bold: true } }, { text: " trên eICU và dữ liệu Việt Nam.", options: { breakLine: true } }, { text: "Giám sát drift theo luồng", options: { bold: true } }, { text: " thay vì theo lô.", options: { breakLine: true } }, { text: "Thử với bác sĩ thật", options: { bold: true } }, { text: " thẻ tin cậy và hàng đợi review." }],
-  { x: 8.1, y: 2.9, w: 4.6, h: 2.4, fontSize: 14 });
-takeaway(s, "Mô hình tốt chưa đủ: phải biết nó có thể sai ở đâu, và lớp nào bắt được lỗi đó.", 5.85);
+s = S("Chất lượng phân tích: giải thích, nhóm con và thiếu dữ liệu");
+who(s, "Bùi Anh Chiến");
+label(s, "KIỂM CHỨNG GIẢI THÍCH SHAP", 0.55, 1.3, 6.1, K.red);
+table(s, ["Phép kiểm", "P1", "P2", "P3"], [
+  [{ text: "Tính cộng, sai số", bold: true }, "< 10⁻⁵", "< 10⁻⁵", "< 10⁻⁵"],
+  [{ text: "Ổn định giữa 5 fold", bold: true }, "0,97", "0,94", "0,98"],
+  [{ text: "Che top-5 / che ngẫu nhiên", bold: true }, "6,1×", "11,6×", "7,1×"],
+  [{ text: "Đúng chiều y văn", bold: true }, "35/41", "40/53", "43/53"],
+], { x: 0.55, y: 1.62, w: 6.1, colW: [2.8, 1.1, 1.1, 1.1], rowH: 0.4, align: "center", head: K.red });
+T(s, [{ text: "12 cột ngược chiều: ", options: { bold: true } }, { text: "7 do các cột cùng xét nghiệm chia điểm, 3 là tín hiệu xu hướng, creatinine cần bác sĩ xác nhận. Ép đơn điệu làm PR-AUC giảm có ý nghĩa ở P1, P3." }],
+  { x: 0.55, y: 3.75, w: 6.1, h: 1.0, fontSize: F.body });
+chip(s, 0.55, 4.85, 6.1, "6–12×", "che 5 yếu tố SHAP lớn nhất làm dự đoán đổi nhiều hơn che ngẫu nhiên", K.red);
+label(s, "13 TRỤC NHÓM, HIỆU CHỈNH HOLM", 6.95, 1.3, 5.8, K.red);
+table(s, ["Bài", "Cờ thô", "Sau Holm", "Chênh lệch còn lại"], [
+  [{ text: "P1", bold: true }, "4", "1", "chủng tộc UNKNOWN, O/E 1,48"],
+  [{ text: "P2", bold: true }, "23", "5", "tuổi, nơi xuất viện"],
+  [{ text: "P3", bold: true }, "15", "0", "không có"],
+], { x: 6.95, y: 1.62, w: 5.8, colW: [0.6, 0.9, 1.05, 3.25], rowH: 0.4, leftCols: [3], align: "center", head: K.red });
+label(s, "THIẾU DỮ LIỆU, P1 CHE 100%", 6.95, 3.4, 5.8, K.red);
+table(s, ["Kịch bản", "PR-AUC", "O/E"], [
+  ["Che giá trị xấu, MNAR", "0,344 → 0,274", { text: "1,78", bold: true, color: K.red }],
+  ["Che top-5 SHAP", "0,344 → 0,289", { text: "1,75", bold: true, color: K.red }],
+  ["Che ngẫu nhiên, MCAR", "0,344 → 0,180", { text: "1,91", bold: true, color: K.red }],
+], { x: 6.95, y: 3.72, w: 5.8, colW: [2.6, 2.0, 1.2], rowH: 0.38, head: K.red });
+chip(s, 6.95, 5.4, 5.8, "luôn gắn cờ", "ca thiếu xét nghiệm then chốt (MISSING_KEY_LAB)", K.orange);
+takeaway(s, "Sau hiệu chỉnh đa so sánh, 42 cờ nhóm con còn 6 và đều có nguyên nhân; thiếu xét nghiệm xấu làm mô hình đánh giá thấp nguy cơ.", 6.45);
+s.addNotes("SHAP qua đủ bốn phép kiểm trên cả ba bài. Mười hai cột ngược chiều được phân tích bằng ba giả thuyết; ép đơn điệu làm giảm PR-AUC ở P1 và P3, nên chiều ngược mang thông tin thật. Về nhóm con, hiệu chỉnh Holm giảm 42 cờ thô còn 6, mỗi cờ còn lại đều có giải thích như rủi ro cạnh tranh ở P2. Khi giá trị xét nghiệm xấu bị thiếu, O/E lên 1,78, nên ca thiếu xét nghiệm then chốt luôn được gắn cờ.");
 
-// ==================================================== 26. Cảm ơn
-s = pres.addSlide({ masterName: "PLAIN" });
-rrect(s, 0.55, 1.7, 12.2, 2.3, K.indigo);
-T(s, "Cảm ơn thầy cô và các bạn\nđã lắng nghe!", { x: 0.8, y: 1.75, w: 11.7, h: 2.2, fontSize: 40, color: K.white, align: "center", valign: "middle" });
-T(s, "L1 dữ liệu → L2 rò rỉ → L3 so sánh → L4 hiệu chuẩn → L5 giải thích → L6 nhóm con → L7 drift → L8 review", { x: 0.55, y: 4.4, w: 12.2, h: 0.45, fontSize: 16, align: "center" });
-T(s, "github.com/chuongdinh277/BigData", { x: 0.55, y: 4.85, w: 12.2, h: 0.4, fontSize: 15, align: "center", color: K.muted });
+s = S("Chất lượng phân tích: drift và xem xét thủ công");
+who(s, "Đặng Thái Hà");
+label(s, "DRIFT THEO 5 GIAI ĐOẠN", 0.55, 1.3, 6.1, K.red);
+s.addChart(pres.charts.LINE, [{ name: "Tử vong P1 (%)", labels: ["08–10", "11–13", "14–16", "17–19", "20–22"], values: [3.79, 4.86, 5.49, 6.45, 8.01] }],
+  { x: 0.55, y: 1.6, w: 3.0, h: 2.7, chartColors: [K.red], lineSize: 3, lineDataSymbolSize: 7, ...chartBase("Tử vong P1 (%)"), dataLabelFormatCode: "0.0", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 10 });
+const ml2 = (P1.maint_last || []);
+const oe2 = (k, d) => { const m = ml2.find((x) => x.strategy === k); return m ? Number(m.oe_ratio.toFixed(2)) : d; };
+s.addChart(pres.charts.BAR, [{ name: "O/E", labels: ["Giữ nguyên", "Hiệu chỉnh", "Học lại"], values: [oe2("static", 1.26), oe2("recalibrate", 1.16), oe2("retrain", 1.20)] }],
+  { x: 3.85, y: 1.6, w: 2.8, h: 2.7, barDir: "col", chartColors: [K.grey, K.teal, K.indigo], ...chartBase("O/E lô 2020–22"), dataLabelFormatCode: "0.00", valAxisMinVal: 0.8, valAxisMaxVal: 1.4 });
+chip(s, 0.55, 4.45, 6.1, "0,99", "AUC bộ phân loại miền 2008–10 so với 2020–22", K.red);
+chip(s, 0.55, 5.27, 6.1, "0,833", "ROC-AUC P1 ở lô cuối: drift mạnh nhưng thứ hạng còn giữ", K.teal);
+label(s, "HÀNG ĐỢI THEO NĂNG LỰC NGƯỜI DUYỆT", 6.95, 1.3, 5.8, K.red);
+const cap2 = P1.capacity || {};
+const ks2 = ["0.01", "0.02", "0.05", "0.1", "0.15", "0.2", "0.3"].filter((k) => cap2[k]);
+if (ks2.length) s.addChart(pres.charts.LINE, [
+  { name: "Mô hình", labels: ks2.map((k) => Math.round(+k * 100) + "%"), values: ks2.map((k) => +(100 * cap2[k][0]).toFixed(1)) },
+  { name: "Ngẫu nhiên", labels: ks2.map((k) => Math.round(+k * 100) + "%"), values: ks2.map((k) => +(100 * +k).toFixed(1)) },
+], { x: 6.95, y: 1.6, w: 5.8, h: 2.7, chartColors: [K.teal, K.grey], lineSize: 3, lineDataSymbolSize: 7, ...chartBase("% ca tử vong P1 bắt được theo % ca được xem"), showLegend: true, legendPos: "b", legendFontSize: F.cap, legendFontFace: FONT, dataLabelFormatCode: "0", dataLabelPosition: "t", valAxisMinVal: 0, valAxisMaxVal: 100 });
+chip(s, 6.95, 4.45, 2.8, "54,9%", "ca tử vong khi xem 10% số ca", K.teal);
+chip(s, 9.95, 4.45, 2.8, "90 · 90%", "độ phủ conformal hai lớp", K.indigo);
+T(s, [{ text: "Đo từng lý do riêng lẻ: ", options: { bold: true } }, { text: "NEAR_THRESHOLD và CONFORMAL_AMBIGUOUS bắt đúng ca khó ở cả ba bài; OUT_OF_DISTRIBUTION thì không." }],
+  { x: 6.95, y: 5.27, w: 5.8, h: 0.85, fontSize: F.body });
+takeaway(s, "Hiệu chỉnh intercept là biện pháp bảo trì rẻ nhất; hàng đợi phải cắt theo năng lực xem, không theo ngưỡng F1.", 6.45);
+s.addNotes("Tỷ lệ tử vong P1 tăng gấp đôi trong 12 năm. Bộ phân loại miền phân biệt lô đầu và lô cuối với AUC 0,99, nhưng ROC-AUC của P1 ở lô cuối vẫn 0,83, chỉ hiệu chuẩn lệch; hiệu chỉnh intercept đưa O/E từ 1,26 về 1,16. Bên phải, khi người duyệt chỉ xem 10% số ca có nguy cơ cao nhất, họ gặp gần 55% số ca tử vong. Dự đoán conformal đạt đúng độ phủ 90% cho cả lớp tử vong hiếm. Đánh giá từng lý do gắn cờ cho thấy chỉ hai lý do thật sự bắt ca mô hình kém.");
 
-if ((pres._slides || []).length !== TOTAL) console.warn("Số slide khác", TOTAL);
-(async () => { await pres.writeFile({ fileName: OUT }); console.log("wrote", path.resolve(OUT)); })();
+s = S("Giám sát dữ liệu: phát hiện và chẩn đoán sự cố");
+who(s, "Đinh Văn Quốc Chưởng");
+label(s, "MỖI LÔ GOLD ĐI QUA NĂM BƯỚC", 0.55, 1.3, 6.1, K.red);
+[["Hồ sơ lô", "một lượt quét"], ["6 trụ cột", "Data SLO"], ["Chẩn đoán", "18 nguyên nhân"], ["Tác động", "bài, cột, ca"], ["Khắc phục", "việc cụ thể"]].forEach(([t, sub], i) => {
+  const x = 0.55 + i * 1.24;
+  box(s, x, 1.65, 1.08, 0.85, t, sub, i < 2 ? K.indigo : K.red);
+  if (i < 4) arr(s, x + 1.08, 2.07, x + 1.24, 2.07, K.muted);
+});
+label(s, "170 SỰ CỐ GÀI VÀO GOLD GIẢ · 17 KỊCH BẢN · 510 LÔ SẠCH", 0.55, 2.75, 6.1, K.red);
+table(s, ["Phương pháp", "Phát hiện", "Báo giả"], [
+  ["B0: cổng chất lượng hiện có", "35,3%", "0%"],
+  ["B1: B0 + PSI > 0,25 mỗi lô", "58,8%", "0%"],
+  ["Đề xuất, không cửa sổ trượt", "92,4%", "0%"],
+  [{ text: "Đề xuất đầy đủ", bold: true }, { text: "99,4%", bold: true, color: K.teal }, "0,2%"],
+], { x: 0.55, y: 3.08, w: 6.1, colW: [3.6, 1.25, 1.25], rowH: 0.4, head: K.red, highlight: [3] });
+T(s, [{ text: "MTTD trung bình 12,7 phút, trung vị gần 0: ", options: { bold: true } }, { text: "lô trễ bắt sau 35 phút (SLO 30 + chu kỳ 5); tuổi +4 năm chỉ cửa sổ 3 lô bắt được, sau 133 phút." }],
+  { x: 0.55, y: 5.2, w: 6.1, h: 0.85, fontSize: F.body });
+s.addChart(pres.charts.BAR, [{ name: "%", labels: ["B0", "B1", "Không cửa sổ", "Đầy đủ"], values: [35.3, 58.8, 92.4, 99.4] }],
+  { x: 6.95, y: 1.25, w: 5.8, h: 2.75, barDir: "col", chartColors: [K.grey], ...chartBase("% sự cố được phát hiện"), dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 100 });
+chip(s, 6.95, 4.15, 2.8, "0,07 s", "MTTD khi bắt ngay lúc lô đến (14/17 kịch bản)", K.indigo);
+chip(s, 9.95, 4.15, 2.8, "0,10 s", "MTTDiag trung bình, p95 0,46 s", K.red);
+chip(s, 6.95, 5.0, 2.8, "99,4%", "đúng nguyên nhân ở vị trí đầu", K.teal);
+chip(s, 9.95, 5.0, 2.8, "56,9%", "ca mất dự đoán ước tính; thật 55,0%", K.orange);
+takeaway(s, "Cổng sẵn có chỉ bắt 35% sự cố; giám sát theo SLO bắt 99%, phần lớn ngay khi lô đến, kèm nguyên nhân, tác động và việc cần làm.", 6.3);
+s.addNotes("Module observability giám sát từng lô Gold. Mỗi lô được tóm thành một hồ sơ cộng dồn được, không chứa dòng bệnh nhân, rồi kiểm tra theo Data SLO của sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc và sức khoẻ pipeline. Khi có vi phạm, bộ chẩn đoán xếp hạng 18 nguyên nhân, định vị tầng lỗi, ước tính bài toán và số ca bị ảnh hưởng và đưa ra việc cần làm. Vì MIMIC-IV là ảnh chụp tĩnh, nhóm mô phỏng luồng lô mỗi giờ trên Gold giả và gài 17 loại sự cố, mỗi loại 10 lần. Cổng chất lượng hiện có chỉ bắt 35%, thêm PSI quy ước được 59%, hệ đề xuất bắt 99,4% với 0,2% lô sạch bị báo nhầm. MTTD trung bình là 12,7 phút nhưng trung vị gần bằng 0: 14 trên 17 kịch bản bị bắt ngay khi lô đến, còn trung bình bị kéo lên bởi ba kịch bản chậm là lô trễ, tỷ lệ kết cục tăng và tuổi tăng. Với lô trễ, MTTD do SLO quyết định. Hạn chế: sự cố do chính nhóm thiết kế nên độ đúng chẩn đoán là cận trên.");
+
+s = S("So sánh với các phương pháp và giải pháp hiện có");
+who(s, "Đặng Thái Hà");
+label(s, "CÙNG DỮ LIỆU, CÙNG TẬP CON BỆNH NHÂN (DEV, NGOÀI FOLD)", 0.55, 1.3, 6.6, K.red);
+s.addChart(pres.charts.BAR, [
+  { name: "Thang điểm", labels: ["P1 GWTG-HF đầy đủ", "P1 GWTG-HF rút gọn", "P2 HOSPITAL", "P2 LACE"], values: [0.189, 0.071, 0.365, 0.320] },
+  { name: "HeartGuard AI", labels: ["P1 GWTG-HF đầy đủ", "P1 GWTG-HF rút gọn", "P2 HOSPITAL", "P2 LACE"], values: [0.365, 0.276, 0.431, 0.426] },
+], { x: 0.55, y: 1.6, w: 6.6, h: 3.3, barDir: "col", barGrouping: "clustered", chartColors: [K.grey, K.teal], ...chartBase("PR-AUC"), showLegend: true, legendPos: "b", legendFontSize: F.cap, legendFontFace: FONT, dataLabelFormatCode: "0.00", valAxisMinVal: 0 });
+table(s, ["Tập con", "ROC thang điểm", "ROC mô hình"], [
+  ["P1, GWTG-HF rút gọn (92,3%)", "0,629", { text: "0,836", bold: true, color: K.teal }],
+  ["P2, HOSPITAL 5/7 biến (88,5%)", "0,643", { text: "0,680", bold: true, color: K.teal }],
+], { x: 0.55, y: 5.0, w: 6.6, colW: [3.6, 1.5, 1.5], rowH: 0.36, head: K.red });
+label(s, "SO VỚI SỐ LIỆU CÔNG BỐ (THAM KHẢO)", 7.45, 1.3, 5.3, K.red);
+table(s, ["Giải pháp", "ROC-AUC"], [
+  ["GWTG-HF, dữ liệu gốc", "≈ 0,75"],
+  [{ text: "HeartGuard P1, test", bold: true }, { text: "0,856", bold: true, color: K.teal }],
+  ["HOSPITAL, LACE kiểm định ngoài", "0,60–0,72"],
+  [{ text: "HeartGuard P2, test", bold: true }, { text: "0,681", bold: true, color: K.teal }],
+  ["MIMIC-Extract", "PostgreSQL 1 máy"],
+  [{ text: "HeartGuard pipeline", bold: true }, "Spark, S3, EMR"],
+], { x: 7.45, y: 1.6, w: 5.3, colW: [3.4, 1.9], rowH: 0.32, leftCols: [0], align: "center", head: K.red });
+block(s, 7.45, 4.7, 2.55, 1.6, "Ưu điểm", "Vượt thang điểm ở cả hai bài; O/E 1,00–1,02; mọi khẳng định có CI.", K.green, K.tealTint);
+block(s, 10.2, 4.7, 2.55, 1.6, "Hạn chế", "P2 hơn ít; chưa kiểm định ngoài; scale-out mới hai điểm đo.", K.grey, K.greyTint);
+takeaway(s, "Đề không yêu cầu vượt SOTA; nhóm có đối chứng phù hợp trên cùng dữ liệu và chỉ rõ ưu, nhược điểm.", 6.45);
+s.addNotes("So sánh công bằng duy nhất là trên cùng dữ liệu và cùng tập con bệnh nhân với các thang điểm đang dùng. Mô hình vượt GWTG-HF ở P1 và HOSPITAL, LACE ở P2 cả về PR-AUC lẫn ROC-AUC. Bên phải là số liệu công bố chỉ để tham khảo vì khác quần thể: P1 vượt mức khoảng 0,75 của GWTG-HF trên dữ liệu gốc, còn P2 nằm trong khoảng thường gặp của bài toán tái nhập viện, cho thấy giới hạn nằm ở bản chất bài toán.");
+
+s = S("Thảo luận, hạn chế và khả năng ứng dụng thực tiễn");
+who(s, "Đinh Văn Quốc Chưởng");
+block(s, 0.55, 1.3, 4.0, 4.9, "Bài học rút ra", "Kiểm tra dữ liệu phải là cổng bắt buộc: lỗi giá trị bị chặn không chỉ số hiệu năng nào thấy.\n\nHiệu chuẩn quan trọng ngang phân biệt: xác suất 30% phải nghĩa là 30%.\n\nMô hình phức tạp phải chứng minh giá trị bằng kiểm định ghép cặp.\n\nAblation “không đổi” phải kiểm bằng physical plan.", K.indigo, K.tint);
+block(s, 4.7, 1.3, 4.0, 4.9, "Hạn chế", "Một trung tâm (BIDMC), chưa kiểm định ngoài.\n\nP2 chỉ thấy tái nhập tại cùng bệnh viện; rủi ro cạnh tranh.\n\nSinh hiệu chỉ có ở ca ICU (77% thiếu).\n\nThang điểm lâm sàng là bản xấp xỉ.\n\nNgười duyệt là thành viên nhóm, chưa phải bác sĩ.", K.grey, K.greyTint);
+block(s, 8.85, 1.3, 3.9, 4.9, "Ứng dụng thực tiễn", "Danh sách ưu tiên đầu ca cho P1: xem 10–20% số ca bắt 55–70% ca tử vong.\n\nGiám sát sau triển khai: PSI, nhập kết cục, khuyến nghị bảo trì.\n\nĐể dùng tại Việt Nam: ánh xạ mã xét nghiệm, kiểm định ngoài, hiệu chỉnh lại, xác thực theo vai trò.", K.teal, K.tealTint);
+takeaway(s, "Drift dữ liệu mạnh chưa chắc làm hỏng mô hình: quyết định bảo trì dựa trên O/E và PR-AUC khi có nhãn.", 6.45);
+s.addNotes("Bốn bài học chính của nhóm nằm bên trái. Ở giữa là các hạn chế được báo cáo trung thực. Bên phải là khả năng ứng dụng: hệ thống phù hợp nhất cho danh sách ưu tiên đầu ca của P1 và cho giám sát mô hình sau triển khai; để dùng ở bệnh viện Việt Nam cần ánh xạ dữ liệu, kiểm định ngoài và hiệu chỉnh lại.");
+
+chapter("7");
+s = S("Kết luận và hướng phát triển");
+who(s, "Đinh Văn Quốc Chưởng");
+const hl2 = [
+  ["O1", "3,51×", "speedup 8 lõi; 1,65× với 2 node EMR; pandas hết bộ nhớ"],
+  ["O2", "+0,0079", "XGBoost hơn LightGBM có ý nghĩa; vượt GWTG-HF, HOSPITAL, LACE"],
+  ["O3", "0,856", "ROC-AUC P1 trên test mở một lần; O/E 1,00–1,02 ở cả ba bài"],
+  ["O4", "0,94–0,98", "SHAP ổn định giữa các fold; che top-5 thay đổi dự đoán 6–12×"],
+  ["O5", "1,26→1,16", "O/E lô 2020–22 sau hiệu chỉnh intercept, không cần học lại"],
+  ["O6", "42 → 6", "cờ nhóm con sau hiệu chỉnh Holm, đều có nguyên nhân"],
+  ["O7", "54,9%", "ca tử vong bắt được khi chỉ xem 10% số ca; conformal phủ 90%"],
+  ["T4", "99,4%", "sự cố dữ liệu gài vào được phát hiện; MTTDiag 0,10 s"],
+];
+hl2.forEach(([k, big, b], i) => {
+  const y = 1.3 + i * 0.59;
+  rect(s, 0.55, y, 0.6, 0.53, K.indigo);
+  T(s, k, { x: 0.55, y, w: 0.6, h: 0.53, fontSize: F.body, bold: true, color: K.white, align: "center", valign: "middle", margin: 0 });
+  rect(s, 1.15, y, 7.0, 0.53, K.greyTint);
+  T(s, big, { x: 1.2, y, w: 1.55, h: 0.53, fontSize: F.stat, bold: true, color: K.indigo, align: "center", valign: "middle", margin: 0 });
+  T(s, b, { x: 2.8, y, w: 5.3, h: 0.53, fontSize: F.body, valign: "middle", margin: 0 });
+});
+block(s, 8.45, 1.3, 4.3, 2.15, "Giá trị thực tiễn", "Quy trình hoàn chỉnh, tái lập được từ dữ liệu thô trên S3 tới thẻ dự đoán và hàng đợi review; chi phí thấp nhờ chạy theo lượt.", K.teal, K.tealTint);
+block(s, 8.45, 3.6, 4.3, 2.3, "Hướng phát triển", "Cụm EMR lớn hơn; kiểm định ngoài (eICU, dữ liệu Việt Nam); đo MTTD trên sự cố thật; nhãn kết hợp cho P2; thử với bác sĩ thật; ghi chú lâm sàng.", K.indigo, K.tint);
+takeaway(s, "Xin cảm ơn thầy cô đã lắng nghe  ·  github.com/chuongdinh277/BigData", 6.05);
+T(s, "Research prototype – not for clinical use", { x: 0.55, y: 6.55, w: 12.2, h: 0.35, fontSize: F.body, italic: true, color: K.muted });
+s.addNotes("Mỗi dòng là một kết quả định lượng cho một mục tiêu của đề. Đóng góp quan trọng nhất là coi độ tin cậy như thuộc tính của cả hệ thống, và năm trong tám lỗi ẩn đã thật sự xảy ra mà AUC không phát hiện. Hướng phát triển gồm mở rộng cụm, kiểm định ngoài và đánh giá với bác sĩ thật. Xin cảm ơn thầy cô, nhóm xin nhận câu hỏi.");
+
+if ((pres._slides || []).length && pres._slides.length !== TOTAL) console.warn("Số slide khác", TOTAL, pres._slides.length);
+(async () => {
+  const JSZip = require("jszip");
+  const src = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
+  const out = new JSZip();
+  for (const [name, f] of Object.entries(src.files)) {
+    if (f.dir) continue;
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(name)) {
+      const xml = (await f.async("string")).replace(/multiLvlStrRef>/g, "strRef>").replace(/multiLvlStrCache>/g, "strCache>").replace(/<\/?c:lvl>/g, "");
+      out.file(name, xml, { createFolders: false });
+    } else out.file(name, await f.async("nodebuffer"), { createFolders: false });
+  }
+  fs.writeFileSync(OUT, await out.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log("wrote", path.resolve(OUT));
+})();

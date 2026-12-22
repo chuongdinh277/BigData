@@ -1,0 +1,15 @@
+\section{Conclusions}\label{sec:conclusion}
+
+Báo cáo đã trình bày việc xây dựng và đánh giá hệ thống HeartGuard AI trên MIMIC-IV v3.1, trong đó kết quả được tổng kết theo đúng bảy yêu cầu O1--O7 của đề (Bảng~\ref{tab:objectives}):
+\begin{itemize}
+\item \textbf{O1 -- Xử lý dữ liệu phân tán}: pipeline Spark Bronze--Silver--Gold trên S3 xử lý 606,6 triệu dòng, tạo Gold cho ba bài toán qua kiểm tra chất lượng và lineage; thời gian giảm 3,51 lần với 8 lõi và 1,65 lần với hai node EMR, trong khi pandas hết bộ nhớ.
+\item \textbf{O2, O3 -- So sánh mô hình; ROC-AUC, PR-AUC, F1 và hiệu chuẩn}: XGBoost (P1, P3) và LightGBM (P2) được chọn bằng kiểm định chéo và bootstrap ghép cặp; trên tập test đạt PR-AUC 0,344, 0,415, 0,353, ROC-AUC 0,856, 0,681, 0,802 và O/E 1,00--1,02, tốt hơn GWTG-HF, HOSPITAL và LACE.
+\item \textbf{O4 -- Giải thích cấp bệnh nhân}: mỗi ca nhận năm yếu tố ảnh hưởng nhất; SHAP thoả tính cộng, ổn định giữa các fold (0,94--0,98) và phản ánh đúng mô hình.
+\item \textbf{O5 -- Thay đổi dữ liệu và mô hình}: phát hiện drift nhãn từ 3,79\% lên 8,01\% và drift hệ mã ICD; ROC-AUC P1 lô 2020--2022 vẫn 0,833 nhưng O/E lên 1,26; hiệu chỉnh lại intercept đưa về 1,16 với chi phí thấp.
+\item \textbf{O6 -- Nhất quán giữa các nhóm bệnh nhân}: 13 trục nhóm con kèm CI; hiệu chỉnh Holm giảm 42 cờ xuống 6 và các cờ còn lại đã được phân tích nguyên nhân.
+\item \textbf{O7 -- Xem xét thủ công}: cờ conformal đạt độ phủ xấp xỉ 90\%; hàng đợi theo năng lực bao gồm 55\% ca tử vong P1 khi xem 10\% số ca.
+\item \textbf{Giám sát dữ liệu}: phát hiện 99,4\% trong 170 sự cố mô phỏng, báo động giả 0,2\%, so với 35,3\% của cổng chất lượng sẵn có.
+\end{itemize}
+Năm trong tám loại lỗi được kiểm chứng đã thực sự xuất hiện trong quá trình thực hiện; mỗi lỗi được phát hiện bởi lớp kiểm chứng tương ứng chứ không phải bởi sự thay đổi của AUC. Đóng góp chính của đề tài là đánh giá độ tin cậy ở phạm vi toàn hệ thống thay vì chỉ ở mô hình. Về thực tiễn, giải pháp là một quy trình tái lập được từ mã nguồn, từ dữ liệu thô trên S3 tới thẻ dự đoán và hàng đợi duyệt ca, với chi phí hạ tầng thấp.
+
+\textbf{Hướng phát triển.} Các hướng tiếp theo gồm: đo khả năng mở rộng trên cụm EMR nhiều hơn hai node; kiểm định ngoài trên dữ liệu bệnh viện khác, kể cả dữ liệu Việt Nam; dùng nhãn kết hợp tái nhập viện hoặc tử vong cho P2; đo MTTD và MTTDiag trên sự cố thực tế; đánh giá cùng bác sĩ về tính hữu ích của thẻ tin cậy; bổ sung đặc trưng từ ghi chú lâm sàng và xác thực người dùng theo vai trò.

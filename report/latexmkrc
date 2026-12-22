@@ -1,0 +1,14 @@
+use File::Copy;
+$max_repeat = 1 if -d '/compile' || $ENV{'HG_ONE_PASS'};
+sub hg_seed {
+    my ($job) = @_;
+    if (open(my $fh, '<', "$job.aux")) {
+        local $/; my $t = <$fh>; close $fh;
+        return if $t =~ /abspage\@last/;
+    }
+    foreach my $f (glob('cache/ref_*.txt')) {
+        my ($ext) = $f =~ /cache\/ref_(\w+)\.txt$/;
+        copy($f, "$job.$ext");
+    }
+}
+hg_seed('output') if -d '/compile' || $ENV{'HG_ONE_PASS'};

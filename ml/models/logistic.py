@@ -21,6 +21,7 @@ Chạy thật (EC2):
 from __future__ import annotations
 
 import argparse
+import inspect
 import warnings
 
 import optuna
@@ -40,12 +41,24 @@ from ml.common.split import apply_split, load_manifest
 
 MEMBER = "hung"
 
-# sklearn >= 1.8 đánh dấu tham số `penalty` sắp bỏ; vẫn chạy đúng, chỉ ẩn cảnh báo cho log gọn.
 warnings.filterwarnings("ignore", message=".*penalty.*")
+
+
+_LR_HAS_PENALTY = "penalty" in inspect.signature(LogisticRegression).parameters
+
+
+def _lr_compat(params: dict) -> dict:
+    """sklearn >= 1.10 bỏ `penalty`: l2 tương đương l1_ratio=0, l1 tương đương l1_ratio=1.
+    Giữ nguyên tên `penalty` trong tham số đã lưu (Optuna, metrics) để kết quả cũ vẫn đọc được."""
+    params = dict(params)
+    if not _LR_HAS_PENALTY and "penalty" in params:
+        params["l1_ratio"] = {"l1": 1.0, "l2": 0.0}[params.pop("penalty")]
+    return params
 
 
 def lr_pipeline(df, feats: list[str], **lr_params) -> Pipeline:
     """Giống baseline (median + chuẩn hóa + one-hot) nhưng cho đổi tham số Logistic Regression."""
+    lr_params = _lr_compat(lr_params)
     num, cat = split_feature_types(df, feats)
     return Pipeline([
         ("prep", make_preprocessor(num, cat, scale=True)),
@@ -65,7 +78,6 @@ def tune(df, manifest: dict, feats: list[str], n_trials: int) -> optuna.Study:
             "penalty": trial.suggest_categorical("penalty", ["l1", "l2"]),
             "class_weight": trial.suggest_categorical("class_weight", [None, "balanced"]),
         }
-        # liblinear hỗ trợ cả l1 và l2 cho bài toán nhị phân
         pipe = lr_pipeline(df, feats, solver="liblinear", **params)
         pipe.fit(X_tr, y_tr)
         p_va = pipe.predict_proba(X_va)[:, 1]
@@ -93,13 +105,11 @@ def main(argv=None) -> None:
     common = dict(member=a.member, model_name="LogisticRegression", gold_path=a.gold,
                   manifest_path=a.split, results_path=a.out, df=df, manifest=manifest)
 
-    # 1) Cấu hình mặc định
     r1 = run_case(case_id="S0_lr_default", strategy="S0", pipeline=baseline_pipeline(df, feats),
                   params={"imputer": "median", "scaler": "standard", "max_iter": 2000},
                   note="mặc định của khung chung, đánh giá trên validation", **common)
     print("S0_lr_default  ", {k: round(r1[k], 4) for k in ("roc_auc", "pr_auc", "f1", "brier")})
 
-    # 2) Xử lý nhãn lệch bằng class_weight
     r2 = run_case(case_id="S1_lr_balanced", strategy="S1",
                   pipeline=lr_pipeline(df, feats, class_weight="balanced"),
                   params={"imputer": "median", "scaler": "standard", "max_iter": 2000,
@@ -110,7 +120,6 @@ def main(argv=None) -> None:
     if a.skip_optuna:
         return
 
-    # 3) Optuna: chỉ train + validation
     study = tune(df, manifest, feats, a.trials)
     best = dict(study.best_params)
     print(f"Optuna {len(study.trials)} lượt, PR-AUC tốt nhất trên validation = {study.best_value:.4f}")

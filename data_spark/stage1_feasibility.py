@@ -30,7 +30,6 @@ P2_EXCLUDE_DISCH = ["HOSPICE", "AGAINST ADVICE", "ACUTE HOSPITAL"]
 PLANNED_TYPES = ["ELECTIVE", "SURGICAL SAME DAY ADMISSION"]
 
 
-# ----------------------------------------------------------------------------- helpers
 class Report:
     def __init__(self, threshold: int):
         self.t = threshold
@@ -70,7 +69,6 @@ def age_group(col):
     return (F.when(col < 65, "18-64").when(col < 80, "65-79").otherwise("80+"))
 
 
-# ----------------------------------------------------------------------------- main
 def main() -> None:
     ap = argparse.ArgumentParser()
     data_cfg = load_yaml("configs/data.yaml")
@@ -97,7 +95,6 @@ def main() -> None:
     adm = read_table(spark, args.root, "admissions", args.format)
     dx = read_table(spark, args.root, "diagnoses_icd", args.format)
 
-    # --- 1. Admission có mã suy tim ------------------------------------------------
     dx = dx.withColumn("icd_code", F.upper(F.regexp_replace(F.trim("icd_code"), r"\.", "")))
     hf_cond = icd_prefix_condition(F.col("icd_code"), F.col("icd_version"), hf_cfg["heart_failure"])
     hf_adm = (dx.where(hf_cond).groupBy("hadm_id").agg(
@@ -112,8 +109,7 @@ def main() -> None:
                .withColumn("age", F.col("anchor_age") + F.year("admittime") - F.col("anchor_year")))
     base.cache()
 
-    # --- 2. Attrition cohort chung ---------------------------------------------------
-    base.count()  # nạp cache trước khi lọc nhiều lần
+    base.count()
     s1 = base.join(hf_adm, "hadm_id", "inner")
     s2 = s1.where(F.col("admittime").isNotNull() & F.col("dischtime").isNotNull()
                   & (F.col("dischtime") > F.col("admittime")))
@@ -138,7 +134,6 @@ def main() -> None:
         for r in cohort.groupBy("icd_version_group").agg(F.count("*").alias("n")).collect()])
     timings["cohort_s"] = round(time.time() - t0, 1)
 
-    # --- 3. P1 tử vong trong viện ----------------------------------------------------
     hours = int(pcfg["p1_index_hours"])
     p1_all = cohort.withColumn("prediction_time",
                                F.col("admittime") + F.expr(f"INTERVAL {hours} HOURS"))
@@ -165,7 +160,6 @@ def main() -> None:
     })
     timings["p1_s"] = round(time.time() - t0, 1)
 
-    # --- 4. P2 tái nhập 30 ngày & P3 tử vong 90 ngày ---------------------------------
     w30, w90 = int(pcfg["p2_window_days"]), int(pcfg["p3_window_days"])
     alive = cohort.where(F.col("hospital_expire_flag") == 0)
     nxt = adm.select(F.col("subject_id").alias("s2"), F.col("hadm_id").alias("h2"),
@@ -206,7 +200,6 @@ def main() -> None:
     })
     timings["p2_p3_s"] = round(time.time() - t0, 1)
 
-    # --- 5. Độ phủ ICU trong 24h đầu (P1) ---------------------------------------------
     icu = read_table(spark, args.root, "icustays", args.format)
     p1_keys = p1.select("subject_id", "hadm_id", "admittime", "prediction_time")
     icu24 = (p1_keys.join(icu.select("hadm_id", "intime", "outtime"), "hadm_id", "inner")
@@ -237,7 +230,6 @@ def main() -> None:
                                        "rate": rate(int(r["adm"]), n_p1)} for r in cov])
     timings["icu_s"] = round(time.time() - t0, 1)
 
-    # --- 6. Xét nghiệm: itemid ứng viên + độ phủ trong cửa sổ P1 -----------------------
     d_lab = read_table(spark, args.root, "d_labitems", args.format)
     lab_cands = []
     for key, spec in items_cfg["labs"].items():
@@ -286,7 +278,6 @@ def main() -> None:
                 "dominant_unit": us[0][0] if us else None,
                 "dominant_unit_share": rate(us[0][1], rows) if us else None,
             })
-        # Độ phủ theo feature (gộp các itemid ứng viên)
         feat_of = F.create_map(*[x for c in lab_cands for x in (F.lit(c["itemid"]), F.lit(c["feature"]))])
         cov = (win.withColumn("feature", feat_of[F.col("itemid")])
                   .groupBy("feature").agg(F.countDistinct("hadm_id").alias("adm")).collect())
@@ -298,7 +289,6 @@ def main() -> None:
     rep.put("lab_item_candidates", lab_cands)
     timings["labs_s"] = round(time.time() - t0, 1)
 
-    # --- 7. OMR trước nhập viện ---------------------------------------------------------
     omr = read_table(spark, args.root, "omr", args.format)
     names = items_cfg["omr"]["result_names"]
     omr_cov = (omr.where(F.col("result_name").isin(names))
@@ -325,7 +315,6 @@ def main() -> None:
     spark.stop()
 
 
-# ----------------------------------------------------------------------------- markdown
 def _table(rows: list[dict]) -> str:
     if not rows:
         return "_(không có)_\n"

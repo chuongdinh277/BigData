@@ -64,7 +64,6 @@ def main():
                                   ("max", events.valuenum.max() if len(events) else None)):
                 col = f"{name}_{suffix}"
                 row[col] = value
-                # Cả first/min/max: giữ mọi event đầu vào để kiểm tra cửa sổ.
                 record_trace(adm, col, "labevents", events)
             record_trace(adm, "n_lab_tests_24h", "labevents", events)
         row["n_lab_tests_24h"] = count
@@ -104,7 +103,6 @@ def main():
         lineage = pd.concat([lineage, extra], ignore_index=True)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    # Spark 3.5 đọc timestamp microsecond, không đọc Parquet TIMESTAMP(NANOS).
     options = dict(index=False, coerce_timestamps="us", allow_truncated_timestamps=True)
     features.to_parquet(out / "features.parquet", **options)
     admissions[["subject_id", "hadm_id", "admittime", "dischtime"]].to_parquet(out / "context.parquet", **options)

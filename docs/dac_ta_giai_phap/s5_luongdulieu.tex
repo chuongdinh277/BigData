@@ -1,0 +1,326 @@
+\section{Luồng dữ liệu}\label{sec:flow}
+
+Chương này mô tả dữ liệu đi qua hệ thống như thế nào, bắt đầu từ các tệp MIMIC-IV thô và kết thúc ở thẻ tin cậy hiển thị cho người dùng. Phần đầu dùng sơ đồ luồng dữ liệu DFD theo ký hiệu Gane--Sarson, vẽ ở ba mức từ tổng quát đến chi tiết.
+Phần sau dùng sơ đồ tuần tự UML để mô tả các tương tác chính khi hệ thống đang chạy, và sơ đồ trạng thái để mô tả vòng
+đời của một ca duyệt.
+
+\subsection{DFD mức 0}
+Ở mức 0, toàn bộ HeartGuard AI được coi là một tiến trình duy nhất (Hình~\ref{fig:dfd0}). Sơ đồ cho thấy mỗi tác nhân bên
+ngoài đưa vào và nhận về những dữ liệu gì. PhysioNet cung cấp dữ liệu gốc. Kỹ sư gửi lệnh chạy các lượt xử lý và nhận
+báo cáo chất lượng. Nhân viên y tế gửi thông tin ca bệnh và nhận lại thẻ tin cậy. Người duyệt nhận hàng đợi ca cần xem,
+sau đó gửi lại quyết định và kết cục thật của bệnh nhân.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\node[proc=3.4cm, minimum height=2.4cm] (p0) at (0,0) {\textbf{0}\nodepart{second}\textbf{HeartGuard AI}\\[2pt]ước lượng nguy cơ P1--P3 kèm thẻ tin cậy};
+\node[ent=2.6cm] (phy) at (-7,1.8) {PhysioNet};
+\node[ent=2.6cm] (eng) at (-7,-1.8) {Kỹ sư dữ liệu, ML};
+\node[ent=2.6cm] (clin) at (7,1.8) {Nhân viên y tế};
+\node[ent=2.6cm] (rev) at (7,-1.8) {Người duyệt, quản trị};
+\draw[arr] (phy.east) -- node[lbl, above, sloped] {bảng MIMIC-IV v3.1 (csv.gz)} ($(p0.west)+(0,0.6)$);
+\draw[arr] (eng.east) -- node[lbl, below, sloped] {lệnh chạy, phiên bản mô hình} ($(p0.west)+(0,-0.6)$);
+\draw[arr] ($(clin.west)+(0,0.15)$) -- node[lbl, above, sloped] {ca bệnh, tệp CSV, phiếu PDF} ($(p0.east)+(0,0.85)$);
+\draw[arr] ($(p0.east)+(0,0.35)$) -- node[lbl, below, sloped] {thẻ tin cậy, danh sách ưu tiên} ($(clin.west)+(0,-0.3)$);
+\draw[arr] ($(rev.west)+(0,0.3)$) -- node[lbl, above, sloped] {quyết định duyệt, kết cục} ($(p0.east)+(0,-0.35)$);
+\draw[arr] ($(p0.east)+(0,-0.85)$) -- node[lbl, below, sloped] {hàng đợi, drift, khuyến nghị} ($(rev.west)+(0,-0.15)$);
+\draw[arr] (p0.south) -- ++(0,-2.1) -| node[lbl, pos=0.25, below] {báo cáo chất lượng, số liệu tổng hợp} (eng.south);
+\end{tikzpicture}}
+\caption{DFD mức 0}\label{fig:dfd0}
+\end{figure}
+
+\subsection{DFD mức 1}
+Hình~\ref{fig:dfd1} tách tiến trình 0 thành chín tiến trình con. Sáu tiến trình đầu chạy theo lượt trên EC2 hoặc EMR, ba
+tiến trình cuối chạy trực tuyến trong API. Hai nhóm này chỉ dùng chung hai kho dữ liệu là kho gói mô hình D6 và kho số
+liệu tổng hợp D8. Đầu vào, đầu ra và nơi hiện thực của từng tiến trình được đặc tả trong Bảng~\ref{tab:procs}; tám kho dữ
+liệu được mô tả trong Bảng~\ref{tab:stores}.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+% hàng 1
+\node[ent=2.0cm] (phy) at (0,0) {PhysioNet};
+\dstore{d1}{(4.3,0)}{D1}{Bronze (csv.gz)}
+\node[proc=2.5cm] (p1) at (8.6,0) {\textbf{1}\nodepart{second}Nạp và chuẩn hoá\\(Bronze → Silver)};
+\dstore{d2}{(12.9,0)}{D2}{Silver (Parquet)}
+\node[proc=2.5cm] (p2) at (17.2,0) {\textbf{2}\nodepart{second}Dựng cohort\\và nhãn P1--P3};
+% hàng 2
+\dstore{d3}{(17.2,-2.6)}{D3}{Cohort, nhãn}
+\node[proc=2.5cm] (p3) at (12.9,-2.6) {\textbf{3}\nodepart{second}Tạo đặc trưng\\(ghi staging)};
+\node[proc=2.5cm] (p4) at (8.6,-2.6) {\textbf{4}\nodepart{second}Kiểm tra chất lượng\\và lineage (cổng)};
+\dstore{d4}{(4.3,-2.6)}{D4}{Gold (đặc trưng)}
+% hàng 3
+\dstore{d5}{(0.4,-5.2)}{D5}{Bản chia (sha256)}
+\node[proc=2.5cm] (p5) at (4.3,-5.2) {\textbf{5}\nodepart{second}Chia tập, huấn luyện, chọn, hiệu chuẩn};
+\node[proc=2.5cm] (p6) at (8.6,-5.2) {\textbf{6}\nodepart{second}Kiểm chứng L1--L8\\và đóng gói};
+\dstore{d6}{(12.9,-5.2)}{D6}{Gói mô hình}
+\node[ent=2.0cm] (eng) at (17.2,-5.2) {Kỹ sư dữ liệu, ML};
+% hàng 4
+\dstore{d8}{(4.3,-7.8)}{D8}{results/ (tổng hợp)}
+\node[proc=2.5cm] (p9) at (8.6,-7.8) {\textbf{9}\nodepart{second}Giám sát sau\\triển khai};
+\node[proc=2.5cm] (p7) at (12.9,-7.8) {\textbf{7}\nodepart{second}Phục vụ dự đoán\\(một ca, theo lô)};
+\node[ent=2.0cm] (clin) at (17.2,-7.8) {Nhân viên y tế};
+% hàng 5
+\node[ent=2.2cm] (rev) at (4.3,-10.4) {Người duyệt, quản trị};
+\node[proc=2.5cm] (p8) at (8.6,-10.4) {\textbf{8}\nodepart{second}Xem xét thủ công\\(hàng đợi duyệt)};
+\dstore{d7}{(12.9,-10.4)}{D7}{CSDL vận hành};
+% luồng
+\draw[arr] (phy) -- node[lbl, above=2pt] {csv.gz} (d1.west);
+\draw[arr] (d1.east) -- node[lbl, above=2pt] {bảng thô} (p1);
+\draw[arr] (p1) -- node[lbl, above=2pt] {Parquet} (d2.west);
+\draw[arr] (d2.east) -- node[lbl, above=2pt] {bảng gốc} (p2);
+\draw[arr] (p2) -- node[lbl, right] {cohort, nhãn} (d3);
+\draw[arr] (d3.west) -- node[lbl, above=2pt] {cohort} (p3);
+\draw[arr] (d2.south) -- node[lbl, right] {labs, vitals, omr} (p3.north);
+\draw[arr] (p3) -- node[lbl, above=2pt] {ứng viên Gold} (p4);
+\draw[arr] (p4) -- node[lbl, above=2pt] {PASSED} (d4.east);
+\draw[arr] (d4.south) -- node[lbl, right] {Gold} (p5.north);
+\draw[arr] (d5.east) -- node[lbl, above=2pt] {tập} (p5);
+\draw[arr] (p5) -- node[lbl, above=2pt] {OOF, mô hình} (p6);
+\draw[arr] (p6) -- node[lbl, above=2pt] {gói + SHA256} (d6.west);
+\draw[arr] (p5.south) -- node[lbl, right] {CV, test} (d8.north -| p5.south);
+\draw[arr] (p6.south west) -- node[lbl, sloped, above] {L1--L8} ($(d8.north east)+(-0.3,0)$);
+\draw[arr] (eng) -- node[lbl, above=2pt] {phiên bản} (d6.east);
+\draw[arr] (d6.south) -- node[lbl, right] {gói} (p7.north);
+\draw[arr] ($(clin.west)+(0,0.18)$) -- node[lbl, above=2pt] {ca, CSV, PDF} ($(p7.east)+(0,0.18)$);
+\draw[arr] ($(p7.east)+(0,-0.18)$) -- node[lbl, below=2pt] {thẻ tin cậy} ($(clin.west)+(0,-0.18)$);
+\draw[arr] (p7.south) -- node[lbl, right] {dự đoán, ca có cờ} (d7.north);
+\draw[arr] ($(d7.west)+(0,0.15)$) -- node[lbl, above=2pt] {hàng đợi} ($(p8.east)+(0,0.15)$);
+\draw[arr] ($(p8.east)+(0,-0.15)$) -- node[lbl, below=2pt] {trạng thái, nhật ký} ($(d7.west)+(0,-0.15)$);
+\draw[arr] ($(rev.east)+(0,0.15)$) -- node[lbl, above=2pt] {quyết định} ($(p8.west)+(0,0.15)$);
+\draw[arr] ($(p8.west)+(0,-0.15)$) -- node[lbl, below=2pt] {ca cần xem} ($(rev.east)+(0,-0.15)$);
+\draw[arr] ($(d7.north west)+(0.25,0)$) -- node[lbl, sloped, above, pos=0.6] {dự đoán, kết cục} (p9.south east);
+\draw[arr] (d8.east) -- node[lbl, above=2pt] {mốc so sánh} (p9.west);
+\draw[arr] ($(p9.south west)+(0.6,0)$) -- node[lbl, sloped, above] {khuyến nghị} ($(rev.north east)+(0.1,-0.1)$);
+\draw[arr] ($(rev.north)+(0.1,0)$) -- node[lbl, sloped, above] {kết cục thật} ($(p9.west)+(0,-0.25)$);
+\end{tikzpicture}}
+\caption{DFD mức 1}\label{fig:dfd1}
+\end{figure}
+
+\begin{longtable}{|C{0.76cm}|L{2.86cm}|L{3.43cm}|L{3.24cm}|L{4.01cm}|}
+\caption{Đặc tả tiến trình DFD mức 1}\label{tab:procs}\\\hline
+\textbf{Số} & \textbf{Tiến trình} & \textbf{Vào} & \textbf{Ra} & \textbf{Hiện thực, điều kiện} \\\hline\endfirsthead
+\hline\textbf{Số} & \textbf{Tiến trình} & \textbf{Vào} & \textbf{Ra} & \textbf{Hiện thực, điều kiện} \\\hline\endhead
+1 & Nạp và chuẩn hoá & 10 bảng csv.gz (D1) & Parquet có schema (D2) & \code{bronze_to_silver}; kiểu khai báo trước, không suy luận; \code{labevents} chia theo \code{itemid} \\\hline
+2 & Dựng cohort và nhãn & admissions, patients, diagnoses\_icd (D2) & cohort, nhãn P1--P3 (D3) & \code{cohort}, \code{labels}; mã ICD-9/10 từ \code{configs/hf_codes.yaml}; kiểm tra chéo ba nguồn tử vong \\\hline
+3 & Tạo đặc trưng & cohort (D3); labevents, chartevents, omr, icustays (D2) & ứng viên Gold (staging) & \code{features} (P1, 114 cột), \code{features_discharge} (P2, P3, 146 cột); chi tiết ở Hình~\ref{fig:dfd2} \\\hline
+4 & Kiểm tra chất lượng & ứng viên Gold, hợp đồng & Gold (D4) khi PASSED; báo cáo (D8) & \code{quality}, \code{quality_discharge}; FAILED thì giữ nguyên Gold cũ \\\hline
+5 & Chia tập, huấn luyện & Gold (D4), bản chia (D5) & mô hình, OOF, chỉ số CV và test (D8) & \code{ml/}; lượt B (dev) và lượt D (mở tập test sau khi chốt mô hình) \\\hline
+6 & Kiểm chứng và đóng gói & mô hình, OOF & gói mô hình (D6), kết quả L1--L8 (D8) & \code{ml/trust/run}, \code{trustworthy_ai/}; ghi SHA256SUMS \\\hline
+7 & Phục vụ dự đoán & đặc trưng từ người dùng; gói (D6) & thẻ tin cậy; dự đoán, ca có cờ (D7) & \code{routers/predict}, \code{worklist}; Hình~\ref{fig:seqpredict} \\\hline
+8 & Xem xét thủ công & hàng đợi (D7), quyết định & trạng thái mới, nhật ký (D7) & \code{routers/reviews}; Hình~\ref{fig:statemachine} \\\hline
+9 & Giám sát & dự đoán, kết cục (D7); mốc (D8) & trạng thái, khuyến nghị & \code{monitoring}; Mục~\ref{sec:algmon} \\\hline
+\end{longtable}
+
+\begin{table}[H]\centering\small
+\caption{Từ điển kho dữ liệu}\label{tab:stores}
+\begin{tabular}{|C{0.88cm}|L{2.73cm}|L{4.28cm}|L{3.12cm}|L{3.31cm}|}
+\hline
+\textbf{Mã} & \textbf{Kho} & \textbf{Nội dung} & \textbf{Vị trí} & \textbf{Ghi / đọc} \\\hline
+D1 & Bronze & csv.gz gốc MIMIC-IV & S3 \code{bronze/} & tải một lần / 1 \\\hline
+D2 & Silver & 10 bảng Parquet & S3 \code{silver/} & 1 / 2, 3 \\\hline
+D3 & Cohort, nhãn & 80.746 lượt; nhãn P1--P3 & S3 \code{processed/} & 2 / 3 \\\hline
+D4 & Gold & 1 dòng / lượt, 114--146 cột & S3 \code{gold/} & 4 / 5 \\\hline
+D5 & Bản chia & \code{subject_id} → tập & S3 \code{splits/}; sha256 trong git & 5 (một lần) / 5 \\\hline
+D6 & Gói mô hình & 11 tệp (Mục~\ref{sec:bundle}) & S3 \code{model-artifacts/} & 6 / 7 \\\hline
+D7 & CSDL vận hành & 4 bảng (Hình~\ref{fig:erd}) & PostgreSQL trên EC2 & 7, 8, 9 / 8, 9 \\\hline
+D8 & Số liệu tổng hợp & JSON, CSV, PNG; không dữ liệu cá nhân & git \code{results/} & 4, 5, 6 / 9, giao diện \\\hline
+\end{tabular}
+\end{table}
+
+\subsection{DFD mức 2: tạo đặc trưng xét nghiệm P1}
+Trong chín tiến trình, tiến trình tạo đặc trưng phải xử lý nhiều dữ liệu nhất. Hình~\ref{fig:dfd2} vẽ chi tiết nhánh xét
+nghiệm của tiến trình này. Con số ghi trên mỗi luồng là số dòng đo được khi chạy trên dữ liệu thật, lấy từ tệp
+\code{results/benchmark/funnel.json}.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\dstore{lab}{(0,0)}{D2}{labevents (Silver)}
+\node[proc=2.7cm] (q1) at (4.3,0) {\textbf{3.1}\nodepart{second}Lọc 20 \code{itemid}\\(đẩy bộ lọc xuống Parquet)};
+\dstore{coh}{(4.3,-2.3)}{D3}{Cohort P1}
+\node[proc=2.7cm] (q2) at (8.6,0) {\textbf{3.2}\nodepart{second}Join cohort theo\\\code{subject_id} (broadcast)};
+\node[proc=2.7cm] (q3) at (12.9,0) {\textbf{3.3}\nodepart{second}Lọc cửa sổ thời gian\\và \code{storetime}};
+\node[proc=2.7cm] (q4) at (12.9,-2.6) {\textbf{3.4}\nodepart{second}Lọc khoảng hợp lệ,\\đơn vị chủ đạo};
+\node[proc=2.7cm] (q5) at (8.6,-2.6) {\textbf{3.5}\nodepart{second}Tổng hợp theo lượt:\\đầu, min, max, cuối, thiếu};
+\node[proc=2.7cm] (q6) at (8.6,-5.0) {\textbf{3.6}\nodepart{second}Ghép nhóm đặc trưng,\\ép đúng hợp đồng};
+\dstore{oth}{(3.6,-5.0)}{3.x}{nhân khẩu, tiền sử, OMR, sinh hiệu}
+\dstore{stg}{(13.4,-5.0)}{D4'}{Gold staging};
+\draw[arr] (lab.east) -- node[lbl, above] {158,37 tr} (q1);
+\draw[arr] (q1) -- node[lbl, above] {61,94 tr} (q2);
+\draw[arr] (coh.north) -- node[lbl, right] {80.746 lượt (nhỏ)} (q2.south west);
+\draw[arr] (q2) -- node[lbl, above] {20,27 tr} (q3);
+\draw[arr] (q3) -- node[lbl, right] {2,59 tr} (q4);
+\draw[arr] (q4) -- node[lbl, above] {phép đo hợp lệ} (q5);
+\draw[arr] (q5) -- node[lbl, right] {81 cột / lượt} (q6);
+\draw[arr] (oth.east) -- node[lbl, above] {33 cột} (q6);
+\draw[arr] (q6) -- node[lbl, above] {73.768 × 114} (stg.west);
+\node[draw=gateor, fill=gateor!8, text width=6.2cm, align=left, font=\scriptsize] at (15.2,2.3) {\textbf{Điều kiện ở 3.3:}\\$t^{\text{vào}} - 6\text{h} \le t_{\text{đo}} \le t^{\text{vào}} + 24\text{h}$\\và \code{storetime} $\le t^{\text{vào}} + 24$h (giữ \code{storetime} rỗng, có phân tích độ nhạy C6)};
+\draw[darr] (q3.north) -- ++(0,0.75);
+\end{tikzpicture}}
+\caption{DFD mức 2 cho nhánh xét nghiệm của tiến trình 3 (P1)}\label{fig:dfd2}
+\end{figure}
+
+Thời gian chạy của phễu này được rút ngắn nhờ hai quyết định thiết kế. Thứ nhất, dữ liệu được lọc theo \code{itemid} trước khi join. Vì tệp Parquet đã
+được chia thư mục theo \code{itemid} từ trước, Spark chỉ phải đọc đúng những thư mục cần thiết. Thứ hai, bảng cohort nhỏ
+được broadcast tới mọi executor, nên Spark không phải xáo trộn bảng 61,94 triệu dòng khi join. Toàn bộ phễu chạy trong 33,3 giây trên EC2 8 lõi.
+
+Các nhánh còn lại được xây dựng theo cùng cách. Nhánh sinh hiệu lấy dữ liệu trong 24 giờ đầu, tức cửa sổ
+$[t^{\text{vào}}, t^{\text{vào}}+24\text{h}]$, và chỉ có ở bệnh nhân nằm ICU. Nhánh tiền sử chỉ dùng những lần nhập viện
+đã kết thúc trước lần hiện tại. Nhánh OMR lấy chỉ số ngoại trú trong 365 ngày trước khi nhập viện. Với P2 và P3, nhánh
+xét nghiệm lấy thêm 48 giờ cuối trước khi bệnh nhân ra viện.
+
+\subsection{Các lượt chạy và cổng chất lượng}
+Dữ liệu thật được xử lý qua bốn lượt nối tiếp nhau (Hình~\ref{fig:runs}). Cuối mỗi lượt, script \code{tools/check_results.py}
+kiểm tra kết quả, và lượt sau chỉ được chạy khi lượt trước đạt. Mỗi lượt trên dữ liệu thật mất vài giờ, nên việc kiểm tra theo từng lượt giúp phát hiện lỗi sớm và hạn chế phải chạy lại từ đầu.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\node[st, text width=2.6cm] (a) at (0,0) {Lượt A\\{\normalfont dữ liệu: Silver → Gold P1--P3}};
+\node[gate=2.3cm] (ga) at (3.6,0) {Cổng A\\{\normalfont Gold PASSED, số dòng, lineage}};
+\node[st, text width=2.6cm] (b) at (7.2,0) {Lượt B\\{\normalfont CV, chọn mô hình, L1--L8 trên dev}};
+\node[gate=2.3cm] (gb) at (10.8,0) {Cổng B\\{\normalfont không rò rỉ (AUC $\le$ 0,95), đủ khoá kết quả}};
+\node[st, text width=2.6cm] (d) at (14.4,0) {Lượt D\\{\normalfont mở tập test, đóng gói}};
+\node[gate=2.3cm] (gd) at (14.4,-2.2) {Cổng D\\{\normalfont \code{test_lock.json}, gói đủ 11 tệp}};
+\node[st, text width=2.6cm] (c) at (7.2,-2.2) {Lượt C\\{\normalfont benchmark Spark, EMR (độc lập)}};
+\node[st, text width=2.6cm, fill=okgreen!15] (dep) at (10.8,-2.2) {Triển khai\\{\normalfont đổi \code{MODEL_VERSION_*}}};
+\draw[arr] (a) -- (ga); \draw[arr] (ga) -- node[lbl, above] {PASSED} (b); \draw[arr] (b) -- (gb);
+\draw[arr] (gb) -- node[lbl, above] {PASSED} (d); \draw[arr] (d) -- (gd); \draw[arr] (gd) -- node[lbl, above] {PASSED} (dep);
+\draw[darr] (ga.south) -- ++(0,-0.6) node[below, font=\scriptsize] {FAILED: sửa, chạy lại A};
+\draw[darr] (gb.north) -- ++(0,0.5) node[above, font=\scriptsize] {FAILED: dừng, không mở test};
+\end{tikzpicture}}
+\caption{Lượt chạy và cổng chất lượng}\label{fig:runs}
+\end{figure}
+
+\subsection{Sơ đồ tuần tự: dự đoán một ca}
+Hình~\ref{fig:seqpredict} mô tả các bước khi nhân viên y tế yêu cầu dự đoán cho một bệnh nhân. Ứng dụng web gửi đặc trưng
+của ca bệnh tới API. API lấy gói mô hình từ registry, nếu gói chưa được nạp thì trả lỗi 503. Tiếp theo API kiểm tra đầu
+vào và trả lỗi 422 nếu có trường lạ hoặc giá trị vô hạn. Khi đầu vào hợp lệ, gói mô hình xử lý qua sáu bước: đưa dữ liệu
+về đúng lược đồ, đánh giá chất lượng đầu vào, tính xác suất đã hiệu chuẩn và độ lệch giữa năm mô hình fold, gắn cờ, xác
+định mức nguy cơ cùng tập conformal, và cuối cùng tính các yếu tố SHAP. Kết quả được lưu vào CSDL. Nếu ca bị gắn cờ, hệ
+thống tạo thêm một ca duyệt ở trạng thái chờ và ghi một dòng nhật ký. Tất cả các thao tác ghi này nằm trong cùng một
+giao dịch.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\foreach \x/\n/\t in {0/u/Nhân viên y tế, 2.9/w/Web SPA, 5.8/a/API \code{/predict}, 8.7/r/registry, 11.6/b/ModelBundle, 14.5/d/PostgreSQL}
+  {\node[life=2.3cm] (\n) at (\x,0) {\t}; \draw[dashed, gray] (\x,-0.4) -- (\x,-10.3);}
+\draw[fill=white] (5.7,-1.3) rectangle (5.9,-9.6);
+\draw[fill=white] (11.5,-3.5) rectangle (11.7,-6.6);
+\draw[msg] (0,-0.8) -- node[above] {nhập đặc trưng / chọn ca mẫu} (2.9,-0.8);
+\draw[msg] (2.9,-1.3) -- node[above] {POST /api/v1/predict/p1 \{case\_id, features, options\}} (5.7,-1.3);
+\draw[msg] (5.9,-1.9) -- node[above] {get(p1)} (8.7,-1.9);
+\draw[ret] (8.7,-2.4) -- node[above] {gói (hoặc 503 nếu chưa nạp)} (5.9,-2.4);
+\node[anchor=west, align=left, fill=white] at (6.0,-2.95) {trường lạ, giá trị vô hạn → 422};
+\draw[msg] (5.9,-3.5) -- node[above, pos=0.7] {predict(features, explain, top\_k)} (11.5,-3.5);
+\node[draw, fill=white, anchor=north west, align=left, text width=4.3cm] at (11.8,-3.7) {1. to\_frame: đúng lược đồ, cờ \_missing\\2. input\_quality: thiếu, ngoài khoảng → NaN\\3. predict\_proba: hiệu chuẩn; std 5 fold\\4. flag\_cases: 8 lý do, mức ưu tiên\\5. risk\_level, conformal\_set\\6. explain\_row: top-k SHAP};
+\draw[ret] (11.5,-6.5) -- node[above] {kết quả + thẻ tin cậy} (5.9,-6.5);
+\draw[msg] (5.9,-7.1) -- node[above, pos=0.6] {INSERT predictions} (14.5,-7.1);
+\draw[dashed] (5.5,-7.4) rectangle (14.9,-8.6);
+\node[anchor=north west, draw, fill=white, font=\scriptsize\bfseries] at (5.5,-7.4) {opt};
+\node[anchor=north west, font=\scriptsize] at (6.1,-7.43) {[review.flag = true]};
+\draw[msg] (5.9,-8.3) -- node[above, pos=0.6] {INSERT reviews (PENDING, priority) + review\_audit (actor = system)} (14.5,-8.3);
+\draw[msg] (5.9,-9.0) -- node[above, pos=0.6] {COMMIT} (14.5,-9.0);
+\draw[ret] (5.7,-9.5) -- node[above] {200 \{prediction\_id, xác suất, risk\_level, review, explanation\}} (2.9,-9.5);
+\draw[ret] (2.9,-10.0) -- node[above] {thẻ tin cậy} (0,-10.0);
+\end{tikzpicture}}
+\caption{Sơ đồ tuần tự dự đoán một ca}\label{fig:seqpredict}
+\end{figure}
+
+\subsection{Sơ đồ tuần tự: danh sách ưu tiên đầu ca}
+Đầu ca trực, điều dưỡng trưởng tải lên tệp CSV danh sách bệnh nhân và chọn tỷ lệ ca có thể xem, ví dụ 10\%
+(Hình~\ref{fig:seqworklist}). API bỏ các cột không có trong lược đồ, chẳng hạn họ tên, và không lưu lại các cột này. Cả
+danh sách được dự đoán một lần, chưa tính giải thích, rồi được sắp xếp theo mức ưu tiên và theo xác suất giảm dần. Chỉ
+$k$ ca đầu danh sách mới được tính SHAP và đưa vào hàng đợi, với $k$ bằng tỷ lệ đã chọn nhân với số ca. Cùng với danh
+sách, API trả về số liệu đo trên tập test cho biết tỷ lệ ca có kết cục xấu được bao gồm khi xem xét số ca đó.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\foreach \x/\n/\t in {0/u/Điều dưỡng trưởng, 3.2/w/Web SPA, 6.4/a/API \code{/worklist}, 9.6/b/ModelBundle, 12.8/d/PostgreSQL}
+  {\node[life=2.4cm] (\n) at (\x,0) {\t}; \draw[dashed, gray] (\x,-0.4) -- (\x,-9.4);}
+\draw[fill=white] (6.3,-1.5) rectangle (6.5,-8.8);
+\draw[msg] (0,-0.8) -- node[above] {tải CSV, chọn năng lực 10\%} (3.2,-0.8);
+\draw[msg] (3.2,-1.5) -- node[above] {POST /worklist/p1?capacity=0.10} (6.3,-1.5);
+\node[anchor=west, align=left, text width=5.6cm] at (6.6,-2.35) {đọc CSV (, hoặc ;), $\le$ 5000 dòng, $\le$ 20 MB;\\giữ cột thuộc lược đồ, \textbf{bỏ cột khác (họ tên\ldots), không lưu}};
+\draw[msg] (6.5,-3.3) -- node[above] {predict(cả lô, explain = false)} (9.6,-3.3);
+\draw[ret] (9.6,-3.8) -- node[above] {n kết quả} (6.5,-3.8);
+\node[anchor=west, align=left, text width=5.6cm] at (6.6,-4.6) {sắp xếp: có cờ trước, ưu tiên 1 → 3, rồi xác suất hiệu chuẩn giảm dần; $k = \mathrm{round}(0{,}10 \cdot n)$};
+\draw[msg] (6.5,-5.5) -- node[above] {predict(top k, explain = true)} (9.6,-5.5);
+\draw[ret] (9.6,-6.0) -- node[above] {SHAP top 5} (6.5,-6.0);
+\draw[msg] (6.5,-6.7) -- node[above] {INSERT n dự đoán; ca duyệt chỉ cho $k$ ca} (12.8,-6.7);
+\draw[msg] (6.5,-7.3) -- node[above] {COMMIT} (12.8,-7.3);
+\draw[ret] (6.3,-8.0) -- node[above] {danh sách xếp hạng + tỷ lệ ca dương đo trên tập test} (3.2,-8.0);
+\draw[ret] (3.2,-8.8) -- node[above] {bảng $k$ ca cần xem trước} (0,-8.8);
+\end{tikzpicture}}
+\caption{Sơ đồ tuần tự danh sách ưu tiên}\label{fig:seqworklist}
+\end{figure}
+
+\subsection{Sơ đồ tuần tự: ghi kết cục và giám sát}
+Khi đã biết kết cục thật của bệnh nhân, quản trị viên tải tệp kết cục lên hệ thống (Hình~\ref{fig:seqmon}). API ghi kết
+cục vào bảng \code{prediction_outcomes} và báo lại số dòng đã ghi cùng số dòng không khớp với dự đoán nào. Khi quản trị
+viên mở trang giám sát, API ghép dự đoán với kết cục theo từng cửa sổ thời gian và kiểm tra xem đã đủ mẫu, đủ nhãn hay
+chưa. Sau đó API so sánh với các mốc lưu trong gói mô hình: PSI được so với ngưỡng null, còn AUC và O/E được so với kết
+quả trên tập test. Từ đó hệ thống đưa ra trạng thái của dữ liệu, trạng thái của mô hình và một khuyến nghị bảo trì.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\foreach \x/\n/\t in {0/u/Quản trị viên, 3.2/w/Web SPA (admin), 6.4/a/API \code{/monitoring}, 9.6/m/monitoring.py, 12.8/d/PostgreSQL}
+  {\node[life=2.4cm] (\n) at (\x,0) {\t}; \draw[dashed, gray] (\x,-0.4) -- (\x,-8.9);}
+\draw[msg] (0,-0.8) -- node[above] {tải CSV kết cục (case\_id, label)} (3.2,-0.8);
+\draw[msg] (3.2,-1.3) -- node[above] {POST /outcomes/p1/csv + X-Admin-Token} (6.4,-1.3);
+\draw[msg] (6.4,-1.8) -- node[above] {UPSERT prediction\_outcomes} (12.8,-1.8);
+\draw[ret] (6.4,-2.3) -- node[above] {số dòng ghi, số không khớp} (3.2,-2.3);
+\draw[msg] (3.2,-3.2) -- node[above] {GET /monitoring/p1?mode=batch} (6.4,-3.2);
+\draw[msg] (6.4,-3.7) -- node[above] {SELECT dự đoán + kết cục theo cửa sổ} (12.8,-3.7);
+\draw[msg] (6.4,-4.4) -- node[above] {monitoring\_report(cửa sổ, mốc từ gói)} (9.6,-4.4);
+\node[draw, fill=white, anchor=north west, text width=4.4cm, align=left] at (9.8,-4.7) {đủ mẫu? đủ nhãn?\\PSI so với ngưỡng null; AUC, O/E so với mốc test\\→ trạng thái dữ liệu, trạng thái mô hình};
+\draw[msg] (6.4,-6.8) -- node[above] {recommend(báo cáo, mốc, chiến lược bảo trì)} (9.6,-6.8);
+\draw[ret] (9.6,-7.4) -- node[above] {none | monitor | collect\_outcomes | recalibrate | retrain} (6.4,-7.4);
+\draw[ret] (6.4,-8.0) -- node[above] {chỉ số theo cửa sổ + khuyến nghị} (3.2,-8.0);
+\draw[ret] (3.2,-8.6) -- node[above] {thẻ giám sát} (0,-8.6);
+\end{tikzpicture}}
+\caption{Sơ đồ tuần tự ghi kết cục và giám sát}\label{fig:seqmon}
+\end{figure}
+
+\subsection{Luồng giám sát chất lượng dữ liệu theo lô}\label{sec:obsflow}
+Cổng chất lượng chỉ xét từng lô riêng lẻ và chỉ cho kết quả đạt hoặc không đạt. Khi Gold được tạo lại, pipeline gọi thêm module
+\code{observability/} trên lô vừa tạo, trước khi phát hành. Module xử lý theo năm bước, mọi mốc thời gian đều được ghi vào nhật ký:
+\begin{enumerate}
+\item \nb{Lập hồ sơ} (\code{profile.py}): tóm tắt lô thành số dòng, khoá lặp, số ô thiếu, tổng, tổng bình phương, min, max,
+số giá trị ngoài khoảng sinh lý và histogram trên biên bin cố định của tham chiếu. Các hồ sơ có thể cộng dồn, nên trên Spark mỗi
+partition tự lập hồ sơ con và driver chỉ cộng lại; cửa sổ ba lô là tổng ba hồ sơ.
+\item \nb{Kiểm tra theo SLO} (\code{monitor.py}, \code{contract.py}): so hồ sơ với Data SLO trong
+\code{configs/data_slos.yaml} theo sáu trụ cột. Kiểm tra độ tươi mới chạy mỗi 5 phút kể cả khi chưa có lô.
+\item \nb{Chẩn đoán} (\code{diagnose.py}): chấm điểm 18 giả thuyết nguyên nhân từ các kiểm tra vi phạm, xếp hạng và xác định tầng có khả năng gây lỗi (Bronze, Silver, cohort, features, Gold) bằng số dòng từng tầng trong manifest.
+\item \nb{Tác động và khắc phục} (\code{incidents.py}): dùng hợp đồng cột để xác định cột bị lỗi thuộc bài toán nào, ước tính phần
+tầm quan trọng mô hình bị ảnh hưởng và thay đổi tỷ lệ cảnh báo khi chấm điểm lô bằng gói hiện hành; gắn mức nghiêm trọng,
+cờ chặn phát hành và danh sách biện pháp xử lý.
+\item \nb{Quyết định:} lỗi lược đồ, rò rỉ, sai mốc thời gian, sai nhãn, đổi đơn vị hoặc mất dữ liệu sẽ chặn ghi Gold mới và
+API tiếp tục dùng gói mô hình cũ; dịch chuyển phân phối chỉ tạo cảnh báo và chuyển sang vòng giám sát mô hình ở trên.
+\end{enumerate}
+Cổng \code{gate.py} nối năm bước này vào \code{pipeline_runner.py} (P1) và \code{features_discharge.py} (P2, P3). Lô đạt đầu tiên
+thành mốc tham chiếu. Lô bị chặn không làm thay đổi Gold đang dùng, mốc tham chiếu và lịch sử hồ sơ; muốn lập mốc mới phải chạy
+với tuỳ chọn \code{--new-baseline}. Mốc và lịch sử được giữ ở khu vực lưu trữ riêng; nhật ký công khai chỉ có số tổng hợp, số đếm dưới 10 ca đã
+che, và được hiển thị ở trang \nb{Giám sát dữ liệu} của cổng quản trị. MIMIC-IV là dữ liệu tĩnh, nên độ tươi mới được so với ca
+mới nhất của lô đã phát hành gần nhất. Lỗi của chính bộ giám sát được ghi trạng thái ERROR và không chặn pipeline.
+
+\subsection{Vòng đời của ca duyệt}
+Mỗi ca duyệt đi qua các trạng thái cố định được định nghĩa bởi hằng \code{TRANSITIONS} trong \code{routers/reviews.py}
+(Hình~\ref{fig:statemachine}). Hệ thống không tự đóng ca. Nếu có yêu cầu chuyển sang một trạng thái không hợp lệ, API từ
+chối với mã 409. Muốn đóng ca, người duyệt bắt buộc phải ghi quyết định. Mỗi lần chuyển trạng thái được ghi đúng một
+dòng vào nhật ký kiểm toán.
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+\fill (0,0) circle (0.12) node[left=4pt] {};
+\node[st] (pe) at (3.4,0) {PENDING};
+\node[st] (ir) at (8.4,0) {IN\_REVIEW};
+\node[st] (rd) at (12.8,1.2) {REVIEWED};
+\node[st] (es) at (12.8,-1.2) {ESCALATED};
+\node[circle, draw, inner sep=2pt] (end) at (15.4,0) {\tikz\fill (0,0) circle (0.1);};
+\draw[arr] (0.12,0) -- node[above, align=center] {dự đoán có cờ\\/ audit: system} (pe);
+\draw[arr] (pe) -- node[above, align=center] {PATCH status\\/ audit: người duyệt} (ir);
+\draw[arr] (ir) -- node[above, sloped, align=center] {[decision] / audit} (rd);
+\draw[arr] (ir) -- node[below, sloped, align=center] {[decision] / audit} (es);
+\draw[arr] (rd) -- (end); \draw[arr] (es) -- (end);
+\node[draw=warnred, text=warnred, align=left, text width=5.6cm] at (5.8,-2.2) {Mọi chuyển khác (ví dụ PENDING → REVIEWED, REVIEWED → bất kỳ) → \textbf{409}; đóng ca thiếu \code{decision} (AGREE | DISAGREE | NEED\_INFO) → \textbf{422}};
+\end{tikzpicture}}
+\caption{Máy trạng thái của ca duyệt (UML)}\label{fig:statemachine}
+\end{figure}

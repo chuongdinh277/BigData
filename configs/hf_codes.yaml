@@ -1,15 +1,12 @@
-# Bộ mã ICD xác định suy tim (heart failure) — ĐỀ XUẤT, TV2 rà soát và nhóm duyệt
-# Khớp theo TIỀN TỐ trên icd_code đã bỏ dấu chấm (MIMIC-IV lưu không có dấu chấm, vd "I5022").
-
 heart_failure:
   icd10:
-    - I50      # Heart failure (mọi mã con I50.x)
-    - I110     # Hypertensive heart disease with heart failure
-    - I130     # Hypertensive heart & CKD with HF and CKD stage 1-4
-    - I132     # Hypertensive heart & CKD with HF and CKD stage 5/ESRD
-    - I0981    # Rheumatic heart failure
+    - I50
+    - I110
+    - I130
+    - I132
+    - I0981
   icd9:
-    - "428"    # Heart failure (mọi mã con 428.x)
+    - "428"
     - "40201"
     - "40211"
     - "40291"
@@ -20,7 +17,6 @@ heart_failure:
     - "40491"
     - "40493"
 
-# Bệnh kèm — CHỈ được lấy từ các admission TRƯỚC admission hiện tại (chống leakage)
 comorbidities:
   ckd:        {icd10: [N18], icd9: ["585"]}
   diabetes:   {icd10: [E08, E09, E10, E11, E13], icd9: ["250"]}

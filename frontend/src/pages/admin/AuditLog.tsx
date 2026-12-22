@@ -3,12 +3,10 @@ import { Link } from "react-router-dom";
 import { adminApi } from "../../api";
 import { ErrorBox, StatusPill } from "../../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
 const DECISION: Record<string, string> = { AGREE: "Đồng ý với mô hình", DISAGREE: "Không đồng ý", NEED_INFO: "Cần thêm thông tin" };
 
-/** Nhật ký kiểm toán: mọi lần đổi trạng thái ca review — ai, lúc nào, từ đâu sang đâu, quyết định gì. */
 export default function AuditLog() {
   const [rows, setRows] = useState<R[]>([]);
   const [actor, setActor] = useState("");

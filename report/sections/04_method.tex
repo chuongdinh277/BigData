@@ -1,0 +1,241 @@
+\section{Proposed Method and Solution}\label{sec:method}
+
+\subsection{Approach}\label{sec:layers}
+Độ tin cậy được xem là thuộc tính của toàn hệ thống chứ không riêng của mô hình. Cách tiếp cận gồm ba nguyên tắc: (1) các bước đọc bảng lớn chạy phân tán bằng Spark trên S3, chỉ bảng Gold đã thu gọn được nạp vào bộ nhớ để huấn luyện; (2) mỗi rủi ro được phát biểu thành giả thuyết đo được và gắn với một kiểm tra tự động; (3) thư viện độ tin cậy được dùng chung cho đánh giá và API, và mọi bảng số liệu trong báo cáo được sinh tự động từ kết quả thực nghiệm.
+
+ROC-AUC và PR-AUC chỉ đo khả năng xếp hạng, không phản ánh việc dữ liệu bị đọc sai, xác suất sai lệch hay hiệu năng kém ở một nhóm bệnh nhân. Vì vậy hệ thống được tổ chức thành tám lớp kiểm chứng quanh mô hình (Bảng~\ref{tab:layers}); mỗi lớp ứng với một loại lỗi và được kiểm tra tự động ở mỗi lượt chạy. Trong tám loại lỗi, chỉ rò rỉ (L2) có thể biểu hiện qua AUC, dưới dạng AUC cao bất thường; bảy loại còn lại không làm thay đổi AUC.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Tám lớp kiểm chứng: loại lỗi và cách kiểm chứng}\label{tab:layers}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}>{\raggedright\arraybackslash}p{0.42\columnwidth}}
+\toprule
+Lớp & Loại lỗi & Cách kiểm chứng \\
+\midrule
+L1 Dữ liệu & Giá trị xét nghiệm bị đọc thành giá trị thiếu & Rà tỷ lệ thiếu theo hiểu biết lâm sàng; đọc giá trị bị chặn \\
+L2 Rò rỉ & Đặc trưng dùng thông tin tương lai & \texttt{storetime} $\le$ mốc; hợp đồng cột cấm; lineage từng giá trị \\
+L3 So sánh & Chọn mô hình dựa trên chênh lệch ngẫu nhiên & Kiểm định chéo 5 fold theo bệnh nhân; bootstrap ghép cặp; luật chọn đặt trước \\
+L4 Hiệu chuẩn & Xác suất sai lệch & Brier, O/E, slope, ECE; chọn phương pháp bằng cross-fit \\
+L5 Giải thích & Mô hình dựa vào tín hiệu không hợp lý & SHAP: tính cộng, độ ổn định, đường cong xoá, hợp lý lâm sàng \\
+L6 Nhóm con & Hiệu năng kém ở một nhóm bệnh nhân & 13 trục, CI bootstrap, hiệu chỉnh đa so sánh \\
+L7 Drift & Dữ liệu và tỷ lệ kết cục thay đổi theo năm & PSI với ngưỡng null; bộ phân loại miền; ba chiến lược bảo trì \\
+L8 Xem xét & Dự đoán sai ở ca thiếu dữ liệu hoặc ngoài phân phối & Bảy lý do gắn cờ; conformal; hàng đợi theo năng lực \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{System Architecture}
+Hình~\ref{fig:arch} trình bày kiến trúc bốn tầng: (i) tầng dữ liệu trên S3, xử lý bằng PySpark trên EC2 hoặc EMR; (ii) tầng mô hình huấn luyện, kiểm định chéo và đóng gói; (iii) tầng độ tin cậy gồm hiệu chuẩn, giải thích, drift, nhóm con và luật chuyển duyệt; (iv) tầng ứng dụng gồm API FastAPI, PostgreSQL và giao diện React. Ba tầng đầu chạy theo lượt trên máy bật khi cần; tầng ứng dụng chạy liên tục, chỉ đọc gói mô hình đã kiểm chứng và không truy cập dữ liệu MIMIC thô.
+
+\begin{figure}[!tp]\centering
+\includegraphics[width=\columnwidth]{architecture.pdf}
+\caption{Kiến trúc tổng thể của HeartGuard AI. Khung đỏ nét đứt là các điểm kiểm soát dữ liệu: Gold chỉ được ghi khi cổng chất lượng đạt, mỗi lô Gold được giám sát theo Data SLO.}\label{fig:arch}
+\end{figure}
+
+\subsection{Data Processing Pipeline}\label{sec:pipeline}
+\textbf{O1 -- Bronze--Silver--Gold.} Pipeline viết bằng PySpark 3.5.3, đọc và ghi S3 qua connector \texttt{s3a}. Bronze là bản sao csv.gz chỉ đọc; Silver đọc mỗi bảng theo lược đồ khai báo sẵn để tránh quét tệp hai lần khi suy luận kiểu, ép kiểu và ghi Parquet; Processed chứa cohort và nhãn; Gold là bảng đặc trưng một dòng mỗi lượt nhập viện, kèm manifest.
+
+\textbf{Đọc giá trị bị chặn.} Troponin T thiếu 66\% và eGFR ngoại trú thiếu 99,9\%, không phù hợp với hai xét nghiệm thường quy ở bệnh nhân suy tim. Nguyên nhân là máy xét nghiệm trả chuỗi như $<$0,01 hoặc $>$60 khi giá trị nằm ngoài khoảng đo, khiến cột số rỗng. Dataset v1.1 đọc các chuỗi này thành giá trị giới hạn kèm cờ, khôi phục 24.073 phép đo troponin T (Bảng~\ref{tab:v11_fixes}).
+
+\gen{v11_fixes}
+
+\textbf{Kiểm tra chất lượng và lineage.} Trước khi ghi Gold, pipeline kiểm tra khoá duy nhất, nhãn chỉ gồm 0 và 1, không có cột bị cấm theo hợp đồng (ví dụ \texttt{dischtime} cho P1), mốc dự đoán đúng và số dòng khớp cohort. Kiểm tra lineage yêu cầu mọi giá trị đặc trưng khác rỗng phải truy được về một phép đo nguồn trong cửa sổ hợp lệ; Gold chỉ được ghi khi kiểm tra đạt.
+
+Thuật toán~\ref{alg:features} tóm tắt cách tạo đặc trưng cho một lượt nhập viện. Mọi điều kiện thời gian đều so với mốc dự đoán $t_p$, nên một giá trị chỉ được dùng khi nó đã có trong hồ sơ tại thời điểm mô hình được gọi.
+
+\begin{algorithm}[!tp]
+\caption{Tạo đặc trưng không rò rỉ cho một lượt nhập viện}\label{alg:features}
+\footnotesize
+\begin{algorithmic}[1]
+\Require lượt nhập viện $a$ với thời điểm nhập $t_a$, xuất $t_d$; bảng \texttt{labevents}, \texttt{omr}, \texttt{admissions}; bài toán $k$
+\Ensure vector đặc trưng $x_a$ và bản ghi lineage
+\State $t_p \gets t_a + 24\,$h nếu $k=$ P1, ngược lại $t_p \gets t_d$
+\State $W \gets$ phép đo của bệnh nhân có $t_a-6\,\text{h} \le \text{charttime} \le t_p$
+\State giữ phép đo có storetime $\le t_p$ hoặc storetime rỗng \Comment{kết quả đã có tại $t_p$}
+\State đọc chuỗi bị chặn ($<$0,01; $>$60) thành giá trị giới hạn kèm cờ
+\ForAll{xét nghiệm $j$ trong 20 \texttt{itemid} đã chọn}
+  \State giữ đơn vị chủ đạo nếu chiếm $\ge 95\%$, bỏ giá trị ngoài khoảng hợp lệ của $j$
+  \State tính first, min, max; nếu $k\ne$ P1 thêm giá trị cuối trong 48 giờ trước $t_p$
+  \State nếu không có phép đo: gán cờ thiếu của $j$
+\EndFor
+\State tiền sử: chỉ đếm lượt có dischtime $< t_a$; OMR: ngày đo trước ngày nhập viện, trong 365 ngày
+\State ghi lineage (phép đo nguồn, thời điểm) cho mọi giá trị khác rỗng
+\State \Return $x_a$
+\end{algorithmic}
+\end{algorithm}
+
+
+\textbf{Tối ưu Spark.} Ba kỹ thuật được dùng: lọc sớm theo 20 \texttt{itemid} ngay khi đọc \texttt{labevents} để Parquet bỏ qua row group không liên quan; broadcast bảng cohort tới mọi executor để không phải shuffle bảng xét nghiệm lớn; bật AQE. Số partition shuffle bằng 2--3 lần số lõi.
+
+\textbf{O5 -- Giám sát chất lượng dữ liệu theo Data SLO.}\label{sec:observability} Cổng chất lượng chỉ chạy khi ghi Gold và chỉ cho kết quả đạt hoặc không đạt. Khi Gold được tạo lại theo lô, module giám sát thực hiện bốn bước cho mỗi lô: lập hồ sơ, kiểm tra theo SLO của sáu trụ cột (độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc, tình trạng pipeline), chẩn đoán nguyên nhân gốc, ước tính tác động và đề xuất khắc phục (Bảng~\ref{tab:observability}). Hồ sơ lô gồm số dòng, số ô thiếu, tổng, tổng bình phương và histogram trên biên bin cố định, nên hồ sơ của nhiều partition hoặc nhiều lô cộng dồn được; điều này cho phép lập hồ sơ song song trên Spark và dùng cửa sổ trượt ba lô để phát hiện dịch chuyển nhỏ. Với khoảng 115 cột số, ngưỡng PSI riêng từng cột gây báo động giả gần như ở mọi lô; module dùng thống kê max kiểu Westfall--Young trên $B=200$ cặp mẫu tham chiếu:
+\begin{equation}
+T = Q_{0,99}\Big(\max_j \mathrm{PSI}_j^{(b)}/m_j\Big), \qquad \tau_j = T\, m_j ,
+\end{equation}
+với $m_j$ là trung vị null của cột $j$; xác suất có ít nhất một cột vượt ngưỡng khi không có drift xấp xỉ 1\%. Bộ chẩn đoán chấm điểm 18 giả thuyết nguyên nhân bằng luật xác định trước, ví dụ khi tỷ số giá trị trung bình khớp một hệ số đổi đơn vị đã biết, giả thuyết đổi đơn vị ở Silver được xếp đầu. Lỗi lược đồ, rò rỉ, sai mốc, sai nhãn, đổi đơn vị và mất dữ liệu chặn ghi Gold mới; khi đó API tiếp tục dùng gói mô hình cũ. Bộ giám sát được gọi trong pipeline của cả ba bài toán ngay trước bước phát hành Gold; nhật ký từng lô hiển thị ở cổng quản trị.
+
+Thuật toán~\ref{alg:monitor} là vòng xử lý của bộ giám sát cho một lô Gold mới.
+
+\begin{algorithm}[!tp]
+\caption{Giám sát một lô Gold theo Data SLO}\label{alg:monitor}
+\footnotesize
+\begin{algorithmic}[1]
+\Require lô $B$, hợp đồng cột, tham chiếu (biên bin, thống kê, ngưỡng null $\tau_j$ theo cỡ lô), SLO
+\Ensure danh sách kiểm tra, giả thuyết nguyên nhân, quyết định ghi Gold
+\State lập hồ sơ $h(B)$ song song theo partition: số dòng, số ô thiếu, tổng, tổng bình phương, histogram \Comment{cộng dồn được}
+\State độ tươi mới: tuổi dữ liệu và độ trễ lô so với SLO
+\State khối lượng: độ lệch số dòng, khoá trùng
+\State lược đồ: cột thiếu, cột bị cấm, sai kiểu, cột thừa
+\State phân phối: tăng tỷ lệ thiếu, ngoài khoảng; cảnh báo nếu đủ số cột có $\mathrm{PSI}_j > \tau_j$; độ lệch tỷ lệ nhãn
+\State nguồn gốc và pipeline: lệch mốc dự đoán, trạng thái manifest, thời gian chạy từng bước
+\If{có kiểm tra không đạt}
+  \State chấm điểm 18 giả thuyết nguyên nhân bằng luật; ước tính tác động lên các bài toán dùng cột lỗi
+  \State đề xuất khắc phục; nếu lỗi thuộc nhóm chặn thì không ghi Gold, API giữ gói mô hình cũ
+\EndIf
+\State ghi sự cố (thời điểm phát hiện, chẩn đoán) để tính MTTD
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Sáu trụ cột quan sát dữ liệu, kiểm tra và Data SLO}\label{tab:observability}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.73\columnwidth}}
+\toprule
+Trụ cột & Kiểm tra và SLO \\
+\midrule
+Độ tươi mới & Lô đến trễ quá hạn + 30 phút (kiểm tra mỗi 5 phút, kể cả khi chưa có lô); ca mới nhất cũ hơn 48 giờ so với thời điểm lô \\
+Khối lượng & Số dòng lệch trung vị tham chiếu quá 25\% (cảnh báo) hoặc 40\% (lỗi); khoá chính lặp $= 0$ \\
+Lược đồ & Đủ cột của hợp đồng; đúng kiểu; không có cột cấm; cột lạ là cảnh báo \\
+Phân phối & Tỷ lệ thiếu tăng quá 15 điểm \%; tỷ lệ ngoài khoảng sinh lý tăng quá 2 điểm \%; PSI vượt ngưỡng null; tỷ lệ kết cục lệch quá $4\sigma$ \\
+Nguồn gốc & \texttt{prediction\_time} = \texttt{admittime} + 24 giờ; nhãn chỉ nhận 0/1; khoá không rỗng; kiểm tra lineage từng giá trị khi ghi Gold \\
+Tình trạng pipeline & Manifest có trạng thái \texttt{OK}; không bước nào lỗi; bước chạy quá 900 giây là cảnh báo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analytics Methods and Algorithms}\label{sec:trust}
+\textbf{O2 -- Lựa chọn mô hình.} Gold là dữ liệu bảng cỡ vừa (khoảng 73 nghìn dòng, 114--146 cột) với nhiều giá trị thiếu có ý nghĩa lâm sàng. Các phương án được so sánh gồm dự đoán theo tỷ lệ nền, thang điểm GWTG-HF (P1), HOSPITAL và LACE (P2), hồi quy logistic, XGBoost và LightGBM. Mỗi mô hình học máy có ba cấu hình: tham số mặc định, có trọng số lớp, và dò tham số bằng Optuna TPE với 50 lượt thử, hàm mục tiêu là PR-AUC trên tập kiểm định.
+
+\textbf{O2 -- So sánh mô hình.} Chênh lệch PR-AUC được ước lượng bằng bootstrap ghép cặp theo bệnh nhân với 1.000 lần lặp. Luật chọn đặt trước: mô hình phức tạp hơn chỉ được chọn khi CI 95\% của $\Delta$PR-AUC không chứa 0.
+
+\textbf{O3 -- Hiệu chuẩn và ngưỡng.} Ba lựa chọn gồm không hiệu chuẩn, Platt và isotonic được so bằng cross-fitting; phương pháp có Brier thấp nhất được chọn. Ngưỡng HIGH tối đa F1; ngưỡng MEDIUM là ngưỡng lớn nhất đạt độ nhạy từ 80\%.
+
+\textbf{O4 -- Giải thích.} TreeSHAP cho mô hình cây và LinearSHAP cho hồi quy logistic, tính trên thang log-odds. Bốn tính chất được kiểm chứng: tính cộng, ổn định giữa 5 mô hình fold, phản ánh đúng mô hình qua đường cong xoá, và chiều tác động hợp lý so với y văn. Với các cột có chiều tác động ngược y văn, ba giả thuyết được kiểm định: chia điểm trong họ cột tương quan, tín hiệu xu hướng, hoặc chưa giải thích được; một thí nghiệm ràng buộc đơn điệu đo mức hiệu năng phải đánh đổi.
+
+\textbf{Độ bền khi thiếu dữ liệu.} Từng nhóm thông tin được che theo ba cơ chế: ngẫu nhiên (MCAR), chỉ che giá trị xấu (MNAR) và che năm nhóm SHAP quan trọng nhất. Bốn cách xử lý giá trị thiếu được so sánh, gồm median kèm cờ, median không cờ, để trống cho mô hình cây và MICE~\cite{vanbuuren2011mice}.
+
+\textbf{O6 -- Nhóm bệnh nhân.} Hiệu năng và hiệu chuẩn được đánh giá trên 13 trục: giới, tuổi, giai đoạn, ICU, vị trí chẩn đoán suy tim, phiên bản ICD, loại nhập viện, NT-proBNP, mức thiếu dữ liệu, chủng tộc, bảo hiểm và hai trục giao nhau. Giá trị p được hiệu chỉnh bằng Holm~\cite{holm1979simple} và Benjamini--Hochberg~\cite{benjamini1995controlling}; chỉ chênh lệch còn ý nghĩa sau Holm được diễn giải.
+
+\textbf{O5 -- Drift.} Drift dữ liệu đo bằng PSI từng đặc trưng với ngưỡng null bootstrap theo cỡ lô và bộ phân loại miền LightGBM. Drift mô hình đo bằng cách huấn luyện trên 2008--2013 rồi đánh giá từng lô sau, so ba chiến lược bảo trì: giữ nguyên, hiệu chỉnh lại intercept và huấn luyện lại.
+
+\textbf{O7 -- Xem xét thủ công.} Ca vào hàng đợi khi gặp ít nhất một trong bảy lý do (nguy cơ cao, gần ngưỡng, độ lệch giữa các mô hình fold lớn, thiếu nhiều dữ liệu, ngoài phân phối, ngoài khoảng sinh lý, thiếu xét nghiệm chính) hoặc cờ conformal. Dự đoán conformal Mondrian tính ngưỡng riêng cho từng lớp; ca có tập dự đoán $\{0,1\}$ được gắn cờ. Khi ngưỡng F1 đưa hơn 15\% số ca vào hàng đợi, ngưỡng của hàng đợi được nâng lên phân vị 85\%. Mọi thay đổi trạng thái ca được ghi vào nhật ký kiểm toán chỉ cho phép ghi thêm.
+
+\textbf{Thuật toán hiệu chuẩn, ngưỡng và hàng đợi.} Thuật toán~\ref{alg:calib} chọn bộ hiệu chuẩn và ngưỡng chỉ trên dự đoán ngoài fold của tập phát triển; tập test không tham gia bước nào. Thuật toán~\ref{alg:review} gắn lý do cho từng ca và lập hàng đợi theo năng lực xem xét; thứ tự xếp này cũng là thứ tự của danh sách ưu tiên hằng ngày trên web. Thuật toán~\ref{alg:maint} so sánh ba chiến lược bảo trì mà không dùng nhãn của giai đoạn đang được đánh giá.
+
+\begin{algorithm}[!tp]
+\caption{Chọn bộ hiệu chuẩn và ngưỡng mức nguy cơ}\label{alg:calib}
+\footnotesize
+\begin{algorithmic}[1]
+\Require xác suất ngoài fold $\hat p$, nhãn $y$, chỉ số fold $f\in\{1,\dots,5\}$
+\Ensure bộ hiệu chuẩn $g^*$, ngưỡng $\tau_M$, $\tau_H$
+\ForAll{$g \in \{$không hiệu chuẩn, Platt, isotonic$\}$}
+  \For{$j=1$ \textbf{đến} 5}
+    \State học $g$ trên các ca có $f\ne j$, áp dụng cho các ca có $f=j$ để được $\tilde p_g$
+  \EndFor
+  \State tính Brier và ECE của $\tilde p_g$
+\EndFor
+\State $g^* \gets$ phương pháp có Brier nhỏ nhất, hoà thì ECE nhỏ hơn
+\State $\tau_H \gets \arg\max_\tau \mathrm{F1}(y, \tilde p_{g^*}\ge\tau)$
+\State $\tau_M \gets$ ngưỡng lớn nhất có độ nhạy $\ge 0{,}80$; nếu $\tau_M \ge \tau_H$ thì $\tau_M \gets \tau_H/2$
+\State \Return $g^*, \tau_M, \tau_H$ \Comment{LOW $<\tau_M\le$ MEDIUM $<\tau_H\le$ HIGH}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!tp]
+\caption{Gắn cờ xem xét và lập hàng đợi theo năng lực}\label{alg:review}
+\footnotesize
+\begin{algorithmic}[1]
+\Require ca $i$ với xác suất đã hiệu chuẩn $p_i$, độ lệch giữa 5 mô hình fold $s_i$, đặc trưng $x_i$; luật học từ tập phát triển; năng lực $c$
+\Ensure hàng đợi gồm $\lfloor cN \rceil$ ca
+\State $R_i \gets \emptyset$
+\State \textbf{nếu} $p_i \ge \tau_H$ \textbf{thì} thêm HIGH\_RISK; \textbf{nếu} $0{,}75\tau_H \le p_i < \tau_H$ \textbf{thì} thêm NEAR\_THRESHOLD
+\State \textbf{nếu} $s_i \ge Q_{0,90}(s)$ \textbf{thì} thêm LOW\_CONFIDENCE
+\State thêm MISSING\_KEY\_LAB với mỗi xét nghiệm chính bị thiếu; HIGH\_MISSINGNESS nếu tỷ lệ thiếu $> Q_{0,95}$
+\State thêm OUT\_OF\_RANGE với mỗi giá trị ngoài khoảng sinh lý
+\State \textbf{nếu} ít nhất 3 cột ngoài $[Q_{0,005}, Q_{0,995}]$ của tập huấn luyện \textbf{thì} thêm OUT\_OF\_DISTRIBUTION
+\State \textbf{nếu} $p_i \le q_0$ và $1-p_i \le q_1$ \textbf{thì} thêm CONFORMAL\_AMBIGUOUS \Comment{$q_0,q_1$: conformal Mondrian, $\alpha=0{,}1$}
+\State ưu tiên: 1 nếu có HIGH\_RISK; 2 nếu có cờ gần ngưỡng, độ lệch lớn hoặc conformal; 3 nếu có lý do khác; 0 nếu không có
+\State sắp các ca có ưu tiên $>0$ theo ưu tiên tăng dần rồi $p_i$ giảm dần
+\State \Return $\lfloor cN \rceil$ ca đầu danh sách; các ca có cờ còn lại được đếm là vượt năng lực
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!tp]
+\caption{So sánh chiến lược bảo trì theo thời gian}\label{alg:maint}
+\footnotesize
+\begin{algorithmic}[1]
+\Require dữ liệu theo giai đoạn $D_1,\dots,D_K$ (2008--2010, \dots, 2020--2022)
+\Ensure PR-AUC, ROC-AUC, O/E, ECE của mỗi chiến lược ở mỗi giai đoạn $k\ge3$
+\State huấn luyện $m_0$ và bộ hiệu chuẩn $g_0$ trên $D_1\cup D_2$
+\For{$k=3$ \textbf{đến} $K$}
+  \State giữ nguyên: $p^{s}\gets g_0(m_0(D_k))$
+  \State hiệu chỉnh lại: học hệ số chặn $a$ trên $D_3,\dots,D_{k-1}$ ($a=0$ khi chưa có nhãn); $p^{r}\gets\sigma(\mathrm{logit}\,p^{s}+a)$
+  \State huấn luyện lại: học $m_k, g_k$ trên $D_1,\dots,D_{k-1}$; $p^{t}\gets g_k(m_k(D_k))$
+  \State đánh giá $p^{s}, p^{r}, p^{t}$ với nhãn của $D_k$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Technology Stack}
+Bảng~\ref{tab:techstack} liệt kê công nghệ của từng tầng và vai trò. Các công cụ đều là mã nguồn mở, chạy được cả trên máy cá nhân với dữ liệu giả và trên AWS với dữ liệu thật mà không đổi mã.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Công nghệ, nền tảng và vai trò trong hệ thống}\label{tab:techstack}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\columnwidth}>{\raggedright\arraybackslash}p{0.3\columnwidth}>{\raggedright\arraybackslash}p{0.45\columnwidth}}
+\toprule
+Tầng & Công nghệ & Vai trò \\
+\midrule
+Lưu trữ & Amazon S3, Parquet, IAM & Data lake Bronze--Silver--Gold và gói mô hình; Bronze chỉ đọc \\
+Xử lý & PySpark 3.5.3, hadoop-aws, EMRFS & Tạo đặc trưng phân tán; cùng mã cho \texttt{local[n]} và YARN \\
+Tính toán & EC2 m5.2xlarge, Amazon EMR 7 & Lượt chạy bật khi cần, tự tắt; cụm EMR đo mở rộng theo số máy \\
+Học máy & scikit-learn, XGBoost, LightGBM, Optuna & Mô hình nền, cây tăng cường, dò tham số \\
+Độ tin cậy & SHAP, thư viện \texttt{trustworthy\_ai} & Hiệu chuẩn, giải thích, drift, nhóm con, conformal, duyệt ca \\
+Ứng dụng & FastAPI, PostgreSQL 16, React, nginx & API phục vụ, lưu dự đoán và nhật ký kiểm toán, giao diện hai cổng \\
+Vận hành & Docker Compose, GitHub Actions, pytest & Đóng gói; kiểm thử tự động mỗi lần đẩy mã \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Integration and Deployment}\label{sec:system}
+\textbf{Lượt chạy.} Thí nghiệm trên dữ liệu thật chạy theo bốn lượt trên EC2: A tạo Gold và chia tập, B huấn luyện và phân tích độ tin cậy, C đo hiệu năng, D mở tập test và tải gói mô hình lên S3. Sau mỗi lượt, cổng chất lượng tự động kiểm tra kết quả, ví dụ ROC-AUC $>$ 0,95 bị coi là dấu hiệu rò rỉ và O/E phải nằm trong [0,8; 1,25]. Máy tự tắt khi lượt kết thúc.
+
+\textbf{Gói mô hình và API.} Mỗi bài toán có một gói mô hình bất biến gồm mô hình, bộ hiệu chuẩn, 5 mô hình fold, ngưỡng, tham chiếu drift và tệp kiểm tra SHA256. API FastAPI nạp gói một lần khi khởi động và cung cấp các chức năng dự đoán, giải thích, kiểm tra drift theo lô, hàng đợi duyệt ca và nhập kết cục để tính lại ROC-AUC, O/E sau triển khai.
+Bảng~\ref{tab:api} liệt kê các nhóm endpoint. Danh sách ưu tiên hằng ngày dùng cùng thứ tự xếp với hàng đợi đã kiểm chứng trên tập test; các cột ngoài lược đồ như họ tên hay mã hồ sơ bị bỏ qua và không được lưu.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Các nhóm endpoint của API (tiền tố \texttt{/api/v1})}\label{tab:api}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.52\columnwidth}}
+\toprule
+Endpoint & Chức năng \\
+\midrule
+\texttt{GET /schema/\{task\}} & Lược đồ đầu vào: tên cột, kiểu, nhóm, khoảng hợp lệ \\
+\texttt{POST /validate/\{task\}} & Kiểm tra chất lượng đầu vào trước khi dự đoán \\
+\texttt{POST /predict/\{task\}} & Thẻ tin cậy; ghi dự đoán và đưa ca có cờ vào hàng đợi \\
+\texttt{POST /explain/\{task\}} & Năm yếu tố SHAP lớn nhất kèm mô tả lâm sàng \\
+\texttt{POST /extract/\{task\}} & Đọc giá trị xét nghiệm từ PDF để điền sẵn biểu mẫu \\
+\texttt{POST /worklist/\{task\}} & Chấm điểm cả lô CSV, xếp hạng theo Thuật toán~\ref{alg:review} \\
+\texttt{GET, PATCH /reviews} & Hàng đợi duyệt ca, cập nhật quyết định của người duyệt \\
+\texttt{POST /drift/\{task\}} & PSI theo cột của một lô so với tham chiếu trong gói mô hình \\
+\texttt{PUT /predictions/\{id\}/outcome}, \texttt{POST /outcomes} & Nhập kết cục thật của dự đoán \\
+\texttt{GET /monitoring/\{task\}} & ROC-AUC và O/E sau triển khai trên các ca đã có kết cục \\
+\texttt{GET /admin/\dots} & Dữ liệu, gói mô hình, tài nguyên hệ thống, nhật ký kiểm toán (chỉ quản trị) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{Ứng dụng.} Giao diện React có hai cổng: cổng người dùng hiển thị thẻ tin cậy cho từng ca, cổng quản trị gồm hàng đợi duyệt ca, drift, chỉ số đánh giá và nhật ký kiểm toán (Hình~\ref{fig:ui}). Ứng dụng chạy bằng Docker Compose trên EC2 với IAM Role quyền tối thiểu.
+
+\fig{ui/predict.png}{Thẻ tin cậy trên cổng người dùng, chạy với gói mô hình demo và ca demo tổng hợp, không phải bệnh nhân thật.}{ui}
+
+\textbf{Kiểm thử.} GitHub Actions chạy ruff, pytest, build giao diện và Docker ở mỗi lần đẩy mã; lần chạy gần nhất đạt 213/213 test. Ứng dụng đã triển khai với ba gói mô hình thật từ S3 đạt 17/17 kiểm tra đầu--cuối.

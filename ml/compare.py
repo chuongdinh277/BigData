@@ -70,7 +70,7 @@ def main(argv=None) -> None:
     rows.sort(key=lambda r: float(r["pr_auc"]), reverse=True)
 
     best: dict[str, dict] = {}
-    for r in rows:  # đã xếp giảm dần theo PR-AUC nên lần đầu gặp là tốt nhất
+    for r in rows:
         best.setdefault(r["model"], r)
     best_rows = sorted(best.values(), key=lambda r: float(r["pr_auc"]), reverse=True)
 

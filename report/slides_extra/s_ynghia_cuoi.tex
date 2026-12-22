@@ -1,0 +1,21 @@
+\documentclass[border=0pt]{standalone}
+\input{common}
+\begin{document}\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8.5}{10.5}\selectfont, text=ink]
+\path[use as bounding box] (0,0) rectangle (18.1,7.9);
+\fill[dnavy] (0,6.75) rectangle (18.1,7.9);
+\node[anchor=center, text=white, font=\fontsize{11}{13.5}\selectfont\bfseries, align=center, text width=17.4cm] at (9.05,7.325) {Ý nghĩa của HeartGuard AI: không chỉ đưa ra xác suất,\\ mà cho biết khi nào xác suất đó tin được và khi nào cần người xem lại};
+\foreach \i/\c/\p/\t/\a/\an/\b/\bn/\cc/\cn in {
+ 0/navy/pnavy/{Ý NGHĨA PHƯƠNG PHÁP}/{5/8}/{loại lỗi đã xảy ra được lớp kiểm chứng phát hiện, trong khi AUC không phản ánh}/{42 → 6}/{chênh lệch giữa nhóm bệnh nhân còn lại sau hiệu chỉnh Holm}/{0,94--0,98}/{độ ổn định SHAP giữa 5 mô hình fold},
+ 1/teal/pteal/{Ý NGHĨA KỸ THUẬT DỮ LIỆU LỚN}/{3,51×}/{nhanh hơn với 8 lõi; 1,65× với 2 node EMR, trong khi pandas hết bộ nhớ}/{99,4\%}/{sự cố dữ liệu được phát hiện, so với 35,3\% của cổng chất lượng sẵn có}/{4 lượt}/{A--D tái lập từ dữ liệu thô trên S3 tới gói mô hình kiểm SHA256, có cổng sau mỗi lượt},
+ 2/red/pred/{Ý NGHĨA THỰC TIỄN}/{54,9\%}/{ca tử vong P1 nằm trong 10\% ca được duyệt; chọn ngẫu nhiên chỉ được 10\%}/{1,00--1,02}/{O/E trên test: bác sĩ đọc được trực tiếp con số xác suất}/{98,7\%}/{ca mức LOW của P1 không tử vong}}{
+ \begin{scope}[shift={(\i*6.07,0)}]
+ \fill[\p] (0,0.75) rectangle (5.85,6.5);
+ \fill[\c] (0,6.0) rectangle (5.85,6.5);
+ \node[anchor=west, text=white, font=\fontsize{8.5}{10}\selectfont\bfseries] at (0.22,6.25) {\t};
+ \foreach \k/\v/\d in {0/\a/\an,1/\b/\bn,2/\cc/\cn}{
+   \pgfmathsetmacro\yy{5.82-\k*1.72}
+   \node[anchor=north west, font=\fontsize{15}{17}\selectfont\bfseries, text=\c] at (0.22,\yy) {\v};
+   \node[anchor=north west, text width=5.35cm, font=\fontsize{7.5}{9}\selectfont, text=gry] at (0.22,\yy-0.62) {\d};}
+ \end{scope}}
+\node[anchor=west, text width=18cm, font=\fontsize{8}{10}\selectfont] at (0,0.32) {\textbf{Để dùng tại bệnh viện Việt Nam:} ánh xạ mã xét nghiệm, kiểm định ngoài, hiệu chỉnh lại trên dữ liệu địa phương và đánh giá cùng bác sĩ.};
+\end{tikzpicture}\end{document}

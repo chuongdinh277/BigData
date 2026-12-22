@@ -1,0 +1,26 @@
+\begin{table}[!tp]
+\centering\footnotesize
+\caption{So sánh bốn cách xử lý dữ liệu thiếu (kiểm định chéo cùng fold; hai cột phải: khi che ngẫu nhiên 50\% thông tin)}\label{tab:imputation}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llrrrrr}
+\toprule
+Bài & Cách xử lý & \multicolumn{1}{c}{Số cột} & \multicolumn{1}{c}{PR-AUC} & \multicolumn{1}{c}{ROC-AUC} & \multicolumn{1}{c}{PR (50\%)} & \multicolumn{1}{c}{O/E (50\%)} \\
+\midrule
+P1 & Trung vị + cờ thiếu & 114 & 0,307 & 0,842 & 0,244 & 1,46 \\
+ & Trung vị, không cờ & 93 & 0,308 & 0,843 & 0,255 & 1,42 \\
+ & Giữ NaN & 114 & 0,309 & 0,843 & 0,237 & 1,29 \\
+ & MICE & 114 & 0,306 & 0,843 & 0,250 & 1,38 \\
+\addlinespace[3pt]
+P2 & Trung vị + cờ thiếu & 146 & 0,426 & 0,680 & 0,421 & 1,12 \\
+ & Trung vị, không cờ & 125 & 0,426 & 0,680 & 0,421 & 1,12 \\
+ & Giữ NaN & 146 & 0,427 & 0,681 & 0,419 & 1,09 \\
+ & MICE & 146 & 0,425 & 0,679 & 0,421 & 1,06 \\
+\addlinespace[3pt]
+P3 & Trung vị + cờ thiếu & 146 & 0,343 & 0,803 & 0,288 & 1,34 \\
+ & Trung vị, không cờ & 125 & 0,343 & 0,803 & 0,290 & 1,33 \\
+ & Giữ NaN & 146 & 0,348 & 0,804 & 0,291 & 1,11 \\
+ & MICE & 146 & 0,341 & 0,802 & 0,298 & 1,26 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

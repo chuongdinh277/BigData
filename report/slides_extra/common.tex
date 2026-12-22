@@ -1,0 +1,12 @@
+\usepackage{fontspec}\setmainfont{Arial}
+\usepackage{tikz}\usetikzlibrary{positioning,calc,arrows.meta}
+\definecolor{navy}{HTML}{2E2B9F}\definecolor{dnavy}{HTML}{1B1A5E}\definecolor{teal}{HTML}{1F6F6A}
+\definecolor{orng}{HTML}{C9781A}\definecolor{red}{HTML}{B3261E}\definecolor{grn}{HTML}{2E7D32}
+\definecolor{ink}{HTML}{1F2233}\definecolor{gry}{HTML}{6B7280}\definecolor{lbg}{HTML}{EEF0F3}
+\definecolor{pteal}{HTML}{E5F1EF}\definecolor{pnavy}{HTML}{ECEBF7}\definecolor{porng}{HTML}{FBF1E4}
+\definecolor{pred}{HTML}{FBE9E7}\definecolor{pgrn}{HTML}{E8F3E9}
+\tikzset{
+ hdr/.style={font=\fontsize{7.5}{9}\selectfont\bfseries, text=navy, anchor=north west, inner sep=0},
+ card/.style={rounded corners=2pt, inner sep=0, minimum width=#1},
+}
+\newcommand{\caps}[1]{\MakeUppercase{#1}}

@@ -1,18 +1,22 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Mốc sàn và thang điểm lâm sàng so với mô hình trên cùng tập con (dev, ngoài fold)}\label{tab:baselines}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrrrr}
+\caption{Thang điểm lâm sàng và mốc tỷ lệ nền so với mô hình trên cùng tập con (tập phát triển, dự đoán ngoài fold)}\label{tab:baselines}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.34\columnwidth}rrrrr}
 \toprule
-Bài & Mốc & Phủ & ROC & PR & ROC mô hình & PR mô hình \\
+Bài & Mốc & \multicolumn{1}{c}{Phủ} & \multicolumn{1}{c}{ROC} & \multicolumn{1}{c}{PR} & \multicolumn{1}{c}{ROC MH} & \multicolumn{1}{c}{PR MH} \\
 \midrule
-P1 & Dummy (tỷ lệ nền) & 100,0\% & 0,500 & 0,049 & -- & -- \\
-P1 & GWTG-HF (đầy đủ, chỉ ca có sinh hiệu) & 18,4\% & 0,656 & 0,189 & 0,776 & 0,365 \\
-P1 & GWTG-HF (rút gọn, không sinh hiệu) & 92,3\% & 0,629 & 0,071 & 0,836 & 0,276 \\
-P2 & Dummy (tỷ lệ nền) & 100,0\% & 0,500 & 0,245 & -- & -- \\
-P2 & HOSPITAL (5/7 biến) & 88,5\% & 0,643 & 0,365 & 0,680 & 0,431 \\
-P2 & LACE (xấp xỉ) & 100,0\% & 0,607 & 0,320 & 0,680 & 0,426 \\
-P3 & Dummy (tỷ lệ nền) & 100,0\% & 0,500 & 0,100 & -- & -- \\
+P1 & Tỷ lệ nền & 100,0\% & 0,500 & 0,049 & -- & -- \\
+ & GWTG-HF (đầy đủ, chỉ ca có sinh hiệu) & 18,4\% & 0,656 & 0,189 & 0,776 & 0,365 \\
+ & GWTG-HF (rút gọn, không sinh hiệu) & 92,3\% & 0,629 & 0,071 & 0,836 & 0,276 \\
+\addlinespace[3pt]
+P2 & Tỷ lệ nền & 100,0\% & 0,500 & 0,245 & -- & -- \\
+ & HOSPITAL (5/7 biến) & 88,5\% & 0,643 & 0,365 & 0,680 & 0,431 \\
+ & LACE (xấp xỉ) & 100,0\% & 0,607 & 0,320 & 0,680 & 0,426 \\
+\addlinespace[3pt]
+P3 & Tỷ lệ nền & 100,0\% & 0,500 & 0,100 & -- & -- \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize ROC MH, PR MH: mô hình đề xuất trên cùng tập con bệnh nhân mà thang điểm tính được.}
+\end{table}

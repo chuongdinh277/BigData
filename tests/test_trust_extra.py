@@ -26,13 +26,12 @@ def _data(n=4000, prev=0.1, signal=2.0):
 def test_net_benefit_formula_and_dca():
     y = np.array([1, 0, 1, 0, 0])
     p = np.array([0.9, 0.8, 0.2, 0.1, 0.05])
-    # ngưỡng 0.5: TP=1, FP=1 → 1/5 − 1/5 · 0.5/0.5 = 0
     assert net_benefit(y, p, 0.5) == pytest.approx(0.0)
     y, p = _data()
     curve = decision_curve(y, p, 0.02, 0.3)
     assert (curve["net_benefit_treat_none"] == 0).all()
     s = dca_summary(curve)
-    assert s["useful_threshold_min"] is not None  # mô hình có tín hiệu thì phải hơn mặc định ở đâu đó
+    assert s["useful_threshold_min"] is not None
 
 
 def test_capacity_curve_monotone():
@@ -75,10 +74,10 @@ def test_coding_drift_reports_version_gap():
 def test_confidence_validation_and_risk_coverage():
     y, p = _data(n=3000)
     noisy = RNG.random(len(y)) < 0.2
-    p_obs = np.where(noisy, RNG.random(len(y)), p)          # 20% ca bị nhiễu → mô hình "không chắc"
+    p_obs = np.where(noisy, RNG.random(len(y)), p)
     flags = pd.DataFrame({"reasons": [["LOW_CONFIDENCE"] if f else [] for f in noisy]})
     cv = confidence_validation(y, p_obs, flags)
-    assert cv["brier_scaled_ratio_lowconf_vs_confident"] > 1   # luật bắt đúng nhóm khó
+    assert cv["brier_scaled_ratio_lowconf_vs_confident"] > 1
     rc = risk_coverage(y, p_obs, noisy.astype(float))
     assert rc.iloc[-1]["brier"] <= rc.iloc[0]["brier"]
 

@@ -1,0 +1,36 @@
+{
+  "0.25": {
+    "root": "s3a://hg-mimic-8057/silver/mimiciv/3.1_weak_25",
+    "cohort": "s3a://hg-mimic-8057/processed/_weak_25/cohort",
+    "rows": {
+      "patients": 91169,
+      "admissions": 135360,
+      "diagnoses_icd": 1583546,
+      "d_icd_diagnoses": 112107,
+      "d_labitems": 1650,
+      "labevents": 39277313,
+      "omr": 1920411,
+      "icustays": 23539,
+      "d_items": 4095,
+      "chartevents": 109339249,
+      "cohort": 20034
+    }
+  },
+  "0.50": {
+    "root": "s3a://hg-mimic-8057/silver/mimiciv/3.1_weak_50",
+    "cohort": "s3a://hg-mimic-8057/processed/_weak_50/cohort",
+    "rows": {
+      "patients": 182332,
+      "admissions": 272125,
+      "diagnoses_icd": 3163927,
+      "d_icd_diagnoses": 112107,
+      "d_labitems": 1650,
+      "labevents": 78908552,
+      "omr": 3863521,
+      "icustays": 47104,
+      "d_items": 4095,
+      "chartevents": 217046693,
+      "cohort": 39831
+    }
+  }
+}

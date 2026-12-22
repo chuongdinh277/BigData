@@ -1,21 +1,7 @@
 \begin{abstract}
-Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi, với tỷ lệ tử vong và tái nhập viện cao. Báo cáo trình bày
-HeartGuard AI, một hệ thống dự đoán nguy cơ \emph{đáng tin cậy} cho bệnh nhân suy tim xây dựng trên MIMIC-IV v3.1.
-Hệ thống gồm bốn tầng: (i) pipeline xử lý dữ liệu phân tán bằng Apache Spark trên Amazon S3 theo kiến trúc
-Bronze--Silver--Gold, có kiểm tra chất lượng và kiểm tra lineage chống rò rỉ thông tin tương lai cho từng giá trị
-đặc trưng; (ii) ba bài toán dự đoán là tử vong trong viện ở giờ 24 (P1, 73.768 lượt, 4,86\% dương), tái nhập viện
-30 ngày (P2, 72.666 lượt, 24,49\%) và tử vong 90 ngày sau xuất viện (P3, 75.285 lượt, 10,06\%), so sánh hồi quy
-logistic, XGBoost, LightGBM với mốc sàn và thang điểm lâm sàng GWTG-HF, HOSPITAL, LACE; (iii) một lớp độ tin cậy
-gồm hiệu chuẩn xác suất, giải thích SHAP cho từng bệnh nhân có kiểm chứng, độ bền khi thiếu dữ liệu, nhất quán giữa
-13 nhóm bệnh nhân, giám sát drift dữ liệu và drift mô hình theo thời gian, và quy trình xem xét thủ công có nhật ký
-kiểm toán; (iv) ứng dụng web hai cổng (người dùng và quản trị) trên FastAPI, PostgreSQL và React. Toàn bộ đánh giá
-dùng kiểm định chéo 5 lần theo bệnh nhân, bootstrap ghép cặp, và tập test chỉ mở một lần. Trên tập kiểm tra của P1, mở đúng một lần, XGBoost đạt PR-AUC 0,344 (CI 95\% 0,304--0,388, khoảng 7 lần tỷ lệ nền), ROC-AUC 0,856 và O/E 1,01; hai bài còn lại đạt ROC-AUC 0,681 (P2) và 0,802 (P3) với O/E trong khoảng 1,00--1,02. Thông điệp chính
-của dự án: một chỉ số phân biệt cao không đủ để tin dùng --- hệ thống được tổ chức thành tám lớp kiểm chứng, mỗi lớp bắt
-một lỗi ẩn mà AUC không thấy, và năm trong tám lỗi đó đã thật sự xảy ra trên MIMIC-IV. Ví dụ, việc đọc đúng
-các giá trị bị chặn của máy xét nghiệm (ví dụ troponin ``$<$0,01'') khôi phục 31,2\% phép đo troponin T bị coi nhầm
-là thiếu, minh hoạ rằng chất lượng dữ liệu là điều kiện tiên quyết của độ tin cậy.
+Bệnh nhân suy tim nhập viện có nguy cơ tử vong trong viện, tái nhập viện trong 30 ngày và tử vong trong 90 ngày sau xuất viện. Dự đoán các kết cục này từ bệnh án điện tử đòi hỏi xử lý dữ liệu vượt quá bộ nhớ một máy, đồng thời một mô hình có ROC-AUC cao vẫn có thể cho xác suất sai lệch, dựa vào tín hiệu không hợp lý hoặc kém ở một số nhóm bệnh nhân. Báo cáo trình bày HeartGuard AI, hệ thống dự đoán ba kết cục trên từ MIMIC-IV v3.1 kèm giải thích, hiệu chuẩn, đánh giá nhóm con, giám sát drift và xem xét thủ công. Pipeline Apache Spark trên Amazon S3 theo kiến trúc Bronze--Silver--Gold xử lý 606,6 triệu dòng của 10 bảng và kiểm tra lineage từng giá trị để chặn rò rỉ thông tin tương lai. XGBoost, LightGBM và hồi quy logistic được so sánh bằng kiểm định chéo theo bệnh nhân, bootstrap ghép cặp và các thang điểm GWTG-HF, HOSPITAL, LACE; tập test chỉ được mở sau khi chốt mô hình. Spark giảm thời gian tạo đặc trưng 3,51 lần khi tăng từ 1 lên 8 lõi và 1,65 lần khi tăng từ một lên hai node EMR, trong khi pandas hết bộ nhớ. Trên tập test, ROC-AUC của ba bài toán là 0,856, 0,681 và 0,802, PR-AUC là 0,344, 0,415 và 0,353, tỷ số O/E từ 1,00 đến 1,02. Module giám sát dữ liệu phát hiện 99,4\% trong 170 sự cố mô phỏng.
 \end{abstract}
 
 \begin{IEEEkeywords}
-suy tim, MIMIC-IV, Apache Spark, dữ liệu lớn y tế, AI đáng tin cậy, hiệu chuẩn, SHAP, drift, công bằng, human-in-the-loop
+AI đáng tin cậy, Apache Spark, dữ liệu lớn y tế, drift, hiệu chuẩn, MIMIC-IV, SHAP, suy tim
 \end{IEEEkeywords}

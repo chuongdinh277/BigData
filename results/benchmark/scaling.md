@@ -16,19 +16,27 @@ Theo định luật Amdahl, S(n) = 1 / (f + (1 − f)/n) → phần tuần tự 
 
 ## Weak scaling (dữ liệu tăng theo số core)
 
-| Cấu hình | Trung vị (s) | So với cấu hình nhỏ nhất |
-|---|---:|---:|
-| 2 core / 25% | 354.8 | 1.00× |
-| 4 core / 50% | 241.2 | 0.68× |
-| 8 core / 100% | 212.8 | 0.60× |
+Lý tưởng: thời gian không đổi (1.00×). Hiệu suất weak = T(nhỏ nhất) / T(n).
+
+| Cấu hình | Trung vị (s) | So với cấu hình nhỏ nhất | Hiệu suất weak |
+|---|---:|---:|---:|
+| 2 core / 25% | 116.3 | 1.00× | 100% |
+| 4 core / 50% | 138.1 | 1.19× | 84% |
+| 8 core / 100% | 192.1 | 1.65× | 61% |
+
+Dữ liệu đầu vào của từng cấu hình (số dòng sau lấy mẫu theo bệnh nhân):
+
+- 25%: labevents 39,277,313 dòng, chartevents 109,339,249 dòng, cohort 20,034 lượt
+- 50%: labevents 78,908,552 dòng, chartevents 217,046,693 dòng, cohort 39,831 lượt
 
 ## Ablation tối ưu
 
 | Cấu hình | Trung vị (s) | Chậm hơn bản đầy đủ |
 |---|---:|---:|
-| full | 194.6 | +0% |
-| no_aqe | 194.0 | -0% |
-| no_auto_broadcast | 194.1 | -0% |
+| full | 198.2 | +0% |
+| no_aqe | 193.9 | -2% |
+| no_aqe_no_broadcast | 241.9 | +22% |
+| no_broadcast | 253.4 | +28% |
 
 ## Quy mô từng bảng
 

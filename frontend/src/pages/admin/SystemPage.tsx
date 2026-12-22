@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { adminApi, pct } from "../../api";
 import { ErrorBox, Kpis, RiskPill, StatusPill, Table } from "../../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
-/** Hệ thống: mô hình đã nạp, lỗi nạp, khối lượng dự đoán, tỷ lệ gắn cờ, cấu hình đang chạy (không có bí mật). */
 export default function SystemPage() {
   const [s, setS] = useState<R | null>(null);
   const [error, setError] = useState<string | null>(null);

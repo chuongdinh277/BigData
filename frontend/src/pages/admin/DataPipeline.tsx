@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import { adminApi, num, pct } from "../../api";
 import { ErrorBox, Kpis, Table } from "../../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
 const n = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en-US") : v == null ? "–" : String(v));
 
-/** Dữ liệu & pipeline Spark: phễu cohort, nhãn, chất lượng Gold, các lần chạy pipeline, benchmark. */
 export default function DataPipeline() {
   const [d, setD] = useState<R | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +83,26 @@ export default function DataPipeline() {
       <div className="card">
         <h2>Benchmark khả năng mở rộng</h2>
         {scaling.length > 0 ? (
-          <Table head={Object.keys(scaling[0])} rows={scaling.map((r) => Object.values(r) as string[])} />
+          <>
+            {(d.scaling_summary ?? []).length > 0 && (
+              <Table head={["Chế độ", "Cấu hình", "Core", "Số lần", "Trung vị (s)", "Speedup", "Hiệu suất", "So với đầy đủ"]}
+                rows={(d.scaling_summary as R[]).map((r) => [
+                  { strong: "Strong scaling (1 máy)", weak: "Weak scaling", ablation: "Ablation tối ưu", emr: "Cụm EMR (scale-out)" }[r.mode as string] ?? r.mode,
+                  r.label, r.cores, r.n_runs, num(r.median_s, 1),
+                  r.speedup != null ? `×${num(r.speedup, 2)}` : "–",
+                  r.efficiency != null ? pct(r.efficiency, 0) : "–",
+                  r.vs_full != null ? `×${num(r.vs_full, 2)}` : "–",
+                ])} />
+            )}
+            <p className="sub" style={{ margin: "6px 0 0" }}>
+              Strong: cùng dữ liệu, tăng core, speedup = t(1 core)/t(N), hiệu suất = speedup/N. Weak: dữ liệu tăng theo core,
+              hiệu suất = t(nhỏ nhất)/t(N), lý tưởng 100%. Ablation: tắt từng tối ưu ở 8 core, lớn hơn ×1 là chậm hơn bản đầy đủ. Cụm EMR: cùng job trên YARN, mỗi node một executor, tăng số node; speedup so với 1 node.
+            </p>
+            <details style={{ marginTop: 6 }}>
+              <summary className="sub">Số đo từng lần chạy ({scaling.length} dòng)</summary>
+              <Table head={Object.keys(scaling[0])} rows={scaling.map((r) => Object.values(r) as string[])} />
+            </details>
+          </>
         ) : bench ? (
           <>
             <p className="sub">Đo sơ bộ GĐ1 ({bench.task}). Bản đầy đủ (strong/weak scaling, ablation) ở lượt C.</p>

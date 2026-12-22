@@ -14,12 +14,27 @@ Biến môi trường:
                     spark.executor.cores, spark.cores.max) và thí nghiệm ablation
                     (spark.sql.adaptive.enabled=false, spark.sql.autoBroadcastJoinThreshold=-1)
   HG_EVENT_LOG      thư mục event log để xem lại Spark UI qua History Server (vd file:///tmp/spark-events)
+  HG_EXPLICIT_BROADCAST  "0" để tắt các gợi ý broadcast tường minh trong code (thí nghiệm ablation);
+                    chỉ đặt spark.sql.autoBroadcastJoinThreshold=-1 KHÔNG tắt được F.broadcast(...) viết trong code
 """
 from __future__ import annotations
 
 import os
 
-from pyspark.sql import SparkSession
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
+
+
+def maybe_broadcast(df: DataFrame) -> DataFrame:
+    """Gợi ý broadcast cho bảng nhỏ, trừ khi thí nghiệm ablation tắt (HG_EXPLICIT_BROADCAST=0).
+
+    Gợi ý tường minh F.broadcast() thắng cấu hình autoBroadcastJoinThreshold, nên ablation cũ chỉ đặt
+    ngưỡng = -1 thì phép join vẫn là BroadcastHashJoin và thời gian không đổi (-0%). Mọi chỗ broadcast
+    trong job features đi qua hàm này để ablation đo đúng thứ nó tuyên bố.
+    """
+    if os.getenv("HG_EXPLICIT_BROADCAST", "1") == "0":
+        return df
+    return F.broadcast(df)
 
 
 def get_spark(app_name: str = "heartguard") -> SparkSession:
@@ -32,7 +47,6 @@ def get_spark(app_name: str = "heartguard") -> SparkSession:
         .config("spark.sql.shuffle.partitions", os.getenv("HG_SHUFFLE_PARTITIONS", "200"))
         .config("spark.sql.adaptive.enabled", "true")
     )
-    # Thư mục tạm của Spark (shuffle, spill): mặc định /tmp; máy cá nhân nên trỏ sang ổ còn trống nhiều.
     if os.getenv("HG_SPARK_TMP"):
         os.makedirs(os.environ["HG_SPARK_TMP"], exist_ok=True)
         builder = builder.config("spark.local.dir", os.environ["HG_SPARK_TMP"])

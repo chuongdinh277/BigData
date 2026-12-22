@@ -64,7 +64,6 @@ def _table(header, rows):
     return "\n".join(out)
 
 
-# ------------------------------------------------------------------------------------------------
 def figures(R: dict, fig_dir: Path) -> dict:
     import matplotlib
     matplotlib.use("Agg")
@@ -73,7 +72,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     fig_dir.mkdir(parents=True, exist_ok=True)
     made = {}
 
-    # 1. CV PR-AUC
     cv = R["cv"]
     names = list(cv)
     fig, ax = plt.subplots(figsize=(6, 3.2))
@@ -88,7 +86,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["cv"] = "cv_pr_auc.png"
 
-    # 2. Reliability
     fig, ax = plt.subplots(figsize=(4.6, 4.4))
     mx = 0
     for key, lab, col in (("raw", "Chưa hiệu chỉnh (OOF)", "#a0aec0"), ("calibrated", "Đã hiệu chỉnh (OOF)", "#2b6cb0")):
@@ -109,7 +106,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["reliability"] = "reliability.png"
 
-    # 3. SHAP
     top = pd.DataFrame(R["shap"]["top_features"]).head(20)[::-1]
     fig, ax = plt.subplots(figsize=(6, 5.5))
     ax.barh(top["feature"], top["mean_abs_shap"], color="#2b6cb0")
@@ -129,7 +125,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["shap_family"] = "shap_families.png"
 
-    # 4. Robustness
     rob = pd.DataFrame(R.get("robustness_test") or R["robustness_dev"])
     fig, ax = plt.subplots(figsize=(6, 3.8))
     for sc, gdf in rob.groupby("scenario"):
@@ -143,7 +138,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["robustness"] = "robustness.png"
 
-    # 5. Subgroup forest plot
     sg = pd.DataFrame(R.get("subgroup_test") or R["subgroup_dev"])
     sg = sg[(sg["attribute"] != "TỔNG THỂ") & sg["roc_auc"].notna()]
     if len(sg):
@@ -166,7 +160,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["subgroup"] = "subgroup_roc.png"
 
-    # 6. Drift
     dr = pd.DataFrame(R["drift"]["periods"])
     tv = pd.DataFrame(R["temporal_validation"]["rows"])
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
@@ -189,7 +182,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["drift"] = "drift.png"
 
-    # 7. PSI heatmap (15 đặc trưng drift nhiều nhất)
     psi = pd.DataFrame({r["period"]: r["psi_all"] for r in R["drift"]["periods"]})
     if len(psi):
         top_f = psi.max(axis=1).sort_values(ascending=False).index[:15]
@@ -206,7 +198,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         fig.savefig(fig_dir / "drift_psi.png", dpi=150)
         plt.close(fig)
         made["psi"] = "drift_psi.png"
-    # 8. Learning curve
     if R.get("learning_curve"):
         lc = pd.DataFrame(R["learning_curve"])
         fig, ax = plt.subplots(figsize=(5.2, 3.4))
@@ -221,7 +212,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["learning_curve"] = "learning_curve.png"
 
-    # 9. Decision curve
     dca = pd.DataFrame((R.get("dca_test") or R["dca_dev"])["curve"])
     fig, ax = plt.subplots(figsize=(5.6, 3.6))
     ax.plot(dca["threshold"], dca["net_benefit_model"], color="#2b6cb0", label=R["chosen_model"])
@@ -237,7 +227,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["dca"] = "decision_curve.png"
 
-    # 10. Deletion curve
     if R["shap"].get("deletion_curve"):
         dc = pd.DataFrame(R["shap"]["deletion_curve"])
         fig, ax = plt.subplots(figsize=(5.2, 3.4))
@@ -252,7 +241,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["deletion"] = "deletion_curve.png"
 
-    # 11. Chiến lược bảo trì
     if R.get("maintenance", {}).get("available"):
         mt = pd.DataFrame(R["maintenance"]["rows"])
         fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
@@ -271,13 +259,12 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["maintenance"] = "maintenance.png"
 
-    # 12. Risk–coverage
     rc = pd.DataFrame(R.get("risk_coverage_test") or R["risk_coverage_dev"])
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     ax.plot(100 * (1 - rc["coverage"]), rc["brier_skill"], "o-", color="#2b6cb0")
     ax.set_xlabel("% ca bất định nhất chuyển cho người xem")
     ax.set_ylabel("Brier skill trên phần máy tự xử lý")
-    ax.set_title("Risk–coverage: chuyển ca khó cho người có giúp không?")
+    ax.set_title("Risk–coverage: chuyển ca khó cho người có giúp không?", fontsize=10)
     fig.tight_layout()
     fig.savefig(fig_dir / "risk_coverage.png", dpi=150)
     plt.close(fig)
@@ -285,7 +272,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     return made
 
 
-# ------------------------------------------------------------------------------------------------
 def write_report(R: dict, docs: Path) -> Path:
     docs = Path(docs)
     figs = figures(R, docs / "figures")
@@ -301,7 +287,6 @@ def write_report(R: dict, docs: Path) -> Path:
     L.append(f"Tập phát triển (train+validation): {_n(d['rows'])} lượt nhập viện, {_n(d['patients'])} bệnh nhân, "
              f"{_n(d['positives'])} ca tử vong; {R['n_features']} đặc trưng.\n")
 
-    # 1
     L.append("## 1. Chọn mô hình bằng CV 5 fold theo bệnh nhân\n")
     L.append("Ở GĐ4, Optuna chọn tham số và báo điểm trên cùng tập validation nên điểm bị lạc quan. "
              "Ở đây mỗi ứng viên giữ nguyên tham số tốt nhất của GĐ4, rồi được đánh giá lại bằng CV theo bệnh nhân.\n")
@@ -351,7 +336,6 @@ def write_report(R: dict, docs: Path) -> Path:
                          for r in R["learning_curve"]]))
         L.append(f"\n![Learning curve]({'figures/' + figs['learning_curve']})\n")
 
-    # 2
     L.append("## 2. Hiệu chỉnh xác suất và ngưỡng\n")
     cal = R["calibration"][ch]
     rows = [[m + (" ✅" if m == cal["method"] else ""), _f(v["brier"], 5), _f(v["ece"], 4), _f(v["calibration_slope"], 2),
@@ -383,7 +367,6 @@ def write_report(R: dict, docs: Path) -> Path:
                       _f(r["nne"], 1)] for r in ot]))
     L.append(f"\n![DCA]({'figures/' + figs['dca']})\n")
 
-    # 3
     sh = R["shap"]
     L.append("## 3. Giải thích mô hình (SHAP)\n")
     how = {"TreeSHAP": "TreeSHAP chính xác do XGBoost/LightGBM tính",
@@ -413,10 +396,26 @@ def write_report(R: dict, docs: Path) -> Path:
         L.append(f"**Độ trung thực (deletion curve):** che 5 đặc trưng SHAP lớn nhất làm logit đổi "
                  f"{_f(dc.loc[dc['k'] == 5, 'ratio_shap_vs_random'].squeeze(), 1)} lần so với che 5 đặc trưng ngẫu nhiên.\n")
         L.append(f"![Deletion]({'figures/' + figs['deletion']})\n")
+    ce = pd.DataFrame(sh.get("contrary_explanations") or [])
+    if len(ce):
+        L.append("**Vì sao các đặc trưng trên ngược chiều?** Kiểm định 3 giả thuyết "
+                 "(H1 chia điểm giữa các cột cùng họ; H2 tín hiệu xu hướng trong cửa sổ; H3 chưa giải thích được):\n")
+        L.append(_table(["Đặc trưng", "ρ biên", "ρ tổng cả họ ~ giá trị xấu nhất", "ρ khi cố định giá trị xấu nhất",
+                         "ρ SHAP ~ mức xấu đi", "Kết luận", "Giải thích"],
+                        [[r.feature, _f(r.rho_marginal, 2), _f(getattr(r, "rho_family_total_vs_worst", None), 2),
+                          _f(getattr(r, "rho_conditional_on_worst", None), 2), _f(getattr(r, "rho_shap_vs_worsening", None), 2),
+                          r.verdict, r.explanation] for r in ce.itertuples()]))
+        L.append("")
+    mono = sh.get("monotone_experiment") or {}
+    if mono.get("available"):
+        d = mono["diff_monotone_minus_base"]["pr_auc"]
+        L.append(f"**Thí nghiệm ràng buộc đơn điệu theo y văn** ({mono['n_constrained_columns']} cột bị ép chiều): "
+                 f"PR-AUC {_f(mono['base']['pr_auc'])} → {_f(mono['monotone']['pr_auc'])} "
+                 f"(Δ {d['diff']:+.3f}, CI95 [{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}], "
+                 f"{'giảm có ý nghĩa: chiều ngược mang thông tin thật' if d['significant'] and d['diff'] < 0 else 'không mất hiệu năng có ý nghĩa: có thể triển khai bản ràng buộc để lời giải thích luôn đúng chiều y văn'}).\n")
     L.append("Giải thích từng ca: hàm `HeartGuardModel.predict()` trả về `explanation.top_features` "
              "(đặc trưng, giá trị, SHAP, hướng). Màn hình SHAP ở GĐ6 dùng trực tiếp kết quả này.\n")
 
-    # 4
     L.append("## 4. Độ bền khi thiếu dữ liệu\n")
     rob = pd.DataFrame(R.get("robustness_test") or R["robustness_dev"])
     rows = []
@@ -428,8 +427,16 @@ def write_report(R: dict, docs: Path) -> Path:
     L.append("\nKhi che một xét nghiệm, cờ `_missing` cũng được bật, giống như bệnh nhân thật sự không được làm xét nghiệm đó. "
              f"Hiệu năng được đánh giá trên {'tập test' if R.get('robustness_test') else 'dự đoán out-of-fold'}.\n")
     L.append(f"![Robustness]({'figures/' + figs['robustness']})\n")
+    L.append("`mnar_xet_nghiem_xau`: chỉ che giá trị ở phần tư XẤU theo chiều y văn (thiếu phụ thuộc chính giá trị — MNAR). "
+             f"`top5_shap`: che 5 nhóm thông tin quan trọng nhất ({', '.join(R.get('robustness_top5_units') or [])}).\n")
+    if R.get("imputation_dev"):
+        L.append("**So sánh cách xử lý dữ liệu thiếu** (CV cùng fold, xác suất chưa hiệu chỉnh; cột 'khi che 50%' che ngẫu nhiên "
+                 "mọi nhóm thông tin ở fold đánh giá):\n")
+        L.append(_table(["Cách xử lý", "Số đặc trưng", "PR-AUC", "ROC-AUC", "Brier", "PR-AUC khi che 50%", "O/E khi che 50%"],
+                        [[r["strategy"], r["n_features"], _f(r["pr_auc"]), _f(r["roc_auc"]), _f(r["brier"], 4),
+                          _f(r["pr_auc_masked"]), _f(r["oe_ratio_masked"], 2)] for r in R["imputation_dev"]]))
+        L.append("")
 
-    # 5
     L.append("## 5. Nhất quán giữa các nhóm bệnh nhân\n")
     sg = pd.DataFrame(R.get("subgroup_test") or R["subgroup_dev"])
     rows = []
@@ -448,6 +455,15 @@ def write_report(R: dict, docs: Path) -> Path:
                         [[r.attribute, _f(r.roc_auc_gap), _f(r.recall_gap), _f(r.fpr_gap),
                           f"{r.oe_ratio_min:.2f}–{r.oe_ratio_max:.2f}", r.worst_roc_group] for r in fg.itertuples()]))
     L.append("\n`chung_toc` và `bao_hiem` chỉ dùng để đánh giá công bằng, không phải đầu vào của mô hình.\n")
+    stt = R.get("subgroup_tests_test") or R.get("subgroup_tests_dev")
+    if stt and stt.get("summary"):
+        sm = stt["summary"]
+        L.append(f"\n**Hiệu chỉnh đa so sánh** ({sm['n_groups_tested']} nhóm đủ ca, mỗi nhóm 2 kiểm định: ROC-AUC so với phần "
+                 "còn lại theo Hanley–McNeil; O − E theo Poisson-nhị thức):\n")
+        L.append(_table(["Kiểm định", "p < 0.05 (thô)", "Sau Holm (FWER)", "Sau BH (FDR)", "Còn ý nghĩa sau Holm"],
+                        [[sm[k]["label"], sm[k]["raw"], sm[k]["holm"], sm[k]["bh"],
+                          ", ".join(sm[k]["significant_after_holm"][:8]) or "không có"] for k in ("roc", "oe")]))
+        L.append("")
     if R.get("subgroup_relevance"):
         L.append("**Vì sao chọn các trục này (\"relevant patient subgroups\"):**\n")
         L.append(_table(["Trục", "Lý do"], [[k, v] for k, v in R["subgroup_relevance"].items()]))
@@ -455,7 +471,6 @@ def write_report(R: dict, docs: Path) -> Path:
     if "subgroup" in figs:
         L.append(f"![Subgroup]({'figures/' + figs['subgroup']})\n")
 
-    # 6
     L.append("## 6. Drift dữ liệu và drift mô hình (theo lô)\n")
     L.append(f"Giai đoạn tham chiếu: `{R['drift']['reference_period']}`. Ngưỡng PSI: < 0.10 ổn định, 0.10–0.25 vừa, > 0.25 lớn.\n")
     L.append(_table(["Giai đoạn", "n", "Tỷ lệ tử vong", "Dự đoán TB", "O/E", "% đặc trưng PSI>0.25", "PSI điểm",
@@ -479,6 +494,22 @@ def write_report(R: dict, docs: Path) -> Path:
     if cd.get("available"):
         gaps = ", ".join(f"{k} ({v:+.3f})" if isinstance(v, float) else k for k, v in list(cd["largest_version_gaps"].items())[:5])
         L.append(f"**Drift mã hóa ICD-9 → ICD-10:** chênh lệch tỷ lệ cờ bệnh nền lớn nhất giữa các nhóm phiên bản ICD: {gaps}.\n")
+    hw = R.get("history_window_check") or {}
+    if hw.get("verdict"):
+        chg = hw["relative_change_first_to_last"]
+        L.append("**Drift thật hay do cách ghi dữ liệu?** Đặc trưng tiền sử đếm trên toàn bộ quá khứ có trong cơ sở dữ liệu, "
+                 "nên lô sau có cửa sổ nhìn lại dài hơn. Thay đổi trung bình từ lô đầu đến lô cuối: " +
+                 ", ".join(f"{k} {v:+.0%}" for k, v in chg.items() if v is not None) + f" → **{hw['verdict']}**.\n")
+    att = [(r["period"], r["drift_attribution"]) for r in R["drift"]["periods"] if r.get("drift_attribution")]
+    if att:
+        L.append(_table(["Giai đoạn", "AUC miền (đủ đặc trưng)", "Bỏ tiền sử không giới hạn", "Bỏ thêm mã hành chính + ICD"],
+                        [[per, _f(a["full"]), _f(a.get("without_unbounded_history")), _f(a.get("without_history_and_coding"))]
+                         for per, a in att]))
+        L.append("\nAUC còn lại ở cột cuối là drift của chính bệnh nhân, xét nghiệm, sinh hiệu — phần đáng lo cho mô hình.\n")
+    for c, cs in (R.get("category_shift") or {}).items():
+        if cs.get("available") and (cs["new_categories"] or cs["vanished_categories"]):
+            L.append(f"**Đổi cách mã hóa `{c}`:** giá trị mới xuất hiện {cs['new_categories'] or '—'}, biến mất "
+                     f"{cs['vanished_categories'] or '—'} → PSI rất lớn của biến này là do đổi danh mục, không phải bệnh nhân.\n")
     tv = R["temporal_validation"]
     L.append(f"\n**Drift mô hình:** huấn luyện trên {', '.join(tv['train_periods'])} "
              f"(PR-AUC CV nội bộ {_f(tv['train_cv_pr_auc'])}), rồi đánh giá trên các giai đoạn sau:\n")
@@ -501,7 +532,6 @@ def write_report(R: dict, docs: Path) -> Path:
                          for r in R["maintenance"]["rows"]]))
         L.append(f"\n![Bảo trì]({'figures/' + figs['maintenance']})\n")
 
-    # 7
     L.append("## 7. Quy trình xem xét thủ công\n")
     rv = R.get("review_test") or R["review_dev"]
     L.append(f"Đánh giá trên {'tập test' if R.get('review_test') else 'dự đoán out-of-fold'}: "
@@ -528,6 +558,33 @@ def write_report(R: dict, docs: Path) -> Path:
                           _f(cf["roc_auc"]), _f(cf["ece"], 4)]]))
         L.append(f"\nBrier chuẩn hóa nhóm bị gắn cờ / nhóm còn lại = {_f(cv_.get('brier_scaled_ratio_lowconf_vs_confident'), 2)} "
                  "(> 1 nghĩa là mô hình thật sự kém hơn ở nhóm bị gắn cờ, luật có tác dụng).\n")
+    rs = R.get("review_rules_summary") or {}
+    if rs.get("high_risk_threshold_source"):
+        L.append(f"**Ngưỡng HIGH_RISK của hàng đợi:** {_f(rs['high_risk_threshold'])} theo {rs['high_risk_threshold_source']}.\n")
+    cbr = R.get("confidence_by_reason_test") or R.get("confidence_by_reason_dev")
+    if cbr:
+        L.append("**Từng lý do độ tin cậy thấp, xét riêng** (Brier chuẩn hóa nhóm cờ / phần còn lại; > 1 = lý do có tác dụng):\n")
+        L.append(_table(["Lý do", "% ca", "Tỷ lệ dương", "ROC-AUC nhóm cờ", "ROC-AUC còn lại", "Brier chuẩn hóa", "Có tác dụng?"],
+                        [[r["reason"], _pct(r["share"]), _pct(r.get("positive_rate")) if r.get("positive_rate") is not None else "–",
+                          _f(r.get("roc_auc_flagged")), _f(r.get("roc_auc_rest")), _f(r.get("brier_scaled_ratio"), 2),
+                          ("có" if r["works"] else "KHÔNG") if "works" in r else r.get("note", "")] for r in cbr]))
+        L.append("")
+    cf_ = R.get("conformal_test") or R.get("conformal_dev")
+    if cf_:
+        L.append(f"**Conformal Mondrian (α = {cf_['alpha']:.2f}):** độ phủ thực tế lớp 0 = {_pct(cf_['coverage_class0'])}, "
+                 f"lớp 1 = {_pct(cf_['coverage_class1'])} (mục tiêu ≥ {_pct(cf_['target_coverage'])}"
+                 f"{', đo trên test' if R.get('conformal_test') else ', trên tập hiệu chuẩn'}). "
+                 f"Tập {{0, 1}} (mô hình không loại được lớp nào): {_pct(cf_['share_ambiguous'])} số ca, vùng xác suất "
+                 f"[{_f(cf_['band'][0])}, {_f(cf_['band'][1])}]; tập rỗng {_pct(cf_['share_empty'])}.\n")
+    cq = R.get("capacity_queue_test") or R.get("capacity_queue_dev")
+    if cq:
+        L.append("**Hàng đợi theo năng lực review** (xếp theo ưu tiên rồi xác suất; chỉ xem được x% số ca):\n")
+        L.append(_table(["Năng lực", "Số ca xem", "% ca dương bắt được", "Tỷ lệ dương trong phần xem", "Ngoài phần xem",
+                         "Ca có cờ nhưng không kịp xem"],
+                        [[_pct(r["capacity"]), _n(r["n_reviewed"]), _pct(r["positives_captured_share"]),
+                          _pct(r["positive_rate_reviewed"]), _pct(r["positive_rate_not_reviewed"]),
+                          _n(r["overflow_flagged_not_reviewed"])] for r in cq]))
+        L.append("")
     L.append(f"![Risk–coverage]({'figures/' + figs['risk_coverage']})\n")
 
     if R.get("sensitivity"):
@@ -539,8 +596,11 @@ def write_report(R: dict, docs: Path) -> Path:
                           _f(r.get("oe_ratio"), 2), r.get("note", "")] for r in R["sensitivity"]]))
         L.append("")
 
-    # 8
-    L.append("## 8. Kết quả trên tập test (mở một lần)\n")
+    L.append("## 8. Kết quả trên tập test (mở sau khi chốt mô hình)\n")
+    if R.get("addendum_consistency"):
+        ac = R["addendum_consistency"]
+        L.append(f"> Lần mở BỔ SUNG (chỉ thêm phân tích, cùng mô hình đã chốt): PR-AUC test lần đầu "
+                 f"{_f(ac['pr_auc']['previous'])}, lần này {_f(ac['pr_auc']['now'])} (lệch {ac['max_abs_pr_auc_diff']:.4f}).\n")
     if "test" in R:
         T = R["test"]
         L.append(f"Test: {_n(T['rows'])} lượt nhập viện, {_n(T['patients'])} bệnh nhân, {_n(T['positives'])} ca tử vong. "
@@ -562,7 +622,6 @@ def write_report(R: dict, docs: Path) -> Path:
     else:
         L.append("Tập test **chưa mở**. Khi nhóm đã chốt mô hình, chạy lại với `--open-test`.\n")
 
-    # 9
     L.append("## 9. Gói mô hình\n")
     L.append(f"`{R['model_version']}`, gồm model + calibrator + 5 mô hình fold + ngưỡng + luật review + tham chiếu drift "
              f"+ SHA256SUMS. Gói nằm cục bộ ở `artifacts/models/{R.get('task', 'p1')}/{R['model_version']}/`"
@@ -589,7 +648,7 @@ def model_card(R: dict) -> str:
              f"ROC-AUC {c['roc_auc_mean']:.3f} ± {c['roc_auc_sd']:.3f}.", ""]
     if test:
         m, ci = test["metrics"], test["ci95"]
-        lines += [f"**Test (mở một lần):** PR-AUC {m['pr_auc']:.3f}{_ci(ci['pr_auc'])}, ROC-AUC {m['roc_auc']:.3f}"
+        lines += [f"**Test (mở sau khi chốt mô hình):** PR-AUC {m['pr_auc']:.3f}{_ci(ci['pr_auc'])}, ROC-AUC {m['roc_auc']:.3f}"
                   f"{_ci(ci['roc_auc'])}, Brier {m['brier']:.4f}, F1 {m['f1']:.3f}.", ""]
     lines += [f"**Ngưỡng:** MEDIUM ≥ {R['thresholds']['low_medium']:.3f}, HIGH ≥ {R['thresholds']['medium_high']:.3f} "
               "(xác suất đã hiệu chỉnh).", "",

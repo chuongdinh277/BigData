@@ -1,0 +1,102 @@
+\subsection{Problem Formulation}\label{sec:problem}\label{sec:data}
+\subsubsection{Scope and Subjects}
+\textbf{Nguồn dữ liệu.} MIMIC-IV v3.1~\cite{johnson2023mimiciv} gồm 22 bảng mô-đun \texttt{hosp} và 9 bảng mô-đun \texttt{icu}, khoảng 10~GB nén (csv.gz). Theo thoả thuận sử dụng dữ liệu của PhysioNet, dữ liệu chỉ nằm trong bucket S3 riêng tư; kho mã và báo cáo chỉ chứa số liệu tổng hợp, ô dưới 10 ca được che. Mỗi bệnh nhân có trường \texttt{anchor\_year\_group} cho biết khoảng ba năm thực tế của lượt khám, từ 2008--2010 đến 2020--2022; trường này là trục thời gian cho phân tích drift. Bảng~\ref{tab:table_sizes} cho quy mô các bảng pipeline đọc.
+
+\gen{table_sizes}
+
+\textbf{Đối tượng.} Lượt nhập viện thuộc cohort khi có mã chẩn đoán suy tim (ICD-9 428.x, 402.x1, 404.x1/x3; ICD-10 I50.x, I11.0, I13.0, I13.2, I09.81), bệnh nhân từ 18 tuổi và thời gian nhập, xuất viện hợp lệ. Từ 546.028 lượt nhập viện còn 80.746 lượt của 31.423 bệnh nhân (Bảng~\ref{tab:cohort_funnel}).
+
+\gen{cohort_funnel}
+
+\textbf{Phạm vi.} Hệ thống là nguyên mẫu nghiên cứu, hỗ trợ chứ không thay thế quyết định của bác sĩ. Dự đoán được thực hiện theo lô hoặc theo từng ca qua API; drift được giám sát theo lô thời gian. Người dùng gồm nhân viên y tế, người duyệt ca và nhóm vận hành.
+
+\subsubsection{Problem Statement}
+Gọi $\mathcal{A}$ là tập lượt nhập viện trong cohort. Với lượt $i$ và bài toán $k \in \{\mathrm{P1}, \mathrm{P2}, \mathrm{P3}\}$, ký hiệu $t_i^k$ là mốc dự đoán, $\mathcal{E}_i$ là tập sự kiện của bệnh nhân; mỗi sự kiện $e$ có thời điểm lấy mẫu $\tau(e)$ và thời điểm lưu vào hệ thống $s(e)$. Đặc trưng chỉ tổng hợp các sự kiện đã có trong hệ thống trước mốc:
+\begin{equation}
+x_i^k = g^k\big(\{e \in \mathcal{E}_i : \tau(e) \ge t_i^{\mathrm{win}},\ s(e) \le t_i^k\}\big),
+\end{equation}
+với $t_i^{\mathrm{win}}$ là đầu cửa sổ. Nhãn $y_i^k \in \{0,1\}$ là kết cục sau mốc. Bài toán học là tìm $\hat p^k = c^k \circ f^k$, gồm mô hình $f^k$ và bộ hiệu chuẩn $c^k$, sao cho
+\begin{equation}
+\max_{f^k, c^k}\ \mathrm{AP}\big(y^k, \hat p^k(x^k)\big) \ \text{ với }\ |\mathrm{O/E} - 1| \le \varepsilon
+\end{equation}
+trên bệnh nhân chưa xuất hiện trong tập huấn luyện, trong đó AP là PR-AUC. PR-AUC là mục tiêu tối ưu vì tỷ lệ dương thấp; hiệu chuẩn là ràng buộc vì xác suất được hiển thị cho bác sĩ. Hệ thống còn phải thoả bốn yêu cầu:
+\begin{itemize}
+\item \textbf{Không rò rỉ}: mọi giá trị đặc trưng khác rỗng phải truy được về một sự kiện hợp lệ theo (1); không bệnh nhân nào thuộc hai tập.
+\item \textbf{Mở rộng được}: thời gian tạo đặc trưng giảm khi thêm lõi hoặc thêm máy.
+\item \textbf{Tin cậy}: mỗi dự đoán kèm giải thích, độ bất định và cờ chuyển duyệt; hiệu năng được báo cáo theo nhóm con và theo thời gian.
+\item \textbf{Quan sát được}: sự cố dữ liệu $j$ xảy ra lúc $t_j^{\mathrm{occ}}$ cần được phát hiện lúc $t_j^{\mathrm{det}}$ và chẩn đoán lúc $t_j^{\mathrm{diag}}$ sớm nhất có thể, với tỷ lệ báo động giả thấp. Hai đại lượng cần tối thiểu hoá là
+\begin{gather}
+\mathrm{MTTD} = \frac{1}{J}\sum_j \big(t_j^{\mathrm{det}} - t_j^{\mathrm{occ}}\big), \\
+\mathrm{MTTDiag} = \frac{1}{J}\sum_j \big(t_j^{\mathrm{diag}} - t_j^{\mathrm{det}}\big).
+\end{gather}
+\end{itemize}
+
+\subsubsection{Inputs, Outputs and Data Sources}
+\textbf{Ba bài toán} (Bảng~\ref{tab:labels}). \emph{P1, tử vong trong viện}: dự đoán tại $\texttt{admittime} + 24$h; loại 6.978 lượt đã kết thúc trước giờ 24, trong đó có 417 ca tử vong. \emph{P2, tái nhập viện ngoài kế hoạch trong 30 ngày}: dự đoán lúc xuất viện; loại ca tử vong trong viện, chuyển viện, tự bỏ về, chuyển hospice và ca tử vong trong 30 ngày mà không tái nhập. \emph{P3, tử vong trong 90 ngày sau xuất viện}: dự đoán lúc xuất viện, dùng \texttt{deathtime} và \texttt{dod}. Đối chiếu nhãn giữa các nguồn dữ liệu không phát hiện ca mâu thuẫn nào.
+
+\gen{labels}
+
+\textbf{Đầu vào.} Đặc trưng P1 gồm 114 cột: nhân khẩu học và thông tin nhập viện (6), tiền sử từ các lượt trước (16, gồm số lần nhập viện và cờ bệnh nền), 20 xét nghiệm máu (81 cột: giá trị đầu, nhỏ nhất, lớn nhất, cuối và cờ thiếu) và 7 sinh hiệu ICU (11 cột). Xét nghiệm lấy trong cửa sổ $[\texttt{admittime} - 6\text{h},\ t]$ và chỉ lấy phép đo có \texttt{storetime} $\le t$. Giá trị ngoài khoảng sinh lý khai báo trước bị loại (Bảng~\ref{tab:feature_dictionary}). Đặc trưng P2, P3 gồm 146 cột, thêm xét nghiệm 48 giờ cuối, thời gian nằm viện và chẩn đoán của lượt. Sinh hiệu chỉ có ở ca nằm ICU trong 24 giờ đầu nên 77\% lượt P1 thiếu sinh hiệu.
+
+\gen{feature_dictionary}
+
+\textbf{Đầu ra.} Với mỗi ca, hệ thống trả thẻ tin cậy gồm xác suất thô và đã hiệu chuẩn, mức nguy cơ LOW, MEDIUM, HIGH, độ lệch giữa 5 mô hình fold, 5 yếu tố SHAP lớn nhất, kết quả kiểm tra đầu vào, cờ chuyển duyệt và phiên bản mô hình. Với mỗi lô, hệ thống trả báo cáo drift và, khi có nhãn, ROC-AUC và O/E theo thời gian.
+
+\textbf{Các lớp dữ liệu trên S3.} Bronze (csv.gz gốc, chỉ đọc) $\rightarrow$ Silver (Parquet theo lược đồ khai báo) $\rightarrow$ Processed (cohort, nhãn) $\rightarrow$ Gold (một dòng mỗi lượt nhập viện, kèm manifest) $\rightarrow$ gói mô hình.
+
+\subsubsection{Processing and Analysis Tasks}
+Bảng~\ref{tab:tasks} liệt kê các tác vụ và mục tiêu mà mỗi tác vụ phục vụ.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Các tác vụ xử lý và phân tích dữ liệu}\label{tab:tasks}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.07\columnwidth}>{\raggedright\arraybackslash}p{0.66\columnwidth}>{\raggedright\arraybackslash}p{0.13\columnwidth}}
+\toprule
+Mã & Tác vụ & Mục tiêu \\
+\midrule
+V1 & Nạp Bronze $\rightarrow$ Silver theo lược đồ khai báo & O1 \\
+V2 & Xác định cohort và nhãn P1, P2, P3 & O1 \\
+V3 & Tạo đặc trưng theo cửa sổ thời gian; đọc giá trị bị chặn & O1 \\
+V4 & Kiểm tra chất lượng, hợp đồng cột và lineage; ghi Gold & O1 \\
+V5 & Chia tập theo bệnh nhân, khoá sha256 & O2, O3 \\
+V6 & Huấn luyện, dò tham số, kiểm định chéo, so sánh ghép cặp & O2 \\
+V7 & Đánh giá phân biệt, ngưỡng, hiệu chuẩn, lợi ích ròng & O3 \\
+V8 & Giải thích SHAP và kiểm chứng giải thích & O4 \\
+V9 & Drift dữ liệu, drift nhãn, drift mô hình, chiến lược bảo trì & O5 \\
+V10 & Đánh giá nhóm con, hiệu chỉnh đa so sánh & O6 \\
+V11 & Gắn cờ chuyển duyệt, dự đoán conformal, hàng đợi theo năng lực & O7 \\
+V12 & Đóng gói mô hình, phục vụ API, giám sát sau triển khai & O3--O7 \\
+V13 & Giám sát từng lô Gold theo Data SLO & O1, O5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Assumptions and Constraints}
+\textbf{Giả định.} (A1) Mã ICD suy tim xác định đúng bệnh nhân suy tim. (A2) \texttt{storetime} phản ánh thời điểm kết quả có trong hệ thống. (A3) \texttt{anchor\_year\_group} xấp xỉ được trục thời gian thật. (A4) Tái nhập viện chỉ quan sát được tại cùng bệnh viện. (A5) Thang điểm lâm sàng được tái tạo xấp xỉ khi thiếu biến.
+
+\textbf{Ràng buộc.} (C1) Thoả thuận sử dụng dữ liệu PhysioNet: dữ liệu chỉ nằm trên S3 riêng tư, chỉ một thành viên chạy trên dữ liệu thật, không đưa dữ liệu vào công cụ AI trực tuyến. (C2) Tài nguyên: một EC2 m5.2xlarge (8 vCPU, 32~GB) và hạn mức 16 vCPU, nên cụm EMR tối đa hai node core. (C3) Máy chỉ bật khi chạy và tự tắt khi xong. (C4) Tập test chỉ mở sau khi chốt mô hình. (C5) Chủng tộc và bảo hiểm chỉ dùng để đánh giá công bằng, không làm đầu vào.
+
+\subsection{Related Works}
+\subsubsection{Existing Studies and Solutions}
+\textbf{Dự đoán nguy cơ trong suy tim.} GWTG-HF~\cite{peterson2010gwtg} dự đoán tử vong trong viện từ bảy biến dễ thu thập, đạt ROC-AUC khoảng 0,75 trên dữ liệu gốc. HOSPITAL~\cite{donze2013hospital} và LACE~\cite{vanwalraven2010lace} dự đoán tái nhập viện, thường chỉ đạt ROC-AUC 0,60--0,72 khi kiểm định ngoài. Các nghiên cứu học máy trên bệnh án điện tử cho thấy cây tăng cường nhỉnh hơn hồi quy logistic, nhưng lợi thế này thường bị đánh giá quá cao khi quy trình đánh giá chưa chặt chẽ~\cite{christodoulou2019systematic}.
+
+\textbf{MIMIC và dữ liệu lớn trong y tế.} MIMIC-IV~\cite{johnson2023mimiciv} là bộ bệnh án điện tử có kiểm soát truy cập của Beth Israel Deaconess Medical Center, gồm các lượt nhập viện từ 2008 đến 2022. MIMIC-Extract~\cite{wang2020mimicextract} tiền xử lý MIMIC-III trên một máy chủ PostgreSQL và tập trung vào bệnh nhân ICU; cách làm này phù hợp với dữ liệu nằm trong một cơ sở dữ liệu nhưng không tách lưu trữ khỏi tính toán và không mở rộng ra nhiều máy. Kiến trúc lakehouse~\cite{armbrust2021lakehouse} giải quyết vấn đề này bằng định dạng cột mở trên kho đối tượng, nhưng chưa được áp dụng cho bài toán dự đoán suy tim trên MIMIC-IV.
+
+\textbf{AI đáng tin cậy trong y tế.} Hiệu chuẩn là điểm yếu phổ biến của các mô hình dự đoán~\cite{van2019calibration}. Thuật toán y tế có thể thiên lệch theo chủng tộc qua biến đại diện~\cite{obermeyer2019dissecting}. Phần lớn mô hình dự đoán COVID-19 có nguy cơ thiên lệch cao do thiếu hiệu chuẩn và kiểm định ngoài~\cite{wynants2020prediction}.
+
+\subsubsection{Limitations and Research Gaps}\label{sec:gaps}
+Bảng~\ref{tab:gaps} tóm tắt hạn chế của từng nhóm giải pháp và cách tiếp cận của HeartGuard AI. Mỗi nhóm giải pháp tập trung vào một khâu, chưa kết nối thành hệ thống và chưa phát hiện được các lỗi mà chỉ số phân biệt không phản ánh. Khoảng trống mà HeartGuard AI hướng tới là kết nối xử lý dữ liệu phân tán, mô hình và các phép kiểm chứng độ tin cậy trong một quy trình tái lập được, trong đó mỗi khâu có số đo riêng.
+
+\begin{table}[!tp]\centering\footnotesize
+\caption{Hạn chế của các nhóm giải pháp hiện có và cách tiếp cận của HeartGuard AI}\label{tab:gaps}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.36\columnwidth}}
+\toprule
+Nhóm giải pháp & Hạn chế & HeartGuard AI \\
+\midrule
+Thang điểm lâm sàng & Ít biến, ROC-AUC 0,60--0,75; không dùng phần lớn dữ liệu bệnh án & 114--146 đặc trưng từ 606 triệu dòng; đối chứng trên cùng tập con bệnh nhân \\
+Mô hình học máy trên MIMIC & Chủ yếu báo cáo AUC; ít báo cáo hiệu chuẩn, nhóm con, drift & Tám lớp kiểm chứng; chia tập theo bệnh nhân; tập test mở sau khi chốt mô hình \\
+Pipeline tiền xử lý một máy & Không mở rộng được; không kiểm tra rò rỉ từng giá trị & Spark trên S3 và EMR; kiểm tra lineage từng giá trị \\
+Khung AI đáng tin cậy & Danh mục khuyến nghị, chưa thành hệ thống & Thư viện dùng chung cho đánh giá và API; thẻ tin cậy, hàng đợi duyệt ca \\
+Giám sát drift đơn biến & Ngưỡng PSI cố định báo động giả khi lô nhỏ & Ngưỡng null theo cỡ lô; bộ phân loại miền; bảo trì dựa trên O/E và PR-AUC \\
+\bottomrule
+\end{tabular}
+\end{table}

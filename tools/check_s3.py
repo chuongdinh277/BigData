@@ -17,7 +17,6 @@ import sys
 from collections import defaultdict
 
 BUCKET = os.environ.get("HG_BUCKET", "heartguard-mimic-group11")
-# Lớp → các tiền tố con mong đợi (dùng để báo thiếu)
 EXPECTED = {
     "bronze/mimiciv/3.1/hosp/": ["patients.csv.gz", "admissions.csv.gz", "diagnoses_icd.csv.gz", "labevents.csv.gz", "omr.csv.gz"],
     "bronze/mimiciv/3.1/icu/": ["icustays.csv.gz", "chartevents.csv.gz", "d_items.csv.gz"],
@@ -54,7 +53,6 @@ def main() -> int:
         print(f"[LỖI] Không có thông tin đăng nhập AWS hợp lệ: {e}")
         return 2
 
-    # 1. Tổng quan theo thư mục cấp 2–4
     sizes, counts = defaultdict(int), defaultdict(int)
     keys = []
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET):
@@ -70,13 +68,11 @@ def main() -> int:
         print(f"{g:60} {counts[g]:>8,} {human(sizes[g]):>12}")
     print(f"{'TỔNG':60} {len(keys):>8,} {human(sum(sizes.values())):>12}\n")
 
-    # 2. Thiếu gì so với cấu trúc mong đợi
     missing = [f"{p}{c}" for p, cs in EXPECTED.items() for c in cs if not any(k.startswith(p + c) for k in keys)]
     print("Thiếu so với cấu trúc dự án:" if missing else "Đủ mọi tiền tố mong đợi.")
     for m in missing:
         print("  -", m)
 
-    # 3. Manifest Gold và split (chỉ phần tổng hợp)
     print("\nManifest Gold:")
     for k in sorted(k for k in keys if k.startswith("gold/") and k.endswith("_manifest.json")):
         m = json.loads(s3.get_object(Bucket=BUCKET, Key=k)["Body"].read())

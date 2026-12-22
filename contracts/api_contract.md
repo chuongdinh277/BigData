@@ -20,10 +20,17 @@
 | POST | `/predict/{task}` | Dự đoán + hiệu chỉnh + review flag (+ SHAP tùy chọn) | TV1, TV2 |
 | POST | `/explain/{task}` | SHAP chi tiết cho một ca | TV3 |
 | POST | `/validate/{task}` | Kiểm tra chất lượng đầu vào, không dự đoán | TV4 |
+| POST | `/extract/{task}` | Thân request là file PDF (`Content-Type: application/pdf`, ≤ 10 MB) → `fields` điền sẵn form, `evidence` (dòng gốc), `notes` (quy đổi đơn vị). Không dự đoán, không lưu file; PDF scan dạng ảnh → 422 | TV4 |
+| GET | `/worklist/{task}/template` | CSV mẫu (BOM UTF-8): `case_id` + cột đặc trưng, kèm các ca demo | TV4 |
+| POST | `/worklist/{task}?capacity=0.10&save=true` | Thân là CSV (≤ 5000 dòng, `,` hoặc `;`) → `n`, `k`, `rows` đã xếp hạng (ca có cờ trước, theo ưu tiên rồi xác suất), `validated_capture` từ `capacity_queue_test`. `save=true` lưu mọi dự đoán nhưng chỉ đưa ca có cờ trong top-k vào hàng đợi; cột lạ bị bỏ, không lưu | TV4 |
+| POST | `/outcomes/{task}/csv` (quản trị) | Thân là CSV: `prediction_id` hoặc `case_id` (ghép dự đoán mới nhất) và `label` (1/0, có/không) → `created`, `updated`, `not_found`, `invalid`. `GET /monitoring/{task}` trả thêm `recommendation` (`level`, `action` ∈ none / monitor / collect_outcomes / recalibrate / retrain, `text`, `evidence_v2`) | TV4 |
 | GET | `/predictions` | Lịch sử dự đoán (lọc theo task, ngày) | TV5 |
 | GET | `/reviews` | Hàng đợi xem xét (lọc theo trạng thái) | TV2 |
 | PATCH | `/reviews/{review_id}` | Cập nhật trạng thái/ghi chú | TV2 |
 | GET | `/reports/{task}/{kind}` | Báo cáo offline: `metrics`, `calibration`, `subgroup`, `drift`, `robustness` | TV5 |
+| PUT | `/predictions/{id}/outcome` 🔒 | Ghi kết cục thật `{label: 0\|1, recorded_by, note?}`; ghi lại sẽ sửa bản cũ | Chưởng |
+| POST | `/outcomes` 🔒 | Ghi kết cục theo lô `{recorded_by, items: [{prediction_id, label}]}` → `{created, updated, not_found}` | Chưởng |
+| GET | `/monitoring/{task}` 🔒 | Giám sát drift dữ liệu + drift mô hình theo cửa sổ (`mode=batch\|day`, `size` 30–5000) | Chưởng |
 
 ## `POST /predict/{task}`
 
@@ -91,3 +98,28 @@ Trạng thái: `PENDING → IN_REVIEW → REVIEWED | ESCALATED`
 | `review_audit` | id, review_id, old_status, new_status, actor, at |
 
 Chỉ lưu **ca giả lập hoặc ca demo đã khử định danh**. Không lưu dữ liệu MIMIC thật trong PostgreSQL của ứng dụng.
+
+
+## `GET /monitoring/{task}` 🔒
+
+Chỉ xét dự đoán của phiên bản mô hình đang phục vụ. Trả (rút gọn):
+
+```json
+{
+  "task": "p1", "model_version": "...", "demo": false, "reference_n": 2118,
+  "baseline": {"roc_auc": 0.80, "pr_auc": 0.36, "positive_rate": 0.11, "ece": 0.01},
+  "n_predictions": 1200, "n_labeled": 1000,
+  "status": "CẢNH BÁO",
+  "current": {"data_status": "CẢNH BÁO", "data_window": "Lô 6", "model_status": "CẢNH BÁO", "model_window": "Lô 5"},
+  "alerts": ["Mô hình (Lô 5): Tỷ lệ biến cố thật 13.5% cao hơn dự đoán 6.5% (O/E 2.09, z = +4.1)"],
+  "windows": [{
+    "window": "Lô 1", "start": "...", "end": "...", "n": 200, "n_labeled": 200, "label_coverage": 1.0,
+    "data": {"status": "ỔN ĐỊNH", "n_drifted": 1, "n_features": 114, "score_psi": 0.05,
+             "top_features": [{"feature": "ntprobnp_first", "psi": 0.20, "null_threshold": 0.18, "drifted": true}]},
+    "model": {"status": "ỔN ĐỊNH", "observed_rate": 0.055, "mean_predicted": 0.065, "oe_ratio": 0.84, "oe_z": -0.6,
+              "roc_auc": 0.68, "pr_auc": 0.24, "brier": 0.05, "ece": 0.02}
+  }]
+}
+```
+
+Trạng thái: `ỔN ĐỊNH` · `THEO DÕI` · `CẢNH BÁO` · `CHƯA ĐỦ MẪU` (cửa sổ < 30 ca) · `CHƯA ĐỦ NHÃN` (< 30 ca có kết cục).

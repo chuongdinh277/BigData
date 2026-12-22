@@ -1,0 +1,268 @@
+\begin{thebibliography}{10}
+
+\bibitem{iso29148}
+{ISO/IEC/IEEE}.
+\newblock {ISO/IEC/IEEE 29148:2018 Systems and software engineering -- Life
+  cycle processes -- Requirements engineering}, 2018.
+
+\bibitem{iso42010}
+{ISO/IEC/IEEE}.
+\newblock {ISO/IEC/IEEE 42010:2022 Software, systems and enterprise --
+  Architecture description}, 2022.
+
+\bibitem{ieee1016}
+{IEEE}.
+\newblock {IEEE Std 1016-2009 IEEE Standard for Information Technology --
+  Systems Design -- Software Design Descriptions}, 2009.
+
+\bibitem{iso25010}
+{ISO/IEC}.
+\newblock {ISO/IEC 25010:2023 Systems and software Quality Requirements and
+  Evaluation (SQuaRE) -- Product quality model}, 2023.
+
+\bibitem{arc42}
+Gernot Starke and Peter Hruschka.
+\newblock {arc42 -- Template for documentation of software and system
+  architecture}.
+\newblock \url{https://arc42.org}, 2023.
+
+\bibitem{c4model}
+Simon Brown.
+\newblock {The {C4} model for visualising software architecture}.
+\newblock \url{https://c4model.com}, 2023.
+
+\bibitem{ganesarson}
+Chris Gane and Trish Sarson.
+\newblock {\em {Structured Systems Analysis: Tools and Techniques}}.
+\newblock Prentice-Hall, 1979.
+
+\bibitem{uml25}
+{Object Management Group}.
+\newblock {Unified Modeling Language ({UML}) Version 2.5.1}, 2017.
+
+\bibitem{savarese2023global}
+Gianluigi Savarese, Peter~Moritz Becher, Lars~H. Lund, Petar Seferovic,
+  Giuseppe M.~C. Rosano, and Andrew J.~S. Coats.
+\newblock Global burden of heart failure: a comprehensive and updated review of
+  epidemiology.
+\newblock {\em Cardiovasc. Res.}, 118(17):3272--3287, January 2023.
+\newblock doi: \href{https://doi.org/10.1093/cvr/cvac013}{10.1093/cvr/cvac013}.
+
+\bibitem{johnson2023mimiciv}
+Alistair E.~W. Johnson, Lucas Bulgarelli, Lu~Shen, et~al.
+\newblock {MIMIC-IV}, a freely accessible electronic health record dataset.
+\newblock {\em Sci. Data}, 10(1), January 2023.
+\newblock doi:
+  \href{https://doi.org/10.1038/s41597-022-01899-x}{10.1038/s41597-022-01899-x}.
+
+\bibitem{peterson2010gwtg}
+Pamela~N. Peterson, John~S. Rumsfeld, Li~Liang, et~al.
+\newblock A validated risk score for in-hospital mortality in patients with
+  heart failure from the {American Heart Association Get With the Guidelines}
+  program.
+\newblock {\em Circ. Cardiovasc. Qual. Outcomes}, 3(1):25--32, January 2010.
+\newblock doi:
+  \href{https://doi.org/10.1161/CIRCOUTCOMES.109.854877}{10.1161/CIRCOUTCOMES.109.854877}.
+
+\bibitem{donze2013hospital}
+Jacques Donz{\'e}, Drahomir Aujesky, Deborah Williams, and Jeffrey~L.
+  Schnipper.
+\newblock Potentially avoidable 30-day hospital readmissions in medical
+  patients: derivation and validation of a prediction model.
+\newblock {\em JAMA Intern. Med.}, 173(8):632--638, April 2013.
+\newblock doi:
+  \href{https://doi.org/10.1001/jamainternmed.2013.3023}{10.1001/jamainternmed.2013.3023}.
+
+\bibitem{vanwalraven2010lace}
+Carl van Walraven, Irfan~A. Dhalla, Chaim Bell, et~al.
+\newblock Derivation and validation of an index to predict early death or
+  unplanned readmission after discharge from hospital to the community.
+\newblock {\em CMAJ}, 182(6):551--557, April 2010.
+\newblock doi: \href{https://doi.org/10.1503/cmaj.091117}{10.1503/cmaj.091117}.
+
+\bibitem{grinsztajn2022tree}
+L{\'e}o Grinsztajn, Edouard Oyallon, and Ga{\"e}l Varoquaux.
+\newblock Why do tree-based models still outperform deep learning on typical
+  tabular data?
+\newblock In {\em Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), Datasets
+  Benchmarks Track}, 2022.
+\newblock doi:
+  \href{https://doi.org/10.52202/068431-0037}{10.52202/068431-0037}.
+
+\bibitem{christodoulou2019systematic}
+Evangelia Christodoulou, Jie Ma, Gary~S. Collins, Ewout~W. Steyerberg, Jan~Y.
+  Verbakel, and Ben Van~Calster.
+\newblock A systematic review shows no performance benefit of machine learning
+  over logistic regression for clinical prediction models.
+\newblock {\em J. Clin. Epidemiol.}, 110:12--22, June 2019.
+\newblock doi:
+  \href{https://doi.org/10.1016/j.jclinepi.2019.02.004}{10.1016/j.jclinepi.2019.02.004}.
+
+\bibitem{wang2020mimicextract}
+Shirly Wang, Matthew B.~A. McDermott, Geeticka Chauhan, Marzyeh Ghassemi,
+  Michael~C. Hughes, and Tristan Naumann.
+\newblock {MIMIC-Extract}: a data extraction, preprocessing, and representation
+  pipeline for {MIMIC-III}.
+\newblock In {\em Proc. ACM Conf. Health, Inference, Learn. (CHIL)}, pages
+  222--235, April 2020.
+\newblock doi:
+  \href{https://doi.org/10.1145/3368555.3384469}{10.1145/3368555.3384469}.
+
+\bibitem{zaharia2016spark}
+Matei Zaharia, Reynold~S. Xin, Patrick Wendell, et~al.
+\newblock Apache {Spark}: a unified engine for big data processing.
+\newblock {\em Commun. ACM}, 59(11):56--65, November 2016.
+\newblock doi: \href{https://doi.org/10.1145/2934664}{10.1145/2934664}.
+
+\bibitem{armbrust2021lakehouse}
+Michael Armbrust, Ali Ghodsi, Reynold Xin, and Matei Zaharia.
+\newblock Lakehouse: a new generation of open platforms that unify data
+  warehousing and advanced analytics.
+\newblock In {\em Proc. Conf. Innov. Data Syst. Res. (CIDR)}, 2021.
+
+\bibitem{collins2024tripodai}
+Gary~S. Collins, Karel G.~M. Moons, Paula Dhiman, et~al.
+\newblock {TRIPOD+AI} statement: updated guidance for reporting clinical
+  prediction models that use regression or machine learning methods.
+\newblock {\em BMJ}, 385:e078378, April 2024.
+\newblock doi:
+  \href{https://doi.org/10.1136/bmj-2023-078378}{10.1136/bmj-2023-078378}.
+
+\bibitem{van2019calibration}
+Ben Van~Calster, David~J. McLernon, Maarten van Smeden, Laure Wynants, and
+  Ewout~W. Steyerberg.
+\newblock Calibration: the {Achilles} heel of predictive analytics.
+\newblock {\em BMC Med.}, 17(1):230, December 2019.
+\newblock doi:
+  \href{https://doi.org/10.1186/s12916-019-1466-7}{10.1186/s12916-019-1466-7}.
+
+\bibitem{wynants2020prediction}
+Laure Wynants, Ben Van~Calster, Gary~S. Collins, et~al.
+\newblock Prediction models for diagnosis and prognosis of {COVID-19}:
+  systematic review and critical appraisal.
+\newblock {\em BMJ}, 369:m1328, April 2020.
+\newblock doi: \href{https://doi.org/10.1136/bmj.m1328}{10.1136/bmj.m1328}.
+
+\bibitem{lundberg2017unified}
+Scott~M. Lundberg and Su-In Lee.
+\newblock A unified approach to interpreting model predictions.
+\newblock In {\em Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, pages
+  4765--4774, 2017.
+
+\bibitem{lundberg2020local}
+Scott~M. Lundberg, Gabriel Erion, Hugh Chen, et~al.
+\newblock From local explanations to global understanding with explainable {AI}
+  for trees.
+\newblock {\em Nat. Mach. Intell.}, 2(1):56--67, January 2020.
+\newblock doi:
+  \href{https://doi.org/10.1038/s42256-019-0138-9}{10.1038/s42256-019-0138-9}.
+
+\bibitem{adebayo2018sanity}
+Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt,
+  and Been Kim.
+\newblock Sanity checks for saliency maps.
+\newblock In {\em Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2018.
+
+\bibitem{finlayson2021clinician}
+Samuel~G. Finlayson, Adarsh Subbaswamy, Karandeep Singh, et~al.
+\newblock The clinician and dataset shift in artificial intelligence.
+\newblock {\em N. Engl. J. Med.}, 385(3):283--286, July 2021.
+\newblock doi:
+  \href{https://doi.org/10.1056/NEJMc2104626}{10.1056/NEJMc2104626}.
+
+\bibitem{rabanser2019failing}
+Stephan Rabanser, Stephan G{\"u}nnemann, and Zachary~C. Lipton.
+\newblock Failing loudly: an empirical study of methods for detecting dataset
+  shift.
+\newblock In {\em Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2019.
+
+\bibitem{obermeyer2019dissecting}
+Ziad Obermeyer, Brian Powers, Christine Vogeli, and Sendhil Mullainathan.
+\newblock Dissecting racial bias in an algorithm used to manage the health of
+  populations.
+\newblock {\em Science}, 366(6464):447--453, October 2019.
+\newblock doi:
+  \href{https://doi.org/10.1126/science.aax2342}{10.1126/science.aax2342}.
+
+\bibitem{geifman2017selective}
+Yonatan Geifman and Ran El-Yaniv.
+\newblock Selective classification for deep neural networks.
+\newblock In {\em Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017.
+
+\bibitem{mozannar2020consistent}
+Hussein Mozannar and David Sontag.
+\newblock Consistent estimators for learning to defer to an expert.
+\newblock In {\em Proc. Int. Conf. Mach. Learn. (ICML)}, pages 7076--7087,
+  2020.
+
+\bibitem{saito2015precision}
+Takaya Saito and Marc Rehmsmeier.
+\newblock The precision-recall plot is more informative than the {ROC} plot
+  when evaluating binary classifiers on imbalanced datasets.
+\newblock {\em PLoS ONE}, 10(3):e0118432, March 2015.
+\newblock doi:
+  \href{https://doi.org/10.1371/journal.pone.0118432}{10.1371/journal.pone.0118432}.
+
+\bibitem{vickers2006decision}
+Andrew~J. Vickers and Elena~B. Elkin.
+\newblock Decision curve analysis: a novel method for evaluating prediction
+  models.
+\newblock {\em Med. Decis. Making}, 26(6):565--574, November 2006.
+\newblock doi:
+  \href{https://doi.org/10.1177/0272989X06295361}{10.1177/0272989X06295361}.
+
+\bibitem{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock {\em Scand. J. Statist.}, 6(2):65--70, 1979.
+
+\bibitem{benjamini1995controlling}
+Yoav Benjamini and Yosef Hochberg.
+\newblock Controlling the false discovery rate: A practical and powerful
+  approach to multiple testing.
+\newblock {\em J. R. Stat. Soc. Ser. B (Methodol.)}, 57(1):289--300, January
+  1995.
+\newblock doi:
+  \href{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}{10.1111/j.2517-6161.1995.tb02031.x}.
+
+\bibitem{hanley1982meaning}
+James~A. Hanley and Barbara~J. McNeil.
+\newblock The meaning and use of the area under a receiver operating
+  characteristic ({ROC}) curve.
+\newblock {\em Radiology}, 143(1):29--36, April 1982.
+\newblock doi:
+  \href{https://doi.org/10.1148/radiology.143.1.7063747}{10.1148/radiology.143.1.7063747}.
+
+\bibitem{vovk2005algorithmic}
+Vladimir Vovk, Alex Gammerman, and Glenn Shafer.
+\newblock {\em Algorithmic Learning in a Random World}.
+\newblock Springer, New York, NY, USA, 2005.
+\newblock doi: \href{https://doi.org/10.1007/b106715}{10.1007/b106715}.
+
+\bibitem{angelopoulos2023conformal}
+Anastasios~N. Angelopoulos and Stephen Bates.
+\newblock Conformal prediction: A gentle introduction.
+\newblock {\em Found. Trends Mach. Learn.}, 16(4):494--591, March 2023.
+\newblock doi: \href{https://doi.org/10.1561/2200000101}{10.1561/2200000101}.
+
+\bibitem{vanbuuren2011mice}
+Stef van Buuren and Karin Groothuis-Oudshoorn.
+\newblock mice: Multivariate imputation by chained equations in {R}.
+\newblock {\em J. Stat. Softw.}, 45(3):1--67, 2011.
+\newblock doi:
+  \href{https://doi.org/10.18637/jss.v045.i03}{10.18637/jss.v045.i03}.
+
+\bibitem{little2019statistical}
+Roderick J.~A. Little and Donald~B. Rubin.
+\newblock {\em Statistical Analysis with Missing Data}.
+\newblock Wiley, Hoboken, NJ, USA, 3 edition, 2019.
+\newblock doi:
+  \href{https://doi.org/10.1002/9781119482260}{10.1002/9781119482260}.
+
+\bibitem{kdigo2012aki}
+{Kidney Disease: Improving Global Outcomes (KDIGO) Acute Kidney Injury Work
+  Group}.
+\newblock {KDIGO} clinical practice guideline for acute kidney injury.
+\newblock {\em Kidney Int. Suppl.}, 2(1):1--138, March 2012.
+
+\end{thebibliography}

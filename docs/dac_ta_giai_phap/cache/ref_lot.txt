@@ -1,0 +1,41 @@
+\contentsline {table}{\numberline {0.1}{\ignorespaces Thành viên nhóm và vai trò chính}}{3}{table.caption.1}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Đặc tả ba bài toán theo PICOTS (MIMIC-IV v3.1, Dataset v1.1)}}{11}{table.caption.4}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Phễu cohort (\code {results/data/verified_v1.json})}}{11}{table.caption.5}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Giả định và ràng buộc}}{13}{table.caption.7}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Tác nhân của hệ thống}}{14}{table.caption.8}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Yêu cầu chức năng}}{15}{table.3.2}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Yêu cầu phi chức năng}}{17}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Ma trận truy vết yêu cầu → thành phần → kiểm thử → bằng chứng}}{18}{table.3.4}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Trách nhiệm của từng container}}{21}{table.caption.11}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Mô-đun mã nguồn và trách nhiệm}}{23}{table.caption.13}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Các tầng dữ liệu trên S3 (kiến trúc medallion)}}{24}{table.caption.14}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Bản ghi quyết định kiến trúc}}{25}{table.4.4}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Đặc tả tiến trình DFD mức 1}}{27}{table.5.1}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Từ điển kho dữ liệu}}{28}{table.caption.18}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Tổng quan thuật toán và tham số chính}}{34}{table.caption.25}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Tám lý do gắn cờ (\code {trustworthy_ai/review.py})}}{37}{table.caption.26}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Bảng quyết định khuyến nghị bảo trì (\code {monitoring.recommend}, xét từ trên xuống)}}{39}{table.caption.27}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces Sáu hợp đồng bàn giao giữa các phân hệ}}{41}{table.caption.28}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Các tệp trong gói mô hình (\code {trustworthy_ai/bundle.py})}}{42}{table.caption.29}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Danh mục endpoint}}{42}{table.7.3}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Các trường của yêu cầu}}{43}{table.7.4}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Các trường của phản hồi 200 (rút gọn)}}{43}{table.7.5}%
+\contentsline {table}{\numberline {7.6}{\ignorespaces Mã lỗi của API}}{44}{table.caption.30}%
+\contentsline {table}{\numberline {7.7}{\ignorespaces Lệnh vận hành chính}}{45}{table.caption.32}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Nút triển khai và cấu hình}}{46}{table.caption.34}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Ba môi trường chạy cùng một mã nguồn}}{47}{table.caption.35}%
+\contentsline {table}{\numberline {8.3}{\ignorespaces Biến cấu hình}}{47}{table.8.3}%
+\contentsline {table}{\numberline {8.4}{\ignorespaces Biện pháp bảo mật theo lớp}}{49}{table.caption.37}%
+\contentsline {table}{\numberline {9.1}{\ignorespaces Câu hỏi đánh giá, chỉ số và dữ liệu}}{50}{table.9.1}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Các mức kiểm thử}}{51}{table.caption.38}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Tiêu chí chấp nhận và kết quả nghiệm thu}}{52}{table.caption.39}%
+\contentsline {table}{\numberline {9.4}{\ignorespaces Kết quả trên tập test (mở sau khi chốt mô hình, CI 95\% bootstrap theo bệnh nhân)}}{52}{table.caption.40}%
+\contentsline {table}{\numberline {9.5}{\ignorespaces Kết quả xử lý dữ liệu lớn (\code {results/benchmark/})}}{53}{table.caption.41}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Kết quả độ tin cậy L1--L8 (P1 trừ khi ghi khác)}}{53}{table.caption.42}%
+\contentsline {table}{\numberline {9.7}{\ignorespaces Kết quả giám sát chất lượng dữ liệu (\code {results/observability/}, dữ liệu giả)}}{53}{table.caption.43}%
+\contentsline {table}{\numberline {9.8}{\ignorespaces Rủi ro, giới hạn và biện pháp}}{54}{table.caption.44}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Thuật ngữ và chữ viết tắt}}{56}{table.A.1}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Hai mươi xét nghiệm máu (mỗi xét nghiệm sinh 4--5 cột: đầu, nhỏ nhất, lớn nhất, cuối, cờ thiếu)}}{57}{table.A.2}%
+\contentsline {table}{\numberline {A.3}{\ignorespaces Bảy sinh hiệu ICU (cửa sổ $[t^{\text {vào}}, t^{\text {vào}}+24\text {h}]$)}}{57}{table.caption.45}%
+\contentsline {table}{\numberline {A.4}{\ignorespaces Vai trò trong nhóm}}{58}{table.caption.46}%
+\contentsline {table}{\numberline {A.5}{\ignorespaces Người giao và người nhận của sáu hợp đồng}}{58}{table.caption.47}%
