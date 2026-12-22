@@ -4,11 +4,8 @@ import { api, pct, PredictionRow, Task } from "../api";
 import { useTask } from "../components/TaskContext";
 import { ErrorBox, RiskPill } from "../components/ui";
 
-// Tên kết cục thật theo bài toán (nhãn 1)
 const EVENT: Record<Task, string> = { p1: "Tử vong", p2: "Tái nhập", p3: "Tử vong 90 ngày" };
 
-/** Lịch sử dự đoán (cổng người dùng): mọi dự đoán đều truy vết được về phiên bản mô hình và thời điểm.
- * Cột Kết cục: ghi điều đã xảy ra thật (cần khoá quản trị khi bật) để giám sát drift mô hình. */
 export default function History() {
   const { setLast } = useTask();
   const nav = useNavigate();

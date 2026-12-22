@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# DEMO BIG DATA — chạy pipeline Spark trên MIMIC-IV THẬT trong S3 và CHỈ in số tổng hợp (DUA PhysioNet).
-#
-# Chạy trên EC2 có IAM Role đọc bucket (venv ~/venv-hg có pyspark + Java 17):
-#   HG_BUCKET=<bucket> bash tools/demo_bigdata.sh          # 8 core, ~4–5 phút
-#   HG_BUCKET=<bucket> bash tools/demo_bigdata.sh 4        # số core tuỳ chọn
-# Xem Spark UI trực tiếp khi job chạy (job, stage, DAG, executor):
-#   ssh -L 4040:localhost:4040 ubuntu@<ip-ec2>   →   mở http://localhost:4040
-#
-# Kịch bản 5 bước (mỗi bước in tiêu đề để thuyết trình):
-#   1. Quy mô dữ liệu thật: 11 bảng, ~607 triệu dòng; pandas nạp labevents bị hết bộ nhớ.
-#   2. Phễu thu gọn labevents 158 triệu → 2,6 triệu dòng và kế hoạch BroadcastHashJoin.
-#   3. CHẠY THẬT job đặc trưng P1 trên toàn bộ dữ liệu (Spark local[n]) → bảng Gold 73.768 dòng.
-#   4. Cổng chất lượng: đối chiếu số dòng/số ca dương đã kiểm chứng.
-#   5. Khả năng mở rộng: một máy 1–8 core và cụm EMR 1–2 node (số đã đo).
-# Bảng Gold demo ghi vào gold/p1/_demo rồi bị xoá ở cuối; bản Gold chính (v1_1) không bị đụng tới.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f "$HOME/venv-hg/bin/activate" ] && source "$HOME/venv-hg/bin/activate"

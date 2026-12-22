@@ -1,0 +1,35 @@
+\documentclass[border=0pt]{standalone}
+\input{common}
+\begin{document}\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8.5}{10.5}\selectfont, text=ink]
+\path[use as bounding box] (0,0) rectangle (18.1,7.9);
+\node[hdr] at (0,7.9) {TỶ LỆ BIẾN CỐ THẬT THEO MỨC NGUY CƠ (TẬP TEST)};
+% trục
+\draw[gry!50] (0.9,1.6) -- (8.8,1.6);
+\foreach \v in {0,10,20,30}{ \pgfmathsetmacro\yy{1.6+\v*0.14} \draw[gry!25] (0.9,\yy) -- (8.8,\yy); \node[anchor=east, font=\fontsize{7}{8}\selectfont, text=gry] at (0.85,\yy) {\v\%}; }
+\foreach \g/\lab/\a/\b/\c/\na/\nb/\nc in {0/{P1 tử vong trong viện}/1.3/7.6/32.4/{1,3}/{7,6}/{32,4}, 1/{P2 tái nhập 30 ngày}/13.6/20.2/35.5/{13,6}/{20,2}/{35,5}, 2/{P3 tử vong 90 ngày}/3.3/12.6/31.8/{3,3}/{12,6}/{31,8}}{
+ \pgfmathsetmacro\x{1.2+\g*2.6}
+ \foreach \k/\h/\n/\col in {0/\a/\na/grn,1/\b/\nb/orng,2/\c/\nc/red}{
+   \pgfmathsetmacro\xx{\x+\k*0.68}
+   \fill[\col] (\xx,1.6) rectangle ++(0.56,\h*0.14);
+   \node[anchor=south, font=\fontsize{7.5}{8}\selectfont\bfseries, text=\col] at (\xx+0.28,1.6+\h*0.14) {\n};}
+ \node[anchor=north, font=\fontsize{8}{9}\selectfont\bfseries, text width=2.4cm, align=center] at (\x+0.96,1.5) {\lab};}
+\foreach \k/\t/\col in {0/LOW/grn,1/MEDIUM/orng,2/HIGH/red}{ \fill[\col] (1.0+\k*1.9,7.15) rectangle ++(0.3,0.22); \node[anchor=west, font=\fontsize{7.5}{9}\selectfont] at (1.35+\k*1.9,7.26) {\t}; }
+% bảng ngưỡng MEDIUM
+\node[hdr] at (9.4,7.9) {TẠI NGƯỠNG MEDIUM (ĐỘ NHẠY MỤC TIÊU 80\%)};
+\fill[navy] (9.4,6.75) rectangle (18.1,7.3);
+\foreach \x/\t in {9.6/Bài,11.3/Độ nhạy,13.6/NPV,15.6/{Ca mức LOW}}{ \node[anchor=west, text=white, font=\fontsize{8}{9}\selectfont\bfseries] at (\x,7.025) {\t}; }
+\foreach \r/\a/\b/\c/\d in {0/P1/{81,6\%}/{98,7\%}/{70,1\%},1/P2/{79,9\%}/{86,4\%}/{36,4\%},2/P3/{80,7\%}/{96,7\%}/{58,9\%}}{
+ \pgfmathsetmacro\yy{6.75-\r*0.55}
+ \fill[lbg] (9.4,\yy-0.5) rectangle (18.1,\yy);
+ \node[anchor=west, font=\fontsize{8.5}{9}\selectfont\bfseries] at (9.6,\yy-0.25) {\a};
+ \node[anchor=west] at (11.3,\yy-0.25) {\b}; \node[anchor=west, font=\fontsize{8.5}{9}\selectfont\bfseries, text=teal] at (13.6,\yy-0.25) {\c}; \node[anchor=west] at (15.6,\yy-0.25) {\d};}
+\node[anchor=north west, text width=8.6cm, font=\fontsize{7.5}{9}\selectfont, text=gry] at (9.4,4.95) {NPV: tỷ lệ ca mức LOW thật sự không có biến cố. Độ nhạy trên test giữ sát mục tiêu 80\% đặt trên tập phát triển.};
+\node[hdr] at (9.4,4.05) {LỢI ÍCH KHI DÙNG MÔ HÌNH ĐỂ RA QUYẾT ĐỊNH};
+\fill[pteal] (9.4,2.25) rectangle (13.65,3.75); \fill[teal] (9.4,2.25) rectangle (9.49,3.75);
+\node[anchor=north west, text width=3.9cm] at (9.65,3.6) {\textbf{P3}: có lợi hơn hai phương án mặc định ở mọi ngưỡng 2--50\%};
+\fill[porng] (13.85,2.25) rectangle (18.1,3.75); \fill[orng] (13.85,2.25) rectangle (13.94,3.75);
+\node[anchor=north west, text width=3.9cm] at (14.1,3.6) {\textbf{P2}: chỉ có lợi khi ngưỡng hành động từ khoảng 10\% trở lên};
+\fill[pnavy] (9.4,0.6) rectangle (18.1,2.05); \fill[navy] (9.4,0.6) rectangle (9.49,2.05);
+\node[anchor=north west, text width=8.3cm] at (9.65,1.9) {\textbf{Thêm dữ liệu cùng loại}: từ 50\% lên 100\% bệnh nhân chỉ tăng PR-AUC 0,005--0,007 ở P2, P3; giới hạn nằm ở lượng thông tin trong đặc trưng.};
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries] at (0,0.18) {$\rightarrow$ Mức LOW của P1 và P3 chứa rất ít biến cố; P2 phân tách yếu nên chỉ dùng để xếp ưu tiên.};
+\end{tikzpicture}\end{document}

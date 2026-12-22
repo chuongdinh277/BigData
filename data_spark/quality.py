@@ -207,7 +207,6 @@ def check_leakage(features: DataFrame, lineage: DataFrame | None = None, model_c
         "invalid_history_rows": is_history & (F.col("source_hadm_id").isNull() | same_adm | (dt >= a) | (ct >= a) | (ct > dt) | (st >= a)),
     }
     counts = _counts(joined, conditions)
-    # Cần bằng chứng cho từng giá trị quan sát; cờ thiếu và số đếm bằng 0 không có event.
     pairs = []
     zero_ok = {"in_icu_24h", "n_lab_tests_24h", "n_prior_adm_365d", "n_prior_hf_adm"}
     for c in temporal:
@@ -251,7 +250,6 @@ def _select_lineage(
 def _reduce_extremal_events(df: DataFrame, group_cols: list[str]) -> DataFrame:
     """Giữ tối đa 3 event thật đại diện biên thời gian (min charttime, max charttime, max storetime)."""
     ct = F.col("charttime").cast("timestamp")
-    # Giữ storetime >= charttime để bỏ qua lệch đồng hồ âm vô hại; storetime > prediction_time vẫn bị bắt ở late_storetime_rows.
     st = F.when(F.col("storetime").cast("timestamp") >= ct, F.col("storetime").cast("timestamp"))
     e_min_ct = F.min(F.struct(ct.alias("ct"), st.alias("st")))
     e_max_ct = F.max(F.struct(ct.alias("ct"), st.alias("st")))
@@ -375,7 +373,6 @@ def _lineage_omr(base: DataFrame, omr: DataFrame) -> DataFrame:
         "v",
         F.when(F.col("metric") == "sbp", _num(F.split(val, "/").getItem(0)))
         .when(F.col("metric") == "weight_kg", _num(val) * LBS_TO_KG)
-        # phải khớp features.omr_features: eGFR ">60" được đọc thành 60 (Dataset v1.1)
         .when(F.col("metric") == "egfr", F.coalesce(_num(val), _censored_num(val)))
         .otherwise(_num(val)),
     )
@@ -630,7 +627,6 @@ def to_markdown(report: dict) -> str:
     if profile:
         lines += [f"Số dòng: {profile['rows']}", "", "| Cột | Số thiếu | % thiếu | Ngoài khoảng |", "|---|---:|---:|---:|"]
         lines += [f"| {c['column']} | {c['missing_count']} | {c['missing_pct']} | {c['invalid_count'] if c['invalid_count'] is not None else 'N/A'} |" for c in profile["columns"]]
-    # JSON tổng hợp giữ đủ missing theo nhóm năm và chi tiết từng phép kiểm.
     detail = {k: v for k, v in report.items() if k != "generated_at"}
     lines += ["", "## Chi tiết kiểm tra (tổng hợp)", "", "```json", json.dumps(detail, ensure_ascii=False, indent=2), "```", ""]
     return "\n".join(lines)

@@ -64,7 +64,6 @@ def _table(header, rows):
     return "\n".join(out)
 
 
-# ------------------------------------------------------------------------------------------------
 def figures(R: dict, fig_dir: Path) -> dict:
     import matplotlib
     matplotlib.use("Agg")
@@ -73,7 +72,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     fig_dir.mkdir(parents=True, exist_ok=True)
     made = {}
 
-    # 1. CV PR-AUC
     cv = R["cv"]
     names = list(cv)
     fig, ax = plt.subplots(figsize=(6, 3.2))
@@ -88,7 +86,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["cv"] = "cv_pr_auc.png"
 
-    # 2. Reliability
     fig, ax = plt.subplots(figsize=(4.6, 4.4))
     mx = 0
     for key, lab, col in (("raw", "Chưa hiệu chỉnh (OOF)", "#a0aec0"), ("calibrated", "Đã hiệu chỉnh (OOF)", "#2b6cb0")):
@@ -109,7 +106,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["reliability"] = "reliability.png"
 
-    # 3. SHAP
     top = pd.DataFrame(R["shap"]["top_features"]).head(20)[::-1]
     fig, ax = plt.subplots(figsize=(6, 5.5))
     ax.barh(top["feature"], top["mean_abs_shap"], color="#2b6cb0")
@@ -129,7 +125,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["shap_family"] = "shap_families.png"
 
-    # 4. Robustness
     rob = pd.DataFrame(R.get("robustness_test") or R["robustness_dev"])
     fig, ax = plt.subplots(figsize=(6, 3.8))
     for sc, gdf in rob.groupby("scenario"):
@@ -143,7 +138,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["robustness"] = "robustness.png"
 
-    # 5. Subgroup forest plot
     sg = pd.DataFrame(R.get("subgroup_test") or R["subgroup_dev"])
     sg = sg[(sg["attribute"] != "TỔNG THỂ") & sg["roc_auc"].notna()]
     if len(sg):
@@ -166,7 +160,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["subgroup"] = "subgroup_roc.png"
 
-    # 6. Drift
     dr = pd.DataFrame(R["drift"]["periods"])
     tv = pd.DataFrame(R["temporal_validation"]["rows"])
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
@@ -189,7 +182,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["drift"] = "drift.png"
 
-    # 7. PSI heatmap (15 đặc trưng drift nhiều nhất)
     psi = pd.DataFrame({r["period"]: r["psi_all"] for r in R["drift"]["periods"]})
     if len(psi):
         top_f = psi.max(axis=1).sort_values(ascending=False).index[:15]
@@ -206,7 +198,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         fig.savefig(fig_dir / "drift_psi.png", dpi=150)
         plt.close(fig)
         made["psi"] = "drift_psi.png"
-    # 8. Learning curve
     if R.get("learning_curve"):
         lc = pd.DataFrame(R["learning_curve"])
         fig, ax = plt.subplots(figsize=(5.2, 3.4))
@@ -221,7 +212,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["learning_curve"] = "learning_curve.png"
 
-    # 9. Decision curve
     dca = pd.DataFrame((R.get("dca_test") or R["dca_dev"])["curve"])
     fig, ax = plt.subplots(figsize=(5.6, 3.6))
     ax.plot(dca["threshold"], dca["net_benefit_model"], color="#2b6cb0", label=R["chosen_model"])
@@ -237,7 +227,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     plt.close(fig)
     made["dca"] = "decision_curve.png"
 
-    # 10. Deletion curve
     if R["shap"].get("deletion_curve"):
         dc = pd.DataFrame(R["shap"]["deletion_curve"])
         fig, ax = plt.subplots(figsize=(5.2, 3.4))
@@ -252,7 +241,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["deletion"] = "deletion_curve.png"
 
-    # 11. Chiến lược bảo trì
     if R.get("maintenance", {}).get("available"):
         mt = pd.DataFrame(R["maintenance"]["rows"])
         fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
@@ -271,7 +259,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
         plt.close(fig)
         made["maintenance"] = "maintenance.png"
 
-    # 12. Risk–coverage
     rc = pd.DataFrame(R.get("risk_coverage_test") or R["risk_coverage_dev"])
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     ax.plot(100 * (1 - rc["coverage"]), rc["brier_skill"], "o-", color="#2b6cb0")
@@ -285,7 +272,6 @@ def figures(R: dict, fig_dir: Path) -> dict:
     return made
 
 
-# ------------------------------------------------------------------------------------------------
 def write_report(R: dict, docs: Path) -> Path:
     docs = Path(docs)
     figs = figures(R, docs / "figures")
@@ -301,7 +287,6 @@ def write_report(R: dict, docs: Path) -> Path:
     L.append(f"Tập phát triển (train+validation): {_n(d['rows'])} lượt nhập viện, {_n(d['patients'])} bệnh nhân, "
              f"{_n(d['positives'])} ca tử vong; {R['n_features']} đặc trưng.\n")
 
-    # 1
     L.append("## 1. Chọn mô hình bằng CV 5 fold theo bệnh nhân\n")
     L.append("Ở GĐ4, Optuna chọn tham số và báo điểm trên cùng tập validation nên điểm bị lạc quan. "
              "Ở đây mỗi ứng viên giữ nguyên tham số tốt nhất của GĐ4, rồi được đánh giá lại bằng CV theo bệnh nhân.\n")
@@ -351,7 +336,6 @@ def write_report(R: dict, docs: Path) -> Path:
                          for r in R["learning_curve"]]))
         L.append(f"\n![Learning curve]({'figures/' + figs['learning_curve']})\n")
 
-    # 2
     L.append("## 2. Hiệu chỉnh xác suất và ngưỡng\n")
     cal = R["calibration"][ch]
     rows = [[m + (" ✅" if m == cal["method"] else ""), _f(v["brier"], 5), _f(v["ece"], 4), _f(v["calibration_slope"], 2),
@@ -383,7 +367,6 @@ def write_report(R: dict, docs: Path) -> Path:
                       _f(r["nne"], 1)] for r in ot]))
     L.append(f"\n![DCA]({'figures/' + figs['dca']})\n")
 
-    # 3
     sh = R["shap"]
     L.append("## 3. Giải thích mô hình (SHAP)\n")
     how = {"TreeSHAP": "TreeSHAP chính xác do XGBoost/LightGBM tính",
@@ -433,7 +416,6 @@ def write_report(R: dict, docs: Path) -> Path:
     L.append("Giải thích từng ca: hàm `HeartGuardModel.predict()` trả về `explanation.top_features` "
              "(đặc trưng, giá trị, SHAP, hướng). Màn hình SHAP ở GĐ6 dùng trực tiếp kết quả này.\n")
 
-    # 4
     L.append("## 4. Độ bền khi thiếu dữ liệu\n")
     rob = pd.DataFrame(R.get("robustness_test") or R["robustness_dev"])
     rows = []
@@ -455,7 +437,6 @@ def write_report(R: dict, docs: Path) -> Path:
                           _f(r["pr_auc_masked"]), _f(r["oe_ratio_masked"], 2)] for r in R["imputation_dev"]]))
         L.append("")
 
-    # 5
     L.append("## 5. Nhất quán giữa các nhóm bệnh nhân\n")
     sg = pd.DataFrame(R.get("subgroup_test") or R["subgroup_dev"])
     rows = []
@@ -490,7 +471,6 @@ def write_report(R: dict, docs: Path) -> Path:
     if "subgroup" in figs:
         L.append(f"![Subgroup]({'figures/' + figs['subgroup']})\n")
 
-    # 6
     L.append("## 6. Drift dữ liệu và drift mô hình (theo lô)\n")
     L.append(f"Giai đoạn tham chiếu: `{R['drift']['reference_period']}`. Ngưỡng PSI: < 0.10 ổn định, 0.10–0.25 vừa, > 0.25 lớn.\n")
     L.append(_table(["Giai đoạn", "n", "Tỷ lệ tử vong", "Dự đoán TB", "O/E", "% đặc trưng PSI>0.25", "PSI điểm",
@@ -552,7 +532,6 @@ def write_report(R: dict, docs: Path) -> Path:
                          for r in R["maintenance"]["rows"]]))
         L.append(f"\n![Bảo trì]({'figures/' + figs['maintenance']})\n")
 
-    # 7
     L.append("## 7. Quy trình xem xét thủ công\n")
     rv = R.get("review_test") or R["review_dev"]
     L.append(f"Đánh giá trên {'tập test' if R.get('review_test') else 'dự đoán out-of-fold'}: "
@@ -617,8 +596,7 @@ def write_report(R: dict, docs: Path) -> Path:
                           _f(r.get("oe_ratio"), 2), r.get("note", "")] for r in R["sensitivity"]]))
         L.append("")
 
-    # 8
-    L.append("## 8. Kết quả trên tập test (mở một lần)\n")
+    L.append("## 8. Kết quả trên tập test (mở sau khi chốt mô hình)\n")
     if R.get("addendum_consistency"):
         ac = R["addendum_consistency"]
         L.append(f"> Lần mở BỔ SUNG (chỉ thêm phân tích, cùng mô hình đã chốt): PR-AUC test lần đầu "
@@ -644,7 +622,6 @@ def write_report(R: dict, docs: Path) -> Path:
     else:
         L.append("Tập test **chưa mở**. Khi nhóm đã chốt mô hình, chạy lại với `--open-test`.\n")
 
-    # 9
     L.append("## 9. Gói mô hình\n")
     L.append(f"`{R['model_version']}`, gồm model + calibrator + 5 mô hình fold + ngưỡng + luật review + tham chiếu drift "
              f"+ SHA256SUMS. Gói nằm cục bộ ở `artifacts/models/{R.get('task', 'p1')}/{R['model_version']}/`"
@@ -671,7 +648,7 @@ def model_card(R: dict) -> str:
              f"ROC-AUC {c['roc_auc_mean']:.3f} ± {c['roc_auc_sd']:.3f}.", ""]
     if test:
         m, ci = test["metrics"], test["ci95"]
-        lines += [f"**Test (mở một lần):** PR-AUC {m['pr_auc']:.3f}{_ci(ci['pr_auc'])}, ROC-AUC {m['roc_auc']:.3f}"
+        lines += [f"**Test (mở sau khi chốt mô hình):** PR-AUC {m['pr_auc']:.3f}{_ci(ci['pr_auc'])}, ROC-AUC {m['roc_auc']:.3f}"
                   f"{_ci(ci['roc_auc'])}, Brier {m['brier']:.4f}, F1 {m['f1']:.3f}.", ""]
     lines += [f"**Ngưỡng:** MEDIUM ≥ {R['thresholds']['low_medium']:.3f}, HIGH ≥ {R['thresholds']['medium_high']:.3f} "
               "(xác suất đã hiệu chỉnh).", "",

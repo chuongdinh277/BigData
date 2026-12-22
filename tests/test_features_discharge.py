@@ -46,10 +46,10 @@ def test_lab_last_is_latest_value_in_final_48h_and_p1_unchanged(spark):
     base = spark.createDataFrame([(1, 10, ADMIT, DISCH)],
                                  "subject_id long, hadm_id long, admittime timestamp, prediction_time timestamp")
     ev = spark.createDataFrame([
-        (1, 50912, ADMIT + timedelta(hours=2), ADMIT + timedelta(hours=3), 3.0, "mg/dL"),     # first, max
-        (1, 50912, DISCH - timedelta(hours=40), DISCH - timedelta(hours=39), 1.2, "mg/dL"),   # trong 48h
-        (1, 50912, DISCH - timedelta(hours=10), DISCH - timedelta(hours=9), 1.0, "mg/dL"),    # last
-        (1, 50912, DISCH + timedelta(hours=1), DISCH + timedelta(hours=2), 9.0, "mg/dL"),     # sau xuất viện
+        (1, 50912, ADMIT + timedelta(hours=2), ADMIT + timedelta(hours=3), 3.0, "mg/dL"),
+        (1, 50912, DISCH - timedelta(hours=40), DISCH - timedelta(hours=39), 1.2, "mg/dL"),
+        (1, 50912, DISCH - timedelta(hours=10), DISCH - timedelta(hours=9), 1.0, "mg/dL"),
+        (1, 50912, DISCH + timedelta(hours=1), DISCH + timedelta(hours=2), 9.0, "mg/dL"),
     ], "subject_id long, itemid long, charttime timestamp, storetime timestamp, valuenum double, valueuom string")
     lw = f1.lab_window(ev, base, strict_store=True)
     wide, _ = f1.lab_features(lw, cfg, last_hours=48)
@@ -75,8 +75,8 @@ def test_stay_features_los_icu_clipped_discharge_group_and_current_dx(spark):
         [(10, ADMIT, DISCH, "SKILLED NURSING FACILITY"), (20, ADMIT, ADMIT + timedelta(days=2), "HOME")],
         "hadm_id long, admittime timestamp, dischtime timestamp, discharge_location string")
     icu = spark.createDataFrame(
-        [(10, ADMIT - timedelta(days=1), ADMIT + timedelta(days=1)),   # 1 ngày trong đợt
-         (10, DISCH - timedelta(days=1), DISCH + timedelta(days=3))],  # cắt ở dischtime → 1 ngày
+        [(10, ADMIT - timedelta(days=1), ADMIT + timedelta(days=1)),
+         (10, DISCH - timedelta(days=1), DISCH + timedelta(days=3))],
         "hadm_id long, intime timestamp, outtime timestamp")
     dx = spark.createDataFrame([(10, "N185", 10), (10, "I5022", 10), (20, "4280", 9)],
                                "hadm_id long, icd_code string, icd_version int")
@@ -114,7 +114,6 @@ def test_end_to_end_on_synthetic_mimic_passes_and_detects_leakage(spark, tmp_pat
     assert gold.filter(F.col("prediction_time") <= F.col("admittime")).count() == 0
     assert set(r[0] for r in gold.select(label).distinct().collect()) <= {0, 1}
 
-    # Cố tình gài một event sau xuất viện và sai mốc dự đoán → phải FAILED
     bad_ev = evidence.withColumn("max_charttime", F.col("max_charttime") + F.expr("INTERVAL 30 DAYS"))
     assert check_discharge_gold(gold, task=task, cohort=cohort, labels=labels, evidence=bad_ev)["status"] == "FAILED"
     shifted = gold.withColumn("prediction_time", F.col("prediction_time") - F.expr("INTERVAL 1 HOURS"))

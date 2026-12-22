@@ -26,7 +26,6 @@ def _windows_spark_env():
     os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (shim, os.environ.get("PYTHONPATH")) if p)
 
 
-# Đặt ở mức module để cả tiến trình con (test_local_mode, test_pipeline_runner) kế thừa.
 if sys.platform == "win32":
     _windows_spark_env()
 

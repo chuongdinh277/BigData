@@ -44,7 +44,7 @@ class RateLimit(BaseHTTPMiddleware):
                 return JSONResponse({"detail": f"Quá {self.per_min} lệnh ghi mỗi phút từ địa chỉ này; thử lại sau {retry} giây"},
                                     status_code=429, headers={"Retry-After": str(retry)})
             q.append(now)
-            if len(self.hits) > 10000:  # dọn IP cũ để bộ nhớ không phình
+            if len(self.hits) > 10000:
                 for k in [k for k, v in self.hits.items() if not v or now - v[-1] > 60]:
                     del self.hits[k]
         return await call_next(request)

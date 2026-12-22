@@ -13,7 +13,7 @@ kiểm tra.
 \begin{tabular}{|C{0.68cm}|L{2.53cm}|L{2.34cm}|L{2.34cm}|L{6.42cm}|}
 \hline
 \textbf{\#} & \textbf{Hợp đồng} & \textbf{Bên giao} & \textbf{Bên nhận} & \textbf{Nội dung và kiểm tra tự động} \\\hline
-1 & Silver & Dữ liệu & Dữ liệu & 11 bảng Parquet, schema khai báo trong \code{bronze_to_silver}; kiểm tra số dòng so với Bronze \\\hline
+1 & Silver & Dữ liệu & Dữ liệu & 10 bảng Parquet, schema khai báo trong \code{bronze_to_silver}; kiểm tra số dòng so với Bronze \\\hline
 2 & Gold & Dữ liệu & Mô hình & \code{contracts/gold_schema_<task>.json}: khoá chính \code{hadm_id}, khoá nhóm \code{subject_id}, nhãn, cột chỉ để phân nhóm, nhóm đặc trưng, \textbf{cột cấm}; \code{test_contracts.py} \\\hline
 3 & Bản chia & Mô hình & Mọi bên & Manifest \code{subject_id} → tập; sha256 khoá trong \code{configs/splits.yaml} \\\hline
 4 & Dự đoán OOF & Mô hình & Độ tin cậy & \code{hadm_id}, \code{subject_id}, fold, nhãn, xác suất thô; chỉ trên S3 \\\hline
@@ -65,81 +65,75 @@ chứa khoá quản trị hoặc khoá riêng của người duyệt. Mỗi đ�
 \multicolumn{4}{|l|}{\textbf{Hệ thống, lịch sử, báo cáo}} \\\hline
 GET & \code{/health} & mở & Trạng thái dịch vụ, CSDL, gói đã nạp \\\hline
 GET & \code{/tasks} & mở & Bài toán đang bật, phiên bản mô hình, mô tả \\\hline
-GET & \code{/predictions}, \code{/predictions/\{id\}} & mở & Lịch sử dự đoán; đầu vào ca bệnh chỉ trả cho QT \\\hline
-GET & \code{/reports/\{task\}/\{kind\}} & mở & Báo cáo tổng hợp: metrics, calibration, subgroup, drift, robustness\ldots \\\hline
-GET & \code{/reports/\{task\}/figures/\{name\}} & mở & Hình PNG của báo cáo \\\hline
-POST & \code{/drift/\{task\}} & mở & Drift của một lô ca so với \code{drift_reference.json} \\\hline
+GET & \code{/predictions}, \code{/predictions/{id}} & mở & Lịch sử dự đoán; đầu vào ca bệnh chỉ trả cho QT \\\hline
+GET & \code{/reports/{task}/{kind}} & mở & Báo cáo tổng hợp: metrics, calibration, subgroup, drift, robustness\ldots \\\hline
+GET & \code{/reports/{task}/figures/{name}} & mở & Hình PNG của báo cáo \\\hline
+POST & \code{/drift/{task}} & mở & Drift của một lô ca so với \code{drift_reference.json} \\\hline
 \multicolumn{4}{|l|}{\textbf{Dự đoán}} \\\hline
-GET & \code{/schema/\{task\}} & mở & Trường đầu vào: tên, kiểu, nhóm, khoảng hợp lệ, nhãn tiếng Việt, đơn vị \\\hline
-GET & \code{/cases/\{task\}} & mở & Ca mẫu (giả) để thử \\\hline
-POST & \code{/validate/\{task\}} & mở & Kiểm tra chất lượng đầu vào, không dự đoán \\\hline
-POST & \code{/predict/\{task\}} & mở & Dự đoán + thẻ tin cậy; lưu dự đoán, tạo ca review nếu có cờ \\\hline
-POST & \code{/explain/\{task\}} & mở & Giải thích SHAP chi tiết, không lưu \\\hline
-POST & \code{/extract/\{task\}} & mở & PDF ($\le$ 10 MB) → giá trị điền sẵn kèm dòng gốc; không lưu \\\hline
-GET & \code{/worklist/\{task\}/template} & mở & CSV mẫu đủ cột \\\hline
-POST & \code{/worklist/\{task\}?capacity=\&save=} & mở & CSV ($\le$ 5000 dòng, $\le$ 20 MB) → danh sách xếp hạng, $k$ ca trong năng lực \\\hline
+GET & \code{/schema/{task}} & mở & Trường đầu vào: tên, kiểu, nhóm, khoảng hợp lệ, nhãn tiếng Việt, đơn vị \\\hline
+GET & \code{/cases/{task}} & mở & Ca mẫu (giả) để thử \\\hline
+POST & \code{/validate/{task}} & mở & Kiểm tra chất lượng đầu vào, không dự đoán \\\hline
+POST & \code{/predict/{task}} & mở & Dự đoán + thẻ tin cậy; lưu dự đoán, tạo ca duyệt nếu có cờ \\\hline
+POST & \code{/explain/{task}} & mở & Giải thích SHAP chi tiết, không lưu \\\hline
+POST & \code{/extract/{task}} & mở & PDF ($\le$ 10 MB) → giá trị điền sẵn kèm dòng gốc; không lưu \\\hline
+GET & \code{/worklist/{task}/template} & mở & CSV mẫu đủ cột \\\hline
+POST & \code{/worklist/{task}?capacity=\&save=} & mở & CSV ($\le$ 5000 dòng, $\le$ 20 MB) → danh sách xếp hạng, $k$ ca trong năng lực \\\hline
 \multicolumn{4}{|l|}{\textbf{Xem xét thủ công}} \\\hline
 GET & \code{/reviews?status=\&task=} & QT & Hàng đợi, xếp theo ưu tiên rồi thời gian \\\hline
 GET & \code{/reviews/stats} & QT & Số ca theo trạng thái, mức ưu tiên \\\hline
-GET & \code{/reviews/\{id\}} & QT & Chi tiết ca, dự đoán, nhật ký \\\hline
-PATCH & \code{/reviews/\{id\}} & QT & Chuyển trạng thái \{status, reviewer, decision, note\} \\\hline
+GET & \code{/reviews/{id}} & QT & Chi tiết ca, dự đoán, nhật ký \\\hline
+PATCH & \code{/reviews/{id}} & QT & Chuyển trạng thái \{status, reviewer, decision, note\} \\\hline
 \multicolumn{4}{|l|}{\textbf{Giám sát và quản trị}} \\\hline
-PUT & \code{/predictions/\{id\}/outcome} & QT & Ghi kết cục thật một ca \\\hline
-POST & \code{/outcomes}, \code{/outcomes/\{task\}/csv} & QT & Ghi kết cục theo lô (JSON hoặc CSV) \\\hline
-GET & \code{/monitoring/\{task\}?mode=\&size=} & QT & Trạng thái theo cửa sổ + khuyến nghị bảo trì \\\hline
+PUT & \code{/predictions/{id}/outcome} & QT & Ghi kết cục của một ca \\\hline
+POST & \code{/outcomes}, \code{/outcomes/{task}/csv} & QT & Ghi kết cục theo lô (JSON hoặc CSV) \\\hline
+GET & \code{/monitoring/{task}?mode=\&size=} & QT & Trạng thái theo cửa sổ + khuyến nghị bảo trì \\\hline
+GET & \code{/admin/observability} & QT & Nhật ký giám sát từng lô Gold: sáu trụ cột, nguyên nhân, tác động, cách khắc phục \\\hline
 GET & \code{/admin/whoami}, \code{/data}, \code{/models}, \code{/system}, \code{/audit} & QT & Danh tính; pipeline và benchmark (gồm EMR); danh mục gói; cấu hình; nhật ký kiểm toán \\\hline
 \end{longtable}
 
 \subsubsection{Ví dụ: \texttt{POST /api/v1/predict/p1}}
-Dưới đây là một yêu cầu dự đoán cho P1 và phản hồi tương ứng, phần phản hồi đã được rút gọn. Đặc trưng nào không có thì
+Bảng~\ref{tab:req-ex} và Bảng~\ref{tab:resp-ex} liệt kê các trường của một yêu cầu dự đoán cho P1 và của phản hồi tương ứng; phần phản hồi đã được rút gọn. Thân yêu cầu và phản hồi được gửi ở dạng JSON. Đặc trưng nào không có thì
 gửi giá trị \code{null}, không tự điền 0. Nếu yêu cầu có trường lạ hoặc giá trị vô hạn, API trả lỗi 422.
 
-\begin{minipage}[t]{0.47\linewidth}\small\textbf{Yêu cầu}
-\hrule\scriptsize\begin{verbatim}
-{
-  "case_id": "demo-0001",
-  "features": {
-    "age": 78,
-    "gender_male": 1,
-    "admission_type_group": "EMERGENCY",
-    "came_from_ed": 1,
-    "in_icu_24h": 0,
-    "creatinine_first": 2.1,
-    "creatinine_max": 2.4,
-    "creatinine_missing": 0,
-    "ntprobnp_first": null,
-    "ntprobnp_missing": 1
-  },
-  "options": {"explain": true, "top_k": 10}
-}
-\end{verbatim}\hrule
+\noindent\begin{minipage}[t]{0.44\linewidth}\centering\small
+\captionof{table}{Các trường của yêu cầu}\label{tab:req-ex}
+\scriptsize\begin{tabular}{|l|l|}\hline
+\textbf{Trường} & \textbf{Giá trị ví dụ} \\\hline
+\code{case\_id} & demo-0001 \\\hline
+\code{features.age} & 78 \\
+\code{features.gender\_male} & 1 \\
+\code{features.admission\_type\_group} & EMERGENCY \\
+\code{features.came\_from\_ed} & 1 \\
+\code{features.in\_icu\_24h} & 0 \\
+\code{features.creatinine\_first} & 2.1 \\
+\code{features.creatinine\_max} & 2.4 \\
+\code{features.creatinine\_missing} & 0 \\
+\code{features.ntprobnp\_first} & \code{null} \\
+\code{features.ntprobnp\_missing} & 1 \\\hline
+\code{options.explain} & \code{true} \\
+\code{options.top\_k} & 10 \\\hline
+\end{tabular}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.5\linewidth}\small\textbf{Phản hồi 200 (rút gọn)}
-\hrule\scriptsize\begin{verbatim}
-{
-  "task": "p1", "case_id": "demo-0001",
-  "prediction_id": 1287,
-  "model_version": "p1-xgboost-...",
-  "prediction_time": "2026-12-14T...Z",
-  "probability": 0.231,
-  "calibrated_probability": 0.187,
-  "uncertainty_std": 0.021,
-  "threshold": 0.15, "risk_level": "HIGH",
-  "conformal_set": [1],
-  "review": {"flag": true, "priority": 1,
-    "reasons": ["HIGH_RISK",
-                "MISSING_KEY_LAB:ntprobnp"],
-    "review_id": 42},
-  "input_quality": {"missing_fields": [...],
-    "out_of_range_fields": [], "warnings": [...]},
-  "explanation": {"base_value": ...,
-    "top_features": [{"feature": "bun_max",
-      "label": "BUN cao nhất", "value": 68,
-      "shap": 0.41}, ...]},
-  "disclaimer": "Research prototype -
-                 not for clinical use"
-}
-\end{verbatim}\hrule
+\begin{minipage}[t]{0.54\linewidth}\centering\small
+\captionof{table}{Các trường của phản hồi 200 (rút gọn)}\label{tab:resp-ex}
+\scriptsize\begin{tabular}{|l|l|}\hline
+\textbf{Trường} & \textbf{Giá trị ví dụ} \\\hline
+\code{task}, \code{case\_id} & p1, demo-0001 \\
+\code{prediction\_id} & 1287 \\
+\code{model\_version} & p1-xgboost-\ldots \\
+\code{prediction\_time} & 2026-12-14T\ldots Z \\\hline
+\code{probability} & 0.231 \\
+\code{calibrated\_probability} & 0.187 \\
+\code{uncertainty\_std} & 0.021 \\
+\code{threshold}, \code{risk\_level} & 0.15, HIGH \\
+\code{conformal\_set} & [1] \\\hline
+\code{review.flag}, \code{review.priority} & \code{true}, 1 \\
+\code{review.reasons} & HIGH\_RISK, MISSING\_KEY\_LAB:ntprobnp \\
+\code{review.review\_id} & 42 \\\hline
+\code{input\_quality} & trường thiếu, ngoài khoảng, cảnh báo \\
+\code{explanation.top\_features} & bun\_max (BUN cao nhất): 68, SHAP 0.41 \\\hline
+\code{disclaimer} & Research prototype - not for clinical use \\\hline
+\end{tabular}
 \end{minipage}
 
 \subsubsection{Mã lỗi}
@@ -152,7 +146,7 @@ API dùng các mã lỗi HTTP chuẩn, và mỗi mã mang cùng một ý nghĩa 
 \textbf{Mã} & \textbf{Khi nào} & \textbf{Ví dụ} \\\hline
 401 & Thiếu hoặc sai \code{X-Admin-Token} ở endpoint QT & \code{GET /reviews} không có khoá \\\hline
 404 & Bài toán chưa bật; không có bản ghi & \code{/predict/p3} khi \code{TASKS=p1,p2} \\\hline
-409 & Chuyển trạng thái review không hợp lệ & \code{PENDING → REVIEWED} \\\hline
+409 & Chuyển trạng thái ca duyệt không hợp lệ & \code{PENDING} → \code{REVIEWED} \\\hline
 413 & Tệp quá lớn & PDF $>$ 10 MB; CSV $>$ 20 MB hoặc $>$ 5000 dòng \\\hline
 422 & Đầu vào sai & Trường lạ, NaN/vô hạn, \code{case_id} sai mẫu, đóng ca thiếu \code{decision}, PDF scan \\\hline
 429 & Vượt giới hạn tần suất & Hơn 120 lệnh ghi trong một phút \\\hline
@@ -174,16 +168,17 @@ bệnh do người khác nhập. Cổng quản trị cần khoá, và khoá ch�
 \node[scr] (ic) at (-3.2,-3.8) {\textbf{Kiểm tra đầu vào}\\thiếu, ngoài khoảng};
 \node[scr] (hi) at (-4.8,-5.4) {\textbf{Lịch sử}\\dự đoán đã lưu};
 \node[scr] (da) at (3.2,-2.2) {\textbf{Tổng quan}\\chỉ số chính, giám sát trực tiếp, khuyến nghị};
-\node[scr] (rq) at (6.4,-2.2) {\textbf{Hàng đợi review}\\lọc, nhận ca, ghi quyết định};
+\node[scr] (rq) at (6.4,-2.2) {\textbf{Hàng đợi duyệt}\\lọc, nhận ca, ghi quyết định};
 \node[scr] (ev) at (3.2,-3.8) {\textbf{Đánh giá}\\CV, test, hiệu chuẩn, nhóm con};
 \node[scr] (dr) at (6.4,-3.8) {\textbf{Drift}\\PSI, miền, 3 chiến lược};
 \node[scr] (dp) at (9.6,-2.2) {\textbf{Dữ liệu}\\phễu, chất lượng, benchmark, EMR};
 \node[scr] (mo) at (9.6,-3.8) {\textbf{Mô hình}\\gói, phiên bản, thẻ mô hình};
-\node[scr] (au) at (3.2,-5.4) {\textbf{Nhật ký}\\kiểm toán review};
-\node[scr] (sy) at (6.4,-5.4) {\textbf{Hệ thống}\\cấu hình, sức khoẻ};
+\node[scr] (au) at (3.2,-5.4) {\textbf{Nhật ký}\\kiểm toán ca duyệt};
+\node[scr] (sy) at (6.4,-5.4) {\textbf{Hệ thống}\\cấu hình, trạng thái};
+\node[scr] (ob) at (9.6,-5.4) {\textbf{Giám sát dữ liệu}\\từng lô Gold, nguyên nhân, khắc phục};
 \begin{scope}[on background layer]
 \node[bound, fit=(wl)(pr)(ex)(ic)(hi), inner sep=8pt, label={[font=\scriptsize\bfseries]north:Cổng người dùng \code{/app} (mở)}] (bu) {};
-\node[bound, fit=(da)(rq)(ev)(dr)(dp)(mo)(au)(sy), inner sep=8pt, label={[font=\scriptsize\bfseries]north:Cổng quản trị \code{/admin} (khoá)}] (ba) {};
+\node[bound, fit=(da)(rq)(ev)(dr)(dp)(mo)(au)(sy)(ob), inner sep=8pt, label={[font=\scriptsize\bfseries]north:Cổng quản trị \code{/admin} (khoá)}] (ba) {};
 \end{scope}
 \draw[arr] (land) -- (bu.north east);
 \draw[arr] (land) -- (ba.north west);
@@ -194,8 +189,7 @@ bệnh do người khác nhập. Cổng quản trị cần khoá, và khoá ch�
 \textbf{Thẻ tin cậy.} Mọi dự đoán đều được hiển thị trên một thẻ có bố cục cố định, sắp theo thứ tự mà bác sĩ cần đọc.
 Trên cùng là xác suất đã hiệu chuẩn, mức nguy cơ và ngưỡng đang dùng. Tiếp theo là độ bất định và tập conformal, rồi
 đến lý do gắn cờ và mức ưu tiên. Phần giữa thẻ liệt kê năm yếu tố ảnh hưởng nhiều nhất theo SHAP, viết bằng tiếng Việt.
-Cuối thẻ là nhận xét về chất lượng dữ liệu đầu vào, phiên bản mô hình và dòng cảnh báo ``Research prototype -- not for
-clinical use''.
+Cuối thẻ là nhận xét về chất lượng dữ liệu đầu vào, phiên bản mô hình và dòng cảnh báo hệ thống chỉ phục vụ nghiên cứu, không dùng cho quyết định lâm sàng.
 
 \subsection{Giao diện dòng lệnh cho người vận hành}
 Các việc như chuẩn bị máy, chạy lượt, kiểm tra kết quả và triển khai đều được làm bằng một số lệnh cố định, liệt kê trong
@@ -209,7 +203,7 @@ Bảng~\ref{tab:cli}.
 \code{bash deploy/ec2/bootstrap.sh} & Chuẩn bị EC2 mới: Java 17, Python 3.12, Docker, repo, venv \\\hline
 \code{bash tools/run_batch.sh A|B|C|D|V2} & Chạy một lượt trên dữ liệu thật; log trong \code{reports/runs/<RUN_ID>/}; \code{SHUTDOWN=1} tự tắt máy \\\hline
 \code{python tools/check_results.py --stage A|B|D} & Cổng kiểm tra kết quả của từng lượt \\\hline
-\code{bash tools/publish_results.sh <lượt>} & Kiểm tra, quét cột định danh, đẩy \code{results/} lên GitHub \\\hline
+\code{bash tools/publish_results.sh} \texttt{<lượt>} & Kiểm tra, quét cột định danh, đẩy \code{results/} lên GitHub \\\hline
 \code{bash deploy/emr/run_scaling.sh} & Tạo cụm EMR, đo strong scaling, ghi \code{emr_scaling.csv}, kết thúc cụm \\\hline
 \code{make up} & \code{docker compose ... up -d --build} ứng dụng \\\hline
 \code{python tools/verify_deploy.py} & Kiểm tra bản triển khai đầu-cuối \\\hline

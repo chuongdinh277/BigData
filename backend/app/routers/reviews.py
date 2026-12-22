@@ -14,7 +14,6 @@ from ..auth import audit_actor, require_admin
 from ..db import Prediction, Review, ReviewAudit, get_session
 from ..schemas import AuditOut, ReviewOut, ReviewPatch
 
-# Hàng đợi chứa đầu vào của ca bệnh → chỉ cổng quản trị (người duyệt) truy cập
 router = APIRouter(tags=["xem xét thủ công"], dependencies=[Depends(require_admin)])
 
 TRANSITIONS = {"PENDING": {"IN_REVIEW"}, "IN_REVIEW": {"REVIEWED", "ESCALATED"}, "REVIEWED": set(), "ESCALATED": set()}

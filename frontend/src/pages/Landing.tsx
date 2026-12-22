@@ -19,7 +19,6 @@ const ADMIN_FEATURES = [
   "Nhật ký kiểm toán và cấu hình hệ thống",
 ];
 
-/** Trang vào: chọn cổng. Trạng thái mô hình lấy trực tiếp từ API. */
 export default function Landing() {
   const { tasks, error } = useTask();
   return (

@@ -7,7 +7,6 @@ const NEXT: Record<string, ReviewStatus[]> = { PENDING: ["IN_REVIEW"], IN_REVIEW
 const STATUS_FILTERS = ["", "PENDING", "IN_REVIEW", "REVIEWED", "ESCALATED"];
 const PAGE = 50;
 
-/** Màn hình Hàng đợi review (Hà): ca nguy cơ cao hoặc độ tin cậy thấp chờ người xem; có nhật ký đầy đủ. */
 export default function ReviewQueue() {
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState("PENDING");

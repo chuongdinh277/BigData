@@ -4,10 +4,8 @@ import { api, num, pct } from "../api";
 import { TaskPicker, useTask } from "../components/TaskContext";
 import { ErrorBox, Table, Waterfall } from "../components/ui";
 
-/** Màn hình Giải thích (Khoẻ): SHAP của ca vừa dự đoán + SHAP toàn cục + kiểm chứng giải thích. */
 export default function Explain() {
   const { task, last } = useTask();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [rep, setRep] = useState<Record<string, any> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +50,6 @@ export default function Explain() {
             <Table head={["#", "Đặc trưng", "mean |SHAP|", "Hướng"]}
               rows={sh.top_features.slice(0, 15).map((r: { feature: string; mean_abs_shap: number }, i: number) => [
                 i + 1, <code key="f">{r.feature}</code>, num(r.mean_abs_shap, 4),
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 sh.direction.find((d: any) => d.feature === r.feature)?.doc ?? "",
               ])} />
           ) : !error && <div className="empty">Đang tải…</div>}
@@ -85,7 +82,6 @@ export default function Explain() {
         <div className="card" style={{ marginTop: 16 }}>
           <h2>Hợp lý lâm sàng: chiều tác động có đúng y văn không?</h2>
           <Table head={["Đặc trưng", "Kỳ vọng", "Spearman giá trị ~ SHAP", "Kết luận", "Lý do"]}
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             rows={sh.plausibility.map((p: any) => [
               <code key="f">{p.feature}</code>, p.expected, num(p.spearman_value_vs_shap, 2),
               <span key="v" className={`pill ${p.verdict === "đúng chiều" ? "LOW" : p.verdict === "NGƯỢC CHIỀU" ? "HIGH" : "gray"}`}>{p.verdict}</span>,
@@ -98,7 +94,6 @@ export default function Explain() {
         <div className="card" style={{ marginTop: 16 }}>
           <h2>Ba ca mẫu trên tập phát triển (giải thích bằng mô hình fold không thấy ca đó)</h2>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))" }}>
-            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {sh.example_cases.map((c: any) => (
               <div key={c.kind}>
                 <h3 style={{ marginTop: 0 }}>{c.kind} · {c.title}</h3>

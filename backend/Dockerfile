@@ -1,9 +1,6 @@
-# Container API: chỉ PHỤC VỤ mô hình (không Spark, không huấn luyện). Build từ GỐC repo:
-#   docker build -f backend/Dockerfile -t heartguard-api .
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1 PIP_NO_CACHE_DIR=1
-# libgomp1: LightGBM/XGBoost cần OpenMP
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 1000 app
@@ -13,7 +10,6 @@ COPY requirements-api.txt .
 RUN pip install -r requirements-api.txt
 
 COPY trustworthy_ai/ trustworthy_ai/
-# trustworthy_ai dùng ml.common (SCHEMA, ngưỡng); chỉ chép phần nhẹ, không kéo Spark/Optuna
 COPY ml/__init__.py ml/__init__.py
 COPY ml/common/ ml/common/
 COPY backend/ backend/

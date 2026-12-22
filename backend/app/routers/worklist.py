@@ -47,7 +47,7 @@ def _validated_capture(task: str, capacity: float) -> dict | None:
     best = min(rows, key=lambda r: abs(r["capacity"] - capacity))
     return {"capacity": best["capacity"], "positives_captured_share": best["positives_captured_share"],
             "positive_rate_reviewed": best["positive_rate_reviewed"],
-            "positive_rate_not_reviewed": best["positive_rate_not_reviewed"], "source": "tập test V2 (mở một lần)"}
+            "positive_rate_not_reviewed": best["positive_rate_not_reviewed"], "source": "tập test V2 (mở sau khi chốt mô hình)"}
 
 
 def _read_csv(body: bytes) -> pd.DataFrame:
@@ -58,9 +58,9 @@ def _read_csv(body: bytes) -> pd.DataFrame:
     try:
         text = body.decode("utf-8-sig")
     except UnicodeDecodeError:
-        text = body.decode("cp1258", errors="replace")   # Excel tiếng Việt cũ
+        text = body.decode("cp1258", errors="replace")
     try:
-        df = pd.read_csv(io.StringIO(text), sep=None, engine="python")   # tự nhận , hoặc ; (Excel VN dùng ;)
+        df = pd.read_csv(io.StringIO(text), sep=None, engine="python")
     except Exception as e:  # noqa: BLE001
         raise HTTPException(422, f"Không đọc được CSV: {e}") from e
     if df.empty:
@@ -109,7 +109,6 @@ async def worklist(task: Task, request: Request, capacity: float = Query(0.10, g
     k = max(1, int(round(capacity * len(res))))
     top = order[:k]
     rank_of = {i: n for n, i in enumerate(order, 1)}
-    # Giải thích SHAP chỉ cho ca trong năng lực (người duyệt sẽ mở các ca này)
     for i, r in zip(top, m.predict([records[i] for i in top], explain=True, top_k=5)):
         res[i]["explanation"] = _clean(_label_explanation(r))["explanation"]
 

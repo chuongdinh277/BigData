@@ -51,7 +51,7 @@ def run_case(*, case_id: str, member: str, strategy: str, model_name: str, pipel
              note: str = "", df=None, manifest: dict | None = None) -> dict:
     df = load_gold(gold_path) if df is None else df
     manifest = load_manifest(manifest_path) if manifest is None else manifest
-    parts = apply_split(df, manifest, parts=("train", "val"))   # không lấy test
+    parts = apply_split(df, manifest, parts=("train", "val"))
     feats = features or feature_columns(df)
     X_tr, y_tr = split_xy(parts["train"], feats)
     X_va, y_va = split_xy(parts["val"], feats)
@@ -62,7 +62,7 @@ def run_case(*, case_id: str, member: str, strategy: str, model_name: str, pipel
     seconds = time.perf_counter() - t0
     m = evaluate(y_va, p_va)
     row = {"case_id": case_id, "member": member, "strategy": strategy, "model": model_name,
-           "params": params or {}, "data_version": data_version(gold_path),  # phiên bản của GOLD (v1, v1_1…), không phải của bản chia tập
+           "params": params or {}, "data_version": data_version(gold_path),
            "split_seed": manifest.get("seed"), **m, "seconds": seconds, "note": note}
     write_result(results_path, row)
     return row

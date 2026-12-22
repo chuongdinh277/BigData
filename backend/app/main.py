@@ -25,7 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
-    registry.load()          # nạp gói mô hình MỘT lần, không huấn luyện lại
+    registry.load()
     yield
 
 

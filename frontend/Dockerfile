@@ -1,4 +1,3 @@
-# Container web: build React rồi phục vụ bằng nginx; nginx chuyển /api/ tới container api.
 FROM node:20-alpine AS build
 WORKDIR /web
 COPY package.json package-lock.json* ./

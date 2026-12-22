@@ -1,0 +1,324 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{savarese2023global}
+\citation{johnson2023mimiciv}
+\citation{wynants2020prediction,van2019calibration}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {I-A}}Motivation}{1}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {I-B}}Challenges, Research Gaps and Problem}{1}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {I-C}}Objectives}{1}{subsection.1.3}\protected@file@percent }
+\newlabel{sec:objectives}{{\mbox  {I-C}}{1}{Objectives}{subsection.1.3}{}}
+\citation{saito2015precision}
+\citation{vickers2006decision}
+\citation{collins2024tripodai}
+\citation{lundberg2017unified}
+\citation{lundberg2020local}
+\citation{adebayo2018sanity}
+\citation{finlayson2021clinician}
+\citation{rabanser2019failing}
+\citation{geifman2017selective,mozannar2020consistent}
+\citation{vovk2005algorithmic,angelopoulos2023conformal}
+\citation{zaharia2016spark}
+\citation{armbrust2021lakehouse}
+\citation{grinsztajn2022tree}
+\citation{christodoulou2019systematic}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Bảy yêu cầu của đề, cách giải quyết và kết quả chính}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:objectives}{{I}{2}{Bảy yêu cầu của đề, cách giải quyết và kết quả chính}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {I-D}}Contribution Highlights}{2}{subsection.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {I-D}1}Paper Organization}{2}{subsubsection.1.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Background, Problem Formulation and Related Works}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{II}{2}{Background, Problem Formulation and Related Works}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Background}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-A}1}Core Concepts}{2}{subsubsection.2.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-A}2}Big Data Technologies}{2}{subsubsection.2.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-A}3}Comparison of Candidate Technologies and Methods}{2}{subsubsection.2.1.3}\protected@file@percent }
+\citation{wang2020mimicextract}
+\citation{grinsztajn2022tree}
+\citation{lundberg2020local}
+\citation{rabanser2019failing}
+\citation{angelopoulos2023conformal}
+\citation{johnson2023mimiciv}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces So sánh các công nghệ xử lý dữ liệu cho pipeline đặc trưng MIMIC-IV}}{3}{table.2}\protected@file@percent }
+\newlabel{tab:tech_compare}{{II}{3}{So sánh các công nghệ xử lý dữ liệu cho pipeline đặc trưng MIMIC-IV}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces So sánh phương án cho các thành phần phân tích}}{3}{table.3}\protected@file@percent }
+\newlabel{tab:method_compare}{{III}{3}{So sánh phương án cho các thành phần phân tích}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Problem Formulation}{3}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:problem}{{\mbox  {II-B}}{3}{Problem Formulation}{subsection.2.2}{}}
+\newlabel{sec:data}{{\mbox  {II-B}}{3}{Problem Formulation}{subsection.2.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-B}1}Scope and Subjects}{3}{subsubsection.2.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Quy mô các bảng MIMIC-IV v3.1 dùng trong pipeline}}{3}{table.4}\protected@file@percent }
+\newlabel{tab:table_sizes}{{IV}{3}{Quy mô các bảng MIMIC-IV v3.1 dùng trong pipeline}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Phễu chọn cohort suy tim từ MIMIC-IV v3.1}}{3}{table.5}\protected@file@percent }
+\newlabel{tab:cohort_funnel}{{V}{3}{Phễu chọn cohort suy tim từ MIMIC-IV v3.1}{table.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-B}2}Problem Statement}{3}{subsubsection.2.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Ba bài toán dự đoán: quần thể và nhãn}}{4}{table.6}\protected@file@percent }
+\newlabel{tab:labels}{{VI}{4}{Ba bài toán dự đoán: quần thể và nhãn}{table.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-B}3}Inputs, Outputs and Data Sources}{4}{subsubsection.2.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-B}4}Processing and Analysis Tasks}{4}{subsubsection.2.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-B}5}Assumptions and Constraints}{4}{subsubsection.2.2.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Xét nghiệm và sinh hiệu ICU dùng làm đặc trưng, kèm khoảng giá trị sinh lý hợp lệ}}{4}{table.7}\protected@file@percent }
+\newlabel{tab:feature_dictionary}{{VII}{4}{Xét nghiệm và sinh hiệu ICU dùng làm đặc trưng, kèm khoảng giá trị sinh lý hợp lệ}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Các tác vụ xử lý và phân tích dữ liệu}}{4}{table.8}\protected@file@percent }
+\newlabel{tab:tasks}{{VIII}{4}{Các tác vụ xử lý và phân tích dữ liệu}{table.8}{}}
+\citation{peterson2010gwtg}
+\citation{donze2013hospital}
+\citation{vanwalraven2010lace}
+\citation{christodoulou2019systematic}
+\citation{johnson2023mimiciv}
+\citation{wang2020mimicextract}
+\citation{armbrust2021lakehouse}
+\citation{van2019calibration}
+\citation{obermeyer2019dissecting}
+\citation{wynants2020prediction}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Related Works}{5}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-C}1}Existing Studies and Solutions}{5}{subsubsection.2.3.1}\protected@file@percent }
+\newlabel{sec:gaps}{{\mbox  {II-C}2}{5}{Limitations and Research Gaps}{subsubsection.2.3.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-C}2}Limitations and Research Gaps}{5}{subsubsection.2.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Proposed Method and Solution}{5}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{III}{5}{Proposed Method and Solution}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Approach}{5}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:layers}{{\mbox  {III-A}}{5}{Approach}{subsection.3.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Hạn chế của các nhóm giải pháp hiện có và cách tiếp cận của HeartGuard AI}}{5}{table.9}\protected@file@percent }
+\newlabel{tab:gaps}{{IX}{5}{Hạn chế của các nhóm giải pháp hiện có và cách tiếp cận của HeartGuard AI}{table.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Tám lớp kiểm chứng: loại lỗi và cách kiểm chứng}}{5}{table.10}\protected@file@percent }
+\newlabel{tab:layers}{{X}{5}{Tám lớp kiểm chứng: loại lỗi và cách kiểm chứng}{table.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}System Architecture}{5}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Data Processing Pipeline}{5}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:pipeline}{{\mbox  {III-C}}{5}{Data Processing Pipeline}{subsection.3.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Kiến trúc tổng thể của HeartGuard AI. Khung đỏ nét đứt là các điểm kiểm soát dữ liệu: Gold chỉ được ghi khi cổng chất lượng đạt, mỗi lô Gold được giám sát theo Data SLO.}}{6}{figure.1}\protected@file@percent }
+\newlabel{fig:arch}{{1}{6}{Kiến trúc tổng thể của HeartGuard AI. Khung đỏ nét đứt là các điểm kiểm soát dữ liệu: Gold chỉ được ghi khi cổng chất lượng đạt, mỗi lô Gold được giám sát theo Data SLO}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Lỗi đọc giá trị bị chặn của máy xét nghiệm, sửa ở Dataset v1.1}}{6}{table.11}\protected@file@percent }
+\newlabel{tab:v11_fixes}{{XI}{6}{Lỗi đọc giá trị bị chặn của máy xét nghiệm, sửa ở Dataset v1.1}{table.11}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Tạo đặc trưng không rò rỉ cho một lượt nhập viện}}{6}{algorithm.1}\protected@file@percent }
+\newlabel{alg:features}{{1}{6}{Data Processing Pipeline}{algorithm.1}{}}
+\newlabel{sec:observability}{{\mbox  {III-C}}{6}{Data Processing Pipeline}{algorithm.1}{}}
+\citation{vanbuuren2011mice}
+\citation{holm1979simple}
+\citation{benjamini1995controlling}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Giám sát một lô Gold theo Data SLO}}{7}{algorithm.2}\protected@file@percent }
+\newlabel{alg:monitor}{{2}{7}{Data Processing Pipeline}{algorithm.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XII}{\ignorespaces Sáu trụ cột quan sát dữ liệu, kiểm tra và Data SLO}}{7}{table.12}\protected@file@percent }
+\newlabel{tab:observability}{{XII}{7}{Sáu trụ cột quan sát dữ liệu, kiểm tra và Data SLO}{table.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Analytics Methods and Algorithms}{7}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:trust}{{\mbox  {III-D}}{7}{Analytics Methods and Algorithms}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}Technology Stack}{7}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Integration and Deployment}{7}{subsection.3.6}\protected@file@percent }
+\newlabel{sec:system}{{\mbox  {III-F}}{7}{Integration and Deployment}{subsection.3.6}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {3}{\ignorespaces Chọn bộ hiệu chuẩn và ngưỡng mức nguy cơ}}{8}{algorithm.3}\protected@file@percent }
+\newlabel{alg:calib}{{3}{8}{Analytics Methods and Algorithms}{algorithm.3}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {4}{\ignorespaces Gắn cờ xem xét và lập hàng đợi theo năng lực}}{8}{algorithm.4}\protected@file@percent }
+\newlabel{alg:review}{{4}{8}{Analytics Methods and Algorithms}{algorithm.4}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {5}{\ignorespaces So sánh chiến lược bảo trì theo thời gian}}{8}{algorithm.5}\protected@file@percent }
+\newlabel{alg:maint}{{5}{8}{Analytics Methods and Algorithms}{algorithm.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XIII}{\ignorespaces Công nghệ, nền tảng và vai trò trong hệ thống}}{8}{table.13}\protected@file@percent }
+\newlabel{tab:techstack}{{XIII}{8}{Công nghệ, nền tảng và vai trò trong hệ thống}{table.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XIV}{\ignorespaces Các nhóm endpoint của API (tiền tố \texttt  {/api/v1})}}{8}{table.14}\protected@file@percent }
+\newlabel{tab:api}{{XIV}{8}{Các nhóm endpoint của API (tiền tố \texttt {/api/v1})}{table.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Thẻ tin cậy trên cổng người dùng, chạy với gói mô hình demo và ca demo tổng hợp, không phải bệnh nhân thật.}}{8}{figure.2}\protected@file@percent }
+\newlabel{fig:ui}{{2}{8}{Thẻ tin cậy trên cổng người dùng, chạy với gói mô hình demo và ca demo tổng hợp, không phải bệnh nhân thật}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XV}{\ignorespaces Môi trường thực nghiệm}}{9}{table.15}\protected@file@percent }
+\newlabel{tab:env}{{XV}{9}{Môi trường thực nghiệm}{table.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XVI}{\ignorespaces Chia tập P1 theo bệnh nhân (tỷ lệ 70/15/15, seed 42, khoá sha256)}}{9}{table.16}\protected@file@percent }
+\newlabel{tab:split_p1}{{XVI}{9}{Chia tập P1 theo bệnh nhân (tỷ lệ 70/15/15, seed 42, khoá sha256)}{table.16}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experimental Design}{9}{section.4}\protected@file@percent }
+\newlabel{sec:experiments}{{IV}{9}{Experimental Design}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Environment and Configuration}{9}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Datasets}{9}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Scenarios and Procedure}{9}{subsection.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XVII}{\ignorespaces Số lượt và tỷ lệ tử vong trong viện theo giai đoạn trên toàn cohort P1}}{9}{table.17}\protected@file@percent }
+\newlabel{tab:year_groups}{{XVII}{9}{Số lượt và tỷ lệ tử vong trong viện theo giai đoạn trên toàn cohort P1}{table.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Baselines}{9}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Evaluation Metrics}{9}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:metrics}{{\mbox  {IV-E}}{9}{Evaluation Metrics}{subsection.4.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XVIII}{\ignorespaces Các phương pháp đối chứng theo từng câu hỏi thực nghiệm}}{10}{table.18}\protected@file@percent }
+\newlabel{tab:baseline_design}{{XVIII}{10}{Các phương pháp đối chứng theo từng câu hỏi thực nghiệm}{table.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XIX}{\ignorespaces Không gian tham số dò bằng Optuna TPE (50 lượt thử, tối đa PR-AUC)}}{10}{table.19}\protected@file@percent }
+\newlabel{tab:optuna}{{XIX}{10}{Không gian tham số dò bằng Optuna TPE (50 lượt thử, tối đa PR-AUC)}{table.19}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Results and Evaluation}{10}{section.5}\protected@file@percent }
+\newlabel{sec:results}{{V}{10}{Results and Evaluation}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Implementation Results}{10}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XX}{\ignorespaces Kết quả trên tập test, mở một lần sau khi chốt mô hình (dòng dưới: CI 95\% bootstrap theo bệnh nhân)}}{10}{table.20}\protected@file@percent }
+\newlabel{tab:test}{{XX}{10}{Kết quả trên tập test, mở một lần sau khi chốt mô hình (dòng dưới: CI 95\% bootstrap theo bệnh nhân)}{table.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXI}{\ignorespaces Phân bố mức nguy cơ trên tập test và tỷ lệ biến cố quan sát trong từng mức}}{10}{table.21}\protected@file@percent }
+\newlabel{tab:risk_levels_test}{{XXI}{10}{Phân bố mức nguy cơ trên tập test và tỷ lệ biến cố quan sát trong từng mức}{table.21}{}}
+\newlabel{sec:failures}{{\mbox  {V-A}}{10}{Implementation Results}{table.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXII}{\ignorespaces Ma trận nhầm lẫn trên tập test tại ngưỡng MEDIUM (độ nhạy mục tiêu 80\%)}}{11}{table.22}\protected@file@percent }
+\newlabel{tab:confusion_test}{{XXII}{11}{Ma trận nhầm lẫn trên tập test tại ngưỡng MEDIUM (độ nhạy mục tiêu 80\%)}{table.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXIII}{\ignorespaces Ngưỡng mức nguy cơ trên xác suất đã hiệu chuẩn (tập phát triển, ngoài fold)}}{11}{table.23}\protected@file@percent }
+\newlabel{tab:thresholds}{{XXIII}{11}{Ngưỡng mức nguy cơ trên xác suất đã hiệu chuẩn (tập phát triển, ngoài fold)}{table.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXIV}{\ignorespaces Kết quả của tám lớp kiểm chứng trên MIMIC-IV}}{11}{table.24}\protected@file@percent }
+\newlabel{tab:layer_results}{{XXIV}{11}{Kết quả của tám lớp kiểm chứng trên MIMIC-IV}{table.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Performance Evaluation}{11}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:perf}{{\mbox  {V-B}}{11}{Performance Evaluation}{subsection.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXV}{\ignorespaces Thời gian và thông lượng Bronze $\rightarrow $ Silver (EC2, 8 core)}}{11}{table.25}\protected@file@percent }
+\newlabel{tab:ingest}{{XXV}{11}{Thời gian và thông lượng Bronze $\rightarrow $ Silver (EC2, 8 core)}{table.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXVI}{\ignorespaces Phễu thu gọn bảng \texttt  {labevents} cho job đặc trưng P1}}{11}{table.26}\protected@file@percent }
+\newlabel{tab:funnel}{{XXVI}{11}{Phễu thu gọn bảng \texttt {labevents} cho job đặc trưng P1}{table.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXVII}{\ignorespaces Ablation các tối ưu Spark trên 8 lõi (tắt broadcast gồm cả ngưỡng tự động và gợi ý trong mã)}}{11}{table.27}\protected@file@percent }
+\newlabel{tab:ablation}{{XXVII}{11}{Ablation các tối ưu Spark trên 8 lõi (tắt broadcast gồm cả ngưỡng tự động và gợi ý trong mã)}{table.27}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXVIII}{\ignorespaces Đối chứng: tỷ lệ phát hiện trên 170 sự cố và tỷ lệ báo động giả trên 510 lô sạch}}{12}{table.28}\protected@file@percent }
+\newlabel{tab:obs_methods}{{XXVIII}{12}{Đối chứng: tỷ lệ phát hiện trên 170 sự cố và tỷ lệ báo động giả trên 510 lô sạch}{table.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXIX}{\ignorespaces Phát hiện, chẩn đoán và đối chứng theo kịch bản sự cố (10 lần lặp mỗi kịch bản, lô 2.000 dòng mỗi giờ, dữ liệu giả)}}{12}{table.29}\protected@file@percent }
+\newlabel{tab:obs_scenarios}{{XXIX}{12}{Phát hiện, chẩn đoán và đối chứng theo kịch bản sự cố (10 lần lặp mỗi kịch bản, lô 2.000 dòng mỗi giờ, dữ liệu giả)}{table.29}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Scalability and Resource Efficiency}{12}{subsection.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Tỷ lệ phát hiện theo kịch bản sự cố của hai đối chứng và giải pháp đề xuất (mỗi kịch bản 10 lần, dữ liệu giả).}}{12}{figure.3}\protected@file@percent }
+\newlabel{fig:obs_detect}{{3}{12}{Tỷ lệ phát hiện theo kịch bản sự cố của hai đối chứng và giải pháp đề xuất (mỗi kịch bản 10 lần, dữ liệu giả)}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXX}{\ignorespaces Strong scaling của job tạo đặc trưng P1 trên toàn cohort (EC2, trung vị ba lần chạy)}}{12}{table.30}\protected@file@percent }
+\newlabel{tab:strong_scaling}{{XXX}{12}{Strong scaling của job tạo đặc trưng P1 trên toàn cohort (EC2, trung vị ba lần chạy)}{table.30}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXI}{\ignorespaces Weak scaling: lượng dữ liệu, lấy mẫu theo bệnh nhân, tăng tỷ lệ với số lõi}}{12}{table.31}\protected@file@percent }
+\newlabel{tab:weak_scaling}{{XXXI}{12}{Weak scaling: lượng dữ liệu, lấy mẫu theo bệnh nhân, tăng tỷ lệ với số lõi}{table.31}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Strong scaling và weak scaling của job tạo đặc trưng P1.}}{12}{figure.4}\protected@file@percent }
+\newlabel{fig:scaling}{{4}{12}{Strong scaling và weak scaling của job tạo đặc trưng P1}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXII}{\ignorespaces Mở rộng ra cụm Amazon EMR (YARN, mỗi node m4.large chạy một executor 2 lõi): job tạo đặc trưng P1 trên toàn cohort}}{13}{table.32}\protected@file@percent }
+\newlabel{tab:emr_scaling}{{XXXII}{13}{Mở rộng ra cụm Amazon EMR (YARN, mỗi node m4.large chạy một executor 2 lõi): job tạo đặc trưng P1 trên toàn cohort}{table.32}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXIII}{\ignorespaces Thời gian của bộ giám sát theo cỡ lô: lập hồ sơ một lượt quét; kiểm tra SLO, chẩn đoán và ước tính tác động}}{13}{table.33}\protected@file@percent }
+\newlabel{tab:obs_scale}{{XXXIII}{13}{Thời gian của bộ giám sát theo cỡ lô: lập hồ sơ một lượt quét; kiểm tra SLO, chẩn đoán và ước tính tác động}{table.33}{}}
+\newlabel{sec:emr}{{\mbox  {V-C}}{13}{Scalability and Resource Efficiency}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Analytics Quality}{13}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:quality}{{\mbox  {V-D}}{13}{Analytics Quality}{subsection.5.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXIV}{\ignorespaces Chín cấu hình mô hình trên tập kiểm định P1 (Dataset v1.1, trước khi mở tập test)}}{13}{table.34}\protected@file@percent }
+\newlabel{tab:model_comparison}{{XXXIV}{13}{Chín cấu hình mô hình trên tập kiểm định P1 (Dataset v1.1, trước khi mở tập test)}{table.34}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXV}{\ignorespaces Kiểm định chéo 5 fold theo bệnh nhân trên tập phát triển (mô hình được chọn in đậm)}}{13}{table.35}\protected@file@percent }
+\newlabel{tab:cv}{{XXXV}{13}{Kiểm định chéo 5 fold theo bệnh nhân trên tập phát triển (mô hình được chọn in đậm)}{table.35}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces PR-AUC của từng fold trong kiểm định chéo 5 fold theo bệnh nhân; vạch đen là trung bình.}}{14}{figure.5}\protected@file@percent }
+\newlabel{fig:cvfolds}{{5}{14}{PR-AUC của từng fold trong kiểm định chéo 5 fold theo bệnh nhân; vạch đen là trung bình}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Learning curve của P1: PR-AUC theo tỷ lệ bệnh nhân dùng để huấn luyện.}}{14}{figure.6}\protected@file@percent }
+\newlabel{fig:lcp1}{{6}{14}{Learning curve của P1: PR-AUC theo tỷ lệ bệnh nhân dùng để huấn luyện}{figure.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXVI}{\ignorespaces Bootstrap ghép cặp theo bệnh nhân: $\Delta $PR-AUC giữa mô hình có PR-AUC kiểm định chéo cao nhất và mô hình so sánh}}{14}{table.36}\protected@file@percent }
+\newlabel{tab:paired}{{XXXVI}{14}{Bootstrap ghép cặp theo bệnh nhân: $\Delta $PR-AUC giữa mô hình có PR-AUC kiểm định chéo cao nhất và mô hình so sánh}{table.36}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXVII}{\ignorespaces Chọn phương pháp hiệu chuẩn bằng cross-fitting (phương pháp được chọn in đậm)}}{14}{table.37}\protected@file@percent }
+\newlabel{tab:calibration}{{XXXVII}{14}{Chọn phương pháp hiệu chuẩn bằng cross-fitting (phương pháp được chọn in đậm)}{table.37}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Learning curve của P2 (trên) và P3 (dưới): PR-AUC ngoài fold theo tỷ lệ bệnh nhân dùng để huấn luyện.}}{14}{figure.7}\protected@file@percent }
+\newlabel{fig:lc23}{{7}{14}{Learning curve của P2 (trên) và P3 (dưới): PR-AUC ngoài fold theo tỷ lệ bệnh nhân dùng để huấn luyện}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Đường cong hiệu chuẩn P1 trên dự đoán ngoài fold.}}{14}{figure.8}\protected@file@percent }
+\newlabel{fig:relp1}{{8}{14}{Đường cong hiệu chuẩn P1 trên dự đoán ngoài fold}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Đường cong hiệu chuẩn của P2 (trái) và P3 (phải) trên dự đoán ngoài fold và tập test.}}{15}{figure.9}\protected@file@percent }
+\newlabel{fig:relp23}{{9}{15}{Đường cong hiệu chuẩn của P2 (trái) và P3 (phải) trên dự đoán ngoài fold và tập test}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Phân tích đường cong quyết định P1.}}{15}{figure.10}\protected@file@percent }
+\newlabel{fig:dca}{{10}{15}{Phân tích đường cong quyết định P1}{figure.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Phân tích đường cong quyết định trên tập test của P2 (trên) và P3 (dưới).}}{15}{figure.11}\protected@file@percent }
+\newlabel{fig:dca23}{{11}{15}{Phân tích đường cong quyết định trên tập test của P2 (trên) và P3 (dưới)}{figure.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXVIII}{\ignorespaces Kiểm chứng giải thích TreeSHAP: tính cộng, độ ổn định giữa 5 fold, độ trung thực và chiều tác động}}{15}{table.38}\protected@file@percent }
+\newlabel{tab:shap_checks}{{XXXVIII}{15}{Kiểm chứng giải thích TreeSHAP: tính cộng, độ ổn định giữa 5 fold, độ trung thực và chiều tác động}{table.38}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XXXIX}{\ignorespaces 12 đặc trưng có mean |SHAP| lớn nhất (P1, tập phát triển)}}{15}{table.39}\protected@file@percent }
+\newlabel{tab:shap_top_p1}{{XXXIX}{15}{12 đặc trưng có mean |SHAP| lớn nhất (P1, tập phát triển)}{table.39}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Giải thích cho từng bệnh nhân trên thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, lý do tin cậy thấp và năm yếu tố SHAP lớn nhất. Ca minh hoạ là dữ liệu tổng hợp, không phải bệnh nhân thật.}}{16}{figure.12}\protected@file@percent }
+\newlabel{fig:card}{{12}{16}{Giải thích cho từng bệnh nhân trên thẻ tin cậy: xác suất đã hiệu chuẩn, mức nguy cơ, lý do tin cậy thấp và năm yếu tố SHAP lớn nhất. Ca minh hoạ là dữ liệu tổng hợp, không phải bệnh nhân thật}{figure.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XL}{\ignorespaces Các đặc trưng có chiều tác động ngược y văn: H1 chia điểm trong họ cột, H2 tín hiệu xu hướng, H3 chưa giải thích được}}{16}{table.40}\protected@file@percent }
+\newlabel{tab:shap_contrary}{{XL}{16}{Các đặc trưng có chiều tác động ngược y văn: H1 chia điểm trong họ cột, H2 tín hiệu xu hướng, H3 chưa giải thích được}{table.40}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLI}{\ignorespaces Ràng buộc đơn điệu theo chiều tác động trong y văn: PR-AUC ngoài fold trước và sau ràng buộc}}{16}{table.41}\protected@file@percent }
+\newlabel{tab:monotone}{{XLI}{16}{Ràng buộc đơn điệu theo chiều tác động trong y văn: PR-AUC ngoài fold trước và sau ràng buộc}{table.41}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Đường cong xoá: thay đổi dự đoán khi che các yếu tố SHAP lớn nhất so với che ngẫu nhiên (P1).}}{16}{figure.13}\protected@file@percent }
+\newlabel{fig:deletion}{{13}{16}{Đường cong xoá: thay đổi dự đoán khi che các yếu tố SHAP lớn nhất so với che ngẫu nhiên (P1)}{figure.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Đường cong xoá của P2 (trên) và P3 (dưới).}}{16}{figure.14}\protected@file@percent }
+\newlabel{fig:del23}{{14}{16}{Đường cong xoá của P2 (trên) và P3 (dưới)}{figure.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Tầm quan trọng SHAP gộp theo khái niệm lâm sàng (P1).}}{16}{figure.15}\protected@file@percent }
+\newlabel{fig:shapfam}{{15}{16}{Tầm quan trọng SHAP gộp theo khái niệm lâm sàng (P1)}{figure.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Tầm quan trọng SHAP gộp theo khái niệm lâm sàng của P2 (trên) và P3 (dưới).}}{17}{figure.16}\protected@file@percent }
+\newlabel{fig:shap23}{{16}{17}{Tầm quan trọng SHAP gộp theo khái niệm lâm sàng của P2 (trên) và P3 (dưới)}{figure.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLII}{\ignorespaces PR-AUC trên tập test theo tỷ lệ ca bị che và cơ chế thiếu dữ liệu}}{17}{table.42}\protected@file@percent }
+\newlabel{tab:missing_mechanisms}{{XLII}{17}{PR-AUC trên tập test theo tỷ lệ ca bị che và cơ chế thiếu dữ liệu}{table.42}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLIII}{\ignorespaces So sánh bốn cách xử lý dữ liệu thiếu (kiểm định chéo cùng fold; hai cột phải: khi che ngẫu nhiên 50\% thông tin)}}{17}{table.43}\protected@file@percent }
+\newlabel{tab:imputation}{{XLIII}{17}{So sánh bốn cách xử lý dữ liệu thiếu (kiểm định chéo cùng fold; hai cột phải: khi che ngẫu nhiên 50\% thông tin)}{table.43}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces PR-AUC của P1 trên tập test khi che thông tin theo từng nhóm và từng cơ chế thiếu.}}{17}{figure.17}\protected@file@percent }
+\newlabel{fig:robust}{{17}{17}{PR-AUC của P1 trên tập test khi che thông tin theo từng nhóm và từng cơ chế thiếu}{figure.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLIV}{\ignorespaces Phân tích độ nhạy theo giới hạn của dữ liệu (C0 là mốc; C4 và C6 cần Gold riêng nên chỉ làm cho P1)}}{18}{table.44}\protected@file@percent }
+\newlabel{tab:sensitivity}{{XLIV}{18}{Phân tích độ nhạy theo giới hạn của dữ liệu (C0 là mốc; C4 và C6 cần Gold riêng nên chỉ làm cho P1)}{table.44}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces PR-AUC trên tập test khi che thông tin theo từng nhóm và từng cơ chế thiếu: P2 (trên) và P3 (dưới).}}{18}{figure.18}\protected@file@percent }
+\newlabel{fig:rob23}{{18}{18}{PR-AUC trên tập test khi che thông tin theo từng nhóm và từng cơ chế thiếu: P2 (trên) và P3 (dưới)}{figure.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLV}{\ignorespaces Cờ chênh lệch nhóm trước và sau hiệu chỉnh đa so sánh (Holm: FWER; BH: FDR)}}{19}{table.45}\protected@file@percent }
+\newlabel{tab:subgroup_multitest}{{XLV}{19}{Cờ chênh lệch nhóm trước và sau hiệu chỉnh đa so sánh (Holm: FWER; BH: FDR)}{table.45}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P2).}}{19}{figure.19}\protected@file@percent }
+\newlabel{fig:sgroc2}{{19}{19}{ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P2)}{figure.19}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLVI}{\ignorespaces Chênh lệch lớn nhất giữa các nhóm trong từng trục bệnh nhân (tập test)}}{19}{table.46}\protected@file@percent }
+\newlabel{tab:subgroup_gaps}{{XLVI}{19}{Chênh lệch lớn nhất giữa các nhóm trong từng trục bệnh nhân (tập test)}{table.46}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLVII}{\ignorespaces Nhóm hiệu chuẩn kém nhất của mỗi bài: trước và sau hiệu chuẩn lại theo nhóm (cross-fit)}}{19}{table.47}\protected@file@percent }
+\newlabel{tab:worst_group}{{XLVII}{19}{Nhóm hiệu chuẩn kém nhất của mỗi bài: trước và sau hiệu chuẩn lại theo nhóm (cross-fit)}{table.47}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P1).}}{20}{figure.20}\protected@file@percent }
+\newlabel{fig:sgroc}{{20}{20}{ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P1)}{figure.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P3).}}{20}{figure.21}\protected@file@percent }
+\newlabel{fig:sgroc3}{{21}{20}{ROC-AUC theo nhóm bệnh nhân kèm CI 95\% (P3)}{figure.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLVIII}{\ignorespaces Drift theo lô thời gian trên tập phát triển (tham chiếu 2008--2010, mô hình chính)}}{20}{table.48}\protected@file@percent }
+\newlabel{tab:drift}{{XLVIII}{20}{Drift theo lô thời gian trên tập phát triển (tham chiếu 2008--2010, mô hình chính)}{table.48}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces PSI của 12 đặc trưng dịch chuyển nhiều nhất theo giai đoạn so với 2008--2010 (P1).}}{21}{figure.22}\protected@file@percent }
+\newlabel{fig:psi}{{22}{21}{PSI của 12 đặc trưng dịch chuyển nhiều nhất theo giai đoạn so với 2008--2010 (P1)}{figure.22}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Drift theo giai đoạn: tỷ lệ dương, O/E và PSI điểm (P1).}}{21}{figure.23}\protected@file@percent }
+\newlabel{fig:driftfig}{{23}{21}{Drift theo giai đoạn: tỷ lệ dương, O/E và PSI điểm (P1)}{figure.23}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces O/E và PR-AUC theo lô của ba chiến lược bảo trì (P1).}}{21}{figure.24}\protected@file@percent }
+\newlabel{fig:maint}{{24}{21}{O/E và PR-AUC theo lô của ba chiến lược bảo trì (P1)}{figure.24}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {25}{\ignorespaces Drift theo giai đoạn của P2: tỷ lệ tái nhập quan sát, dự đoán và O/E trước, sau hiệu chỉnh.}}{21}{figure.25}\protected@file@percent }
+\newlabel{fig:drift2}{{25}{21}{Drift theo giai đoạn của P2: tỷ lệ tái nhập quan sát, dự đoán và O/E trước, sau hiệu chỉnh}{figure.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XLIX}{\ignorespaces Drift mô hình và ba chiến lược bảo trì (huấn luyện trên 2008--2013, đánh giá các lô sau)}}{21}{table.49}\protected@file@percent }
+\newlabel{tab:maintenance}{{XLIX}{21}{Drift mô hình và ba chiến lược bảo trì (huấn luyện trên 2008--2013, đánh giá các lô sau)}{table.49}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {L}{\ignorespaces AUC của bộ phân loại miền khi bỏ dần các đặc trưng nghi chịu ảnh hưởng của cách ghi dữ liệu}}{21}{table.50}\protected@file@percent }
+\newlabel{tab:drift_attribution}{{L}{21}{AUC của bộ phân loại miền khi bỏ dần các đặc trưng nghi chịu ảnh hưởng của cách ghi dữ liệu}{table.50}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces Drift theo giai đoạn của P3: tỷ lệ tử vong 90 ngày quan sát, dự đoán và O/E trước, sau hiệu chỉnh.}}{22}{figure.26}\protected@file@percent }
+\newlabel{fig:drift3}{{26}{22}{Drift theo giai đoạn của P3: tỷ lệ tử vong 90 ngày quan sát, dự đoán và O/E trước, sau hiệu chỉnh}{figure.26}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {27}{\ignorespaces PSI của 12 đặc trưng dịch chuyển nhiều nhất so với 2008--2010: P2 (trên) và P3 (dưới).}}{22}{figure.27}\protected@file@percent }
+\newlabel{fig:psi23}{{27}{22}{PSI của 12 đặc trưng dịch chuyển nhiều nhất so với 2008--2010: P2 (trên) và P3 (dưới)}{figure.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {28}{\ignorespaces O/E và PR-AUC theo lô của ba chiến lược bảo trì: P2 (trên) và P3 (dưới).}}{22}{figure.28}\protected@file@percent }
+\newlabel{fig:maint23}{{28}{22}{O/E và PR-AUC theo lô của ba chiến lược bảo trì: P2 (trên) và P3 (dưới)}{figure.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {LI}{\ignorespaces Ngưỡng tối đa F1 so với ngưỡng theo năng lực xem (tập phát triển, ngoài fold)}}{22}{table.51}\protected@file@percent }
+\newlabel{tab:capacity}{{LI}{22}{Ngưỡng tối đa F1 so với ngưỡng theo năng lực xem (tập phát triển, ngoài fold)}{table.51}{}}
+\citation{peterson2010gwtg}
+\citation{donze2013hospital}
+\citation{vanwalraven2010lace}
+\citation{wang2020mimicextract}
+\@writefile{lot}{\contentsline {table}{\numberline {LII}{\ignorespaces Hàng đợi xem xét thủ công theo bảy lý do gắn cờ (tập phát triển, ngoài fold)}}{23}{table.52}\protected@file@percent }
+\newlabel{tab:review}{{LII}{23}{Hàng đợi xem xét thủ công theo bảy lý do gắn cờ (tập phát triển, ngoài fold)}{table.52}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {LIII}{\ignorespaces Dự đoán conformal Mondrian ($\alpha = 0{,}1$) và hàng đợi theo năng lực xem (tập test)}}{23}{table.53}\protected@file@percent }
+\newlabel{tab:conformal_review}{{LIII}{23}{Dự đoán conformal Mondrian ($\alpha = 0{,}1$) và hàng đợi theo năng lực xem (tập test)}{table.53}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {29}{\ignorespaces Đường risk--coverage của P1.}}{23}{figure.29}\protected@file@percent }
+\newlabel{fig:riskcov}{{29}{23}{Đường risk--coverage của P1}{figure.29}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}SOTA Comparison}{23}{subsection.5.5}\protected@file@percent }
+\newlabel{sec:sota}{{\mbox  {V-E}}{23}{SOTA Comparison}{subsection.5.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {30}{\ignorespaces Đường risk--coverage trên tập test của P2 (trên) và P3 (dưới).}}{23}{figure.30}\protected@file@percent }
+\newlabel{fig:riskcov23}{{30}{23}{Đường risk--coverage trên tập test của P2 (trên) và P3 (dưới)}{figure.30}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {LIV}{\ignorespaces Thang điểm lâm sàng và mốc tỷ lệ nền so với mô hình trên cùng tập con (tập phát triển, dự đoán ngoài fold)}}{23}{table.54}\protected@file@percent }
+\newlabel{tab:baselines}{{LIV}{23}{Thang điểm lâm sàng và mốc tỷ lệ nền so với mô hình trên cùng tập con (tập phát triển, dự đoán ngoài fold)}{table.54}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Discussion and Limitations}{23}{subsection.5.6}\protected@file@percent }
+\newlabel{sec:discussion}{{\mbox  {V-F}}{23}{Discussion and Limitations}{subsection.5.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {LV}{\ignorespaces So sánh với các giải pháp hiện có}}{24}{table.55}\protected@file@percent }
+\newlabel{tab:sota}{{LV}{24}{So sánh với các giải pháp hiện có}{table.55}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {LVI}{\ignorespaces Các quyết định thiết kế và bằng chứng tương ứng}}{24}{table.56}\protected@file@percent }
+\newlabel{tab:decisions}{{LVI}{24}{Các quyết định thiết kế và bằng chứng tương ứng}{table.56}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusions}{24}{section.6}\protected@file@percent }
+\newlabel{sec:conclusion}{{VI}{24}{Conclusions}{section.6}{}}
+\bibstyle{IEEEtranHG}
+\bibdata{refs}
+\bibcite{savarese2023global}{1}
+\bibcite{johnson2023mimiciv}{2}
+\bibcite{wynants2020prediction}{3}
+\bibcite{van2019calibration}{4}
+\bibcite{saito2015precision}{5}
+\bibcite{vickers2006decision}{6}
+\bibcite{collins2024tripodai}{7}
+\bibcite{lundberg2017unified}{8}
+\bibcite{lundberg2020local}{9}
+\bibcite{adebayo2018sanity}{10}
+\bibcite{finlayson2021clinician}{11}
+\bibcite{rabanser2019failing}{12}
+\bibcite{geifman2017selective}{13}
+\bibcite{mozannar2020consistent}{14}
+\bibcite{vovk2005algorithmic}{15}
+\bibcite{angelopoulos2023conformal}{16}
+\bibcite{zaharia2016spark}{17}
+\bibcite{armbrust2021lakehouse}{18}
+\bibcite{grinsztajn2022tree}{19}
+\bibcite{christodoulou2019systematic}{20}
+\bibcite{wang2020mimicextract}{21}
+\bibcite{peterson2010gwtg}{22}
+\bibcite{donze2013hospital}{23}
+\bibcite{vanwalraven2010lace}{24}
+\bibcite{obermeyer2019dissecting}{25}
+\bibcite{vanbuuren2011mice}{26}
+\bibcite{holm1979simple}{27}
+\@writefile{lot}{\contentsline {table}{\numberline {LVII}{\ignorespaces Phân công công việc của các thành viên}}{25}{table.57}\protected@file@percent }
+\newlabel{tab:contrib}{{LVII}{25}{Phân công công việc của các thành viên}{table.57}{}}
+\@writefile{toc}{\contentsline {section}{References}{25}{section*.2}\protected@file@percent }
+\bibcite{benjamini1995controlling}{28}
+\gdef \@abspage@last{26}

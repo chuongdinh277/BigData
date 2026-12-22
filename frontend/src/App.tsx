@@ -12,11 +12,11 @@ import Drift from "./pages/Drift";
 import History from "./pages/History";
 import Worklist from "./pages/Worklist";
 import DataPipeline from "./pages/admin/DataPipeline";
+import DataQuality from "./pages/admin/DataQuality";
 import Models from "./pages/admin/Models";
 import AuditLog from "./pages/admin/AuditLog";
 import SystemPage from "./pages/admin/SystemPage";
 
-// Cổng NGƯỜI DÙNG: nhân viên y tế nhập ca, xem nguy cơ đã hiệu chuẩn, giải thích, mức tin cậy.
 export const USER_NAV = [
   { to: "/app/worklist", label: "Danh sách ưu tiên" },
   { to: "/app/predict", label: "Dự đoán một ca" },
@@ -25,11 +25,11 @@ export const USER_NAV = [
   { to: "/app/history", label: "Lịch sử dự đoán" },
 ];
 
-// Cổng QUẢN TRỊ: nhóm vận hành + người duyệt — dữ liệu, mô hình, đánh giá, drift, hàng đợi, kiểm toán.
 export const ADMIN_NAV = [
   { to: "/admin", label: "Tổng quan" },
   { to: "/admin/reviews", label: "Hàng đợi review" },
   { to: "/admin/data", label: "Dữ liệu & pipeline" },
+  { to: "/admin/observability", label: "Giám sát dữ liệu" },
   { to: "/admin/models", label: "Danh mục mô hình" },
   { to: "/admin/evaluation", label: "Đánh giá mô hình" },
   { to: "/admin/drift", label: "Giám sát drift" },
@@ -54,6 +54,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="reviews" element={<ReviewQueue />} />
           <Route path="data" element={<DataPipeline />} />
+          <Route path="observability" element={<DataQuality />} />
           <Route path="models" element={<Models />} />
           <Route path="evaluation" element={<Evaluation />} />
           <Route path="drift" element={<Drift />} />

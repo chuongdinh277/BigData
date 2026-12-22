@@ -14,18 +14,18 @@ P1, P2, P3 & Ba bài toán: tử vong trong viện (mốc giờ 24), tái nhập
 Mốc dự đoán & Thời điểm hệ thống đưa ra dự đoán; chỉ dữ liệu đã có trong hệ thống trước mốc này được dùng \\\hline
 Bronze, Silver, Gold & Ba tầng dữ liệu (kiến trúc medallion): thô, đã làm sạch và định kiểu, đặc trưng sẵn sàng huấn luyện \\\hline
 Lineage & Khả năng truy mỗi giá trị đặc trưng về phép đo nguồn hợp lệ; dùng để chống rò rỉ \\\hline
-Rò rỉ (leakage) & Đặc trưng chứa thông tin chỉ có sau mốc dự đoán, làm kết quả đẹp giả tạo \\\hline
+Rò rỉ (leakage) & Đặc trưng chứa thông tin chỉ có sau mốc dự đoán, làm kết quả đánh giá cao hơn thực tế \\\hline
 OOF & Out-of-fold: dự đoán cho mỗi ca bằng mô hình fold không thấy ca đó khi huấn luyện \\\hline
 CV & Kiểm định chéo (cross-validation), ở đây 5 fold theo bệnh nhân \\\hline
 PR-AUC, ROC-AUC & Diện tích dưới đường precision--recall và đường ROC \\\hline
-Lift & PR-AUC chia tỷ lệ nền: tốt hơn đoán bừa bao nhiêu lần \\\hline
-O/E & Tỷ số số ca xảy ra thật trên tổng xác suất dự đoán; 1 là đúng mức \\\hline
-ECE & Expected Calibration Error: chênh lệch trung bình giữa xác suất dự đoán và tỷ lệ thật theo nhóm xác suất \\\hline
+Lift & Tỷ số giữa PR-AUC và tỷ lệ nền, tức so với dự đoán ngẫu nhiên \\\hline
+O/E & Tỷ số giữa số ca thực tế và tổng xác suất dự đoán; bằng 1 khi khớp \\\hline
+ECE & Expected Calibration Error: chênh lệch trung bình giữa xác suất dự đoán và tỷ lệ thực tế theo nhóm xác suất \\\hline
 SHAP & Phân rã dự đoán thành đóng góp của từng đặc trưng (giá trị Shapley) \\\hline
-Conformal & Phương pháp trả về tập nhãn có đảm bảo chứa nhãn đúng với xác suất $1-\alpha$ \\\hline
+Conformal & Phương pháp trả về tập nhãn chứa nhãn đúng với xác suất $1-\alpha$ \\\hline
 PSI & Population Stability Index: độ lệch phân phối một biến giữa hai tập \\\hline
 Drift & Sự thay đổi theo thời gian của dữ liệu đầu vào (drift dữ liệu) hoặc của quan hệ đầu vào--kết cục (drift mô hình) \\\hline
-Gói mô hình & Thư mục chứa mô hình, bộ hiệu chuẩn, mô hình fold, ngưỡng, luật review, tham chiếu drift và tổng kiểm SHA256 \\\hline
+Gói mô hình & Thư mục chứa mô hình, bộ hiệu chuẩn, mô hình fold, ngưỡng, luật gắn cờ, tham chiếu drift và tổng kiểm SHA256 \\\hline
 Thẻ tin cậy & Kết quả trả cho người dùng: xác suất, mức nguy cơ, độ bất định, lý do gắn cờ, 5 yếu tố SHAP, phiên bản mô hình \\\hline
 EMR & Amazon Elastic MapReduce: dịch vụ cụm Spark được quản lý trên AWS \\\hline
 Lượt A, B, C, D & Bốn lượt chạy trên dữ liệu thật: dữ liệu, mô hình và độ tin cậy, benchmark, mở tập test \\\hline
@@ -92,11 +92,11 @@ và là bên giao hoặc bên nhận của các hợp đồng, như trong Bảng
 \begin{tabular}{|L{3.36cm}|L{3.16cm}|L{6.32cm}|C{1.78cm}|}
 \hline
 \textbf{Thành viên} & \textbf{Vai trò} & \textbf{Phụ trách chính} & \textbf{Lớp} \\\hline
-Đinh Văn Quốc Chưởng (trưởng nhóm) & Lead Data Engineer & Giám sát toàn bộ dự án, báo cáo, slide, tài liệu đặc tả; kiến trúc, hợp đồng dữ liệu, Silver → Gold, cổng chất lượng và lineage, chia tập, vận hành AWS; duyệt kết quả cả bốn mảng & L1, L2; duyệt L1--L8 \\\hline
-Tôn Thiện Khoẻ & AI Engineer & Ba họ mô hình, Optuna, CV theo bệnh nhân, bootstrap ghép cặp, luật chọn, mở test, đóng gói, SHAP & L3, L5 \\\hline
-Đặng Thái Hà & Clinical Data Scientist & Cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình review & L4, L8 \\\hline
-Bùi Anh Chiến & MLOps, Trustworthy AI Engineer & Nhóm con, drift, phân tích độ nhạy, API, PostgreSQL, web hai cổng, Docker & L6, L7 \\\hline
-Đoàn Thái Hùng & Data Engineer & Bronze lên S3, Bronze → Silver, quy mô bảng, phễu, benchmark scaling, so với pandas & nền L1, L2 \\\hline
+Đinh Văn Quốc Chưởng (trưởng nhóm) & Trưởng nhóm, kỹ sư dữ liệu & Giám sát toàn bộ dự án, báo cáo, slide, tài liệu đặc tả; kiến trúc, hợp đồng dữ liệu, Silver → Gold, cổng chất lượng và lineage, chia tập, vận hành AWS; duyệt kết quả cả bốn mảng & L1, L2; duyệt L1--L8 \\\hline
+Tôn Thiện Khoẻ & Kỹ sư học máy & Ba họ mô hình, Optuna, CV theo bệnh nhân, bootstrap ghép cặp, luật chọn, mở test, đóng gói, SHAP & L3, L5 \\\hline
+Đặng Thái Hà & Phân tích dữ liệu lâm sàng & Cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, ngưỡng, quy trình duyệt ca & L4, L8 \\\hline
+Bùi Anh Chiến & Vận hành và độ tin cậy & Nhóm con, drift, phân tích độ nhạy, API, PostgreSQL, web hai cổng, Docker & L6, L7 \\\hline
+Đoàn Thái Hùng & Kỹ sư dữ liệu & Bronze lên S3, Bronze → Silver, quy mô bảng, phễu, benchmark scaling, so với pandas & nền L1, L2 \\\hline
 \end{tabular}
 \end{table}
 
@@ -108,9 +108,9 @@ Bùi Anh Chiến & MLOps, Trustworthy AI Engineer & Nhóm con, drift, phân tíc
 1 & Silver Parquet trên S3 & Hùng & Chưởng & Đủ bảng, schema cố định, kiểu thời gian chuẩn \\\hline
 2 & Gold P1/P2/P3 và lược đồ & Chưởng (nhãn cùng Hà) & Khoẻ, Hà, Chiến & Chỉ cột được phép, cổng chất lượng qua \\\hline
 3 & Bản chia và sha256 & Chưởng & Khoẻ, Hà, Chiến & Một bệnh nhân không ở hai tập; ai chạy cũng ra cùng bản chia \\\hline
-4 & Dự đoán ngoài fold & Khoẻ & Hà, Chiến & Mỗi lượt đúng một dự đoán từ mô hình chưa thấy nó \\\hline
-5 & Gói mô hình và SHA256SUMS & Khoẻ (ngưỡng, luật review của Hà) & Chiến (API) & API nạp đúng mô hình, đúng ngưỡng; sai tổng kiểm thì không chạy \\\hline
-6 & \code{results/} & Cả nhóm & Báo cáo, slide & Mọi con số sinh tự động từ kết quả thật \\\hline
+4 & Dự đoán ngoài fold & Khoẻ & Hà, Chiến & Mỗi lượt có đúng một dự đoán từ mô hình chưa học trên lượt đó \\\hline
+5 & Gói mô hình và SHA256SUMS & Khoẻ (ngưỡng, luật gắn cờ của Hà) & Chiến (API) & API nạp đúng mô hình, đúng ngưỡng; sai tổng kiểm thì không nạp \\\hline
+6 & \code{results/} & Cả nhóm & Báo cáo, slide & Số liệu được sinh tự động từ kết quả thực nghiệm \\\hline
 \end{tabular}
 \end{table}
 
@@ -121,7 +121,7 @@ Bùi Anh Chiến & MLOps, Trustworthy AI Engineer & Nhóm con, drift, phân tíc
 Bronze đến API trên dữ liệu MIMIC giả, sau đó chạy \code{python -m pytest -q tests} để chạy bộ kiểm thử.
 \item \nb{Trên AWS:} cần có quyền truy cập MIMIC-IV trên PhysioNet. Tải MIMIC-IV v3.1 vào \code{bronze/}, tạo máy EC2
 theo Chương~\ref{sec:deploy}, rồi chạy \code{bash tools/run_batch.sh} lần lượt với A, B, C, D. Mã băm trong
-\code{configs/splits.yaml} bảo đảm dữ liệu được chia giống hệt lần chạy của nhóm.
+\code{configs/splits.yaml} bảo đảm dữ liệu được chia giống lần chạy của nhóm.
 \item \nb{Kiểm tra kết quả:} chạy \code{python tools/check_results.py --stage A|B|D} để so với số liệu trong
 \code{results/}.
 \item \nb{Ứng dụng:} chạy \code{make up}, sau đó chạy \code{python tools/verify_deploy.py}.

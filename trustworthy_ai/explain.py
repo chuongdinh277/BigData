@@ -44,7 +44,7 @@ class Explainer:
             if name == "cat":
                 cat_cols = list(cols)
         self.columns_t = names
-        self.map_t = []  # cột sau tiền xử lý → cột gốc
+        self.map_t = []
         for n in names:
             raw = n.split("__", 1)[1] if "__" in n else n
             if n.startswith("cat__"):
@@ -138,9 +138,6 @@ def importance_stability(importances: list[pd.DataFrame], top_k: int = 20) -> di
             f"jaccard_top{top_k}_mean": float(np.mean(jacc)) if jacc else float("nan")}
 
 
-# ----------------------------------------------------------------------------------------------
-# Chất lượng của lời giải thích: trung thực (faithfulness) và hợp lý lâm sàng (plausibility)
-# ----------------------------------------------------------------------------------------------
 def deletion_curve(pipeline, X: pd.DataFrame, shap_df: pd.DataFrame, ks=(1, 2, 3, 5, 10, 20),
                    n_random: int = 5, seed: int = 42) -> pd.DataFrame:
     """Che (đặt NULL) k đặc trưng có |SHAP| lớn nhất của TỪNG ca, đo thay đổi logit trung bình;
@@ -175,8 +172,6 @@ def deletion_curve(pipeline, X: pd.DataFrame, shap_df: pd.DataFrame, ks=(1, 2, 3
     return pd.DataFrame(rows)
 
 
-# Chiều tác động KỲ VỌNG theo y văn suy tim (+1: giá trị cao → nguy cơ cao; −1: giá trị cao → nguy cơ thấp).
-# Dùng cho cả 3 bài toán; với P2 (tái nhập) một số chiều có thể yếu hơn — khi đó báo cáo "không đơn điệu".
 EXPECTED_DIRECTION = {
     "age": (+1, "Tuổi cao"),
     "bun": (+1, "Hội chứng tim–thận"),
@@ -208,7 +203,7 @@ def clinical_plausibility(direction: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for _, r in direction.iterrows():
         if r["feature"].endswith("_missing"):
-            continue  # cờ thiếu không có "chiều kỳ vọng" theo y văn
+            continue
         k = _concept(r["feature"])
         if k is None:
             continue
@@ -253,9 +248,6 @@ def example_cases(fold_models, folds, X: pd.DataFrame, y, p, threshold: float, b
     return out
 
 
-# ----------------------------------------------------------------------------------------------
-# Giải thích các đặc trưng "NGƯỢC CHIỀU" y văn (không dừng ở câu "cần giải thích")
-# ----------------------------------------------------------------------------------------------
 LAB_SUFFIXES = ("_first", "_min", "_max", "_last", "_mean")
 
 
@@ -302,7 +294,6 @@ def contrary_explanations(shap_df: pd.DataFrame, X: pd.DataFrame, plausibility: 
         fam_total = shap_df[fam].sum(axis=1)
         row["rho_family_total_vs_worst"] = _rho(X[worst], fam_total)
         row["rho_feature_vs_worst_value"] = _rho(X[f], X[worst])
-        # H2a: chiều trong từng tầng của giá trị xấu nhất
         both = X[f].notna() & X[worst].notna()
         rhos, ns = [], []
         if both.sum() >= 30 * n_strata:
@@ -314,7 +305,6 @@ def contrary_explanations(shap_df: pd.DataFrame, X: pd.DataFrame, plausibility: 
                     rhos.append(v)
                     ns.append(len(idx))
         row["rho_conditional_on_worst"] = float(np.average(rhos, weights=ns)) if rhos else float("nan")
-        # H2b: mức xấu đi trong cửa sổ, theo chiều nguy cơ (dương = xấu đi)
         delta = (X[worst] - X[f]) * exp
         row["rho_shap_vs_worsening"] = _rho(delta, shap_df[f])
         fam_ok = np.sign(row["rho_family_total_vs_worst"]) == exp and abs(row["rho_family_total_vs_worst"]) > 0.2

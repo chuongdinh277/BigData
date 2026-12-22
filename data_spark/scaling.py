@@ -4,7 +4,7 @@ Bản benchmark cũ đo một tác vụ nhỏ trên mẫu 1–10% bệnh nhân: 
 cỡ mẫu (local[1]: 85.7 s → 77.1 s), nghĩa là chỉ đo chi phí cố định, và pandas chạy trên dữ liệu đã lọc
 sẵn nên hai bên không cùng việc. Module này đo đúng thứ cần đo:
 
-  sizes    Số dòng + dung lượng Bronze/Silver của 11 bảng (quy mô thật của dữ liệu).
+  sizes    Số dòng + dung lượng Bronze/Silver của 10 bảng (quy mô thật của dữ liệu).
   funnel   Phễu thu gọn labevents: toàn bộ → 20 itemid → bệnh nhân cohort → cửa sổ [−6h, +24h].
   pandas   Thử nạp TOÀN BỘ labevents bằng pandas trên cùng máy: ghi thời gian, RAM đỉnh hoặc lỗi hết bộ nhớ.
   strong   Strong scaling: cùng dữ liệu (toàn cohort), job features P1 với n = 1, 2, 4, 8 core.
@@ -42,9 +42,8 @@ from data_spark.common.io import REPO_ROOT, load_yaml
 
 OUT = REPO_ROOT / "results" / "benchmark"
 CSV = OUT / "scaling.csv"
-YARN_EXEC_CORES = int(os.getenv("HG_YARN_EXEC_CORES", "4"))   # = số vCPU một node core
+YARN_EXEC_CORES = int(os.getenv("HG_YARN_EXEC_CORES", "4"))
 YARN_EXEC_MEM = os.getenv("HG_YARN_EXEC_MEM", "9g")
-# tên → (cấu hình Spark, biến môi trường thêm)
 ABLATIONS = {
     "full": ("", {}),
     "no_aqe": ("spark.sql.adaptive.enabled=false", {}),
@@ -52,7 +51,6 @@ ABLATIONS = {
     "no_aqe_no_broadcast": ("spark.sql.adaptive.enabled=false,spark.sql.autoBroadcastJoinThreshold=-1",
                             {"HG_EXPLICIT_BROADCAST": "0"}),
 }
-# Nhãn của lượt đo cũ không hợp lệ: chỉ tắt ngưỡng tự động, gợi ý F.broadcast trong code vẫn chạy
 INVALID_ABLATION_LABELS = {"no_auto_broadcast"}
 
 
@@ -92,8 +90,6 @@ def _run_features(master: str, cores: int, frac: float | None, extra_conf: str, 
         env["HG_SPARK_MASTER"] = master
         conf.append(f"spark.cores.max={cores}")
     elif master == "yarn":
-        # Cụm EMR/YARN: mỗi executor chiếm trọn một node core (vd 4 core/9g trên m5.xlarge, 2 core/4g trên
-        # m5.large), nên cores = YARN_EXEC_CORES × số node. Tắt cấp phát động để số executor cố định trong suốt phép đo.
         env["HG_SPARK_MASTER"] = "yarn"
         conf += ["spark.dynamicAllocation.enabled=false", f"spark.executor.instances={max(1, cores // YARN_EXEC_CORES)}",
                  f"spark.executor.cores={YARN_EXEC_CORES}", f"spark.executor.memory={YARN_EXEC_MEM}",
@@ -101,11 +97,10 @@ def _run_features(master: str, cores: int, frac: float | None, extra_conf: str, 
     else:
         env["HG_SPARK_MASTER"] = f"local[{cores}]"
     env["HG_SPARK_CONF"] = ",".join(c for c in conf if c)
-    env["HG_SHUFFLE_PARTITIONS"] = str(max(4, 3 * cores))  # 2–3 × số core, AQE gộp tiếp
+    env["HG_SHUFFLE_PARTITIONS"] = str(max(4, 3 * cores))
     cmd = [sys.executable, "-m", "data_spark.features", "--skip-verify", "--out", f"{gold}/p1/_bench_{out_suffix}",
            "--report", str(OUT / f"_features_{out_suffix}.md")]
     if frac:
-        # Đọc bản Silver + cohort ĐÃ lấy mẫu (weak-inputs): dữ liệu đầu vào thật sự nhỏ đi theo frac
         root, cohort = weak_root(frac)
         cmd += ["--root", root, "--cohort", cohort]
     t0 = time.perf_counter()
@@ -307,7 +302,7 @@ def cmd_report(_a) -> None:
          "Mỗi cấu hình chạy nhiều lần, báo trung vị. Nhiều core trên một máy KHÔNG tương đương nhiều máy (chung đĩa, mạng tới S3).", ""]
     st = t[t["mode"] == "strong"].sort_values("cores")
     if len(st):
-        t1 = float(st.iloc[0]["median"]) * float(st.iloc[0]["cores"])  # chuẩn hóa nếu không có n=1
+        t1 = float(st.iloc[0]["median"]) * float(st.iloc[0]["cores"])
         L += ["## Strong scaling (cùng dữ liệu, tăng core)", "", "| Core | Trung vị (s) | Speedup S(n) | Hiệu suất E(n) | Lần chạy |", "|---:|---:|---:|---:|---:|"]
         base = float(st.iloc[0]["median"]) if int(st.iloc[0]["cores"]) == 1 else t1
         for r in st.itertuples():

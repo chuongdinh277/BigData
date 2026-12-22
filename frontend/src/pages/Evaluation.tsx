@@ -4,10 +4,8 @@ import { TaskPicker, useTask } from "../components/TaskContext";
 import { ErrorBox, Kpis, Table } from "../components/ui";
 
 const TABS = ["Chỉ số", "Hiệu chuẩn", "Thiếu dữ liệu", "Nhóm bệnh nhân", "Review", "Kiểm định V2"] as const;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
-/** Đánh giá mô hình (cổng quản trị): ROC-AUC, PR-AUC, F1, hiệu chuẩn, mốc lâm sàng, thiếu dữ liệu, nhóm phụ, review. */
 export default function Evaluation() {
   const { task } = useTask();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Chỉ số");
@@ -60,7 +58,7 @@ export default function Evaluation() {
           )}
           {m.test ? (
             <div className="card">
-              <h2>Tập test (mở một lần) · CI 95% bootstrap theo bệnh nhân</h2>
+              <h2>Tập test (mở sau khi chốt mô hình) · CI 95% bootstrap theo bệnh nhân</h2>
               <Table head={["Mô hình", "PR-AUC", "ROC-AUC", "F1", "Brier", "Độ nhạy", "PPV"]}
                 rows={(Object.entries(m.test.models) as [string, R][]).map(([k, v]: [string, R]) => [k,
                   `${num(v.metrics.pr_auc)} [${num(v.ci95.pr_auc[0])}, ${num(v.ci95.pr_auc[1])}]`,

@@ -1,0 +1,83 @@
+\contentsline {section}{Lời cam đoan}{3}{Doc-Start}%
+\contentsline {section}{\numberline {1}Giới thiệu}{8}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Mục đích và phạm vi}{8}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Cách trình bày}{8}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Cấu trúc tài liệu}{8}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Mô tả vấn đề}{10}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Bối cảnh}{10}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Phát biểu vấn đề}{10}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Phân chia đề tài thành bốn mảng}{10}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Ba bài toán dự đoán}{11}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Ngữ cảnh hệ thống}{12}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Giả định và ràng buộc}{13}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Ngoài phạm vi}{13}{subsection.2.7}%
+\contentsline {section}{\numberline {3}Yêu cầu}{14}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Tác nhân và ca sử dụng}{14}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Yêu cầu chức năng}{15}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Yêu cầu phi chức năng}{17}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Ma trận truy vết}{18}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Kiến trúc}{20}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Nguyên tắc kiến trúc}{20}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Sơ đồ container}{20}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Sơ đồ component của API}{21}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Cấu trúc mô-đun mã nguồn}{22}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Mô hình dữ liệu}{23}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Các tầng dữ liệu trên S3}{23}{subsubsection.4.5.1}%
+\contentsline {subsubsection}{\numberline {4.5.2}Lược đồ CSDL vận hành}{24}{subsubsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.6}Quyết định kiến trúc}{24}{subsection.4.6}%
+\contentsline {section}{\numberline {5}Luồng dữ liệu}{26}{section.5}%
+\contentsline {subsection}{\numberline {5.1}DFD mức 0}{26}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}DFD mức 1}{26}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}DFD mức 2: tạo đặc trưng xét nghiệm P1}{28}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Các lượt chạy và cổng chất lượng}{29}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Sơ đồ tuần tự: dự đoán một ca}{29}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Sơ đồ tuần tự: danh sách ưu tiên đầu ca}{30}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}Sơ đồ tuần tự: ghi kết cục và giám sát}{31}{subsection.5.7}%
+\contentsline {subsection}{\numberline {5.8}Luồng giám sát chất lượng dữ liệu theo lô}{32}{subsection.5.8}%
+\contentsline {subsection}{\numberline {5.9}Vòng đời của ca duyệt}{32}{subsection.5.9}%
+\contentsline {section}{\numberline {6}Thuật toán}{34}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Chia tập theo bệnh nhân}{34}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Mô hình và chọn mô hình}{35}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Chỉ số đánh giá}{35}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Hiệu chuẩn và ngưỡng}{36}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Độ bất định của từng dự đoán}{36}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Giải thích từng bệnh nhân}{36}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}Gắn cờ và hàng đợi theo năng lực}{37}{subsection.6.7}%
+\contentsline {subsection}{\numberline {6.8}Drift}{38}{subsection.6.8}%
+\contentsline {subsection}{\numberline {6.9}Độ bền khi thiếu dữ liệu}{38}{subsection.6.9}%
+\contentsline {subsection}{\numberline {6.10}Giám sát sau triển khai}{38}{subsection.6.10}%
+\contentsline {subsection}{\numberline {6.11}Phát hiện và chẩn đoán sự cố dữ liệu}{39}{subsection.6.11}%
+\contentsline {subsection}{\numberline {6.12}Đọc phiếu xét nghiệm PDF}{40}{subsection.6.12}%
+\contentsline {section}{\numberline {7}Giao diện}{41}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Hợp đồng dữ liệu giữa các phân hệ}{41}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Gói mô hình}{41}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}API REST}{42}{subsection.7.3}%
+\contentsline {subsubsection}{\numberline {7.3.1}Ví dụ: \texttt {POST /api/v1/predict/p1}}{43}{subsubsection.7.3.1}%
+\contentsline {subsubsection}{\numberline {7.3.2}Mã lỗi}{43}{subsubsection.7.3.2}%
+\contentsline {subsection}{\numberline {7.4}Giao diện người dùng}{44}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Giao diện dòng lệnh cho người vận hành}{44}{subsection.7.5}%
+\contentsline {section}{\numberline {8}Mô hình triển khai}{46}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Sơ đồ triển khai}{46}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Môi trường}{47}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Cấu hình}{47}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Quy trình triển khai và cập nhật mô hình}{48}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Tích hợp liên tục}{48}{subsection.8.5}%
+\contentsline {subsection}{\numberline {8.6}Bảo mật và tuân thủ}{48}{subsection.8.6}%
+\contentsline {subsection}{\numberline {8.7}Vận hành và chi phí}{49}{subsection.8.7}%
+\contentsline {section}{\numberline {9}Kế hoạch đánh giá}{50}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Câu hỏi đánh giá và chỉ số}{50}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Quy trình đánh giá và cổng chất lượng}{50}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Chiến lược kiểm thử phần mềm}{51}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Tiêu chí chấp nhận}{51}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Kết quả đã đạt}{52}{subsection.9.5}%
+\contentsline {subsection}{\numberline {9.6}Rủi ro và giới hạn}{54}{subsection.9.6}%
+\contentsline {section}{\numberline {10}Kết luận}{55}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Kết quả đạt được}{55}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Hạn chế}{55}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Hướng phát triển}{55}{subsection.10.3}%
+\contentsline {section}{\numberline {A}Phụ lục}{56}{appendix.A}%
+\contentsline {subsection}{\numberline {A.1}Thuật ngữ và chữ viết tắt}{56}{subsection.A.1}%
+\contentsline {subsection}{\numberline {A.2}Từ điển đặc trưng xét nghiệm và sinh hiệu}{57}{subsection.A.2}%
+\contentsline {subsection}{\numberline {A.3}Phân công và trách nhiệm theo hợp đồng}{58}{subsection.A.3}%
+\contentsline {subsection}{\numberline {A.4}Tái lập kết quả}{59}{subsection.A.4}%
+\contentsline {section}{TÀI LIỆU THAM KHẢO}{60}{section*.48}%

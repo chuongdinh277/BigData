@@ -1,13 +1,15 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Weak scaling: dữ liệu đầu vào (Silver + cohort) lấy mẫu theo bệnh nhân tăng cùng số core}\label{tab:weak_scaling}
+\caption{Weak scaling: lượng dữ liệu, lấy mẫu theo bệnh nhân, tăng tỷ lệ với số lõi}\label{tab:weak_scaling}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrrr}
 \toprule
-Core & \multicolumn{1}{c}{Dữ liệu} & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Hiệu suất weak} \\
+Số lõi & \multicolumn{1}{c}{Dữ liệu} & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Hiệu suất} \\
 \midrule
 2 & 25\% & 116,3 & 100\% \\
 4 & 50\% & 138,1 & 84\% \\
 8 & 100\% & 192,1 & 61\% \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

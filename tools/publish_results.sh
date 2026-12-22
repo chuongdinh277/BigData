@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Đưa số liệu TỔNG HỢP từ EC2 (hoặc máy cá nhân chạy với HG_DATA_ROOT) lên GitHub để cả nhóm đọc (notebook, web, báo cáo).
-#
-#   bash tools/publish_results.sh B        # sau lượt B (hoặc A / C / D)
-#
-# Chỉ commit thư mục results/ (số liệu tổng hợp, đã che ô < 10 ca). Trước khi commit, script:
-#   1. chạy cổng kiểm tra tools/check_results.py cho lượt đó (sai là dừng),
-#   2. quét results/ tìm cột định danh bệnh nhân (subject_id, hadm_id, stay_id) và file quá lớn,
-#   3. in danh sách file sẽ commit để người chạy xem lại.
-# Đăng nhập GitHub trên EC2 một lần (người chạy tự làm, không dán token vào chat/AI):
-#   gh auth login     (chọn GitHub.com → HTTPS → Login with a web browser)  hoặc dùng fine-grained PAT khi git hỏi.
 set -euo pipefail
 
 STAGE="${1:?Dùng: bash tools/publish_results.sh A|B|C|D}"

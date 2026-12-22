@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-LABS = [  # itemid, label, fluid, category, uom, mean, sd
+LABS = [
     (50963, "NTproBNP", "Blood", "Chemistry", "pg/mL", 4000, 3000),
     (50912, "Creatinine", "Blood", "Chemistry", "mg/dL", 1.5, 0.8),
     (51006, "Urea Nitrogen", "Blood", "Chemistry", "mg/dL", 30, 15),
@@ -33,7 +33,7 @@ LABS = [  # itemid, label, fluid, category, uom, mean, sd
     (50885, "Bilirubin, Total", "Blood", "Chemistry", "mg/dL", 1, 0.8),
     (51237, "INR(PT)", "Blood", "Hematology", "", 1.4, 0.5),
 ]
-VITALS = [  # itemid, label, unit, mean, sd
+VITALS = [
     (220045, "Heart Rate", "bpm", 85, 15), (220179, "Non Invasive Blood Pressure systolic", "mmHg", 120, 20),
     (220180, "Non Invasive Blood Pressure diastolic", "mmHg", 65, 12),
     (220181, "Non Invasive Blood Pressure mean", "mmHg", 80, 12),

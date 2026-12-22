@@ -1,7 +1,3 @@
-# Chiến — GĐ2. Giữ label_regex để stage1 tiếp tục phát hiện ứng viên.
-# itemids là danh sách triển khai đã chọn trên fixture synthetic, chưa xác nhận
-# trên MIMIC-IV thật. Chỉ dùng cho dữ liệu thật sau khi đối chiếu dictionary,
-# fluid và tỷ lệ đơn vị >= 0.95; không suy ra độ phủ thật từ dữ liệu giả.
 selection:
   owner: Chien
   status: synthetic_verified_pending_real
@@ -10,7 +6,7 @@ selection:
   evidence: reports/stage1_fake/stage1_feasibility.json
   range_reference: docs/stage1/feature_spec.md
 
-labs:   # nguồn: hosp/labevents + hosp/d_labitems, fluid = Blood
+labs:
   ntprobnp:    {itemids: [50963], label_regex: "^NTproBNP$", fluid: Blood, unit_hint: "pg/mL", valid_range: [5, 70000]}
   creatinine:  {itemids: [50912], label_regex: "^Creatinine$", fluid: Blood, unit_hint: "mg/dL", valid_range: [0.1, 25]}
   bun:         {itemids: [51006], label_regex: "^Urea Nitrogen$", fluid: Blood, unit_hint: "mg/dL", valid_range: [1, 300]}
@@ -32,7 +28,7 @@ labs:   # nguồn: hosp/labevents + hosp/d_labitems, fluid = Blood
   bilirubin:   {itemids: [50885], label_regex: "^Bilirubin, Total$", fluid: Blood, unit_hint: "mg/dL", valid_range: [0.05, 60]}
   inr:         {itemids: [51237], label_regex: "^INR\\(PT\\)$", fluid: Blood, unit_hint: "", valid_range: [0.5, 20]}
 
-vitals:  # nguồn: icu/chartevents + icu/d_items (CHỈ có cho ca nằm ICU)
+vitals:
   heart_rate:  {itemids: [220045], label_regex: "^Heart Rate$", unit_hint: bpm, valid_range: [20, 250], feature_columns: [hr_mean, hr_max]}
   sbp:         {itemids: [220179], label_regex: "^(Non Invasive Blood Pressure systolic|Arterial Blood Pressure systolic)$", unit_hint: mmHg, valid_range: [40, 300], feature_columns: [sbp_min, sbp_mean]}
   dbp:         {itemids: [220180], label_regex: "^(Non Invasive Blood Pressure diastolic|Arterial Blood Pressure diastolic)$", unit_hint: mmHg, valid_range: [10, 200], feature_columns: [dbp_mean]}
@@ -45,8 +41,8 @@ vitals:  # nguồn: icu/chartevents + icu/d_items (CHỈ có cho ca nằm ICU)
     unit_hint: "°F"
     output_unit: "°C"
     conversion: fahrenheit_to_celsius
-    valid_range: [30, 43]  # áp dụng SAU quy đổi
+    valid_range: [30, 43]
     feature_columns: [temp_max_c]
 
-omr:  # nguồn: hosp/omr — sinh hiệu/nhân trắc ngoại trú & lịch sử, dùng cho phần "History"
+omr:
   result_names: ["Blood Pressure", "Weight (Lbs)", "BMI (kg/m2)", "Height (Inches)", "eGFR"]

@@ -24,10 +24,10 @@ import pandas as pd
 from trustworthy_ai.drift import PSI_MAJOR, PSI_MODERATE
 from trustworthy_ai.evaluation import calibration_stats, discrimination
 
-MIN_WINDOW = 30          # dưới mức này không kết luận drift dữ liệu
-MIN_LABELED = 30         # dưới mức này không kết luận drift mô hình
-MIN_POSITIVE = 10        # cần ít nhất 10 ca dương mới so sánh ROC-AUC/PR-AUC
-SHARE_ALERT = 0.05       # > 5% đặc trưng lệch thì báo
+MIN_WINDOW = 30
+MIN_LABELED = 30
+MIN_POSITIVE = 10
+SHARE_ALERT = 0.05
 NULL_Q, NULL_SIM = 0.99, 300
 _E = 1e-4
 _RANK = {"ỔN ĐỊNH": 0, "CHƯA ĐỦ MẪU": 0, "CHƯA ĐỦ NHÃN": 0, "THEO DÕI": 1, "CẢNH BÁO": 2}
@@ -37,7 +37,6 @@ def worst(*statuses: str) -> str:
     return max(statuses, key=lambda s: _RANK.get(s, 0)) if statuses else "ỔN ĐỊNH"
 
 
-# ------------------------------------------------------------------ ngưỡng PSI null theo cỡ mẫu
 def _props(counts: np.ndarray) -> np.ndarray:
     b = np.clip(counts / np.maximum(counts.sum(axis=1, keepdims=True), 1), _E, None)
     return b / b.sum(axis=1, keepdims=True)
@@ -86,7 +85,6 @@ def _ref_props(spec: dict) -> list[float]:
     return spec["props"] if spec["type"] == "num" else list(spec["props"].values())
 
 
-# ------------------------------------------------------------------ chia cửa sổ
 def make_windows(created: list[datetime], mode: str, size: int) -> list[tuple[str, list[int]]]:
     """Trả [(nhãn cửa sổ, chỉ số dòng)], dòng đã sắp theo thời gian tăng dần."""
     idx = list(range(len(created)))
@@ -98,7 +96,6 @@ def make_windows(created: list[datetime], mode: str, size: int) -> list[tuple[st
     return [(f"Lô {k + 1}", idx[s:s + size]) for k, s in enumerate(range(0, len(idx), size))]
 
 
-# ------------------------------------------------------------------ drift dữ liệu
 def data_drift(bundle, X: pd.DataFrame, scores: np.ndarray, top_k: int = 8, n_ref: int | None = None) -> dict:
     n = len(X)
     if n < MIN_WINDOW:
@@ -142,7 +139,6 @@ def data_drift(bundle, X: pd.DataFrame, scores: np.ndarray, top_k: int = 8, n_re
                               "missing_rate_cur": r.missing_rate_cur} for r in top.itertuples()]}
 
 
-# ------------------------------------------------------------------ drift mô hình (cần nhãn)
 def model_drift(y, p, baseline: dict | None) -> dict:
     y = np.asarray(y, int)
     p = np.asarray(p, float)
@@ -180,7 +176,6 @@ def model_drift(y, p, baseline: dict | None) -> dict:
     return out
 
 
-# ------------------------------------------------------------------ tổng hợp
 def monitoring_report(bundle, rows: list, labels: dict[int, int], baseline: dict | None,
                       mode: str = "batch", size: int = 200) -> dict:
     """rows: các Prediction (đã sắp theo thời gian); labels: prediction_id → nhãn thật 0/1."""
@@ -203,7 +198,6 @@ def monitoring_report(bundle, rows: list, labels: dict[int, int], baseline: dict
     lab_all = [i for i in range(len(rows)) if rows[i].id in labels]
     overall = {"data": data_drift(bundle, X_all, p_all, n_ref=n_ref),
                "model": model_drift([labels[rows[i].id] for i in lab_all], p_all[lab_all], baseline)}
-    # Trạng thái hiện tại: drift dữ liệu theo cửa sổ MỚI NHẤT đủ mẫu; drift mô hình theo cửa sổ mới nhất đủ nhãn
     ld = next((w for w in reversed(windows) if w["data"]["status"] != "CHƯA ĐỦ MẪU"), None)
     lm = next((w for w in reversed(windows) if w["model"]["status"] != "CHƯA ĐỦ NHÃN"), None)
     last_data = ld["data"] if ld else overall["data"]
@@ -223,7 +217,6 @@ def monitoring_report(bundle, rows: list, labels: dict[int, int], baseline: dict
                       "pr_auc_ratio_alert": 0.5}}
 
 
-# ------------------------------------------------------------------ khuyến nghị bảo trì
 def recommend(rep: dict, baseline: dict | None, maintenance: dict | None = None) -> dict:
     """Từ trạng thái giám sát → việc người vận hành nên làm, dựa trên bằng chứng V2 (3 chiến lược bảo trì đã so
     trên các giai đoạn anchor_year_group: giữ nguyên / hiệu chỉnh lại intercept / huấn luyện lại).

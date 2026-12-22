@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Chạy thử TOÀN BỘ chuỗi S → A → B → C → D → R trên MIMIC GIẢ, trong một bản sao repo riêng
-# (~/hg-smoke/repo), để chắc chắn máy và mã đã sẵn sàng trước khi chạy dữ liệu thật qua đêm.
-# Không đụng results/, artifacts/ của repo thật, không đụng $HG_DATA_ROOT thật.
-#
-#   bash tools/local/smoke_test.sh            # ~10–20 phút
-#   PATIENTS=300 bash tools/local/smoke_test.sh
 set -uo pipefail
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${SMOKE_DIR:-$HOME/hg-smoke}"

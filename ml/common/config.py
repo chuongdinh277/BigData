@@ -13,13 +13,10 @@ if TASK not in ("p1", "p2", "p3"):
     raise ValueError(f"HG_TASK phải là p1, p2 hoặc p3 (đang là {TASK!r})")
 SCHEMA = json.loads((REPO_ROOT / "contracts" / f"gold_schema_{TASK}.json").read_text(encoding="utf-8"))
 
-# Bucket S3 của nhóm; đổi bằng HG_BUCKET khi chạy trên tài khoản AWS khác (tên bucket là duy nhất toàn cầu)
 DEFAULT_BUCKET = "heartguard-mimic-group11"
 BUCKET = os.environ.get("HG_BUCKET", DEFAULT_BUCKET)
 
 
-# Chạy trên máy cá nhân, không AWS: HG_DATA_ROOT=/home/<user>/hg-data (thư mục có bronze/, silver/, processed/,
-# gold/, splits/, model-artifacts/ giống hệt cấu trúc bucket). Mọi đường dẫn s3(a)://<bucket>/... đổi sang thư mục này.
 DATA_ROOT = (os.environ.get("HG_DATA_ROOT") or "").rstrip("/") or None
 
 
@@ -41,7 +38,7 @@ def bucket_path(path: str) -> str:
 
 def is_real_data(path) -> bool:
     """Đường dẫn trỏ tới dữ liệu MIMIC thật: trên S3, hoặc nằm dưới HG_DATA_ROOT."""
-    if os.environ.get("HG_SMOKE") == "1":   # tools/local/smoke_test.sh: MIMIC giả đặt trong HG_DATA_ROOT
+    if os.environ.get("HG_SMOKE") == "1":
         return False
     p = str(path)
     if p.startswith(("s3://", "s3a://")):
@@ -55,13 +52,12 @@ def is_real_data(path) -> bool:
 
 
 SEED = 42
-RATIOS = (0.70, 0.15, 0.15)            # train / validation / test, chia theo bệnh nhân
-LABEL = SCHEMA["label"]                 # label_mortality | label_readmit30 | label_mort90
-GROUP_KEY = SCHEMA["group_key"]         # subject_id
+RATIOS = (0.70, 0.15, 0.15)
+LABEL = SCHEMA["label"]
+GROUP_KEY = SCHEMA["group_key"]
 
 ID_COLUMNS = [c["name"] for c in SCHEMA["id_columns"]]
 SUBGROUP_COLUMNS = [c["name"] for c in SCHEMA["subgroup_only_columns"]]
-# Không bao giờ đưa vào mô hình: định danh, thời gian, nhãn, cột chỉ dùng đánh giá nhóm con.
 NON_FEATURE_COLUMNS = set(ID_COLUMNS) | set(SUBGROUP_COLUMNS) | {LABEL}
 
 RESULT_COLUMNS = [

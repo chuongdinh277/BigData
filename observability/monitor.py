@@ -42,7 +42,7 @@ class Reference:
     edges: dict[str, list[float]]
     profile: dict
     rows_median: float
-    psi_null: dict[int, dict[str, float]] = field(default_factory=dict)   # cỡ mẫu → ngưỡng từng cột
+    psi_null: dict[int, dict[str, float]] = field(default_factory=dict)
     stage_rows: dict[str, float] = field(default_factory=dict)
 
     @classmethod
@@ -79,7 +79,7 @@ class Reference:
             for c in pa["num"]:
                 vals.setdefault(c, []).append(psi_hist(pa["num"][c]["hist"][:-1], pb["num"][c]["hist"][:-1]))
         cols = [c for c, v in vals.items() if np.median(v) > 0]
-        V = np.array([vals[c] for c in cols])                       # cột × bootstrap
+        V = np.array([vals[c] for c in cols])
         med = np.median(V, axis=1, keepdims=True)
         t = float(np.quantile((V / med).max(axis=0), q))
         return {c: float(t * med[i, 0]) for i, c in enumerate(cols)}
@@ -100,7 +100,6 @@ class Monitor:
         self.slos = slos or load_slos()
         self.history: list[dict] = []
 
-    # ---------------- độ tươi mới (chạy theo chu kỳ, kể cả khi chưa có lô mới) ----------------
     def poll_freshness(self, now: pd.Timestamp, last_arrival: pd.Timestamp | None) -> list[dict]:
         s = self.slos["slos"]["freshness"]
         limit = self.slos["batch"]["interval_minutes"] + s["max_delay_minutes"]
@@ -110,7 +109,6 @@ class Monitor:
         return [check("freshness", "batch_delay_minutes", FAIL if late > limit else PASS, round(late, 1), limit,
                       detail="chưa nhận lô mới đúng hạn" if late > limit else "")]
 
-    # ---------------- kiểm tra một lô khi đến ----------------
     def evaluate(self, prof: dict, manifest: dict | None = None, batch_time: pd.Timestamp | None = None) -> list[dict]:
         out: list[dict] = []
         sl = self.slos["slos"]
@@ -176,7 +174,6 @@ class Monitor:
                 oor.append(c)
             thr = null_thr.get(c)
             if thr is not None and len(d["hist"]) == len(rp[c]["hist"]):
-                # PSI chỉ trên phần có giá trị (thiếu đã có kiểm tra riêng)
                 if psi_hist(rp[c]["hist"][:-1], d["hist"][:-1]) > thr:
                     over.append(c)
         out.append(check("distribution", "null_rate_increase", FAIL if null_up else PASS, len(null_up),
@@ -220,7 +217,7 @@ class Monitor:
 def _compatible(want: str, got: str) -> bool:
     if want == got:
         return True
-    return {want, got} <= {"int", "double"}     # int lưu thành double khi có giá trị thiếu là bình thường
+    return {want, got} <= {"int", "double"}
 
 
 def alerts(checks: list[dict]) -> list[dict]:

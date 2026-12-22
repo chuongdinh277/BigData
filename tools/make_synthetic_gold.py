@@ -78,7 +78,7 @@ def make_gold(task: str = "p1", rows: int = 1000, seed: int = 7) -> pd.DataFrame
     df["vitals_missing"] = (~icu).astype(int)
     if task == "p1":
         df["label_mortality"] = (rng.random(n) < 1 / (1 + np.exp(-risk))).astype(int)
-    else:  # mốc = xuất viện: thêm thông tin cả đợt nằm viện
+    else:
         df["prediction_time"] = df["admittime"] + pd.to_timedelta(rng.gamma(2.0, 2.5, n) * 24 + 25, unit="h")
         df["icu_any"] = df.pop("in_icu_24h")
         df["los_days"] = ((df["prediction_time"] - df["admittime"]).dt.total_seconds() / 86400).round(3)
@@ -99,7 +99,6 @@ def make_gold(task: str = "p1", rows: int = 1000, seed: int = 7) -> pd.DataFrame
         else:
             df["label_mort90"] = (rng.random(n) < 1 / (1 + np.exp(-(r2 - .6)))).astype(int)
 
-    # kiểm tra khớp schema
     expected = [c["name"] for c in schema["id_columns"] + schema["label_columns"] + schema["subgroup_only_columns"]]
     fc = schema["feature_columns"]
     expected += [c["name"] for c in fc["demographic_admission"] + fc["history"] + fc.get("stay", []) + fc["vitals_icu"]]

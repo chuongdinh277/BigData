@@ -147,12 +147,10 @@ class HeartGuardModel:
                 s3.download_file(bucket, k, str(local / k[len(prefix):]))
         return cls(local, verify=verify)
 
-    # ---------- chuẩn hóa đầu vào ----------
     def to_frame(self, records: list[dict] | dict) -> pd.DataFrame:
         records = [records] if isinstance(records, dict) else records
         feats = self.schema["features"]
-        df = pd.DataFrame(records).reindex(columns=feats)  # cột không gửi → NaN
-        # Cờ thiếu suy ra từ giá trị nếu người dùng không gửi (thiếu ≠ bình thường)
+        df = pd.DataFrame(records).reindex(columns=feats)
         for c in feats:
             if c.endswith("_missing") and c != "vitals_missing":
                 base = c[: -len("_missing")]
@@ -188,7 +186,6 @@ class HeartGuardModel:
             out.append({"missing_fields": missing, "out_of_range_fields": oor, "warnings": warn})
         return out
 
-    # ---------- dự đoán ----------
     def predict_proba(self, X: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         p_raw = self.model.predict_proba(X)[:, 1]
         p_cal = self.calibrator.transform(p_raw)
@@ -198,7 +195,6 @@ class HeartGuardModel:
     def predict(self, records, explain: bool = True, top_k: int = 10) -> list[dict]:
         X = self.to_frame(records)
         p_raw, p_cal, std = self.predict_proba(X)
-        # Giá trị ngoài khoảng: báo cờ nhưng mô hình vẫn nhận NULL để không dự đoán trên số sai
         quality = self.input_quality(X)
         X_model = X.copy()
         for i, q in enumerate(quality):

@@ -34,7 +34,7 @@ def test_example_cases_use_out_of_fold_models_and_hide_values():
     assert {"TP", "TN", "FN"} <= kinds
     fn = next(c for c in cases if c["kind"] == "FN")
     assert fn["label"] == 1 and fn["calibrated_probability"] < thr
-    for c in cases:                               # không lộ giá trị đặc trưng của bệnh nhân
+    for c in cases:
         assert all(set(f) == {"feature", "shap", "direction", "missing"} for f in c["top_features"])
 
 
@@ -43,7 +43,7 @@ def test_worst_group_recalibration_moves_oe_towards_one():
     n = 4000
     g = pd.DataFrame({"nhom": np.where(rng.random(n) < 0.3, "A", "B")})
     p = np.full(n, 0.10)
-    y = np.where(g["nhom"] == "A", rng.random(n) < 0.20, rng.random(n) < 0.10).astype(int)  # nhóm A bị dự đoán thấp
+    y = np.where(g["nhom"] == "A", rng.random(n) < 0.20, rng.random(n) < 0.10).astype(int)
     folds = np.arange(n) % 5
     table = subgroup_table(g, y, p, np.arange(n), threshold=0.15, n_boot=0)
     w = worst_group_analysis(g, y, p, folds, None, table)

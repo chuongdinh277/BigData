@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Bật/tắt/xem EC2 của nhóm từ máy cá nhân (người giữ quyền: Hùng). Tắt máy ngay khi không dùng để giữ chi phí.
-#   deploy/ec2/ec2.sh status | start | stop | ip
-# Cần AWS CLI đã cấu hình với tài khoản IAM cá nhân có MFA. Mã máy đặt trong biến HG_EC2_ID (không ghi vào Git).
 set -euo pipefail
 ID="${HG_EC2_ID:?Đặt HG_EC2_ID=i-xxxxxxxx}"
 REGION="${AWS_REGION:-us-east-1}"

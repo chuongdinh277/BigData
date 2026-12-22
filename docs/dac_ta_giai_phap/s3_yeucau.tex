@@ -1,9 +1,9 @@
 \section{Yêu cầu}\label{sec:req}
 
-Chương này trả lời hai câu hỏi: hệ thống cần làm được những gì, và phải làm tốt đến mức nào. Nhóm viết yêu cầu theo chuẩn
+Chương này xác định các chức năng mà hệ thống phải cung cấp và mức chất lượng cần đạt. Yêu cầu được viết theo chuẩn
 ISO/IEC/IEEE 29148. Mỗi yêu cầu có một mã riêng, được phát biểu sao cho kiểm tra được, và có thêm ba thông tin: mức ưu
 tiên, nguồn gốc và cách kiểm chứng. Mức ưu tiên dùng quy ước MoSCoW, trong đó \textbf{M} là bắt buộc, \textbf{S} là nên
-có và \textbf{C} là có thì tốt. Cách kiểm chứng được ký hiệu bằng bốn chữ cái: \textbf{T} là kiểm thử tự động,
+có và \textbf{C} là có thể có. Cách kiểm chứng được ký hiệu bằng bốn chữ cái: \textbf{T} là kiểm thử tự động,
 \textbf{A} là phân tích số liệu, \textbf{D} là trình diễn và \textbf{I} là kiểm tra tài liệu hoặc mã nguồn.
 
 \subsection{Tác nhân và ca sử dụng}
@@ -53,25 +53,24 @@ Bộ lập lịch (hệ thống) & Tự gắn cờ ca, tự ghi nhật ký kiể
 \draw (5.9,-0.8) -- (u5.east);
 \foreach \u in {u5,u6,u7,u9} \draw (5.9,-2.7) -- (\u.east);
 \foreach \u in {u8,u9} \draw (-5.9,-4.2) -- (\u.west);
-\draw[darr] (u2.east) to[bend left=35] node[lbl, right] {«include»} (u1.east);
-\draw[darr] (u3.east) to[bend left=35] node[lbl, right] {«extend»} (u1.east);
+\draw[darr] (u2.east) to[bend left=35] node[lbl, right] {\textit{include}} (u1.east);
+\draw[darr] (u3.east) to[bend left=35] node[lbl, right] {\textit{extend}} (u1.east);
 \end{tikzpicture}
 \caption{Sơ đồ ca sử dụng (UML)}\label{fig:usecase}
 \end{figure}
 
 \subsection{Yêu cầu chức năng}\label{sec:fr}
-Các nhóm yêu cầu từ FR1 đến FR7 ứng với bảy mục tiêu của đề bài. Ba nhóm FR8, FR9 và FR10 do nhóm tự bổ sung để hệ thống
-dùng được trong một ca trực thực tế. Toàn bộ yêu cầu chức năng được liệt kê trong Bảng~\ref{tab:fr}.
+Các nhóm yêu cầu từ FR1 đến FR7 ứng với bảy mục tiêu của đề bài. Ba nhóm FR8, FR9 và FR10 do nhóm bổ sung nhằm hỗ trợ việc sử dụng trong ca trực. Toàn bộ yêu cầu chức năng được liệt kê trong Bảng~\ref{tab:fr}.
 
 \begin{longtable}{|L{1.49cm}|L{8.55cm}|C{0.89cm}|L{2.09cm}|C{1.29cm}|}
 \caption{Yêu cầu chức năng}\label{tab:fr}\\\hline
 \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{Nguồn} & \textbf{Kiểm chứng} \\\hline\endfirsthead
 \hline\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{Nguồn} & \textbf{Kiểm chứng} \\\hline\endhead
 \multicolumn{5}{|l|}{\textbf{FR1 · Pipeline đặc trưng phân tán}} \\\hline
-FR1.1 & Hệ thống phải nạp 11 bảng MIMIC-IV từ csv.gz sang Parquet với schema khai báo trước, không suy luận kiểu & M & Mục tiêu 1 & T, D \\\hline
+FR1.1 & Hệ thống phải nạp 10 bảng MIMIC-IV từ csv.gz sang Parquet với schema khai báo trước, không suy luận kiểu & M & Mục tiêu 1 & T, D \\\hline
 FR1.2 & Hệ thống phải dựng cohort suy tim và nhãn P1, P2, P3 theo Bảng~\ref{tab:tasks}, kiểm tra chéo nhãn giữa \code{hospital_expire_flag}, \code{deathtime}, \code{dod} & M & Mục tiêu 1 & T, A \\\hline
 FR1.3 & Hệ thống phải tạo đặc trưng chỉ từ dữ liệu có \code{storetime} $\le$ mốc dự đoán & M & Mục tiêu 1 & T \\\hline
-FR1.4 & Hệ thống phải đọc giá trị bị chặn của máy xét nghiệm (``$<$0,01'', ``$>$60'') thành số kèm cờ & M & Lớp L1 & T, A \\\hline
+FR1.4 & Hệ thống phải đọc giá trị bị chặn của máy xét nghiệm (ví dụ $<$0,01 hoặc $>$60) thành số kèm cờ & M & Lớp L1 & T, A \\\hline
 FR1.5 & Hệ thống chỉ được ghi Gold khi cổng chất lượng PASSED (khoá duy nhất, nhãn 0/1, không cột cấm, đúng hợp đồng, số dòng khớp cohort, lineage không còn giá trị thiếu nguồn) & M & Lớp L2 & T, D \\\hline
 FR1.6 & Cùng mã nguồn phải chạy được ở \code{local[n]}, cụm standalone và cụm EMR (YARN) chỉ bằng cấu hình & S & Mục tiêu 1 & D \\\hline
 \multicolumn{5}{|l|}{\textbf{FR2 · Mô hình nền}} \\\hline
@@ -80,7 +79,7 @@ FR2.2 & Hệ thống phải so với thang điểm lâm sàng (GWTG-HF cho P1; H
 FR2.3 & Mô hình phức tạp hơn chỉ được chọn khi hơn mô hình đơn giản có ý nghĩa thống kê (luật ghi trước) & M & Lớp L3 & A, I \\\hline
 \multicolumn{5}{|l|}{\textbf{FR3 · Đánh giá}} \\\hline
 FR3.1 & Hệ thống phải báo ROC-AUC, PR-AUC, F1, Brier và hiệu chuẩn (O/E, slope, ECE), kèm CI 95\% bootstrap theo bệnh nhân & M & Mục tiêu 3 & T, A \\\hline
-FR3.2 & Chia tập theo bệnh nhân, khoá bằng sha256; tập test chỉ được mở một lần và ghi \code{test_lock.json} & M & Mục tiêu 3 & T, I \\\hline
+FR3.2 & Chia tập theo bệnh nhân, khoá bằng sha256; tập test chỉ được mở sau khi chốt mô hình và mọi lần mở đều ghi vào \code{test_lock.json} & M & Mục tiêu 3 & T, I \\\hline
 FR3.3 & Hệ thống phải chọn phương pháp hiệu chuẩn (none, Platt, isotonic) bằng cross-fit trên dự đoán ngoài fold & M & Lớp L4 & A \\\hline
 \multicolumn{5}{|l|}{\textbf{FR4 · Giải thích từng bệnh nhân}} \\\hline
 FR4.1 & Mỗi dự đoán phải kèm top-k yếu tố SHAP, gộp theo khái niệm lâm sàng, nhãn tiếng Việt & M & Mục tiêu 4 & T, D \\\hline
@@ -94,18 +93,18 @@ FR6.1 & Hệ thống phải tính chỉ số trên ít nhất 10 trục nhóm (k
 FR6.2 & Hệ thống phải đo độ bền khi thiếu dữ liệu theo nhiều cơ chế che & S & Lớp C & A \\\hline
 \multicolumn{5}{|l|}{\textbf{FR7 · Xem xét thủ công}} \\\hline
 FR7.1 & Hệ thống phải gắn cờ ca theo luật định nghĩa rõ (Bảng~\ref{tab:reasons}) và đưa vào hàng đợi có mức ưu tiên & M & Mục tiêu 7 & T \\\hline
-FR7.2 & Ca review phải có vòng đời \code{PENDING → IN_REVIEW → REVIEWED | ESCALATED}; chuyển sai trả 409 & M & Mục tiêu 7 & T \\\hline
+FR7.2 & Ca duyệt phải có vòng đời \code{PENDING} → \code{IN_REVIEW} → \code{REVIEWED} hoặc \code{ESCALATED}; chuyển sai trả 409 & M & Mục tiêu 7 & T \\\hline
 FR7.3 & Mọi thay đổi trạng thái phải ghi nhật ký kiểm toán chỉ thêm, không sửa, không xoá (chặn ở CSDL) & M & Mục tiêu 7 & T \\\hline
-FR7.4 & Hệ thống phải chứng minh từng luật bắt đúng ca khó và chọn ngưỡng hàng đợi theo năng lực người xem & S & Lớp L8 & A \\\hline
+FR7.4 & Hệ thống phải đánh giá khả năng nhận diện ca khó của từng luật và chọn ngưỡng hàng đợi theo năng lực người xem & S & Lớp L8 & A \\\hline
 \multicolumn{5}{|l|}{\textbf{FR8--FR10 · Yêu cầu nhóm tự đặt}} \\\hline
 FR8 & Danh sách ưu tiên đầu ca: nhận CSV, xếp hạng đúng thứ tự hàng đợi đã kiểm chứng, chỉ ca trong năng lực vào hàng đợi; bỏ cột không thuộc lược đồ & S & Khoa lâm sàng & T, D \\\hline
 FR9 & Đọc phiếu xét nghiệm PDF có lớp chữ: nhận tên chỉ số Việt/Anh, quy đổi đơn vị SI, trả dòng gốc làm bằng chứng; chỉ điền sẵn form & C & Khoa lâm sàng & T, D \\\hline
 FR10 & Vòng giám sát: ghi kết cục thật, tính chỉ số theo cửa sổ, khuyến nghị giữ, hiệu chỉnh lại hay huấn luyện lại & S & Mục tiêu 5 & T, D \\\hline
-\multicolumn{5}{|l|}{\textbf{FR11 · Giám sát sức khoẻ dữ liệu theo Data SLO}} \\\hline
-FR11.1 & Mỗi lô Gold phải được lập hồ sơ tổng hợp (không chứa dòng bệnh nhân) và kiểm tra theo sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc (lineage), sức khoẻ pipeline & M & Đề bài & T, A \\\hline
+\multicolumn{5}{|l|}{\textbf{FR11 · Giám sát chất lượng dữ liệu theo Data SLO}} \\\hline
+FR11.1 & Mỗi lô Gold phải được lập hồ sơ tổng hợp (không chứa dòng bệnh nhân) và kiểm tra theo sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc (lineage), tình trạng pipeline & M & Đề bài & T, A \\\hline
 FR11.2 & Ngưỡng của từng kiểm tra là một Data SLO khai báo trong \code{configs/data_slos.yaml}, sửa được không cần đổi mã & M & Đề bài & I \\\hline
 FR11.3 & Khi vi phạm SLO, hệ thống phải mở sự cố, xếp hạng nguyên nhân gốc và chỉ ra tầng pipeline nghi lỗi & M & Đề bài & T, A \\\hline
-FR11.4 & Hệ thống phải ước tính tác động xuôi dòng (bài toán, số dòng, thay đổi tỷ lệ cảnh báo), phân mức HIGH/MEDIUM/LOW, đề xuất khắc phục và chặn ghi Gold với lỗi định dạng & M & Đề bài & T, A \\\hline
+FR11.4 & Hệ thống phải ước tính tác động tới các bước phía sau (bài toán, số dòng, thay đổi tỷ lệ cảnh báo), phân mức HIGH/MEDIUM/LOW, đề xuất khắc phục và chặn ghi Gold với lỗi định dạng & M & Đề bài & T, A \\\hline
 FR11.5 & Mọi mốc thời gian (xảy ra, phát hiện, chẩn đoán) phải ghi vào nhật ký sự cố để tính MTTD và MTTDiag & M & Đề bài & T \\\hline
 \end{longtable}
 
@@ -119,17 +118,17 @@ ghi rõ mục tiêu đo được và cách hệ thống đáp ứng.
 \hline\textbf{Mã} & \textbf{Đặc tính} & \textbf{Yêu cầu đo được} & \textbf{Cách đáp ứng} \\\hline\endhead
 NFR1 & Tính đúng (không rò rỉ) & 0 giá trị đặc trưng không truy được nguồn hợp lệ; 0 cột cấm trong Gold; ROC-AUC $>$ 0,95 coi là nghi rò rỉ và chặn & Lineage, hợp đồng cột cấm, cổng B \\\hline
 NFR2 & Tái lập & Cùng mã và cấu hình cho cùng bản chia (sha256 khớp) và cùng số dòng Gold trên tài khoản AWS khác & Seed 42, sha256 khoá, manifest Gold \\\hline
-NFR3 & Đánh giá trung thực & Tập test mở đúng một lần; luật chọn mô hình ghi trước khi mở & \code{test_lock.json} \\\hline
+NFR3 & Đánh giá khách quan & Tập test chỉ mở sau khi chốt mô hình; luật chọn mô hình ghi trước khi mở & \code{test_lock.json} \\\hline
 NFR4 & Bảo mật, riêng tư & S3 riêng tư, mã hoá SSE-S3; không access key trong mã; cổng 8080 chỉ mở cho IP của nhóm; ô $<$ 10 ca che & IAM Role, Security Group, CI chặn dữ liệu thật \\\hline
 NFR5 & Hiệu năng (thời gian) & Dự đoán kèm SHAP một ca $<$ 1 s trên CPU; job đặc trưng P1 toàn cohort $<$ 5 phút trên 8 core & Gói nạp một lần, Spark tối ưu \\\hline
 NFR6 & Khả năng mở rộng & Thời gian job giảm khi tăng core trên một máy và khi tăng node trên cụm & Benchmark strong, weak, EMR \\\hline
 NFR7 & Tin cậy vận hành & Bài nào thiếu gói mô hình thì tắt riêng bài đó (503), bài khác vẫn chạy; gói sai SHA256 không được nạp & Registry kiểm SHA256 \\\hline
-NFR8 & Truy vết & Mỗi dự đoán lưu phiên bản mô hình, đầu vào, thời điểm; mỗi thay đổi review có một dòng kiểm toán & Bảng \code{predictions}, \code{review_audit} \\\hline
+NFR8 & Truy vết & Mỗi dự đoán lưu phiên bản mô hình, đầu vào, thời điểm; mỗi thay đổi của ca duyệt có một dòng kiểm toán & Bảng \code{predictions}, \code{review_audit} \\\hline
 NFR9 & Chống lạm dụng & Tối đa 120 lệnh ghi mỗi phút mỗi IP (cấu hình được); vượt trả 429 & \code{ratelimit.py} \\\hline
-NFR10 & Bảo trì & Mã kiểm tra bằng ruff, 187 ca kiểm thử tự động, build frontend và Docker trong CI ở mỗi lần đẩy & GitHub Actions \\\hline
+NFR10 & Bảo trì & Mã kiểm tra bằng ruff, 228 ca kiểm thử tự động, build frontend và Docker trong CI ở mỗi lần đẩy & GitHub Actions \\\hline
 NFR11 & Chi phí & EC2 dừng khi không chạy; cụm EMR tự kết thúc; tổng EMR $\le$ 10 USD & \code{SHUTDOWN=1}, \code{TERMINATE_CLUSTER} \\\hline
-NFR12 & Khả dụng (usability) & Nhãn tiếng Việt, đơn vị, khoảng hợp lệ cho mọi trường; cảnh báo khi giá trị ngoài khoảng & \texttt{GET /schema/\{task\}} \\\hline
-NFR13 & Quan sát dữ liệu & Phát hiện $\ge$ 95\% sự cố gài sẵn; báo động giả $\le$ 1\% lô sạch; MTTD của lỗi định dạng bằng thời gian xử lý một lô; MTTDiag $<$ 1 s; chi phí lập hồ sơ tuyến tính theo số dòng & Hồ sơ cộng dồn, ngưỡng PSI family-wise, cửa sổ ba lô \\\hline
+NFR12 & Tính dễ sử dụng & Nhãn tiếng Việt, đơn vị, khoảng hợp lệ cho mọi trường; cảnh báo khi giá trị ngoài khoảng & \texttt{GET /schema/\{task\}} \\\hline
+NFR13 & Quan sát dữ liệu & Phát hiện $\ge$ 95\% sự cố tạo sẵn; báo động giả $\le$ 1\% lô sạch; MTTD của lỗi định dạng bằng thời gian xử lý một lô; MTTDiag $<$ 1 s; chi phí lập hồ sơ tuyến tính theo số dòng & Hồ sơ cộng dồn, ngưỡng PSI family-wise, cửa sổ ba lô \\\hline
 \end{longtable}
 
 \subsection{Ma trận truy vết}
@@ -150,7 +149,7 @@ FR7 & \code{trustworthy_ai/review.py}; \code{routers/reviews.py}; \code{db.py} &
 FR8 & \code{routers/worklist.py} & \code{test_api.py} & Danh sách ưu tiên trên EC2 \\\hline
 FR9 & \code{pdf_extract.py}; \code{POST /extract} & \code{test_pdf_extract.py} & Trình diễn trên web \\\hline
 FR10 & \code{monitoring.py}; \code{routers/monitoring.py} & \code{test_monitoring.py} & Trang tổng quan quản trị \\\hline
-FR11, NFR13 & \code{observability/} (profile, contract, monitor, diagnose, incidents, simulate); \code{configs/data_slos.yaml}; \code{tools/observability_bench.py} & \code{test_observability.py} & \code{results/observability/}; Bảng~\ref{tab:resobs} \\\hline
+FR11, NFR13 & \code{observability/} (profile, contract, monitor, diagnose, gate, incidents, simulate); \code{configs/data_slos.yaml}; \code{tools/observability_bench.py} & \code{test_observability.py}, \code{test_observability_gate.py} & \code{results/observability/}; Bảng~\ref{tab:resobs} \\\hline
 NFR1--3 & \code{quality.py}, \code{contracts/}, \code{configs/splits.yaml}, \code{tools/check_results.py} & \code{test_contracts.py}, \code{test_leakage.py} & Cổng A, B, D PASSED \\\hline
 NFR4, 7--9 & \code{backend/app/} (auth, registry, ratelimit, db) & \code{test_api.py} & \code{tools/verify_deploy.py} PASSED \\\hline
 NFR5, 6 & \code{data_spark/scaling.py}, \code{benchmark.py} & \code{test_local_mode.py} (chạy \code{local[n]}) & Bảng~\ref{tab:resbig} \\\hline

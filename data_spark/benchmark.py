@@ -186,7 +186,6 @@ def lab_ids(items: dict) -> dict[int, str]:
 def run_spark(args, cfg, items):
     from pyspark.sql import functions as F
 
-    # get_spark co the su dung HG_SPARK_MASTER; dat ca hai cach va KIEM TRA master thuc te.
     if args.master:
         os.environ["HG_SPARK_MASTER"] = args.master
         os.environ["PYSPARK_SUBMIT_ARGS"] = f"--master {args.master} pyspark-shell"
@@ -196,7 +195,7 @@ def run_spark(args, cfg, items):
     t0 = time.perf_counter()
     spark = get_spark(f"hg-bench-{args.label}")
     try:
-        spark.range(1).count()  # Warm up SparkSession; startup duoc bao cao rieng.
+        spark.range(1).count()
         startup = time.perf_counter() - t0
         master = spark.sparkContext.master
         parallelism = spark.sparkContext.defaultParallelism
@@ -217,8 +216,6 @@ def run_spark(args, cfg, items):
         )
         ids = lab_ids(items)
 
-        # Spark SQL map literal: khong can tao DataFrame Python (tranh Python 3.14 PicklingError),
-        # cung khong can chuoi CASE WHEN dai.
         literals = []
         for iid, name in ids.items():
             literals.extend([F.lit(iid), F.lit(name)])
@@ -261,16 +258,12 @@ def run_spark(args, cfg, items):
                 F.min("valuenum").alias("min"),
                 F.max("valuenum").alias("max"),
             )
-            # Count() mot minh co the khong buoc Spark danh gia first/min/max.
-            # Mot action tong hop 3 cot de buoc tinh toan gia tri thuc.
             summary = res.agg(
                 F.count(F.lit(1)).alias("rows_out"),
                 F.sum("first").alias("sum_first"),
                 F.sum("min").alias("sum_min"),
                 F.sum("max").alias("sum_max"),
             ).first()
-            # Tuong tu pandas: n_subjects la so patient duoc lay mau,
-            # khong phai so patient co lab hop le.
             n_subjects = co.select("subject_id").distinct().count()
             elapsed = time.perf_counter() - t
             row = dict(
@@ -279,7 +272,7 @@ def run_spark(args, cfg, items):
                 frac=args.frac,
                 repeat=rep,
                 seconds=round(elapsed, 3),
-                read_seconds="",  # Spark lazy evaluation -> khong tach duoc read time tu count.
+                read_seconds="",
                 startup_seconds=round(startup, 3),
                 rows_out=int(summary["rows_out"]),
                 n_subjects=int(n_subjects),
@@ -347,7 +340,6 @@ def run_pandas(args, cfg, items):
             & j["valuenum"].notna()
         ].copy()
         j["lab"] = j["itemid"].map(ids)
-        # Spark min(struct(charttime, valuenum)): tie charttime -> chon valuenum nho nhat.
         j = j.sort_values(["hadm_id", "lab", "charttime", "valuenum"])
         res = (
             j.groupby(["hadm_id", "lab"])
@@ -358,7 +350,6 @@ def run_pandas(args, cfg, items):
             )
             .reset_index()
         )
-        # Dung cung 3 tong de doi chieu gia tri dau ra, khong chi so dong.
         sums = {c: float(res[c].sum()) for c in ("first", "min", "max")}
         elapsed = time.perf_counter() - t
         row = dict(

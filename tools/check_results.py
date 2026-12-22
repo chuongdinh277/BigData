@@ -19,7 +19,6 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-# Gốc dữ liệu: HG_DATA_ROOT (máy cá nhân) hoặc bucket S3
 B3 = (os.environ.get("HG_DATA_ROOT") or "").rstrip("/") or f"s3://{os.environ.get('HG_BUCKET', 'heartguard-mimic-group11')}"
 EXPECTED = {"p1": ("label_mortality", 73768, 3588), "p2": ("label_readmit30", 72666, 17796),
             "p3": ("label_mort90", 75285, 7571)}
@@ -54,7 +53,7 @@ def stage_a(version: str) -> None:
     sp = yaml.safe_load((ROOT / "configs/splits.yaml").read_text(encoding="utf-8"))
     for t in ("p2", "p3"):
         check(f"sha256 chia tập {t.upper()} đã ghi vào configs/splits.yaml", bool((sp.get(t) or {}).get("sha256")))
-    check("Có số dòng/dung lượng 11 bảng", (ROOT / "results/benchmark/table_sizes.json").exists())
+    check("Có số dòng/dung lượng 10 bảng", (ROOT / "results/benchmark/table_sizes.json").exists())
 
 
 def stage_b(version: str) -> None:

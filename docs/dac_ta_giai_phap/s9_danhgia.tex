@@ -12,20 +12,20 @@ ghi chỉ số và cách đo cho từng câu hỏi.
 \caption{Câu hỏi đánh giá, chỉ số và dữ liệu}\label{tab:evalq}\\\hline
 \textbf{Mã} & \textbf{Câu hỏi} & \textbf{Chỉ số} & \textbf{Dữ liệu, cách đo} \\\hline\endfirsthead
 \hline\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Chỉ số} & \textbf{Dữ liệu, cách đo} \\\hline\endhead
-Q1 & Pipeline có xử lý được dữ liệu thật và mở rộng được không? & Thời gian job; speedup, hiệu suất strong/weak; ablation; so với pandas & Toàn cohort trên EC2 và EMR; mỗi cấu hình 2--3 lần, trung vị \\\hline
-Q2 & Dữ liệu có đúng và không rò rỉ không? & Số lỗi lineage, cột cấm, mâu thuẫn nhãn; số dòng khớp & Cổng chất lượng trên Gold thật \\\hline
-Q3 & Mô hình có phân biệt tốt và hơn mốc không? & ROC-AUC, PR-AUC, lift, F1 kèm CI; $\Delta$PR-AUC ghép cặp & CV 5 fold OOF; test mở một lần \\\hline
-Q4 & Xác suất có đúng mức không? & Brier, O/E, slope, ECE; net benefit & OOF cross-fit; test \\\hline
-Q5 & Lời giải thích có đáng tin không? & Sai số tính cộng; Spearman, Jaccard; tỷ số deletion; số cặp hợp lý & 5 mô hình fold; mẫu dev \\\hline
-Q6 & Có nhóm bệnh nhân bị thiệt không? & Chỉ số theo 13 trục kèm CI; chênh lệch lớn nhất; nhóm kém nhất & OOF dev; hiệu chỉnh p theo Holm/BH \\\hline
-Q7 & Mô hình bền khi thiếu dữ liệu và theo thời gian không? & PR-AUC, O/E theo mức che; PSI, AUC miền; O/E theo lô & Test (che); \code{anchor_year_group} \\\hline
-Q8 & Hàng đợi có bắt đúng ca khó với năng lực có hạn không? & Tỷ lệ cờ; \% ca dương bắt được ở năng lực $\kappa$; $\rho_r$ từng lý do; độ phủ conformal & OOF dev; test \\\hline
-Q9 & Hệ thống chạy đúng đầu-cuối không? & Test tự động đạt; kiểm tra triển khai đạt; độ trễ dự đoán & CI; \code{verify_deploy.py} trên EC2 \\\hline
-Q10 & Sự cố dữ liệu có được phát hiện, chẩn đoán nhanh và đúng không? & Tỷ lệ phát hiện; báo động giả; MTTD; MTTDiag; top-1 nguyên nhân; chi phí theo số dòng và số lõi & 17 kịch bản × 10 seed gài vào luồng Gold giả (\code{tools/observability_bench.py}); so với B0 cổng hiện có và B1 = B0 + PSI 0,25 \\\hline
+Q1 & Pipeline có xử lý được toàn bộ dữ liệu và mở rộng được không? & Thời gian job; speedup, hiệu suất strong/weak; ablation; so với pandas & Toàn cohort trên EC2 và EMR; mỗi cấu hình 2--3 lần, trung vị \\\hline
+Q2 & Dữ liệu có đúng và không rò rỉ không? & Số lỗi lineage, cột cấm, mâu thuẫn nhãn; số dòng khớp & Cổng chất lượng trên Gold tạo từ MIMIC-IV \\\hline
+Q3 & Khả năng phân biệt của mô hình có cao hơn các mốc so sánh không? & ROC-AUC, PR-AUC, lift, F1 kèm CI; $\Delta$PR-AUC ghép cặp & CV 5 fold OOF; test chỉ mở sau khi chốt mô hình \\\hline
+Q4 & Xác suất có được hiệu chuẩn tốt không? & Brier, O/E, slope, ECE; net benefit & OOF cross-fit; test \\\hline
+Q5 & Lời giải thích có ổn định và phản ánh đúng mô hình không? & Sai số tính cộng; Spearman, Jaccard; tỷ số deletion; số cặp hợp lý & 5 mô hình fold; mẫu dev \\\hline
+Q6 & Hiệu năng có kém hơn ở nhóm bệnh nhân nào không? & Chỉ số theo 13 trục kèm CI; chênh lệch lớn nhất; nhóm kém nhất & OOF dev; hiệu chỉnh p theo Holm/BH \\\hline
+Q7 & Mô hình có ổn định khi thiếu dữ liệu và theo thời gian không? & PR-AUC, O/E theo mức che; PSI, AUC miền; O/E theo lô & Test (che); \code{anchor_year_group} \\\hline
+Q8 & Hàng đợi có nhận diện được ca khó trong giới hạn năng lực không? & Tỷ lệ cờ; \% ca dương được bao gồm ở năng lực $\kappa$; $\rho_r$ từng lý do; độ phủ conformal & OOF dev; test \\\hline
+Q9 & Hệ thống có hoạt động đúng trên toàn bộ quy trình không? & Test tự động đạt; kiểm tra triển khai đạt; độ trễ dự đoán & CI; \code{verify_deploy.py} trên EC2 \\\hline
+Q10 & Sự cố dữ liệu có được phát hiện, chẩn đoán nhanh và đúng không? & Tỷ lệ phát hiện; báo động giả; MTTD; MTTDiag; top-1 nguyên nhân; chi phí theo số dòng và số lõi & 17 kịch bản × 10 seed trên luồng Gold giả (\code{tools/observability_bench.py}); so với B0 cổng hiện có và B1 = B0 + PSI 0,25 \\\hline
 \end{longtable}
 
 \subsection{Quy trình đánh giá và cổng chất lượng}
-Quy trình đánh giá được thiết kế sao cho tập test chỉ được dùng một lần, sau khi mọi quyết định đã được chốt:
+Quy trình đánh giá được thiết kế sao cho tập test chỉ được mở sau khi mọi quyết định đã được chốt:
 \begin{enumerate}
 \item \nb{Giai đoạn phát triển:} mọi phân tích chạy trên dự đoán OOF của tập phát triển như ở Hình~\ref{fig:runs}. Tập
 test không được đọc ở giai đoạn này.
@@ -33,15 +33,15 @@ test không được đọc ở giai đoạn này.
 hiệu rò rỉ. Cổng này cũng kiểm tra đủ các khoá kết quả và tập test chưa bị mở.
 \item \nb{Chốt luật:} luật chọn mô hình, phương pháp hiệu chuẩn, các ngưỡng và luật gắn cờ đều được chốt trên tập phát
 triển.
-\item \nb{Lượt D:} mở tập test một lần và ghi lại thời điểm, commit và mô hình vào \code{test_lock.json}. Muốn mở lại phải
+\item \nb{Lượt D:} mở tập test sau khi chốt mô hình và ghi lại thời điểm, commit và mô hình vào \code{test_lock.json}. Muốn mở lại phải
 dùng một cờ riêng, và lần mở đó cũng bị ghi lại.
 \item \nb{Cổng D:} kiểm tra khoá test, gói mô hình đủ 11 tệp và đúng mã băm. Lượt bổ sung V2 chạy với cờ
-\code{--addendum} và phải tái tạo được PR-AUC trên tập test của lần trước, sai lệch không quá 0,005.
+\code{--addendum}: dùng cùng bản chia, giữ nguyên họ mô hình đã chọn, chỉ thêm phân tích độ tin cậy, và phải tái tạo được
+PR-AUC trên tập test của lần trước với sai lệch không quá 0,005. Sai lệch đo được là 0,0000 ở cả ba bài.
 \end{enumerate}
 
 \subsection{Chiến lược kiểm thử phần mềm}
-Ngoài đánh giá mô hình, phần mềm được kiểm thử ở nhiều mức, từ từng hàm riêng lẻ cho tới toàn bộ chuỗi trên bản triển
-khai thật. Bảng~\ref{tab:testlevels} mô tả phạm vi và công cụ của từng mức.
+Ngoài đánh giá mô hình, phần mềm được kiểm thử ở nhiều mức, từ từng hàm riêng lẻ cho tới toàn bộ chuỗi trên bản đã triển khai. Bảng~\ref{tab:testlevels} mô tả phạm vi và công cụ của từng mức.
 
 \begin{table}[H]\centering\small
 \caption{Các mức kiểm thử}\label{tab:testlevels}
@@ -57,8 +57,9 @@ Kết quả & Cổng A, B, D trên số liệu thật & \code{check_results.py},
 \end{tabular}
 \end{table}
 
-Bộ kiểm thử có 187 ca. Trên máy Windows của nhóm có 181 ca đạt. Sáu ca còn lại cần Spark đọc tệp Parquet, việc này đòi
-hỏi thư viện Hadoop không có sẵn trên Windows, và cả sáu ca đều đạt khi chạy trên Linux ở CI và EC2.
+Bộ kiểm thử có 228 ca. Lần chạy ngày 22/12/2026 trên máy Windows đạt 228/228; các ca cần Spark ghi tệp Parquet dùng một lớp
+hệ thống tệp cục bộ thay cho thư viện Hadoop không có sẵn trên Windows. Phiên bản có 213 ca, trước khi thêm cổng giám sát, đạt
+toàn bộ trên Linux ở CI.
 
 \subsection{Tiêu chí chấp nhận}
 Nhóm đặt ra mười một tiêu chí chấp nhận trước khi chạy, mỗi tiêu chí gắn với một hoặc nhiều yêu cầu ở Chương~\ref{sec:req}.
@@ -74,28 +75,28 @@ Bảng~\ref{tab:accept} ghi giá trị đo được và kết luận cho từng 
 AC1 & Gold P1--P3 tạo từ dữ liệu thật, cổng PASSED, lineage không còn giá trị thiếu nguồn & 3/3 PASSED & FR1, NFR1 & Đạt \\\hline
 AC2 & Job đặc trưng P1 toàn cohort $<$ 5 phút trên 8 core & 193,4 s & NFR5 & Đạt \\\hline
 AC3 & Thời gian giảm khi tăng core và khi tăng node & 1→8 core: 3,51×; EMR 1→2 node: 1,65× & NFR6 & Đạt \\\hline
-AC4 & Mô hình chọn hơn mốc Dummy và thang điểm lâm sàng có ý nghĩa & P1 lift 6,4; hơn GWTG-HF & FR2 & Đạt \\\hline
+AC4 & Mô hình được chọn có hiệu năng cao hơn mốc Dummy và thang điểm lâm sàng & P1 lift 6,4; hơn GWTG-HF & FR2 & Đạt \\\hline
 AC5 & O/E test trong $[0{,}9;\ 1{,}1]$ ở cả ba bài & 1,01 / 1,02 / 1,00 & FR3 & Đạt \\\hline
 AC6 & SHAP tính cộng sai $< 10^{-3}$; deletion hơn ngẫu nhiên & đạt; 6,1× & FR4 & Đạt \\\hline
 AC7 & Chỉ ra nhóm kém nhất và nguyên nhân & Bảo hiểm Other × không ICU & FR6 & Đạt \\\hline
 AC8 & Conformal phủ 90\% ($\pm$ 1 điểm) riêng từng lớp (P1) & dev 90,0 / 90,1\%; test 90,0 / 89,8\% & FR7 & Đạt \\\hline
-AC9 & Hàng đợi trong năng lực 10\% bắt được phần lớn hơn tỷ lệ xem & P1: 55\% ca tử vong & FR7, FR8 & Đạt \\\hline
-AC10 & Mọi luật ``tin cậy thấp'' có $\rho_r > 1$ & LOW\_CONFIDENCE (P1), OOD $<$ 1 & FR7.4 & Một phần \\\hline
+AC9 & Hàng đợi với năng lực 10\% bao gồm tỷ lệ ca dương lớn hơn tỷ lệ ca được xem & P1: 55\% ca tử vong & FR7, FR8 & Đạt \\\hline
+AC10 & Mọi luật gắn cờ tin cậy thấp có $\rho_r > 1$ & LOW\_CONFIDENCE (P1), OOD $<$ 1 & FR7.4 & Một phần \\\hline
 AC11 & CI xanh; kiểm tra triển khai đạt & đạt & NFR10 & Đạt \\\hline
 \end{tabular}
 \end{table}
 
 Tiêu chí AC10 mới đạt một phần. Sau khi tính tới tỷ lệ nền, chỉ hai lý do \code{NEAR_THRESHOLD} và
-\code{CONFORMAL_AMBIGUOUS} thật sự chọn ra những ca mà mô hình dự đoán kém ở cả ba bài toán. Lý do
+\code{CONFORMAL_AMBIGUOUS} nhận diện được những ca mà mô hình dự đoán kém ở cả ba bài toán. Lý do
 \code{OUT_OF_DISTRIBUTION} chủ yếu chọn ra những ca vốn có nguy cơ cao, nên nhóm đề xuất chuyển nó thành cờ cảnh báo về
 chất lượng dữ liệu. Lý do \code{CONFORMAL_AMBIGUOUS} được bổ sung để làm thay vai trò cảnh báo độ tin cậy thấp.
 
 \subsection{Kết quả đã đạt}
 Bảng~\ref{tab:restest} trình bày kết quả của ba mô hình trên tập test. Bảng~\ref{tab:resbig} tổng hợp các phép đo về xử
-lý dữ liệu lớn, và Bảng~\ref{tab:restrust} tóm tắt kết quả của tám lớp kiểm chứng độ tin cậy. Bảng~\ref{tab:resobs} là kết quả của module giám sát sức khoẻ dữ liệu.
+lý dữ liệu lớn, và Bảng~\ref{tab:restrust} tóm tắt kết quả của tám lớp kiểm chứng độ tin cậy. Bảng~\ref{tab:resobs} là kết quả của module giám sát chất lượng dữ liệu.
 
 \begin{table}[H]\centering\small
-\caption{Kết quả trên tập test (mở một lần, CI 95\% bootstrap theo bệnh nhân)}\label{tab:restest}
+\caption{Kết quả trên tập test (mở sau khi chốt mô hình, CI 95\% bootstrap theo bệnh nhân)}\label{tab:restest}
 \begin{tabular}{|L{2.6cm}|L{2.0cm}|L{3.0cm}|L{3.0cm}|C{1.3cm}|C{1.3cm}|}
 \hline
 \textbf{Bài toán} & \textbf{Mô hình} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Brier} & \textbf{O/E} \\\hline
@@ -106,7 +107,7 @@ P3 (10,06\%) & XGBoost & 0,353 [0,320; 0,387] & 0,802 [0,783; 0,817] & 0,078 & 1
 \end{table}
 
 \begin{table}[H]\centering\small
-\caption{Kết quả Big Data (\code{results/benchmark/})}\label{tab:resbig}
+\caption{Kết quả xử lý dữ liệu lớn (\code{results/benchmark/})}\label{tab:resbig}
 \begin{tabular}{|L{5.0cm}|L{10cm}|}
 \hline
 \textbf{Phép đo} & \textbf{Kết quả} \\\hline
@@ -124,30 +125,36 @@ Cụm EMR (YARN, 1 → 2 node core) & 445,2 → 269,3 s (1,65×) \\\hline
 \begin{tabular}{|L{2.6cm}|L{12.4cm}|}
 \hline
 \textbf{Lớp} & \textbf{Kết quả} \\\hline
-L1 Dữ liệu & Lỗi giá trị bị chặn thật: 31,2\% phép đo troponin T, 99,9\% eGFR ngoại trú bị đọc thành thiếu; sửa ở Dataset v1.1 \\\hline
-L2 Rò rỉ & Cổng lineage chặn một lần ghi Gold sai (29/11); 0 mâu thuẫn nhãn giữa ba nguồn \\\hline
+L1 Dữ liệu & Giá trị bị chặn đọc sai: 31,2\% phép đo troponin T, 99,9\% eGFR ngoại trú bị đọc thành thiếu; sửa ở Dataset v1.1 \\\hline
+L2 Rò rỉ & Cổng lineage ngăn một lần ghi Gold sai (29/11); 0 mâu thuẫn nhãn giữa ba nguồn \\\hline
 L3 So sánh & CV PR-AUC 0,309 ± 0,016; XGBoost $-$ LightGBM $+$0,0079 [0,0038; 0,0117]; XGBoost $-$ LR $+$0,0137 [0,0048; 0,0222] \\\hline
 L4 Hiệu chuẩn & Trọng số lớp làm Brier tăng 2--4 lần; không trọng số: O/E 1,01, Brier 0,038 trên test \\\hline
 L5 Giải thích & Spearman 0,97; Jaccard 0,71; deletion 6,1× ngẫu nhiên; 35/41 cặp hợp lý lâm sàng \\\hline
 L6 Nhóm con & Chênh ROC lớn nhất 0,110 (giai đoạn); nhóm kém nhất bảo hiểm Other × không ICU (n = 529): O/E 1,48 → 1,00 sau hiệu chỉnh riêng \\\hline
 L7 Drift, thiếu & AUC miền 0,99; tử vong 3,79\% → 8,01\%; giữ nguyên O/E 1,26 ở lô cuối; che 100\% xét nghiệm then chốt: PR-AUC $-$48\%; các cách điền khác nhau $\le$ 0,005 \\\hline
-L8 Review & Hàng đợi 50\% lượt chứa 91\% ca tử vong; năng lực 10\% bắt 55\%; P2: ngưỡng F1 cho hàng đợi 82\% → chọn theo năng lực \\\hline
+L8 Xem xét & Hàng đợi 50\% lượt chứa 91\% ca tử vong; với năng lực 10\%, hàng đợi bao gồm 55\% ca tử vong; P2: ngưỡng F1 cho hàng đợi 82\% → chọn theo năng lực \\\hline
 \end{tabular}
 \end{table}
 
 \begin{table}[H]\centering\small
-\caption{Kết quả giám sát sức khoẻ dữ liệu (\code{results/observability/}, dữ liệu giả)}\label{tab:resobs}
+\caption{Kết quả giám sát chất lượng dữ liệu (\code{results/observability/}, dữ liệu giả)}\label{tab:resobs}
 \begin{tabular}{|L{5.0cm}|L{10cm}|}
 \hline
 \textbf{Phép đo} & \textbf{Kết quả} \\\hline
 Phát hiện (170 sự cố, 17 kịch bản) & 169/170 (99,4\%); B0 cổng hiện có 35,3\%; B1 = B0 + PSI 0,25: 58,8\%; không cửa sổ trượt 92,4\% \\\hline
 Báo động giả (510 lô sạch) & 1 lô (0,2\%) \\\hline
 Nguyên nhân gốc xếp đầu đúng & 168/169 sự cố đã phát hiện \\\hline
-MTTD & Trung bình 12,7 phút; trung vị gần 0 (14/17 kịch bản bắt ngay ở lô lỗi, khoảng 0,07 s); lô trễ 35,0 phút; tuổi tăng 4 năm 133 phút \\\hline
+MTTD & Trung bình 12,7 phút; trung vị gần 0 (14/17 kịch bản được phát hiện ngay ở lô lỗi, khoảng 0,07 s); lô trễ 35,0 phút; tuổi tăng 4 năm 133 phút \\\hline
 MTTDiag & Trung bình 0,10 s; phân vị 95\% 0,46 s \\\hline
+Mức nghiêm trọng & 11/17 kịch bản mức HIGH, chặn ghi Gold; 6/17 mức MEDIUM, chỉ cảnh báo \\\hline
+Tác động ước tính & Mất 55\% dòng: ước tính 56,9\% ca mất dự đoán, đo thật 55,0\%; lactate đọc lỗi: 24,0\% dòng bị ảnh hưởng, 3,4\% bệnh nhân đổi cờ cảnh báo \\\hline
 Chi phí, mở rộng & pandas: 0,38 s cho 78.834 dòng, tuyến tính; Spark 2,01 triệu dòng: 215,2 → 125,8 → 95,4 s ở 1/2/4 lõi \\\hline
 \end{tabular}
 \end{table}
+
+Ngoài phép đo trên, cổng giám sát trong pipeline được chạy đầu cuối trên MIMIC giả (600 bệnh nhân) với sự cố gài vào từng tầng:
+mất hơn nửa cohort, creatinine không đọc được thành số (P1, P2) và thiếu tệp cohort (P3). Cả bốn lần đều bị chặn, Gold cũ giữ
+nguyên, và lô sạch chạy sau đó được phát hành. Cổng chưa chạy trên MIMIC-IV thật.
 
 \subsection{Rủi ro và giới hạn}
 Bảng~\ref{tab:risks} liệt kê các rủi ro và giới hạn chính mà nhóm nhận thấy, cùng cách giảm thiểu hoặc hướng xử lý tiếp
@@ -159,11 +166,11 @@ theo.
 \hline
 \textbf{Mã} & \textbf{Rủi ro, giới hạn} & \textbf{Biện pháp, hướng tiếp theo} \\\hline
 R1 & Một bệnh viện, chưa kiểm định ngoài & Ghi rõ trong thẻ mô hình; cần kiểm định trên eICU hoặc dữ liệu Việt Nam \\\hline
-R2 & Sinh hiệu chỉ có ở ICU (77,4\% lượt P1 thiếu) & Diễn giải cờ thiếu sinh hiệu là ``không nằm ICU''; giao diện ghi lưu ý \\\hline
+R2 & Sinh hiệu chỉ có ở ICU (77,4\% lượt P1 thiếu) & Diễn giải cờ thiếu sinh hiệu là bệnh nhân không nằm ICU; giao diện ghi lưu ý \\\hline
 R3 & Drift tỷ lệ bệnh mạnh theo thời gian & Giám sát O/E theo cửa sổ; hiệu chỉnh intercept trước, huấn luyện lại khi AUC giảm \\\hline
-R4 & P2 phân biệt yếu (ROC 0,681) & Dùng theo năng lực, không dùng ngưỡng F1; không trình bày như công cụ quyết định \\\hline
-R5 & Người duyệt là thành viên nhóm, chưa có bác sĩ & Đánh giá hàng đợi bằng nhãn thật thay cho quyết định người duyệt \\\hline
-R6 & Xác thực bằng khoá chung, chưa có SSO & Khoá riêng người duyệt; tích hợp SSO khi triển khai thật \\\hline
+R4 & P2 phân biệt yếu (ROC 0,681) & Dùng theo năng lực, không dùng ngưỡng F1; không sử dụng như công cụ ra quyết định \\\hline
+R5 & Người duyệt là thành viên nhóm, chưa có bác sĩ & Đánh giá hàng đợi bằng nhãn thay cho quyết định của người duyệt \\\hline
+R6 & Xác thực bằng khoá chung, chưa có SSO & Khoá riêng người duyệt; tích hợp SSO khi triển khai chính thức \\\hline
 R7 & Phụ thuộc tài khoản AWS của thành viên & Mã và hạ tầng tái lập được trên tài khoản khác (đã chạy lại 03/12) \\\hline
 \end{tabular}
 \end{table}

@@ -11,7 +11,6 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
   );
 }
 
-/** Dải chỉ số: nhiều con số đặt cạnh nhau, ngăn bằng đường kẻ — đọc nhanh, so sánh được. */
 export function Kpis({ items }: { items: { k: string; v: ReactNode; h?: ReactNode }[] }) {
   return (
     <div className="kpis">
@@ -43,7 +42,6 @@ export function ErrorBox({ error }: { error: string | null }) {
 const fmtValue = (v: FeatureValue, unit: string) =>
   v == null ? "không có" : typeof v === "number" ? `${Number.isInteger(v) ? v : v.toFixed(2)}${unit ? ` ${unit}` : ""}` : String(v);
 
-/** Biểu đồ thác: mỗi dòng là đóng góp SHAP (log-odds) của một đặc trưng cho CHÍNH ca này. */
 export function Waterfall({ items, max }: { items: Contribution[]; max?: number }) {
   const m = max ?? Math.max(...items.map((i) => Math.abs(i.shap)), 1e-6);
   return (
@@ -76,7 +74,6 @@ export function Waterfall({ items, max }: { items: Contribution[]; max?: number 
   );
 }
 
-/** Mức tin cậy tổng hợp từ các lý do gắn cờ (không tính cờ chỉ vì nguy cơ cao). */
 export function confidenceOf(r: PredictResult): { level: "CAO" | "VỪA" | "THẤP"; color: string; reasons: string[] } {
   const reasons = r.review.reasons.filter((x) => !x.startsWith("HIGH_RISK"));
   const serious = reasons.filter((x) => /LOW_CONFIDENCE|HIGH_MISSINGNESS|OUT_OF_DISTRIBUTION|OUT_OF_RANGE/.test(x));
@@ -85,14 +82,12 @@ export function confidenceOf(r: PredictResult): { level: "CAO" | "VỪA" | "TH�
   return { level: "CAO", color: "var(--low)", reasons };
 }
 
-/** Gói mô hình demo (dữ liệu giả, tools/make_demo_bundles.py) — khớp backend/app/registry.is_demo_version. */
 export const isDemoVersion = (v: string | null | undefined) => !!v && v.startsWith("synthetic-");
 
 export function DemoPill() {
   return <span className="pill MEDIUM" title="Gói mô hình huấn luyện trên dữ liệu giả">DEMO</span>;
 }
 
-/** Cảnh báo khi web đang phục vụ gói demo: số trên thẻ dự đoán không phải kết quả thật. */
 export function DemoNotice({ tasks }: { tasks?: string[] }) {
   return (
     <div className="demo-note">
@@ -107,7 +102,6 @@ export function DemoNotice({ tasks }: { tasks?: string[] }) {
 const conformalText = (s: number[]) =>
   s.length === 2 ? "{không biến cố, có biến cố}: chưa phân định được" : s.length === 0 ? "rỗng (ca bất thường)" : s[0] === 1 ? "{có biến cố}" : "{không biến cố}";
 
-/** Thẻ tin cậy: gom đủ các trụ "đáng tin cậy" của đề cho MỘT dự đoán. */
 export function TrustCard({ r, onOpenReview }: { r: PredictResult; onOpenReview?: (id: number) => void }) {
   const conf = confidenceOf(r);
   const p = r.calibrated_probability;
@@ -185,12 +179,10 @@ export function TrustCard({ r, onOpenReview }: { r: PredictResult; onOpenReview?
   );
 }
 
-/** Ô là số (vd "0.321", "4.86%", "12,345", "0.84 [0.80, 0.87]", "±0.01", "–") → căn phải, phông cố định. */
 const NUMERIC = /^[-+±]?[\d.,]+(%|×| ?±.*| \[.*\])?$|^–$/;
 const isNum = (c: ReactNode) => typeof c === "number" || (typeof c === "string" && NUMERIC.test(c.trim()));
 
 export function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }) {
-  // cột số = cột mà mọi ô (trừ "–") đều là số → căn phải cả tiêu đề
   const numCols = head.map((_, j) => rows.length > 0 && rows.every((r) => isNum(r[j])));
   return (
     <table className="t">

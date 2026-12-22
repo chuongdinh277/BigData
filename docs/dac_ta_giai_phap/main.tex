@@ -1,3 +1,4 @@
+% !TeX program = pdflatex
 % HeartGuard AI — TÀI LIỆU ĐẶC TẢ GIẢI PHÁP (Solution Specification), khổ A4 một cột theo mẫu báo cáo của trường.
 % Cấu trúc theo yêu cầu của đề (Problem · Requirements · Architecture · Data flows · Algorithms · Interfaces ·
 % Deployment model · Evaluation plan), trình bày theo thông lệ đặc tả kỹ thuật:
@@ -5,12 +6,14 @@
 %   ISO/IEC/IEEE 42010 và IEEE 1016 (mô tả kiến trúc theo các góc nhìn: ngữ cảnh, thành phần, phụ thuộc, tương tác, trạng thái),
 %   arc42 (ngữ cảnh, khối xây dựng, góc nhìn thời gian chạy, góc nhìn triển khai, quyết định kiến trúc),
 %   mô hình C4 (sơ đồ ngữ cảnh / container / component), DFD ký hiệu Gane–Sarson, UML (tuần tự, trạng thái, triển khai).
-% Biên dịch:  cd docs/dac_ta_giai_phap && xelatex main && bibtex main && xelatex main && xelatex main
+% Biên dịch:  cd docs/dac_ta_giai_phap && pdflatex main && bibtex main && pdflatex main && pdflatex main
 \documentclass[13pt,a4paper]{extarticle}
 
-\usepackage{fontspec}
-\setmainfont{TeX Gyre Termes}
-\setmonofont{TeX Gyre Cursor}[Scale=0.92]
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{tgtermes}
+\usepackage[scale=0.92]{tgcursor}
+\usepackage{textcomp}
 \usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{setspace}
@@ -36,7 +39,7 @@
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
 
-% ---- tiêu đề theo mẫu: "3  YÊU CẦU" in hoa, mỗi chương sang trang mới
+% ---- tiêu đề theo mẫu: 3 YÊU CẦU in hoa, mỗi chương sang trang mới
 \newcommand{\sectionbreak}{\clearpage}
 \titleformat{\section}{\normalfont\fontsize{20}{24}\bfseries}{\thesection}{0.6em}{\MakeUppercase}
 \titlespacing*{\section}{0pt}{30pt}{18pt}

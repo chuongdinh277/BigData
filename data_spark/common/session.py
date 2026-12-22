@@ -47,7 +47,6 @@ def get_spark(app_name: str = "heartguard") -> SparkSession:
         .config("spark.sql.shuffle.partitions", os.getenv("HG_SHUFFLE_PARTITIONS", "200"))
         .config("spark.sql.adaptive.enabled", "true")
     )
-    # Thư mục tạm của Spark (shuffle, spill): mặc định /tmp; máy cá nhân nên trỏ sang ổ còn trống nhiều.
     if os.getenv("HG_SPARK_TMP"):
         os.makedirs(os.environ["HG_SPARK_TMP"], exist_ok=True)
         builder = builder.config("spark.local.dir", os.environ["HG_SPARK_TMP"])

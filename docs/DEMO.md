@@ -28,7 +28,7 @@ Script in 5 bước. Mỗi bước có tiêu đề để thuyết trình theo:
 
 | Bước | Màn hình | Lời dẫn |
 |---|---|---|
-| 1. Quy mô | 11 bảng, **606.612.735 dòng**, 6,2 GB csv.gz → 3,5 GB Parquet | Dữ liệu không vừa cách xử lý một máy: pandas nạp riêng `labevents` (158 triệu dòng) trên máy 32 GB **bị hết bộ nhớ** sau 245 giây |
+| 1. Quy mô | 10 bảng, **606.612.735 dòng**, 6,2 GB csv.gz → 3,5 GB Parquet | Dữ liệu không vừa cách xử lý một máy: pandas nạp riêng `labevents` (158 triệu dòng) trên máy 32 GB **bị hết bộ nhớ** sau 245 giây |
 | 2. Phễu | `labevents` 158,4 triệu → 61,9 triệu → 20,3 triệu → **2,59 triệu** dòng (1,6%) | Lọc sớm theo 20 `itemid` + Parquet đẩy điều kiện xuống; join cửa sổ thời gian dùng `BroadcastHashJoin` (2 Exchange thay vì 4) |
 | 3. Job thật | Spark `local[8]` chạy job đặc trưng P1 trên toàn bộ dữ liệu, khoảng 3–4 phút | Mở **http://localhost:4040**: tab Jobs/Stages (số task song song), SQL (DAG có `BroadcastHashJoin`), Executors |
 | 4. Cổng chất lượng | **PASSED**: 73.768 dòng Gold, 3.588 ca dương | Kết quả khớp số đã kiểm chứng, nên pipeline tái lập được |
@@ -68,11 +68,13 @@ Kiểm chứng toàn bộ ứng dụng trong một lệnh (17 kiểm tra), chạ
 
 ```bash
 pip install -r requirements.txt
-make demo-models          # gói mô hình DEMO cho P1/P2/P3 từ dữ liệu giả
+make demo                 # gói mô hình DEMO cho P1/P2/P3 và nhật ký giám sát DEMO, từ dữ liệu giả
 make api                  # http://localhost:8000/docs
 make web                  # terminal khác: http://localhost:5173
-make simulate-drift       # 6 lô ca giả lệch dần + kết cục → xem trang Giám sát
+make simulate-drift       # 6 lô ca giả lệch dần + kết cục → xem trang Giám sát drift
 ```
+
+Mở thêm trang **Giám sát dữ liệu** (`/admin/observability`): bấm vào lô bị chặn để xem trụ cột vi phạm, nguyên nhân, tác động và cách khắc phục.
 
 Giao diện gắn nhãn **DEMO** khi đang dùng gói mô hình tạo từ dữ liệu giả.
 
@@ -80,7 +82,7 @@ Giao diện gắn nhãn **DEMO** khi đang dùng gói mô hình tạo từ dữ 
 
 | Lệnh | Phạm vi | Kết quả gần nhất |
 |---|---|---|
-| `make test` (Linux, Java 17) | Toàn bộ: Spark ETL, chống rò rỉ, ML, độ tin cậy, API | 187/187 đạt (container giống CI) |
+| `make test` | Toàn bộ: Spark ETL, chống rò rỉ, ML, độ tin cậy, giám sát dữ liệu, API | 228/228 đạt (Windows, 22/12/2026); bản 213 test trước đó đạt trên Linux giống CI |
 | `make test-fast` | Không cần Spark | Đạt |
 | `make verify-deploy URL=…` | Ứng dụng đang chạy với gói thật | 17/17 đạt |
 

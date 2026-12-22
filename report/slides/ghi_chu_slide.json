@@ -1,0 +1,123 @@
+{
+ "3": {
+  "src": "Savarese 2023 [1]; báo cáo Bảng IV, II",
+  "cap": "PR-AUC: diện tích dưới đường precision–recall",
+  "note": "Nguồn: Savarese 2023 [1]; báo cáo Bảng IV, II.\n\nTài liệu tham khảo (số theo báo cáo):\n[1] Savarese và cộng sự, \"Global burden of heart failure: a comprehensive and updated review of epidemiology\", Cardiovasc. Res., 2023. doi:10.1093/cvr/cvac013\n[2] Johnson và cộng sự, \"MIMIC-IV, a freely accessible electronic health record dataset\", Sci. Data, 2023. doi:10.1038/s41597-022-01899-x\n\nTệp số liệu: results/benchmark/table_sizes.json; results/benchmark/pandas_full_load.json.\n\nChú thích:\n- PR-AUC: diện tích dưới đường precision–recall.\n- PR-AUC: chỉ số chính, phù hợp khi ca dương hiếm.\n- Rò rỉ: dùng nhầm thông tin chỉ có sau mốc dự đoán."
+ },
+ "4": {
+  "src": "MIMIC-IV v3.1 [2]; báo cáo Bảng V, VI; Saito 2015 [5]",
+  "cap": "cohort: nhóm bệnh nhân suy tim được chọn",
+  "note": "Nguồn: MIMIC-IV v3.1 [2]; báo cáo Bảng V, VI; Saito 2015 [5].\n\nTài liệu tham khảo (số theo báo cáo):\n[2] Johnson và cộng sự, \"MIMIC-IV, a freely accessible electronic health record dataset\", Sci. Data, 2023. doi:10.1038/s41597-022-01899-x\n[5] Saito và Rehmsmeier, \"The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets\", PLoS ONE, 2015. doi:10.1371/journal.pone.0118432\n\nTệp số liệu: results/data/cohort_result.md; results/data/labels_result.md.\n\nChú thích:\n- Cohort: nhóm bệnh nhân suy tim được chọn.\n- P1: tử vong trong viện. P2: tái nhập viện 30 ngày. P3: tử vong 90 ngày sau ra viện.\n- 0,049 là tỷ lệ ca dương của P1 (4,86%), bằng PR-AUC của đoán ngẫu nhiên."
+ },
+ "5": {
+  "src": "[22] [23] [24] [20] [21] [7] [12]; báo cáo Bảng IX",
+  "cap": "số trong ngoặc vuông theo danh mục tài liệu của báo cáo",
+  "note": "Nguồn: [22] [23] [24] [20] [21] [7] [12]; báo cáo Bảng IX.\n\nTài liệu tham khảo (số theo báo cáo):\n[22] Peterson và cộng sự, \"A validated risk score for in-hospital mortality in patients with heart failure from the American Heart Association Get With the Guidelines program\", Circ. Cardiovasc. Qual. Outcomes, 2010. doi:10.1161/CIRCOUTCOMES.109.854877\n[23] Donzé và cộng sự, \"Potentially avoidable 30-day hospital readmissions in medical patients: derivation and validation of a prediction model\", JAMA Intern. Med., 2013. doi:10.1001/jamainternmed.2013.3023\n[24] van Walraven và cộng sự, \"Derivation and validation of an index to predict early death or unplanned readmission after discharge from hospital to the community\", CMAJ, 2010. doi:10.1503/cmaj.091117\n[20] Christodoulou và cộng sự, \"A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models\", J. Clin. Epidemiol., 2019. doi:10.1016/j.jclinepi.2019.02.004\n[21] Wang và cộng sự, \"MIMIC-Extract: a data extraction, preprocessing, and representation pipeline for MIMIC-III\", Proc. ACM Conf. Health, Inference, Learn. (CHIL), 2020. doi:10.1145/3368555.3384469\n[7] Collins và cộng sự, \"TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods\", BMJ, 2024. doi:10.1136/bmj-2023-078378\n[12] Rabanser và cộng sự, \"Failing loudly: an empirical study of methods for detecting dataset shift\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2019.\n\nChú thích:\n- Số trong ngoặc vuông theo danh mục tài liệu của báo cáo.\n- 0,60–0,75 là khoảng ROC-AUC của các thang điểm, theo bảng tổng hợp trong báo cáo."
+ },
+ "6": {
+  "src": "báo cáo Hình 1; Spark [17]; Lakehouse [18]",
+  "cap": "khung đỏ nét đứt là điểm kiểm soát dữ liệu",
+  "note": "Nguồn: báo cáo Hình 1; Spark [17]; Lakehouse [18].\n\nTài liệu tham khảo (số theo báo cáo):\n[17] Zaharia và cộng sự, \"Apache Spark: a unified engine for big data processing\", Commun. ACM, 2016. doi:10.1145/2934664\n[18] Armbrust và cộng sự, \"Lakehouse: a new generation of open platforms that unify data warehousing and advanced analytics\", Proc. Conf. Innov. Data Syst. Res. (CIDR), 2021.\n[2] Johnson và cộng sự, \"MIMIC-IV, a freely accessible electronic health record dataset\", Sci. Data, 2023. doi:10.1038/s41597-022-01899-x\n\nChú thích:\n- Khung đỏ nét đứt là điểm kiểm soát dữ liệu.\n- Bronze: dữ liệu gốc. Silver: Parquet theo lược đồ. Gold: bảng đặc trưng đã qua cổng chất lượng.\n- Data SLO: mức chất lượng tối thiểu mà mỗi lô dữ liệu phải đạt."
+ },
+ "7": {
+  "src": "báo cáo Bảng IV, XXV; MIMIC-IV v3.1 [2]",
+  "cap": "đo trên EC2 8 lõi, 32 GB RAM",
+  "note": "Nguồn: báo cáo Bảng IV, XXV; MIMIC-IV v3.1 [2].\n\nTài liệu tham khảo (số theo báo cáo):\n[2] Johnson và cộng sự, \"MIMIC-IV, a freely accessible electronic health record dataset\", Sci. Data, 2023. doi:10.1038/s41597-022-01899-x\n[17] Zaharia và cộng sự, \"Apache Spark: a unified engine for big data processing\", Commun. ACM, 2016. doi:10.1145/2934664\n\nTệp số liệu: results/benchmark/table_sizes.json; results/benchmark/bronze_to_silver_local.json; results/benchmark/pandas_full_load.json.\n\nChú thích:\n- Đo trên EC2 8 lõi, 32 GB RAM.\n- pandas chỉ mới nạp labevents thì hết bộ nhớ; Spark chạy trọn job đặc trưng P1."
+ },
+ "8": {
+  "src": "báo cáo Bảng XXVI, XXVII, XI",
+  "cap": "broadcast: gửi bảng nhỏ tới mọi executor để khỏi shuffle bảng lớn",
+  "note": "Nguồn: báo cáo Bảng XXVI, XXVII, XI.\n\nTài liệu tham khảo (số theo báo cáo):\n[17] Zaharia và cộng sự, \"Apache Spark: a unified engine for big data processing\", Commun. ACM, 2016. doi:10.1145/2934664\n\nTệp số liệu: results/benchmark/funnel.json; results/benchmark/scaling.md; results/data/censored_labs_audit.json.\n\nChú thích:\n- Broadcast: gửi bảng nhỏ tới mọi executor để khỏi shuffle bảng lớn.\n- +28%: 253,4 giây khi tắt broadcast so với 198,2 giây.\n- 31,2% = 24.073 trên 77.209 phép đo troponin T."
+ },
+ "9": {
+  "src": "báo cáo Bảng XXX, XXXII, Hình 4",
+  "cap": "EC2 lấy trung vị 3 lần chạy; EMR dùng node m4.large, mới đo 1 và 2 node",
+  "note": "Nguồn: báo cáo Bảng XXX, XXXII, Hình 4.\n\nTài liệu tham khảo (số theo báo cáo):\n[17] Zaharia và cộng sự, \"Apache Spark: a unified engine for big data processing\", Commun. ACM, 2016. doi:10.1145/2934664\n\nTệp số liệu: results/benchmark/scaling.csv; results/benchmark/emr_scaling.csv.\n\nChú thích:\n- EC2 lấy trung vị 3 lần chạy; EMR dùng node m4.large, mới đo 1 và 2 node.\n- Speedup S = T(1)/T(n). Hiệu suất E = S/n.\n- 18% là phần tuần tự ước tính theo định luật Amdahl."
+ },
+ "10": {
+  "src": "Grinsztajn 2022 [19]; Christodoulou 2019 [20]; báo cáo Bảng VI, III",
+  "cap": "CV: kiểm định chéo",
+  "note": "Nguồn: Grinsztajn 2022 [19]; Christodoulou 2019 [20]; báo cáo Bảng VI, III.\n\nTài liệu tham khảo (số theo báo cáo):\n[19] Grinsztajn và cộng sự, \"Why do tree-based models still outperform deep learning on typical tabular data?\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), Datasets Benchmarks Track, 2022. doi:10.52202/068431-0037\n[20] Christodoulou và cộng sự, \"A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models\", J. Clin. Epidemiol., 2019. doi:10.1016/j.jclinepi.2019.02.004\n[9] Lundberg và cộng sự, \"From local explanations to global understanding with explainable AI for trees\", Nat. Mach. Intell., 2020. doi:10.1038/s42256-019-0138-9\n\nTệp số liệu: results/models/comparison.md; results/trust/p1/report.md.\n\nChú thích:\n- CV: kiểm định chéo.\n- Optuna: công cụ dò siêu tham số.\n- Nhóm không chạy mạng nơ-ron sâu; lý do dựa trên tài liệu đã dẫn."
+ },
+ "11": {
+  "src": "báo cáo Bảng XX, XXXVI",
+  "cap": "Δ là chênh lệch PR-AUC, bootstrap ghép cặp theo bệnh nhân",
+  "note": "Nguồn: báo cáo Bảng XX, XXXVI.\n\nTài liệu tham khảo (số theo báo cáo):\n[5] Saito và Rehmsmeier, \"The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets\", PLoS ONE, 2015. doi:10.1371/journal.pone.0118432\n\nTệp số liệu: results/trust/p1/report.md; results/trust/p2/report.md; results/trust/p3/report.md.\n\nChú thích:\n- Δ là chênh lệch PR-AUC, bootstrap ghép cặp theo bệnh nhân.\n- Khoảng tin cậy 95% chứa 0 thì coi như hai mô hình chưa khác nhau.\n- Biểu đồ là tập test; bảng là tập phát triển, dự đoán ngoài fold."
+ },
+ "12": {
+  "src": "báo cáo Bảng LIV; GWTG-HF [22], HOSPITAL [23], LACE [24]",
+  "cap": "HOSPITAL và LACE là bản xấp xỉ từ MIMIC-IV",
+  "note": "Nguồn: báo cáo Bảng LIV; GWTG-HF [22], HOSPITAL [23], LACE [24].\n\nTài liệu tham khảo (số theo báo cáo):\n[22] Peterson và cộng sự, \"A validated risk score for in-hospital mortality in patients with heart failure from the American Heart Association Get With the Guidelines program\", Circ. Cardiovasc. Qual. Outcomes, 2010. doi:10.1161/CIRCOUTCOMES.109.854877\n[23] Donzé và cộng sự, \"Potentially avoidable 30-day hospital readmissions in medical patients: derivation and validation of a prediction model\", JAMA Intern. Med., 2013. doi:10.1001/jamainternmed.2013.3023\n[24] van Walraven và cộng sự, \"Derivation and validation of an index to predict early death or unplanned readmission after discharge from hospital to the community\", CMAJ, 2010. doi:10.1503/cmaj.091117\n\nTệp số liệu: results/trust/p1/report.md, mục 1b; results/trust/p2/report.md, mục 1b.\n\nChú thích:\n- HOSPITAL và LACE là bản xấp xỉ từ MIMIC-IV.\n- Ngoài fold: mỗi ca được dự đoán bởi mô hình chưa học ca đó."
+ },
+ "13": {
+  "src": "báo cáo Bảng XX, XVI; Saito 2015 [5]",
+  "cap": "O/E: số ca thực tế chia cho số ca dự đoán",
+  "note": "Nguồn: báo cáo Bảng XX, XVI; Saito 2015 [5].\n\nTài liệu tham khảo (số theo báo cáo):\n[5] Saito và Rehmsmeier, \"The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets\", PLoS ONE, 2015. doi:10.1371/journal.pone.0118432\n\nTệp số liệu: results/trust/p1/test_lock.json; results/trust/p1/report.md, mục 8.\n\nChú thích:\n- O/E: số ca thực tế chia cho số ca dự đoán.\n- Brier: sai số bình phương trung bình của xác suất, càng thấp càng tốt.\n- Lift: PR-AUC chia cho tỷ lệ nền."
+ },
+ "14": {
+  "src": "báo cáo Bảng XX, XXXVII, Hình 8, 9; Van Calster 2019 [4]",
+  "cap": "ECE: độ lệch trung bình giữa dự đoán và thực tế",
+  "note": "Nguồn: báo cáo Bảng XX, XXXVII, Hình 8, 9; Van Calster 2019 [4].\n\nTài liệu tham khảo (số theo báo cáo):\n[4] Van Calster và cộng sự, \"Calibration: the Achilles heel of predictive analytics\", BMC Med., 2019. doi:10.1186/s12916-019-1466-7\n\nTệp số liệu: results/trust/p1/report.md, mục 2.\n\nChú thích:\n- ECE: độ lệch trung bình giữa dự đoán và thực tế.\n- O/E lớn hơn 1: thực tế nhiều ca hơn dự đoán."
+ },
+ "15": {
+  "src": "báo cáo Bảng XXXVII, XXXIV; Van Calster 2019 [4]",
+  "cap": "LR: hồi quy logistic; LGBM: LightGBM; thử trên tập kiểm định P1",
+  "note": "Nguồn: báo cáo Bảng XXXVII, XXXIV; Van Calster 2019 [4].\n\nTài liệu tham khảo (số theo báo cáo):\n[4] Van Calster và cộng sự, \"Calibration: the Achilles heel of predictive analytics\", BMC Med., 2019. doi:10.1186/s12916-019-1466-7\n\nTệp số liệu: results/models/comparison.md; results/trust/p1/report.md, mục 2.\n\nChú thích:\n- LR: hồi quy logistic; LGBM: LightGBM; thử trên tập kiểm định P1.\n- Cross-fit: phần dữ liệu dùng để học hiệu chuẩn tách khỏi phần dùng để đánh giá.\n- Platt: hồi quy logistic trên logit của xác suất. Isotonic: hàm bậc thang đơn điệu."
+ },
+ "16": {
+  "src": "báo cáo Bảng XXXVIII, Hình 12; SHAP [8], TreeSHAP [9]",
+  "cap": "ảnh là ca tổng hợp",
+  "note": "Nguồn: báo cáo Bảng XXXVIII, Hình 12; SHAP [8], TreeSHAP [9].\n\nTài liệu tham khảo (số theo báo cáo):\n[8] Lundberg và Lee, \"A unified approach to interpreting model predictions\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2017.\n[9] Lundberg và cộng sự, \"From local explanations to global understanding with explainable AI for trees\", Nat. Mach. Intell., 2020. doi:10.1038/s42256-019-0138-9\n[10] Adebayo và cộng sự, \"Sanity checks for saliency maps\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2018.\n\nTệp số liệu: results/trust/p1/report.md, mục 3.\n\nChú thích:\n- Ảnh là ca tổng hợp.\n- Log-odds: ln(p/(1−p)), thang mà các đóng góp SHAP cộng được với nhau.\n- 6,1 lần: mức đổi dự đoán khi che 5 yếu tố hàng đầu so với che 5 yếu tố ngẫu nhiên."
+ },
+ "17": {
+  "src": "báo cáo Bảng XLVIII, XXVIII; Rabanser 2019 [12]; Finlayson 2021 [11]",
+  "cap": "170 sự cố do nhóm mô phỏng trên dữ liệu giả",
+  "note": "Nguồn: báo cáo Bảng XLVIII, XXVIII; Rabanser 2019 [12]; Finlayson 2021 [11].\n\nTài liệu tham khảo (số theo báo cáo):\n[12] Rabanser và cộng sự, \"Failing loudly: an empirical study of methods for detecting dataset shift\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2019.\n[11] Finlayson và cộng sự, \"The clinician and dataset shift in artificial intelligence\", N. Engl. J. Med., 2021. doi:10.1056/NEJMc2104626\n\nTệp số liệu: results/trust/p1/report.md, mục 6; results/observability/incidents_summary.json.\n\nChú thích:\n- 170 sự cố do nhóm mô phỏng trên dữ liệu giả.\n- PSI: chỉ số đo mức dịch chuyển phân phối của từng cột.\n- Bộ phân loại miền: AUC 0,5 là không đổi, gần 1 là đổi mạnh."
+ },
+ "18": {
+  "src": "báo cáo Bảng XLIX, Hình 24; Finlayson 2021 [11]",
+  "cap": "học trên 2008–2013, đánh giá các giai đoạn sau",
+  "note": "Nguồn: báo cáo Bảng XLIX, Hình 24; Finlayson 2021 [11].\n\nTài liệu tham khảo (số theo báo cáo):\n[11] Finlayson và cộng sự, \"The clinician and dataset shift in artificial intelligence\", N. Engl. J. Med., 2021. doi:10.1056/NEJMc2104626\n\nTệp số liệu: results/trust/p1/report.md, mục 6b; results/trust/p2/report.md, mục 6b.\n\nChú thích:\n- Học trên 2008–2013, đánh giá các giai đoạn sau.\n- Hiệu chỉnh intercept: chỉ dịch hệ số chặn a, giữ nguyên thứ hạng."
+ },
+ "19": {
+  "src": "báo cáo Bảng XLV, XLVII; Holm 1979 [27]; Obermeyer 2019 [25]",
+  "cap": "chủng tộc, bảo hiểm chỉ dùng để kiểm tra",
+  "note": "Nguồn: báo cáo Bảng XLV, XLVII; Holm 1979 [27]; Obermeyer 2019 [25].\n\nTài liệu tham khảo (số theo báo cáo):\n[27] Holm, \"A Simple Sequentially Rejective Multiple Test Procedure\", Scand. J. Statist., 1979.\n[25] Obermeyer và cộng sự, \"Dissecting racial bias in an algorithm used to manage the health of populations\", Science, 2019. doi:10.1126/science.aax2342\n\nTệp số liệu: results/trust/p1/report.md, mục 5.\n\nChú thích:\n- Chủng tộc, bảo hiểm chỉ dùng để kiểm tra.\n- Hiệu chỉnh Holm: siết ngưỡng ý nghĩa khi so nhiều nhóm cùng lúc.\n- Tên nhóm giữ theo cách ghi của MIMIC-IV."
+ },
+ "20": {
+  "src": "báo cáo Bảng XLII; results/trust/p1/report.md, mục 4",
+  "cap": "thí nghiệm che dữ liệu trên tập test P1; O/E > 1 là đánh giá thấp nguy cơ",
+  "note": "Nguồn: báo cáo Bảng XLII; results/trust/p1/report.md, mục 4.\n\nTài liệu tham khảo (số theo báo cáo):\n[3] Wynants và cộng sự, \"Prediction models for diagnosis and prognosis of COVID-19: systematic review and critical appraisal\", BMJ, 2020. doi:10.1136/bmj.m1328\n\nTệp số liệu: results/trust/p1/report.md, mục 4 và 7.\n\nChú thích:\n- Thí nghiệm che dữ liệu trên tập test P1; O/E > 1 là đánh giá thấp nguy cơ.\n- MNAR: thiếu dữ liệu có liên quan tới chính giá trị bị thiếu."
+ },
+ "21": {
+  "src": "báo cáo Bảng LIII, LII; Mozannar 2020 [14]",
+  "cap": "54,9% đo trên tập test; 50,5% đo trên tập phát triển",
+  "note": "Nguồn: báo cáo Bảng LIII, LII; Mozannar 2020 [14].\n\nTài liệu tham khảo (số theo báo cáo):\n[14] Mozannar và Sontag, \"Consistent estimators for learning to defer to an expert\", Proc. Int. Conf. Mach. Learn. (ICML), 2020.\n[13] Geifman và El-Yaniv, \"Selective classification for deep neural networks\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2017.\n\nTệp số liệu: results/trust/p1/report.md, mục 7.\n\nChú thích:\n- 54,9% đo trên tập test; 50,5% đo trên tập phát triển.\n- Trên tập phát triển, xem 10% số ca gặp 50,9% số ca tử vong."
+ },
+ "22": {
+  "src": "báo cáo Bảng LIII; results/trust/p1/report.md, mục 7; Angelopoulos 2023 [16]",
+  "cap": "α = 0,1 ứng với độ phủ mục tiêu 90%",
+  "note": "Nguồn: báo cáo Bảng LIII; results/trust/p1/report.md, mục 7; Angelopoulos 2023 [16].\n\nTài liệu tham khảo (số theo báo cáo):\n[15] Vovk và cộng sự, \"Algorithmic Learning in a Random World\", Springer, 2005. doi:10.1007/b106715\n[16] Angelopoulos và Bates, \"Conformal Prediction: A Gentle Introduction\", Found. Trends Mach. Learn., 2023. doi:10.1561/2200000101\n[13] Geifman và El-Yaniv, \"Selective classification for deep neural networks\", Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2017.\n\nTệp số liệu: results/trust/p1/report.md, mục 7.\n\nChú thích:\n- Α = 0,1 ứng với độ phủ mục tiêu 90%.\n- Conformal Mondrian: tính ngưỡng riêng cho từng lớp.\n- \"Chưa thấy tác dụng\": ca có cờ không sai nhiều hơn ca không có cờ."
+ },
+ "23": {
+  "src": "ảnh chụp ứng dụng HeartGuard AI của nhóm",
+  "cap": "gói mô hình demo, ca tổng hợp; số trong ảnh không phải kết quả nghiên cứu",
+  "note": "Nguồn: ảnh chụp ứng dụng HeartGuard AI của nhóm.\n\nChú thích:\n- Gói mô hình demo, ca tổng hợp; số trong ảnh không phải kết quả nghiên cứu.\n- Không dùng dữ liệu bệnh nhân MIMIC-IV thật trong demo, theo thoả thuận của PhysioNet."
+ },
+ "24": {
+  "src": "ảnh chụp ứng dụng HeartGuard AI của nhóm",
+  "cap": "PENDING: chờ xem; IN_REVIEW: đang xem; REVIEWED: đã duyệt; ESCALATED: chuyển cấp trên",
+  "note": "Nguồn: ảnh chụp ứng dụng HeartGuard AI của nhóm.\n\nChú thích:\n- PENDING: chờ xem; IN_REVIEW: đang xem; REVIEWED: đã duyệt; ESCALATED: chuyển cấp trên.\n- Danh sách trong ảnh gồm các ca tổng hợp.\n- Nhật ký chỉ cho thêm dòng, không sửa hoặc xoá."
+ },
+ "25": {
+  "src": "báo cáo Bảng XXX, XX, XXIV, LIII",
+  "cap": "dữ liệu MIMIC-IV v3.1 từ một bệnh viện",
+  "note": "Nguồn: báo cáo Bảng XXX, XX, XXIV, LIII.\n\nTài liệu tham khảo (số theo báo cáo):\n[2] Johnson và cộng sự, \"MIMIC-IV, a freely accessible electronic health record dataset\", Sci. Data, 2023. doi:10.1038/s41597-022-01899-x\n\nTệp số liệu: results/trust/p1/report.md; results/trust/p2/report.md; results/trust/p3/report.md.\n\nChú thích:\n- Dữ liệu MIMIC-IV v3.1 từ một bệnh viện.\n- 5/8: năm trong tám loại lỗi nhóm kiểm đã xuất hiện thật và được phát hiện."
+ },
+ "1": {
+  "note": "Nguồn dữ liệu: MIMIC-IV v3.1, PhysioNet.\n[2] Johnson và cộng sự, \"MIMIC-IV, a freely accessible electronic health record dataset\", Sci. Data, 2023. doi:10.1038/s41597-022-01899-x"
+ },
+ "2": {
+  "note": "Trang bố cục, không có số liệu. Số [n] ở chân các trang sau theo danh mục tài liệu tham khảo của báo cáo."
+ }
+}

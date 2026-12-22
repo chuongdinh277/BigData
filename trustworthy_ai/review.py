@@ -31,7 +31,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def valid_ranges() -> dict[str, list[float]]:
-    # đọc trực tiếp YAML (không qua data_spark) để backend không phải cài PySpark
     cfg = yaml.safe_load((REPO_ROOT / "configs/feature_items.yaml").read_text(encoding="utf-8"))
     r = {f"{lab}_{s}": spec["valid_range"] for lab, spec in cfg["labs"].items() for s in ("first", "min", "max", "last")}
     for spec in cfg["vitals"].values():
@@ -232,7 +231,6 @@ def confidence_validation(y, p, flags: pd.DataFrame) -> dict:
                      "abs_obs_minus_exp": abs(c["observed_rate"] - c["mean_predicted"])}
     lc, cf = out.get("low_confidence", {}), out.get("confident", {})
     if "brier" in lc and "brier" in cf:
-        # Brier phụ thuộc tỷ lệ nền → so thêm Brier chuẩn hóa theo p(1−p) của chính nhóm
         norm = lambda d: d["brier"] / max(d["positive_rate"] * (1 - d["positive_rate"]), 1e-9)  # noqa: E731
         out["brier_scaled_ratio_lowconf_vs_confident"] = norm(lc) / norm(cf)
         out["roc_auc_gap_confident_minus_lowconf"] = cf["roc_auc"] - lc["roc_auc"]
@@ -246,7 +244,7 @@ def risk_coverage(y, p, uncertainty, coverages=(1.0, 0.95, 0.9, 0.85, 0.8, 0.7, 
 
     y = np.asarray(y).astype(int)
     p = np.asarray(p, float)
-    order = np.argsort(np.asarray(uncertainty, float), kind="stable")  # chắc chắn nhất trước
+    order = np.argsort(np.asarray(uncertainty, float), kind="stable")
     rows = []
     for c in coverages:
         keep = order[: max(1, int(round(c * len(y))))]

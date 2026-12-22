@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import { adminApi, num, pct } from "../../api";
 import { ErrorBox, Kpis, Table } from "../../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
 const n = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en-US") : v == null ? "–" : String(v));
 
-/** Dữ liệu & pipeline Spark: phễu cohort, nhãn, chất lượng Gold, các lần chạy pipeline, benchmark. */
 export default function DataPipeline() {
   const [d, setD] = useState<R | null>(null);
   const [error, setError] = useState<string | null>(null);

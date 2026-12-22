@@ -1,46 +1,15 @@
-\section{Kết luận và hướng phát triển (Conclusion and Future Work)}\label{sec:conclusion}
+\section{Conclusions}\label{sec:conclusion}
 
-\subsection{Kết quả đạt được, đóng góp và giá trị thực tiễn}
-Nhóm đã triển khai và chứng minh bằng thực nghiệm trên MIMIC-IV v3.1 thật một hệ thống dự đoán nguy cơ suy tim đáp ứng đủ bảy
-mục tiêu của đề (Bảng~\ref{tab:trace}):
+Báo cáo đã trình bày việc xây dựng và đánh giá hệ thống HeartGuard AI trên MIMIC-IV v3.1, trong đó kết quả được tổng kết theo đúng bảy yêu cầu O1--O7 của đề (Bảng~\ref{tab:objectives}):
 \begin{itemize}
-\item \textbf{O1 --- Pipeline phân tán}: Spark Bronze--Silver--Gold trên S3 xử lý 606,6 triệu dòng, tạo Gold cho ba bài toán
-qua kiểm tra chất lượng và lineage; speedup 3,51 với 8 core và 1,65 với hai node EMR, trong khi pandas hết bộ nhớ.
-\item \textbf{O2 --- Mô hình nền}: XGBoost (P1, P3) và LightGBM (P2) được chọn bằng kiểm định chéo theo bệnh nhân và bootstrap
-ghép cặp với luật đặt trước; vượt hồi quy logistic, dummy và thang điểm GWTG-HF, HOSPITAL, LACE.
-\item \textbf{O3 --- Đánh giá}: trên test mở một lần, PR-AUC 0,344/0,415/0,353, ROC-AUC 0,856/0,681/0,802, O/E 1,01/1,02/1,00,
-mọi chỉ số kèm CI 95\% theo bệnh nhân.
-\item \textbf{O4 --- Giải thích}: SHAP cộng đúng (sai số $<10^{-5}$), ổn định giữa các fold (tương quan 0,94--0,98), trung
-thực (che top-5 thay đổi dự đoán gấp 6--12 lần che ngẫu nhiên).
-\item \textbf{O5 --- Drift}: phát hiện drift nhãn 3,79\% $\rightarrow$ 8,01\% và drift hệ mã ICD; chứng minh hiệu chỉnh intercept
-là biện pháp bảo trì rẻ và hiệu quả.
-\item \textbf{O6 --- Nhóm con}: 13 trục kèm CI; hiệu chỉnh Holm giảm 42 cờ thô còn 6, mỗi cờ còn lại đều được giải thích.
-\item \textbf{O7 --- Xem xét thủ công}: bảy lý do gắn cờ và cờ conformal đạt đúng độ phủ 90\%; hàng đợi theo năng lực bắt 55\%
-ca tử vong P1 khi chỉ xem 10\% số ca.
-\item \textbf{Quan sát dữ liệu (T4)}: giám sát từng lô Gold theo Data SLO của sáu trụ cột; trên 170 sự cố gài vào dữ liệu giả,
-phát hiện 99,4\% (cổng sẵn có 35,3\%, thêm PSI quy ước 58,8\%), phần lớn ngay khi lô lỗi đến, chẩn đoán đúng nguyên nhân
-99,4\% với MTTDiag 0,10 giây, báo động giả 0,2\% lô sạch.
+\item \textbf{O1 -- Xử lý dữ liệu phân tán}: pipeline Spark Bronze--Silver--Gold trên S3 xử lý 606,6 triệu dòng, tạo Gold cho ba bài toán qua kiểm tra chất lượng và lineage; thời gian giảm 3,51 lần với 8 lõi và 1,65 lần với hai node EMR, trong khi pandas hết bộ nhớ.
+\item \textbf{O2, O3 -- So sánh mô hình; ROC-AUC, PR-AUC, F1 và hiệu chuẩn}: XGBoost (P1, P3) và LightGBM (P2) được chọn bằng kiểm định chéo và bootstrap ghép cặp; trên tập test đạt PR-AUC 0,344, 0,415, 0,353, ROC-AUC 0,856, 0,681, 0,802 và O/E 1,00--1,02, tốt hơn GWTG-HF, HOSPITAL và LACE.
+\item \textbf{O4 -- Giải thích cấp bệnh nhân}: mỗi ca nhận năm yếu tố ảnh hưởng nhất; SHAP thoả tính cộng, ổn định giữa các fold (0,94--0,98) và phản ánh đúng mô hình.
+\item \textbf{O5 -- Thay đổi dữ liệu và mô hình}: phát hiện drift nhãn từ 3,79\% lên 8,01\% và drift hệ mã ICD; ROC-AUC P1 lô 2020--2022 vẫn 0,833 nhưng O/E lên 1,26; hiệu chỉnh lại intercept đưa về 1,16 với chi phí thấp.
+\item \textbf{O6 -- Nhất quán giữa các nhóm bệnh nhân}: 13 trục nhóm con kèm CI; hiệu chỉnh Holm giảm 42 cờ xuống 6 và các cờ còn lại đã được phân tích nguyên nhân.
+\item \textbf{O7 -- Xem xét thủ công}: cờ conformal đạt độ phủ xấp xỉ 90\%; hàng đợi theo năng lực bao gồm 55\% ca tử vong P1 khi xem 10\% số ca.
+\item \textbf{Giám sát dữ liệu}: phát hiện 99,4\% trong 170 sự cố mô phỏng, báo động giả 0,2\%, so với 35,3\% của cổng chất lượng sẵn có.
 \end{itemize}
-Năm trong tám lỗi ẩn mà nhóm kiểm chứng --- dữ liệu bị đọc sai, lineage lệch, chênh lệch mô hình nhỏ hơn độ nhiễu, xác suất
-lệch mức do trọng số lớp, và tỷ lệ tử vong trôi theo thời gian --- đã thật sự xảy ra, và không lỗi nào được AUC phát hiện.
-Đóng góp quan trọng nhất về phương pháp là coi độ tin cậy như thuộc tính của \emph{cả hệ thống}. Giá trị thực tiễn của giải
-pháp là một quy trình hoàn chỉnh, tái lập được từ mã nguồn, từ dữ liệu thô trên S3 tới thẻ dự đoán và hàng đợi review cho người
-dùng, với chi phí hạ tầng nhỏ nhờ chạy theo lượt.
+Năm trong tám loại lỗi được kiểm chứng đã thực sự xuất hiện trong quá trình thực hiện; mỗi lỗi được phát hiện bởi lớp kiểm chứng tương ứng chứ không phải bởi sự thay đổi của AUC. Đóng góp chính của đề tài là đánh giá độ tin cậy ở phạm vi toàn hệ thống thay vì chỉ ở mô hình. Về thực tiễn, giải pháp là một quy trình tái lập được từ mã nguồn, từ dữ liệu thô trên S3 tới thẻ dự đoán và hàng đợi duyệt ca, với chi phí hạ tầng thấp.
 
-\subsection{Hướng phát triển tiếp theo}
-\begin{itemize}
-\item Đo scale-out trên cụm EMR lớn hơn hai node để ước lượng phần tuần tự trên cụm.
-\item Kiểm định ngoài trên dữ liệu bệnh viện khác (eICU, dữ liệu Việt Nam) và hiệu chỉnh lại theo địa phương.
-\item Đo MTTD và MTTDiag trên sự cố thật của một luồng dữ liệu bệnh viện; học luật chẩn đoán từ nhật ký sự cố thay vì viết
-tay; đo đường Spark Arrow của bộ giám sát trên EC2 và EMR.
-\item Nhãn kết hợp ``tái nhập hoặc tử vong'' hoặc mô hình đa trạng thái cho P2 để xử lý rủi ro cạnh tranh.
-\item Đánh giá với bác sĩ thật về tính hữu ích của thẻ tin cậy và hàng đợi review.
-\item Mở rộng đặc trưng từ ghi chú lâm sàng (MIMIC-IV-Note); xác thực người dùng theo vai trò.
-\end{itemize}
-
-\section*{Author Contributions}
-\textbf{Đinh Văn Quốc Chưởng} (trưởng nhóm): kiến trúc, chia tập, lớp độ tin cậy, đánh giá, drift, nhóm con, vận hành
-EC2, ứng dụng web. \textbf{Đoàn Thái Hùng}: Bronze--Silver, benchmark, hồi quy logistic, màn hình Dự đoán.
-\textbf{Đặng Thái Hà}: cohort, nhãn, thang điểm lâm sàng, hiệu chuẩn, quy trình review. \textbf{Tôn Thiện Khoẻ}: đặc
-trưng P1, giá trị bị chặn của máy xét nghiệm, XGBoost, giải thích SHAP. \textbf{Bùi Anh Chiến}: đặc trưng P2/P3,
-LightGBM, kiểm tra đầu vào, phân tích độ nhạy C6.
+\textbf{Hướng phát triển.} Các hướng tiếp theo gồm: đo khả năng mở rộng trên cụm EMR nhiều hơn hai node; kiểm định ngoài trên dữ liệu bệnh viện khác, kể cả dữ liệu Việt Nam; dùng nhãn kết hợp tái nhập viện hoặc tử vong cho P2; đo MTTD và MTTDiag trên sự cố thực tế; đánh giá cùng bác sĩ về tính hữu ích của thẻ tin cậy; bổ sung đặc trưng từ ghi chú lâm sàng và xác thực người dùng theo vai trò.

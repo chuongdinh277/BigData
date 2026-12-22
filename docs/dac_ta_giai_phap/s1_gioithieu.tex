@@ -3,13 +3,11 @@
 \subsection{Mục đích và phạm vi}
 Tài liệu này đặc tả giải pháp HeartGuard AI mà Nhóm 11 xây dựng cho Đề tài 4 của học phần Kỹ thuật và công nghệ dữ
 liệu lớn. Nội dung bám theo tám mục mà đề bài yêu cầu với một bản đặc tả giải pháp: vấn đề, yêu cầu, kiến trúc, luồng
-dữ liệu, thuật toán, giao diện, mô hình triển khai và kế hoạch đánh giá. Nhóm viết tài liệu với mong muốn một người ngoài
-nhóm đọc xong có thể hiểu hệ thống hoạt động ra sao, tự triển khai lại và kiểm tra được các kết quả mà nhóm đưa ra.
+dữ liệu, thuật toán, giao diện, mô hình triển khai và kế hoạch đánh giá. Tài liệu hướng tới việc cung cấp đủ thông tin để người đọc hiểu cách hệ thống hoạt động, triển khai lại và kiểm tra các kết quả đã công bố.
 
-HeartGuard AI dự đoán nguy cơ tử vong và tái nhập viện cho bệnh nhân suy tim, đồng thời cho người dùng biết khi nào có
-thể tin vào dự đoán và khi nào cần xem lại. Hệ thống gồm bốn phân hệ:
+HeartGuard AI dự đoán nguy cơ tử vong và tái nhập viện cho bệnh nhân suy tim, đồng thời cung cấp thông tin về độ tin cậy của từng dự đoán và chỉ ra những ca cần được xem xét lại. Hệ thống gồm bốn phân hệ:
 \begin{enumerate}
-\item \nb{Pipeline dữ liệu:} dùng Apache Spark trên AWS để biến dữ liệu MIMIC-IV thô thành bộ đặc trưng cho ba bài
+\item \nb{Pipeline dữ liệu:} dùng Apache Spark trên AWS để chuyển dữ liệu MIMIC-IV thô thành bộ đặc trưng cho ba bài
 toán, có kiểm tra chất lượng và chống rò rỉ thông tin.
 \item \nb{Học máy và độ tin cậy:} huấn luyện, chọn và hiệu chuẩn mô hình, kiểm chứng mô hình qua tám lớp rồi đóng gói
 để triển khai.
@@ -18,8 +16,7 @@ hình sau khi triển khai.
 \item \nb{Ứng dụng web:} viết bằng React, gồm một cổng cho nhân viên y tế và một cổng cho người duyệt và quản trị viên.
 \end{enumerate}
 
-Quá trình thực nghiệm và phân tích kết quả được trình bày chi tiết trong báo cáo IEEE của nhóm. Ở tài liệu này, kết quả
-chỉ được nhắc tới khi cần chứng minh một yêu cầu đã được đáp ứng.
+Quá trình thực nghiệm và phân tích kết quả được trình bày chi tiết trong báo cáo IEEE của nhóm. Ở tài liệu này, kết quả chỉ được dẫn lại khi cần đối chiếu với yêu cầu.
 
 \subsection{Cách trình bày}
 Đề bài không quy định khuôn mẫu cho bản đặc tả, nên nhóm tham khảo các chuẩn thường dùng trong thiết kế hệ thống. Phần

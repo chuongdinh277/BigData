@@ -1,0 +1,30 @@
+\documentclass[border=0pt]{standalone}
+\input{common}
+\begin{document}\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8.5}{10.5}\selectfont, text=ink]
+\path[use as bounding box] (0,0) rectangle (18.1,7.9);
+\node[hdr] at (0,7.9) {AUC CAO CHƯA ĐỦ: BA LỖI ĐÃ GẶP TRONG DỰ ÁN MÀ AUC KHÔNG PHÁT HIỆN};
+% ba thẻ lỗi
+\foreach \i/\c/\p/\big/\t/\s in {
+ 0/red/pred/{31,2\%}/{phép đo troponin T bị đọc thành giá trị thiếu}/{AUC vẫn tốt vì mô hình học theo cờ thiếu; chỉ phát hiện được khi đối chiếu với thực hành lâm sàng},
+ 1/orng/porng/2--4×/{Brier tăng khi dùng trọng số lớp}/{độ nhạy tăng nhẹ nhưng xác suất cao hơn thực tế; bác sĩ đọc con số sẽ hiểu sai mức nguy cơ},
+ 2/navy/pnavy/{1,26}/{O/E của P1 ở lô 2020--2022}/{ROC-AUC vẫn 0,833 nhưng số ca tử vong thật cao hơn số mô hình dự đoán 26\%}}{
+ \begin{scope}[shift={(\i*6.07,0)}]
+ \fill[\p] (0,3.25) rectangle (5.85,7.35);
+ \fill[\c] (0,3.25) rectangle (0.12,7.35);
+ \node[anchor=north west, font=\fontsize{22}{24}\selectfont\bfseries, text=\c] at (0.4,7.15) {\big};
+ \node[anchor=north west, text width=5.1cm, font=\fontsize{9}{11}\selectfont\bfseries] at (0.4,5.95) {\t};
+ \node[anchor=north west, text width=5.1cm, text=gry] at (0.4,5.0) {\s};
+ \end{scope}}
+\node[hdr] at (0,2.85) {VÌ VẬY DỰ ÁN CÓ Ý NGHĨA Ở BA MẶT};
+\foreach \i/\c/\p/\t/\s in {
+ 0/teal/pteal/{Với bác sĩ và bệnh nhân}/{xác suất đọc được trực tiếp, ca khó được chuyển cho người, danh sách ưu tiên vừa sức người duyệt},
+ 1/grn/pgrn/{Với kỹ thuật dữ liệu lớn}/{606,6 triệu dòng mà pandas trên một máy không đọc hết được xử lý bằng Spark trên S3, tái lập từ dữ liệu thô},
+ 2/navy/pnavy/{Với AI đáng tin cậy}/{độ tin cậy được kiểm tra ở từng khâu của hệ thống, không chỉ ở chỉ số của mô hình}}{
+ \begin{scope}[shift={(\i*6.07,0)}]
+ \fill[\c] (0,1.95) rectangle (5.85,2.55);
+ \node[anchor=west, text=white, font=\fontsize{9}{11}\selectfont\bfseries] at (0.25,2.25) {\t};
+ \fill[\p] (0,0.55) rectangle (5.85,1.95);
+ \node[anchor=north west, text width=5.35cm] at (0.25,1.82) {\s};
+ \end{scope}}
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries] at (0,0.18) {$\rightarrow$ Câu hỏi của dự án: không chỉ dự đoán đúng, mà biết khi nào dự đoán không nên được tin.};
+\end{tikzpicture}\end{document}

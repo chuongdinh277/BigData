@@ -1,15 +1,18 @@
-% HeartGuard AI — Báo cáo dự án (IEEE hai cột, tiếng Việt). Biên dịch bằng XeLaTeX:
+% !TeX program = pdflatex
+% HeartGuard AI — Báo cáo dự án (IEEE hai cột, tiếng Việt). Biên dịch bằng pdfLaTeX:
 %   python tools/build_report_assets.py      # sinh bảng + chép hình từ results/ (thêm --demo để thử bố cục)
-%   cd report && latexmk -xelatex main.tex
+%   cd report && latexmk -pdf main.tex
 \documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
 
 % ---- Phông chữ: Times cho cả chữ lẫn công thức, như mẫu IEEE ----
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
 \usepackage{amsmath}
-\usepackage{unicode-math}
-\setmainfont{TeX Gyre Termes}
-\setmathfont{TeX Gyre Termes Math}
-\setmonofont{TeX Gyre Cursor}[Scale=0.95]
+\usepackage{tgtermes}
+\usepackage[scale=0.95]{tgcursor}
+\usepackage{newtxmath}
+\usepackage{textcomp}
 
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -18,16 +21,41 @@
 \usepackage[table]{xcolor}
 \usepackage{url}
 \usepackage{cite}
-\usepackage{microtype}
+\usepackage{adjustbox}
+\usepackage{makecell}
+% nhiều bảng, hình: cho phép đặt nhiều float hơn ở đầu trang để float ở gần chỗ được nhắc
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\algrenewcommand\algorithmicfor{\textbf{với}}
+\algrenewcommand\algorithmicforall{\textbf{với mỗi}}
+\algrenewcommand\algorithmicdo{\textbf{làm}}
+\algrenewcommand\algorithmicif{\textbf{nếu}}
+\algrenewcommand\algorithmicthen{\textbf{thì}}
+\algrenewcommand\algorithmicelse{\textbf{ngược lại}}
+\algrenewcommand\algorithmicreturn{\textbf{trả về}}
+\algrenewcommand\algorithmicend{\textbf{hết}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\(\triangleright\) #1}
 \usepackage[hidelinks]{hyperref}
 
-% ---- Nhãn chú thích tiếng Việt; tiêu đề chương theo cấu trúc báo cáo của đề (tiếng Việt kèm tiếng Anh) ----
+% ---- Nhãn chú thích tiếng Việt; tiêu đề mục bằng tiếng Anh theo cấu trúc báo cáo của đề ----
 \renewcommand{\tablename}{BẢNG}
 \renewcommand{\figurename}{Hình}
+\renewcommand{\abstractname}{Abstract}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\renewcommand{\refname}{References}
 
 % ---- Dàn trang: cột hẹp hai cột cần cho phép giãn dòng nhẹ thay vì tràn lề ----
 \emergencystretch=1.5em
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\cellset}{\renewcommand{\arraystretch}{0.85}}
 \renewcommand{\arraystretch}{1.08}
 % Tên định danh trong \texttt được phép xuống dòng sau dấu gạch dưới
 \let\oldunderscore\_
@@ -35,18 +63,20 @@
 
 \graphicspath{{figures/}}
 \newcommand{\gen}[1]{\IfFileExists{generated/#1.tex}{\input{generated/#1.tex}}{%
-  \begin{table}[!t]\centering\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize Chưa sinh bảng \texttt{\detokenize{#1}}:
+  \begin{table}[!tp]\centering\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize Chưa sinh bảng \texttt{\detokenize{#1}}:
   chạy \texttt{python tools/build\_report\_assets.py}}}\end{table}}}
-\newcommand{\fig}[4][\columnwidth]{\begin{figure}[!t]\centering
+% hai hình cùng một cột, xếp chồng: #1 trên, #2 dưới
+\newcommand{\figpair}[4]{\begin{figure}[!tp]\centering
+\includegraphics[width=\columnwidth]{#1}\\[2pt]
+\includegraphics[width=\columnwidth]{#2}
+\caption{#3}\label{fig:#4}\end{figure}}
+\newcommand{\fig}[4][\columnwidth]{\begin{figure}[!tp]\centering
   \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize
   Chờ hình \texttt{\detokenize{#2}} (lượt chạy trên EC2)}}}\caption{#3}\label{fig:#4}\end{figure}}
-\newcommand{\figw}[3]{\begin{figure*}[!t]\centering
-  \IfFileExists{figures/#1}{\includegraphics[width=0.92\textwidth]{#1}}{\fbox{\parbox{0.9\textwidth}{\centering\footnotesize
-  Chờ hình \texttt{\detokenize{#1}} (lượt chạy trên EC2)}}}\caption{#2}\label{fig:#3}\end{figure*}}
 
 \begin{document}
 
-\title{HeartGuard AI: Trustworthy Heart Failure Risk Prediction on MIMIC-IV Using Distributed Spark}
+\title{Trustworthy Heart Failure Risk Intelligence: Mortality, Readmission, and Outcome Prediction with Explainability and Drift Monitoring}
 
 \author{\IEEEauthorblockN{Đinh Văn Quốc Chưởng, Tôn Thiện Khoẻ, Đặng Thái Hà, Bùi Anh Chiến, Đoàn Thái Hùng}
 \IEEEauthorblockA{\textit{Học phần Kỹ thuật và công nghệ dữ liệu lớn (INT3229), Nhóm 11}\\
@@ -63,8 +93,10 @@ Hà Nội, Việt Nam}}
 \input{sections/05_experiments}
 \input{sections/06_results}
 \input{sections/07_conclusion}
+\input{sections/09_contributions}
 
-\bibliographystyle{IEEEtran}
+\bibliographystyle{IEEEtranHG}
 \bibliography{refs}
+
 
 \end{document}

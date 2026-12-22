@@ -32,9 +32,9 @@ def test_gwtg_table(field, values, points):
 
 def test_gwtg_sbp_hr_and_missing():
     sbp = _gwtg_points("sbp_min", [49, 50, 59, 60, 199, 200], reduced=False)
-    assert np.isnan(sbp[0]) and sbp[1:] == [28, 28, 26, 2, 0]   # SBP < 50 ngoài bảng gốc → không chấm
+    assert np.isnan(sbp[0]) and sbp[1:] == [28, 28, 26, 2, 0]
     assert _gwtg_points("hr_mean", [79, 80, 84, 85, 104, 105], reduced=False) == [0, 1, 1, 3, 6, 8]
-    assert np.isnan(_gwtg_points("race_group", ["UNKNOWN"])[0])   # chủng tộc không rõ → thiếu
+    assert np.isnan(_gwtg_points("race_group", ["UNKNOWN"])[0])
     assert np.isnan(_gwtg_points("bun_first", [np.nan])[0])
 
 
@@ -51,7 +51,7 @@ def test_hospital_table():
     assert _hospital(admission_type_group="EMERGENCY") == 1
     assert [_hospital(n_prior_adm_365d=k) for k in (0, 1, 2, 5, 6)] == [0, 0, 2, 2, 5]
     assert _hospital(los_days=4.9) == 0 and _hospital(los_days=5) == 2
-    assert np.isnan(_hospital(hemoglobin_last=np.nan))           # không thay bằng Hb thấp nhất
+    assert np.isnan(_hospital(hemoglobin_last=np.nan))
     assert np.isnan(_hospital(admission_type_group="UNKNOWN"))
 
 

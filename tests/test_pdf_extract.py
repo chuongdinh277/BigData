@@ -28,15 +28,15 @@ def test_vietnamese_report_with_si_units():
         "Tiền sử: tăng huyết áp. Không có tiền sử đột quỵ.",
     ])
     f = extract_fields(txt, FEATS)["fields"]
-    assert f["creatinine_first"] == pytest.approx(150 / 88.4, abs=1e-3)      # µmol/L → mg/dL
-    assert f["bun_first"] == pytest.approx(35.0)                              # urê mmol/L × 2,8
-    assert f["hemoglobin_first"] == pytest.approx(10.5)                       # g/L → g/dL; HbA1c không bị bắt
-    assert f["ntprobnp_first"] == 8500                                        # đơn vị đứng trước số
-    assert (f["hr_mean"], f["sbp_min"], f["dbp_mean"], f["spo2_min"]) == (110, 95, 60, 89)   # nhiều chỉ số / dòng
+    assert f["creatinine_first"] == pytest.approx(150 / 88.4, abs=1e-3)
+    assert f["bun_first"] == pytest.approx(35.0)
+    assert f["hemoglobin_first"] == pytest.approx(10.5)
+    assert f["ntprobnp_first"] == 8500
+    assert (f["hr_mean"], f["sbp_min"], f["dbp_mean"], f["spo2_min"]) == (110, 95, 60, 89)
     assert f["age"] == 74 and f["gender_male"] == 0
     assert f["hx_hypertension"] == 1 and f["hx_cad"] == 1
-    assert "hx_stroke" not in f                                               # "không có tiền sử đột quỵ"
-    assert f["hr_max"] == 110                                                 # "mạch vành: 2" không thành nhịp tim
+    assert "hx_stroke" not in f
+    assert f["hr_max"] == 110
 
 
 def test_repeated_results_give_first_min_max_last():

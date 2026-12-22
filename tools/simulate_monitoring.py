@@ -57,7 +57,7 @@ def shift(df: pd.DataFrame, label: str, s: float, rng: np.random.Generator) -> p
         df.loc[drop, c] = 1 if c.endswith("_missing") else np.nan
     if "age" in df:
         df["age"] = (df["age"] + 6 * s).clip(18, 91)
-    flip = (df[label] == 0) & (rng.random(len(df)) < 0.12 * s)    # concept drift: thêm biến cố không giải thích được
+    flip = (df[label] == 0) & (rng.random(len(df)) < 0.12 * s)
     df.loc[flip, label] = 1
     return df
 

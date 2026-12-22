@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# Cụm Spark standalone trên EC2 (1 master + N worker), dùng chính PySpark đã cài trong venv.
-#
-# Trên máy MASTER (vd heartguard-ec2):
-#   deploy/spark/cluster.sh master                       # web UI: http://<ip-master>:8081 (Security Group nội bộ)
-#   deploy/spark/cluster.sh worker spark://<ip-private-master>:7077 4 12g   # có thể chạy worker ngay trên master
-# Trên mỗi máy WORKER khác (cùng VPC, cùng IAM Role đọc S3):
-#   deploy/spark/cluster.sh worker spark://<ip-private-master>:7077 4 12g
-# Chạy job lên cụm:
-#   export HG_SPARK_MASTER=spark://<ip-private-master>:7077
-#   export HG_SPARK_CONF="spark.executor.memory=10g,spark.executor.cores=4"
-#   python -m data_spark.pipeline_runner --steps features validate --version v1_1
-# Dừng:
-#   deploy/spark/cluster.sh stop
-# Lịch sử job (Spark UI sau khi job kết thúc):
-#   export HG_EVENT_LOG=file:///var/tmp/spark-events ; deploy/spark/cluster.sh history   # http://<ip>:18080
 set -euo pipefail
 
 SPARK_HOME="${SPARK_HOME:-$(python -c 'import os, pyspark; print(os.path.dirname(pyspark.__file__))')}"

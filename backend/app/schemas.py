@@ -71,7 +71,7 @@ class PredictionOut(BaseModel):
     risk_level: str
     review_flag: bool
     created_at: datetime
-    outcome: int | None = None   # kết cục thật nếu đã ghi (0/1), dùng cho giám sát drift mô hình
+    outcome: int | None = None
 
 
 class OutcomeIn(BaseModel):

@@ -1,9 +1,10 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Strong scaling: job đặc trưng P1 trên toàn cohort (trung vị các lần chạy)}\label{tab:strong_scaling}
+\caption{Strong scaling của job tạo đặc trưng P1 trên toàn cohort (EC2, trung vị ba lần chạy)}\label{tab:strong_scaling}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrrr}
 \toprule
-Core & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Speedup} & \multicolumn{1}{c}{Hiệu suất} \\
+Số lõi & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Speedup} & \multicolumn{1}{c}{Hiệu suất} \\
 \midrule
 1 & 678,7 & 1,00 & 100\% \\
 2 & 391,3 & 1,73 & 87\% \\
@@ -11,4 +12,5 @@ Core & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Speedup} & \multicolumn{1}
 8 & 193,4 & 3,51 & 44\% \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

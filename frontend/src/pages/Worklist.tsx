@@ -10,7 +10,6 @@ const WHEN: Record<string, string> = {
   p3: "bệnh nhân dự kiến xuất viện hôm nay",
 };
 
-/** Danh sách ưu tiên hằng ngày: tải CSV cả lô → xếp hạng → K ca đầu (trong năng lực) vào hàng đợi review. */
 export default function Worklist() {
   const { task } = useTask();
   const [capacity, setCapacity] = useState(10);

@@ -44,11 +44,10 @@ LOG = logging.getLogger("heartguard.khoe.xgboost")
 DEFAULT_GOLD = bucket_path("s3://heartguard-mimic-group11/gold/p1/v1/")
 DEFAULT_SPLIT = bucket_path("s3://heartguard-mimic-group11/splits/p1/v1/split_manifest.json")
 DEFAULT_OUT = "results/models/xgboost.csv"
-# Nguồn: configs/splits.yaml. SHA256 là hash danh sách bệnh nhân theo split.
-LOCKED_SPLIT_SHA256 = locked_split_sha256("p1")  # configs/splits.yaml
+LOCKED_SPLIT_SHA256 = locked_split_sha256("p1")
 
 MEMBER = "khoe"
-STRATEGY = "S1"  # Giữ cùng nhãn chiến lược trong examples của ml/common.
+STRATEGY = "S1"
 MODEL = "XGBoost"
 CASE_DEFAULT = "S1_xgb_default"
 CASE_WEIGHTED = "S1_xgb_weighted"
@@ -62,7 +61,7 @@ def expected_features() -> set[str]:
     for group in groups.values():
         if isinstance(group, list):
             names.update(item["name"] for item in group)
-        else:  # labs: items × suffixes + extra
+        else:
             names.update(
                 name + suffix for name in group["items"] for suffix in group["suffixes"]
             )
@@ -114,7 +113,6 @@ def validate_gold(df, features: list[str], *, locked: bool) -> None:
     if bad:
         raise ValueError(f"Gold chứa cột hậu nghiệm bị cấm: {bad}")
 
-    # Hợp đồng chỉ cho phép đúng 114 input của P1 V1, không lấy cột lạ ngoài schema.
     allowed = expected_features()
     unexpected = sorted(set(features) - allowed)
     if unexpected:
@@ -178,7 +176,6 @@ def tune_optuna(
             "gamma": trial.suggest_float("gamma", 0.0, 5.0),
             "reg_lambda": trial.suggest_float("reg_lambda", 1e-3, 20.0, log=True),
             "reg_alpha": trial.suggest_float("reg_alpha", 1e-4, 5.0, log=True),
-            # Không dùng số đếm từ val/test để tính class weight.
             "scale_pos_weight": trial.suggest_categorical(
                 "scale_pos_weight", [1.0, train_weight]
             ),
@@ -202,7 +199,6 @@ def tune_optuna(
             )
 
     t0 = time.perf_counter()
-    # Optuna chạy tuần tự để giảm tranh chấp CPU, mỗi XGBoost sử dụng --jobs threads.
     study.optimize(
         objective,
         n_trials=trials,
@@ -238,7 +234,7 @@ def execute(
 
     LOG.info("Đọc Gold P1 và split manifest...")
     df = load_gold(gold)
-    manifest = load_manifest(split)  # Kiểm tra hash toàn vẹn danh sách bệnh nhân.
+    manifest = load_manifest(split)
     locked = not synthetic_split
     validate_manifest(manifest, locked=locked)
 
@@ -247,7 +243,7 @@ def execute(
     numeric, categorical = split_feature_types(df, features)
     parts = apply_split(
         df, manifest, parts=("train", "val")
-    )  # Không tách hoặc đánh giá test.
+    )
     X_train, y_train = split_xy(parts["train"], features)
     X_val, y_val = split_xy(parts["val"], features)
     if min(len(y_train), len(y_val)) == 0:
@@ -255,7 +251,6 @@ def execute(
     if len(np.unique(y_train)) != 2 or len(np.unique(y_val)) != 2:
         raise ValueError("Train/validation phải có đủ hai lớp 0 và 1")
 
-    # Xác minh số bệnh nhân và hàng train/val theo manifest, không dùng nhãn test.
     for part_name in ("train", "val"):
         actual = parts[part_name]
         expected_ids = set(manifest["subjects"][part_name])
@@ -295,7 +290,6 @@ def execute(
     target.parent.mkdir(parents=True, exist_ok=True)
     result_rows: list[dict] = []
 
-    # Không để CSV chỉ có 1/2 case khi Optuna lỗi; không ghi trùng khi chạy lại.
     with tempfile.TemporaryDirectory(
         prefix=".xgboost-khoe-", dir=target.parent
     ) as tempdir:
@@ -326,13 +320,11 @@ def execute(
             result_rows.append(row)
             return row
 
-        # 1/3: Default — không đặt trước các hyperparameters như max_depth / n_estimators.
         LOG.info("[1/3] XGBoost default")
         run_case_with_params(
             CASE_DEFAULT, {}, "Default; validation only; S0 reference PR-AUC=0.299"
         )
 
-        # 2/3: Giữ nguyên default, chỉ điều chỉnh trọng số lớp dương từ train.
         LOG.info("[2/3] XGBoost weighted")
         run_case_with_params(
             CASE_WEIGHTED,
@@ -340,7 +332,6 @@ def execute(
             "Weighted by negative/positive on train; validation only",
         )
 
-        # 3/3: Tối ưu hyperparameters; mỗi trial fit lại pipeline trên train.
         LOG.info("[3/3] XGBoost Optuna: %d trials", trials)
         best_params, best_ap, tune_seconds = tune_optuna(
             X_train=X_train,
@@ -359,7 +350,6 @@ def execute(
             f"Optuna TPE {trials} trials; best validation PR-AUC={best_ap:.5f}; "
             f"tuning={tune_seconds:.1f}s; reuse validation for selection",
         )
-        # Tổng thời gian cho Optuna bao gồm tuning và fit/evaluate của cấu hình tốt nhất.
         optimized["seconds"] += tune_seconds
 
         with temporary_csv.open(encoding="utf-8", newline="") as f:
@@ -373,7 +363,6 @@ def execute(
             writer = csv.DictWriter(f, fieldnames=RESULT_COLUMNS)
             writer.writeheader()
             writer.writerows(written)
-        # Kiểm tra lại file ngay trước khi phát hành, tránh kết quả trùng/mất dòng.
         if [row["case_id"] for row in written] != [
             CASE_DEFAULT,
             CASE_WEIGHTED,

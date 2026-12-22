@@ -51,7 +51,6 @@ def write(name: str, obj) -> None:
     print(f"→ {(OUT / name).relative_to(ROOT)}")
 
 
-# ------------------------------------------------------------------ 1) sự cố gài sẵn
 def cmd_incidents(a) -> None:
     t0 = time.perf_counter()
     res = run_all(seeds=range(a.seeds), rows=a.rows)
@@ -107,7 +106,6 @@ def cmd_incidents(a) -> None:
                      indent=1, ensure_ascii=False))
 
 
-# ------------------------------------------------------------------ 2) quy mô trên pandas (một tiến trình)
 def cmd_scale_pandas(a) -> None:
     slos = load_slos()
     c = Contract.load("p1")
@@ -129,12 +127,11 @@ def cmd_scale_pandas(a) -> None:
                                 "note": "Một tiến trình pandas/numpy; lô có sự cố đọc lỗi lactate để đi qua cả chẩn đoán."})
 
 
-# ------------------------------------------------------------------ 3) quy mô trên Spark (mỗi số lõi một tiến trình)
 def _spark(cores: int):
     import importlib.util
     spec = importlib.util.spec_from_file_location("cf", ROOT / "tests/conftest.py")
     cf = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(cf)          # cấu hình SPARK_HOME/PYSPARK_PYTHON đường dẫn ngắn trên Windows
+    spec.loader.exec_module(cf)
     from pyspark.sql import SparkSession
     s = (SparkSession.builder.master(f"local[{cores}]").config("spark.driver.memory", "8g")
          .config("spark.ui.enabled", "false").config("spark.sql.shuffle.partitions", str(max(4, cores * 2)))
@@ -150,7 +147,6 @@ def cmd_spark_worker(a) -> None:
     spark, short = _spark(a.cores)
     out = []
     for path in a.paths:
-        # liệt kê tệp thay vì đọc thư mục: trên Windows không có winutils, Hadoop không kiểm tra được quyền thư mục
         files = sorted(Path(path).glob("*.parquet")) if Path(path).is_dir() else [Path(path)]
         sdf = spark.read.parquet(*[short(f) for f in files])
         times = []
@@ -178,7 +174,7 @@ def cmd_scale_spark(a) -> None:
         d = tmp / f"gold_{k * len(base)}"
         if not d.exists():
             d.mkdir()
-            for j in range(k):          # nhân bản dữ liệu giả, đổi hadm_id để khoá vẫn duy nhất
+            for j in range(k):
                 part = base.copy()
                 part["hadm_id"] = part["hadm_id"] + j * 10_000_000
                 part.to_parquet(d / f"part-{j:04d}.parquet", index=False, coerce_timestamps="us", row_group_size=20_000,
@@ -196,7 +192,6 @@ def cmd_scale_spark(a) -> None:
         results += got
         for g in got:
             print(g)
-    # đối chứng: pandas một tiến trình trên cùng dữ liệu
     pandas_rows = []
     for path in paths:
         files = sorted(Path(path).glob("*.parquet"))
@@ -214,7 +209,6 @@ def cmd_scale_spark(a) -> None:
                                "note": "Spark local mode trên một máy; dữ liệu giả nhân bản từ 200.000 dòng Gold giả."})
 
 
-# ------------------------------------------------------------------ 4) hình
 def cmd_figures(a) -> None:
     import matplotlib
     matplotlib.use("Agg")

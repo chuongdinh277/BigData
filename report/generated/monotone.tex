@@ -1,13 +1,15 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Ràng buộc đơn điệu theo y văn: PR-AUC ngoài fold trước và sau}\label{tab:monotone}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
+\caption{Ràng buộc đơn điệu theo chiều tác động trong y văn: PR-AUC ngoài fold trước và sau ràng buộc}\label{tab:monotone}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lrrrrrl}
 \toprule
-Bài & \multicolumn{1}{c}{Cột ép} & \multicolumn{1}{c}{PR gốc} & \multicolumn{1}{c}{PR ràng buộc} & \multicolumn{1}{c}{$\Delta$} & \multicolumn{1}{c}{CI 95\%} & Ý nghĩa \\
+Bài & \multicolumn{1}{c}{Số cột} & \multicolumn{1}{c}{PR gốc} & \multicolumn{1}{c}{PR ràng buộc} & \multicolumn{1}{c}{$\Delta$} & \multicolumn{1}{c}{CI 95\%} & Ý nghĩa \\
 \midrule
 P1 & 41 & 0,307 & 0,302 & $-$0,005 & [$-$0,009; $-$0,001] & có \\
 P2 & 53 & 0,426 & 0,425 & $-$0,001 & [$-$0,002; 0,001] & không \\
 P3 & 53 & 0,343 & 0,336 & $-$0,008 & [$-$0,011; $-$0,004] & có \\
 \bottomrule
-\end{tabular*}
-\end{table*}
+\end{tabular}
+\end{adjustbox}
+\end{table}

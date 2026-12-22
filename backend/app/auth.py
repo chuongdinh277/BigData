@@ -31,7 +31,7 @@ def require_admin(x_admin_token: str | None = Header(default=None)) -> str:
     if not auth_enabled():
         return UNLOCKED
     if x_admin_token:
-        for name, tok in settings.reviewer_tokens.items():   # duyệt hết để thời gian không lộ vị trí khoá
+        for name, tok in settings.reviewer_tokens.items():
             if _eq(x_admin_token, tok):
                 return f"reviewer:{name}"
         if settings.admin_token and _eq(x_admin_token, settings.admin_token):

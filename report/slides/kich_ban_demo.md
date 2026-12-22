@@ -71,7 +71,7 @@
 **Lời nói:**
 > Dạ, em xin bắt đầu demo. Trước tiên em chạy thật pipeline Spark trên toàn bộ dữ liệu MIMIC-IV, **hơn 600 triệu dòng**, trên máy EC2 với 8 lõi. Job này mất khoảng 3 đến 4 phút, nên trong lúc chờ em xin demo trang web, rồi quay lại xem kết quả.
 
-**Chỉ vào:** dòng đầu tiên script in ra: 11 bảng, 606.612.735 dòng.
+**Chỉ vào:** dòng đầu tiên script in ra: 10 bảng, 606.612.735 dòng.
 
 ### Bước 1. Tổng quan hai cổng (30 giây)
 
@@ -108,7 +108,7 @@
 - **Độ lệch giữa 5 mô hình:** "Năm mô hình huấn luyện trên năm phần dữ liệu khác nhau. Nếu chúng bất đồng nhiều thì đây là ca khó."
 - **Mức tin cậy và lý do:** "Hệ thống nói rõ vì sao nó tin hoặc không tin dự đoán này."
 - **5 yếu tố SHAP:** "Năm yếu tố đẩy nguy cơ lên hoặc xuống, viết bằng tiếng Việt."
-- **Cờ review:** "Ca này bị gắn cờ, nên **tự động vào hàng đợi cho người duyệt**. Mô hình không tự kết luận."
+- **Cờ chuyển duyệt:** "Ca này bị gắn cờ, nên **tự động vào hàng đợi cho người duyệt**. Mô hình không tự kết luận."
 
 ### Bước 3. Ca thiếu dữ liệu (1 phút)
 
@@ -222,7 +222,7 @@
 > 4. quyết định được ghi lại không xoá được;
 > 5. hệ thống tự giám sát khi dữ liệu thay đổi.
 >
-> Toàn bộ ứng dụng được kiểm bằng **17 bài kiểm tra tự động** trên bản đang chạy, và mã nguồn có **187 test** chạy mỗi lần đẩy mã. Nhóm em xin hết phần demo.
+> Toàn bộ ứng dụng được kiểm bằng **17 bài kiểm tra tự động** trên bản đang chạy, và mã nguồn có **228 test** chạy mỗi lần đẩy mã. Nhóm em xin hết phần demo.
 
 ---
 
@@ -234,7 +234,7 @@ Bỏ Spark, chỉ đi bốn bước cốt lõi:
 |---|---|---|---|
 | 1 | Dự đoán, ca nguy cơ cao | Kết quả là thẻ tin cậy sáu phần, không chỉ một con số; ca bị gắn cờ thì vào hàng đợi. | 1:30 |
 | 2 | Dự đoán, ca thiếu dữ liệu | Hệ thống tự nói ra là nó không chắc. | 0:45 |
-| 3 | Hàng đợi review, rồi Nhật ký | Người duyệt quyết định; nhật ký không xoá được. | 1:30 |
+| 3 | Hàng đợi duyệt ca, rồi Nhật ký | Người duyệt quyết định; nhật ký không xoá được. | 1:30 |
 | 4 | Danh sách ưu tiên, chọn 20% | Xem 20% số ca bắt được 69,6% ca tử vong. | 1:15 |
 
 Nếu thầy hỏi về Big Data, mở trang `/admin/data` để thầy xem các tầng dữ liệu và bảng speedup đã đo.

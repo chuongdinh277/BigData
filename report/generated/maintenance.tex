@@ -1,39 +1,33 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Drift mô hình và 3 chiến lược bảo trì (huấn luyện 2008--2013, đánh giá các lô sau)}\label{tab:maintenance}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrlrrrr@{}}
+\caption{Drift mô hình và ba chiến lược bảo trì (huấn luyện trên 2008--2013, đánh giá các lô sau)}\label{tab:maintenance}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lrlrrrr}
 \toprule
 Bài & \multicolumn{1}{c}{Giai đoạn} & Chiến lược & \multicolumn{1}{c}{PR-AUC} & \multicolumn{1}{c}{ROC-AUC} & \multicolumn{1}{c}{O/E} & \multicolumn{1}{c}{ECE} \\
 \midrule
-P1 & 2014--2016 & Giữ nguyên & 0,280 & 0,834 & 1,04 & 0,006 \\
- & 2014--2016 & Hiệu chỉnh lại & 0,280 & 0,834 & 1,04 & 0,006 \\
- & 2014--2016 & Huấn luyện lại & 0,280 & 0,834 & 1,04 & 0,006 \\
- & 2017--2019 & Giữ nguyên & 0,361 & 0,835 & 1,15 & 0,009 \\
+P1 & 2017--2019 & Giữ nguyên & 0,361 & 0,835 & 1,15 & 0,009 \\
  & 2017--2019 & Hiệu chỉnh lại & 0,361 & 0,835 & 1,10 & 0,008 \\
  & 2017--2019 & Huấn luyện lại & 0,365 & 0,834 & 1,14 & 0,009 \\
  & 2020--2022 & Giữ nguyên & 0,348 & 0,833 & 1,26 & 0,018 \\
  & 2020--2022 & Hiệu chỉnh lại & 0,348 & 0,833 & 1,16 & 0,013 \\
  & 2020--2022 & Huấn luyện lại & 0,374 & 0,833 & 1,20 & 0,015 \\
 \addlinespace[3pt]
-P2 & 2014--2016 & Giữ nguyên & 0,373 & 0,673 & 0,87 & 0,032 \\
- & 2014--2016 & Hiệu chỉnh lại & 0,373 & 0,673 & 0,87 & 0,032 \\
- & 2014--2016 & Huấn luyện lại & 0,373 & 0,673 & 0,87 & 0,032 \\
- & 2017--2019 & Giữ nguyên & 0,358 & 0,664 & 0,88 & 0,028 \\
+P2 & 2017--2019 & Giữ nguyên & 0,358 & 0,664 & 0,88 & 0,028 \\
  & 2017--2019 & Hiệu chỉnh lại & 0,358 & 0,664 & 1,02 & 0,013 \\
  & 2017--2019 & Huấn luyện lại & 0,355 & 0,665 & 0,92 & 0,018 \\
  & 2020--2022 & Giữ nguyên & 0,265 & 0,628 & 0,76 & 0,054 \\
  & 2020--2022 & Hiệu chỉnh lại & 0,265 & 0,628 & 0,88 & 0,028 \\
  & 2020--2022 & Huấn luyện lại & 0,273 & 0,635 & 0,82 & 0,039 \\
 \addlinespace[3pt]
-P3 & 2014--2016 & Giữ nguyên & 0,318 & 0,800 & 0,94 & 0,042 \\
- & 2014--2016 & Hiệu chỉnh lại & 0,318 & 0,800 & 0,94 & 0,042 \\
- & 2014--2016 & Huấn luyện lại & 0,318 & 0,800 & 0,94 & 0,042 \\
- & 2017--2019 & Giữ nguyên & 0,313 & 0,794 & 0,92 & 0,046 \\
+P3 & 2017--2019 & Giữ nguyên & 0,313 & 0,794 & 0,92 & 0,046 \\
  & 2017--2019 & Hiệu chỉnh lại & 0,313 & 0,794 & 0,97 & 0,045 \\
  & 2017--2019 & Huấn luyện lại & 0,319 & 0,795 & 0,93 & 0,043 \\
  & 2020--2022 & Giữ nguyên & 0,387 & 0,801 & 1,06 & 0,040 \\
  & 2020--2022 & Hiệu chỉnh lại & 0,387 & 0,801 & 1,13 & 0,040 \\
  & 2020--2022 & Huấn luyện lại & 0,394 & 0,804 & 1,12 & 0,037 \\
 \bottomrule
-\end{tabular*}
-\end{table*}
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Lô 2014--2016 không hiển thị vì ba chiến lược cho cùng kết quả ở lô đầu tiên sau huấn luyện.}
+\end{table}

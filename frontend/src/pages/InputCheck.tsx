@@ -3,8 +3,6 @@ import { api, DemoCase, InputQuality } from "../api";
 import { TaskPicker, useTask } from "../components/TaskContext";
 import { ErrorBox } from "../components/ui";
 
-/** Màn hình Kiểm tra đầu vào (Chiến): phát hiện trường thiếu, giá trị ngoài khoảng sinh lý, lỗi đơn vị
- *  TRƯỚC khi dự đoán. Dán JSON từ hệ thống khác hoặc chọn ca demo. */
 export default function InputCheck() {
   const { task } = useTask();
   const [cases, setCases] = useState<DemoCase[]>([]);
@@ -32,7 +30,7 @@ export default function InputCheck() {
 
   const demoBad = () => {
     const f = { ...(cases[0]?.features ?? {}) } as Record<string, unknown>;
-    f.sodium_first = 1390; // nhập nhầm đơn vị / thừa số 0
+    f.sodium_first = 1390;
     f.creatinine_first = null;
     f.age = 130;
     setText(JSON.stringify(f, null, 2));

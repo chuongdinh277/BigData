@@ -30,8 +30,6 @@ def normalize(s: str) -> str:
     return re.sub(r"[ \t]+", " ", s).strip()
 
 
-# Tên xét nghiệm → khoá concept (khớp trustworthy_ai.labels.CONCEPTS). Viết ở dạng đã chuẩn hoá (không dấu).
-# Thứ tự quan trọng: tên dài/cụ thể đứng trước để "nt-probnp" không bị bắt thành "bnp", "anion gap" trước "gap"...
 LAB_ALIASES: list[tuple[str, list[str]]] = [
     ("ntprobnp", ["nt-probnp", "nt probnp", "ntprobnp", "nt-pro bnp", "nt pro bnp"]),
     ("troponin_t", ["troponin t", "troponin-t", "hs-tnt", "hs tnt", "trop t"]),
@@ -55,7 +53,6 @@ LAB_ALIASES: list[tuple[str, list[str]]] = [
     ("inr", ["inr"]),
 ]
 
-# Sinh hiệu: concept → (tên đặc trưng mean, max, min). Huyết áp "120/80" tách riêng.
 VITAL_ALIASES: list[tuple[str, list[str]]] = [
     ("hr", ["heart rate", "nhip tim", "tan so tim", "mach", "pulse", "hr"]),
     ("rr", ["respiratory rate", "nhip tho", "tan so tho", "rr"]),
@@ -78,7 +75,6 @@ _NEGATION = re.compile(r"\b(khong|chua|phu nhan|no|denies|without|negative)\b")
 
 
 def _alias_re(alias: str) -> re.Pattern:
-    # ranh giới "từ": không dính chữ/số phía trước, phía sau (kể cả alias kết thúc bằng + / -)
     return re.compile(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])")
 
 
@@ -167,7 +163,7 @@ def extract_fields(text: str, features: list[str]) -> dict:
         ev = raw.strip()[:160]
         hits = _hits(line)
         for i, (_, end, kind, key) in enumerate(hits):
-            seg = line[:hits[i + 1][0]] if i + 1 < len(hits) else line   # số phải nằm trước tên chỉ số kế tiếp
+            seg = line[:hits[i + 1][0]] if i + 1 < len(hits) else line
             if kind == "bp":
                 m2 = re.match(r"[^0-9\n]{0,12}?(\d{2,3})\s*/\s*(\d{2,3})", seg[end:])
                 if m2:
@@ -175,7 +171,7 @@ def extract_fields(text: str, features: list[str]) -> dict:
                     vitals.setdefault("dbp", []).append((float(m2.group(2)), ev))
                 continue
             if key == "hr" and seg[end:].lstrip().startswith(("vanh", "mau", "mau nao")):
-                continue                                   # "mạch vành", "mạch máu" không phải mạch (nhịp tim)
+                continue
             got = _value_after(seg, end)
             if not got:
                 continue

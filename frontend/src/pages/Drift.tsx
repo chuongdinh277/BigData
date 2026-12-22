@@ -4,11 +4,8 @@ import { TaskPicker, useTask } from "../components/TaskContext";
 import LiveMonitoring, { STATUS_CLS } from "../components/LiveMonitoring";
 import { ErrorBox, Table } from "../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
-/** Giám sát drift (Chưởng): trực tuyến trên dự đoán đã phục vụ, rồi phân tích offline theo giai đoạn
- * (drift dữ liệu, drift mô hình, drift mã ICD, chiến lược bảo trì) và kiểm tra lô mới. */
 export default function Drift() {
   const { task } = useTask();
   const [d, setD] = useState<R | null>(null);
@@ -24,7 +21,6 @@ export default function Drift() {
   const fig = (name: string) => <img src={api.figure(task, name)} alt={name} onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />;
 
   const checkBatch = async () => {
-    // Lô demo: nhân bản ca demo và làm lệch có chủ đích (creatinine +40%, mất NT-proBNP) để thấy cảnh báo
     const cases = await api.cases(task);
     const recs = Array.from({ length: 60 }, (_, i) => {
       const f = { ...cases[i % cases.length].features } as R;

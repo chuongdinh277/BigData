@@ -1,14 +1,16 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
 \caption{Lỗi đọc giá trị bị chặn của máy xét nghiệm, sửa ở Dataset v1.1}\label{tab:v11_fixes}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.46\columnwidth}rrr}
 \toprule
 Vấn đề & \multicolumn{1}{c}{Bị ảnh hưởng} & \multicolumn{1}{c}{Trên tổng} & \multicolumn{1}{c}{Tỷ lệ} \\
 \midrule
-troponin\_t dạng "$<$0.01" bị coi là thiếu & 24.073 & 77.209 & 31,2\% \\
+troponin\_t dạng \texttt{<0.01} bị coi là thiếu & 24.073 & 77.209 & 31,2\% \\
 inr dạng chữ bị bỏ & 1.373 & 97.040 & 1,4\% \\
 ntprobnp dạng chữ bị bỏ & 550 & 24.039 & 2,3\% \\
-omr\_egfr "$>$60" bị bỏ $\rightarrow$ thiếu 99.9\% & -- & -- & -- \\
+omr\_egfr \texttt{>60} bị bỏ $\rightarrow$ thiếu 99,9\% & -- & -- & -- \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

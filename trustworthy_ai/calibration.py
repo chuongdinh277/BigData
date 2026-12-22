@@ -86,7 +86,6 @@ def choose_thresholds(y, p_cal, target_recall: float = 0.80) -> dict:
     order = np.argsort(-p, kind="stable")
     recall_curve = np.cumsum(y[order]) / max(y.sum(), 1)
     hit = np.nonzero(recall_curve >= target_recall)[0]
-    # ngưỡng lớn nhất vẫn đạt recall mục tiêu (p >= t gồm cả các giá trị bằng nhau → recall chỉ tăng)
     t_med = float(p[order][hit[0]]) if len(hit) else None
     if t_med is None or t_med >= t_high:
         t_med = float(t_high / 2)

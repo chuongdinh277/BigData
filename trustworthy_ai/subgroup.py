@@ -10,7 +10,7 @@ import pandas as pd
 
 from .evaluation import bootstrap_ci, calibration_stats, full_metrics, logit
 
-MIN_EVENTS = 10  # dưới ngưỡng này không tính chỉ số (và che số đếm trong báo cáo)
+MIN_EVENTS = 10
 
 
 def add_subgroup_columns(df: pd.DataFrame, missing_frac: pd.Series | None = None) -> pd.DataFrame:
@@ -25,7 +25,7 @@ def add_subgroup_columns(df: pd.DataFrame, missing_frac: pd.Series | None = None
             out[name] = df[c].astype(str)
     if "in_icu_24h" in df:
         out["icu_24h"] = df["in_icu_24h"].map({1: "Có ICU", 0: "Không ICU"})
-    if "icu_any" in df:                                   # P2/P3: có nằm ICU trong đợt
+    if "icu_any" in df:
         out["icu_trong_dot"] = df["icu_any"].map({1: "Có ICU", 0: "Không ICU"})
     if "discharge_location_group" in df:
         out["noi_xuat_vien"] = df["discharge_location_group"].astype(str)
@@ -33,7 +33,6 @@ def add_subgroup_columns(df: pd.DataFrame, missing_frac: pd.Series | None = None
         out["suy_tim_chinh"] = df["hf_primary"].map({1: "Chẩn đoán chính", 0: "Chẩn đoán phụ"})
     if "ntprobnp_missing" in df:
         out["co_ntprobnp"] = df["ntprobnp_missing"].map({0: "Có NT-proBNP", 1: "Không có"})
-    # Nhóm GIAO NHAU: chênh lệch thường ẩn ở giao điểm hai thuộc tính (vd nữ cao tuổi)
     if "gioi_tinh" in out and "nhom_tuoi" in out:
         out["gioi_x_tuoi"] = out["gioi_tinh"] + " × " + out["nhom_tuoi"]
     icu = out.get("icu_24h", out.get("icu_trong_dot"))
@@ -107,7 +106,6 @@ def fairness_gaps(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# Vì sao mỗi trục là "relevant" (đề: "relevant patient subgroups"). Dùng trong báo cáo.
 RELEVANCE = {
     "gioi_tinh": "Công bằng: triệu chứng và điều trị suy tim khác nhau giữa nam và nữ",
     "nhom_tuoi": "Lâm sàng: tuổi là yếu tố tiên lượng mạnh nhất; ≥80 tuổi ít có trong thử nghiệm lâm sàng",
@@ -178,9 +176,6 @@ def worst_group_analysis(groups_df: pd.DataFrame, y, p, folds, missing_frac, tab
                     "vấn đề nằm ở khả năng phân biệt (thiếu dữ liệu, đặc trưng ít thông tin), cần dữ liệu tốt hơn."}
 
 
-# ----------------------------------------------------------------------------------------------
-# Kiểm định có hiệu chỉnh đa so sánh (hơn 40 nhóm × 2 chỉ số → báo động giả nếu không hiệu chỉnh)
-# ----------------------------------------------------------------------------------------------
 def _auc_se(auc: float, n_pos: int, n_neg: int) -> float:
     """Sai số chuẩn của ROC-AUC theo Hanley & McNeil (1982)."""
     q1, q2 = auc / (2 - auc), 2 * auc ** 2 / (1 + auc)

@@ -1,31 +1,7 @@
 \begin{abstract}
-\textit{Bối cảnh và vấn đề.} Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi; bệnh án điện tử chứa nhiều tín hiệu
-để dự đoán sớm nguy cơ, nhưng dữ liệu quá lớn để xử lý trên một máy, và một mô hình có AUC cao vẫn có thể cho xác suất lệch
-mức, dựa vào lý do sai, kém ở một nhóm bệnh nhân hay hỏng dần theo thời gian mà không chỉ số nào báo.
-\textit{Mục tiêu.} Xây dựng HeartGuard AI, một hệ thống dự đoán nguy cơ suy tim đáng tin cậy trên MIMIC-IV v3.1 đáp ứng bảy
-mục tiêu của đề: pipeline đặc trưng phân tán, mô hình nền phù hợp, đánh giá bằng ROC-AUC, PR-AUC, F1 và hiệu chuẩn, giải
-thích từng bệnh nhân, phát hiện drift dữ liệu và drift mô hình, đánh giá nhất quán giữa các nhóm bệnh nhân, và đưa con người
-vào xem xét ca nguy cơ cao hoặc tin cậy thấp.
-\textit{Phương pháp và công nghệ.} Giải pháp gồm pipeline Apache Spark trên Amazon S3 theo kiến trúc Bronze--Silver--Gold có
-cổng chất lượng và kiểm tra lineage chống rò rỉ thông tin tương lai, chạy trên EC2 và mở rộng ra cụm Amazon EMR; ba mô hình
-XGBoost, LightGBM và hồi quy logistic; một khung \emph{tám lớp kiểm chứng} quanh mô hình (dữ liệu, rò rỉ, so sánh, hiệu
-chuẩn, giải thích, nhóm con, drift, xem xét thủ công); một module quan sát dữ liệu giám sát từng lô Gold theo Data SLO
-của sáu trụ cột, tự chẩn đoán nguyên nhân, ước tính tác động và đề xuất khắc phục; và ứng dụng web hai cổng trên FastAPI,
-PostgreSQL và React.
-\textit{Dữ liệu và thực nghiệm.} Pipeline xử lý 606,6 triệu dòng xét nghiệm và sinh hiệu để tạo ba bài toán: tử vong trong
-viện ở giờ 24 (P1, 73.768 lượt, 4,86\% dương), tái nhập viện 30 ngày (P2, 24,49\%) và tử vong 90 ngày sau xuất viện (P3,
-10,06\%). Thực nghiệm gồm strong/weak scaling, ablation tối ưu Spark và so sánh với pandas; kiểm định chéo 5 lần theo bệnh
-nhân với bootstrap ghép cặp và luật chọn mô hình đặt trước; đối chứng với thang điểm lâm sàng GWTG-HF, HOSPITAL, LACE; và tập
-kiểm tra chỉ mở một lần.
-\textit{Kết quả và đóng góp.} Spark đạt speedup 3,51 với 8 lõi và 1,65 khi mở rộng từ một lên hai node EMR, trong khi pandas
-hết bộ nhớ khi nạp \texttt{labevents} trên máy 32 GB. Trên tập kiểm tra, XGBoost cho P1 đạt PR-AUC 0,344 (gấp khoảng 7 lần
-tỷ lệ nền), ROC-AUC 0,856, O/E 1,01 và vượt GWTG-HF trên cùng tập con; P2 và P3 đạt ROC-AUC 0,681 và 0,802. Năm trong tám lỗi
-ẩn mà khung kiểm chứng nhắm tới đã thật sự xảy ra trên MIMIC-IV và đều bị bắt, trong đó việc đọc đúng giá trị bị chặn của
-máy xét nghiệm khôi phục 31,2\% phép đo troponin T từng bị coi là thiếu. Trên 170 sự cố gài vào luồng Gold giả, module
-quan sát dữ liệu phát hiện 99,4\% (cổng chất lượng sẵn có chỉ bắt 35,3\%), chẩn đoán đúng nguyên nhân ở vị trí đầu cho 99,4\%
-sự cố đã phát hiện, với MTTDiag 0,10 giây và 0,2\% lô sạch bị báo động nhầm.
+Bệnh nhân suy tim nhập viện có nguy cơ tử vong trong viện, tái nhập viện trong 30 ngày và tử vong trong 90 ngày sau xuất viện. Dự đoán các kết cục này từ bệnh án điện tử đòi hỏi xử lý dữ liệu vượt quá bộ nhớ một máy, đồng thời một mô hình có ROC-AUC cao vẫn có thể cho xác suất sai lệch, dựa vào tín hiệu không hợp lý hoặc kém ở một số nhóm bệnh nhân. Báo cáo trình bày HeartGuard AI, hệ thống dự đoán ba kết cục trên từ MIMIC-IV v3.1 kèm giải thích, hiệu chuẩn, đánh giá nhóm con, giám sát drift và xem xét thủ công. Pipeline Apache Spark trên Amazon S3 theo kiến trúc Bronze--Silver--Gold xử lý 606,6 triệu dòng của 10 bảng và kiểm tra lineage từng giá trị để chặn rò rỉ thông tin tương lai. XGBoost, LightGBM và hồi quy logistic được so sánh bằng kiểm định chéo theo bệnh nhân, bootstrap ghép cặp và các thang điểm GWTG-HF, HOSPITAL, LACE; tập test chỉ được mở sau khi chốt mô hình. Spark giảm thời gian tạo đặc trưng 3,51 lần khi tăng từ 1 lên 8 lõi và 1,65 lần khi tăng từ một lên hai node EMR, trong khi pandas hết bộ nhớ. Trên tập test, ROC-AUC của ba bài toán là 0,856, 0,681 và 0,802, PR-AUC là 0,344, 0,415 và 0,353, tỷ số O/E từ 1,00 đến 1,02. Module giám sát dữ liệu phát hiện 99,4\% trong 170 sự cố mô phỏng.
 \end{abstract}
 
 \begin{IEEEkeywords}
-AI đáng tin cậy, Apache Spark, dữ liệu lớn y tế, drift, hiệu chuẩn, MIMIC-IV, SHAP, suy tim, xem xét thủ công
+AI đáng tin cậy, Apache Spark, dữ liệu lớn y tế, drift, hiệu chuẩn, MIMIC-IV, SHAP, suy tim
 \end{IEEEkeywords}

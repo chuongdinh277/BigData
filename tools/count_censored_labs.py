@@ -9,7 +9,6 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
-# Chạy được cả khi gọi `python tools/count_censored_labs.py` (thư mục gốc repo chưa nằm trên sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from data_spark.common.io import load_yaml, read_table
@@ -119,8 +118,6 @@ def main():
 
         result = count_censored_labs(labs, spark)
 
-        # Chỉ hiển thị số liệu thống kê tổng hợp.
-        # Không hiển thị dữ liệu chi tiết của từng bệnh nhân.
         result.show(truncate=False)
         rows = [r.asDict() for r in result.collect()]
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

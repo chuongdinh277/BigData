@@ -1,0 +1,26 @@
+\documentclass[border=0pt]{standalone}
+\input{common}
+\newcommand{\bl}[1]{\textcolor{gry}{\textbullet}~#1\par}
+\begin{document}\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8.5}{10.5}\selectfont, text=ink]
+\path[use as bounding box] (0,0) rectangle (18.1,7.9);
+\node[hdr] at (0,7.9) {SÁU CHƯƠNG, ĐI THEO ĐÚNG CẤU TRÚC CỦA BÁO CÁO};
+\foreach \x/\y/\c/\p/\n/\t/\e/\b in {
+ 0/7.45/navy/pnavy/I/{Giới thiệu}/{Introduction}/{\bl{Ba quyết định lâm sàng P1, P2, P3}\bl{Lý do chọn đề tài, mục tiêu}\bl{Vì sao AUC cao chưa đủ để tin}},
+ 6.2/7.45/teal/pteal/II/{Cơ sở, bài toán và nghiên cứu liên quan}/{Background, Problem Formulation and Related Works}/{\bl{Mô hình hoá bài toán, ràng buộc}\bl{Giải pháp hiện có, có dẫn nguồn}\bl{Lựa chọn công nghệ, khoảng trống}},
+ 12.4/7.45/orng/porng/III/{Giải pháp đề xuất}/{Proposed Method and Solution}/{\bl{Tám lớp kiểm chứng quanh mô hình}\bl{Kiến trúc bốn tầng, chạy theo lượt}\bl{Data lake S3, đặc trưng bằng Spark}\bl{Mô hình, hiệu chuẩn, ngưỡng}\bl{Ứng dụng web, duyệt ca, nhật ký}},
+ 0/3.6/red/pred/IV/{Thiết kế thực nghiệm}/{Experimental Design}/{\bl{Môi trường AWS, cách chia tập}\bl{Bốn kịch bản E1--E4, đối chứng}\bl{Chỉ số đánh giá}},
+ 6.2/3.6/grn/pgrn/V/{Kết quả và đánh giá}/{Results and Evaluation}/{\bl{Hiệu năng và khả năng mở rộng Spark}\bl{Kết quả test và ý nghĩa với bác sĩ}\bl{SHAP, nhóm bệnh nhân, drift, duyệt ca}\bl{Sự cố dữ liệu; so với đối chứng}},
+ 12.4/3.6/dnavy/pnavy/VI/{Kết luận}/{Conclusions}/{\bl{Ý nghĩa của dự án}\bl{Khối lượng công việc và phân công}\bl{Hạn chế và hướng phát triển}}}{
+ \begin{scope}[shift={(\x,\y)}]\pgfmathsetmacro{\h}{\y>5?3.45:3.2}
+ \fill[\p] (0,-\h) rectangle (5.7,0);
+ \fill[\c] (0,-\h) rectangle (0.12,0);
+ \node[anchor=north west, font=\fontsize{20}{22}\selectfont\bfseries, text=\c] at (0.3,-0.12) {\n};
+ \node (T) [anchor=north west, text width=4.3cm, font=\fontsize{9.5}{11}\selectfont\bfseries, text=\c] at (1.25,-0.16) {\t};
+ \node (E) [anchor=north west, text width=4.3cm, font=\fontsize{6.5}{7.5}\selectfont\itshape, text=gry] at (T.south west) {\e};
+ \node[anchor=north west, text width=5.25cm, font=\fontsize{7.8}{10.2}\selectfont] at ([yshift=-1.2mm] 0.3,0 |- E.south) {\b};
+ \end{scope}}
+\foreach \x/\y in {5.7/6.6, 11.9/6.6, 5.7/2.75, 11.9/2.75}
+ \draw[-{Latex[length=2.2mm]}, line width=1.2pt, gry] (\x+0.08,\y) -- (\x+0.42,\y);
+\draw[-{Latex[length=2.2mm]}, line width=1.2pt, gry] (15.25,4.0) -- (15.25,3.8) -- (2.85,3.8) -- (2.85,3.63);
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries] at (0,0.17) {$\rightarrow$ Mạch trình bày: \textcolor{navy}{vấn đề} $\rightarrow$ \textcolor{teal}{khoảng trống} $\rightarrow$ \textcolor{orng}{giải pháp} $\rightarrow$ \textcolor{red}{cách kiểm chứng} $\rightarrow$ \textcolor{grn}{bằng chứng} $\rightarrow$ \textcolor{dnavy}{ý nghĩa của dự án}.};
+\end{tikzpicture}\end{document}

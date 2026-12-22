@@ -11,7 +11,6 @@ const GROUP_TEXT: Record<string, string> = {
   vitals_icu: "Sinh hiệu ICU",
 };
 
-/** Màn hình Dự đoán (Hùng): chọn bài toán, chọn ca demo hoặc nhập tay, nhận Thẻ tin cậy. */
 export default function Predict() {
   const { task, setLast, last } = useTask();
   const [fields, setFields] = useState<Field[]>([]);
@@ -58,7 +57,6 @@ export default function Predict() {
     setError(null);
     try {
       const r = await api.extractPdf(task, file);
-      // Bắt đầu từ form TRỐNG: chỉ những gì đọc được từ PDF; ô không có trong PDF để trống (thiếu ≠ bình thường)
       setValues(r.fields);
       const stem = file.name.replace(/\.pdf$/i, "").replace(/[^A-Za-z0-9_.-]+/g, "-").slice(0, 40) || "ca";
       setCaseId(`pdf-${stem}`);
@@ -74,7 +72,6 @@ export default function Predict() {
     setBusy(true);
     setError(null);
     try {
-      // không gửi cờ _missing: gói mô hình tự suy ra từ giá trị (thiếu ≠ bình thường)
       const payload = Object.fromEntries(Object.entries(values).filter(([k]) => !k.endsWith("_missing")));
       setLast(await api.predict(task, caseId, payload));
     } catch (e) {

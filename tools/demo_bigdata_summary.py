@@ -1,6 +1,6 @@
 """In bảng tổng hợp cho demo Big Data (chỉ số liệu tổng hợp trong results/, không đọc dữ liệu bệnh nhân).
 
-    python tools/demo_bigdata_summary.py sizes      # quy mô 11 bảng MIMIC-IV: số dòng, Bronze csv.gz, Silver Parquet
+    python tools/demo_bigdata_summary.py sizes      # quy mô 10 bảng MIMIC-IV: số dòng, Bronze csv.gz, Silver Parquet
     python tools/demo_bigdata_summary.py funnel     # phễu thu gọn labevents + kế hoạch join đã lưu
     python tools/demo_bigdata_summary.py scaling    # một máy (1–8 core) và cụm EMR (1–2 node)
 """

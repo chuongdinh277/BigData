@@ -17,7 +17,7 @@ def _restore_config():
     import os
     import ml.common.config as cfg
     saved = {k: os.environ.pop(k) for k in ("HG_DATA_ROOT", "HG_BUCKET", "HG_SMOKE") if k in os.environ}
-    importlib.reload(cfg)   # các test khác thấy lại cấu hình mặc định
+    importlib.reload(cfg)
     os.environ.update(saved)
 
 

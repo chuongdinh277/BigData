@@ -29,7 +29,6 @@ def _latest_local(task: str) -> Path | None:
     d = settings.model_dir / task
     if not d.exists():
         return None
-    # "mới nhất" theo THỜI GIAN đóng gói (mtime của SHA256SUMS), không theo tên: tên bắt đầu bằng tên mô hình
     cands = sorted((p for p in d.iterdir() if p.is_dir() and (p / "SHA256SUMS").exists()),
                    key=lambda p: (p / "SHA256SUMS").stat().st_mtime)
     want = settings.model_versions.get(task)
@@ -46,7 +45,6 @@ def _latest_s3(task: str) -> str | None:
     want = settings.model_versions.get(task)
     if want:
         return f"s3://{bucket}/{key.rstrip('/')}/{task}/{want}/"
-    # phiên bản mới nhất = thư mục có SHA256SUMS được ghi gần nhất (gói chỉ được tải lên sau khi mở test)
     s3 = boto3.client("s3")
     sums = [o for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{key.rstrip('/')}/{task}/")
             for o in page.get("Contents", []) if o["Key"].endswith("/SHA256SUMS")]

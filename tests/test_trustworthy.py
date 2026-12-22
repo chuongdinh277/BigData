@@ -48,7 +48,7 @@ def test_shap_is_additive_and_maps_back_to_original_columns(gold, kind):
     pipe = _pipeline(gold, feats, kind).fit(X, y)
     ex = Explainer(pipe, X.sample(300, random_state=0) if kind == "lr" else None)
     shap_df, base = ex.contributions(X.head(200))
-    assert set(shap_df.columns) == set(feats)                      # one-hot đã gộp về cột gốc
+    assert set(shap_df.columns) == set(feats)
     margin = logit(pipe.predict_proba(X.head(200))[:, 1])
     assert np.max(np.abs(base + shap_df.sum(axis=1).to_numpy() - margin)) < 1e-3
     one = ex.explain_row(X.head(1), top_k=5)
@@ -60,7 +60,7 @@ def test_calibration_fixes_miscalibrated_probabilities():
     rng = np.random.default_rng(0)
     p_true = rng.uniform(0.01, 0.3, 6000)
     y = (rng.random(6000) < p_true).astype(int)
-    p_bad = np.clip(p_true * 2.5, 0, 0.99)                         # lệch như khi dùng class weight
+    p_bad = np.clip(p_true * 2.5, 0, 0.99)
     folds = rng.integers(0, 5, 6000)
     method, rep = select_calibrator(p_bad, y, folds)
     assert method != "none" and rep[method]["brier"] < rep["none"]["brier"]
@@ -70,7 +70,7 @@ def test_calibration_fixes_miscalibrated_probabilities():
     assert th["low_medium"] < th["medium_high"] and th["at_medium"]["recall"] >= 0.8
     assert set(risk_level(fixed, th)) <= {"LOW", "MEDIUM", "HIGH"}
     cal = Calibrator("platt").fit(p_bad, y)
-    assert np.all(np.diff(cal.transform(np.linspace(0.01, 0.9, 50))) > 0)  # giữ thứ tự
+    assert np.all(np.diff(cal.transform(np.linspace(0.01, 0.9, 50))) > 0)
 
 
 def test_bootstrap_ci_contains_point_estimate():
@@ -117,7 +117,7 @@ def test_review_flags_reasons_and_queue_report(gold):
     th = {"low_medium": 0.05, "medium_high": 0.2}
     rules = build_rules(thresholds=th, X_train=X, std_train=np.linspace(0, 1, len(X)))
     Xc = X.copy()
-    Xc.loc[0, "sodium_first"] = 300                                # ngoài khoảng sinh lý
+    Xc.loc[0, "sodium_first"] = 300
     Xc.loc[1, ["creatinine_first", "creatinine_min", "creatinine_max"]] = np.nan
     Xc.loc[1, "creatinine_missing"] = 1
     f = flag_cases(Xc, p, rules, std=np.zeros(len(X)))
@@ -151,7 +151,7 @@ def test_stage5_end_to_end_bundle_and_predict(gold, tmp_path):
     assert run_stage5.main(["--gold", str(gpath), "--split", str(spath), "--synthetic", "--quick", "--open-test",
                             "--folds", "3", "--candidates", "XGBoost", "LogisticRegression", "--out", str(out)]) == 0
     assert (out / "report/report.md").exists() and (out / "test_lock.json").exists()
-    with pytest.raises(SystemExit):                                # test chỉ được mở một lần
+    with pytest.raises(SystemExit):
         run_stage5.main(["--gold", str(gpath), "--split", str(spath), "--synthetic", "--quick", "--open-test",
                          "--out", str(out)])
     import json
@@ -168,7 +168,6 @@ def test_stage5_end_to_end_bundle_and_predict(gold, tmp_path):
     assert len(res["explanation"]["top_features"]) == 5
     assert model.drift_report(gold.head(300)[model.schema["features"]])["status"] in {"ỔN ĐỊNH", "THEO DÕI", "CẢNH BÁO"}
 
-    # Nạp gói qua S3 (client giả: "tải" từ thư mục gói cục bộ)
     import shutil
     from pathlib import Path
 
@@ -183,7 +182,7 @@ def test_stage5_end_to_end_bundle_and_predict(gold, tmp_path):
             shutil.copy(Path(bundle) / key.rsplit("/", 1)[-1], dest)
 
     import types
-    fake_boto3 = types.ModuleType("boto3")           # CI không cài boto3: dùng module giả
+    fake_boto3 = types.ModuleType("boto3")
     fake_boto3.client = lambda *_a, **_k: FakeS3()
     saved = sys.modules.get("boto3")
     sys.modules["boto3"] = fake_boto3

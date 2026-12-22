@@ -1,36 +1,12 @@
 #!/usr/bin/env bash
-# Chạy dự án trên EC2 theo LƯỢT (chỉ người vận hành chạy). Mỗi bước ghi log riêng; bước tạo dữ liệu lỗi thì
-# dừng cả lượt (các bước sau dùng kết quả của nó); bước độc lập lỗi thì ghi lại và chạy tiếp.
-#
-#   tmux new -s hg                       # chạy trong tmux để mất SSH không chết job
-#   source ~/venv-hg/bin/activate
-#   bash tools/run_batch.sh A            # dữ liệu: Gold P1 v1.1, P2, P3 + kiểm tra chất lượng + chia tập
-#   bash tools/run_batch.sh B            # mô hình + đánh giá độ tin cậy 3 bài + phân tích C6
-#   bash tools/run_batch.sh C            # benchmark (máy chỉ chạy việc này)
-#   bash tools/run_batch.sh D            # SAU BUỔI HỌP CHỐT: mở test 3 bài + tải gói lên S3
-#   bash tools/run_batch.sh AB           # A rồi B liền một mạch (qua đêm)
-#   bash tools/run_batch.sh R            # sinh lại bảng/hình báo cáo + số cho slide từ results/
-#   bash tools/run_batch.sh V2           # BẢN VÁ sau chấm điểm: benchmark weak/ablation đo lại đúng + đánh giá độ tin
-#                                        # cậy 3 bài (conformal, Holm/BH, drift do cách ghi, MNAR, MICE, ràng buộc
-#                                        # đơn điệu) + mở test BỔ SUNG cùng mô hình đã chốt + tải gói mới + R
-#
-# Chạy trên MÁY CÁ NHÂN, không AWS (dữ liệu MIMIC ở thư mục cục bộ, cấu trúc giống bucket):
-#   export HG_DATA_ROOT=$HOME/hg-data    # có bronze/mimiciv/3.1/{hosp,icu}/*.csv.gz
-#   bash tools/run_batch.sh S            # Bronze → Silver, cohort, nhãn P1/P2/P3 (trên EC2 đã có sẵn trên S3)
-#   bash tools/run_batch.sh SABC         # cả 4 lượt liền (qua đêm), rồi họp chốt → D → R
-#   Xem tools/local/README.md.
-# Tuỳ chọn:  SHUTDOWN=1 bash tools/run_batch.sh AB   → tự tắt máy khi xong (tránh tốn tiền nếu ngủ quên)
-#            BENCH_CORES="1 2 4 8" BENCH_REPEATS=3      → cấu hình benchmark (Hùng đề xuất)
-# Sau mỗi lượt chạy: python tools/check_results.py --stage <A|B|D> (cổng kiểm tra chất lượng).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export PYTHONUTF8=1
 VERSION="${VERSION:-v1_1}"
-BUCKET="${HG_BUCKET:-heartguard-mimic-group11}"   # tài khoản AWS khác: HG_BUCKET=<tên-bucket> bash tools/run_batch.sh ...
+BUCKET="${HG_BUCKET:-heartguard-mimic-group11}"
 if [ -n "${HG_DATA_ROOT:-}" ]; then
-  # Chế độ máy cá nhân: mọi đường dẫn bucket → thư mục cục bộ (Python đọc cùng biến này qua configs/data.yaml)
   LOCAL=1
   export HG_DATA_ROOT="${HG_DATA_ROOT%/}"
   B="$HG_DATA_ROOT"; B3="$HG_DATA_ROOT"
@@ -43,8 +19,6 @@ else
   B="s3a://$BUCKET"
   B3="s3://$BUCKET"
 fi
-# HG_SMOKE=1: chạy thử cả chuỗi trên MIMIC GIẢ (tools/local/smoke_test.sh) — bỏ đối chiếu số đã kiểm chứng,
-# Optuna 3 lượt, bootstrap ít, không coi là dữ liệu thật (không ghi results/trust, không khoá test thật).
 SMOKE="${HG_SMOKE:-0}"
 EXPECT_P1=(--expect-rows 73768 --expect-positives 3588); CHECK_LOCKED=(--check-locked); TRUST_X=(); TRIALS=50
 FEAT_X=(); TRAIN_X=()
@@ -62,7 +36,6 @@ SUMMARY="$LOG_DIR/summary.tsv"
 printf "lượt\tbước\ttrạng thái\tgiây\tlog\n" > "$SUMMARY"
 FAILED=0
 
-# step <lượt> <tên> <critical:1|0> <lệnh...>
 step() {
   local batch="$1" name="$2" critical="$3"; shift 3
   local log="$LOG_DIR/${batch}_${name}.log" t0=$SECONDS
@@ -93,7 +66,6 @@ finish() {
   exit "${1:-$FAILED}"
 }
 
-# Chỉ cần khi chạy trên máy cá nhân: trên EC2 Silver, cohort và nhãn đã có sẵn trên S3 từ các giai đoạn trước.
 batch_S() {
   if [ ! -d "$B/silver/mimiciv/3.1/hosp/admissions" ]; then
     step S silver 1 python -m data_spark.bronze_to_silver --log "results/benchmark/bronze_to_silver_local.json"
@@ -106,24 +78,18 @@ batch_S() {
 
 batch_A() {
   step A table_sizes 0 python -m data_spark.scaling sizes
-  # Khoẻ: kiểm chứng giá trị bị chặn "<0.01" trước khi tạo Gold v1.1
   step A censored_audit 0 python tools/count_censored_labs.py --root "$B/silver/mimiciv/3.1"
-  # P1: dùng nhãn đã có của Hà (không chạy lại cohort/nhãn → không ghi đè dữ liệu thật)
   step A gold_p1 1 python -m data_spark.pipeline_runner --task p1 --steps features validate --version "$VERSION" \
        --labels "$B/processed/labels/p1" --label-col label_mortality "${EXPECT_P1[@]}" "${FEAT_X[@]}"
   step A gold_p2 1 python -m data_spark.pipeline_runner --task p2 --steps features --version "$VERSION"
   step A gold_p3 1 python -m data_spark.pipeline_runner --task p3 --steps features --version "$VERSION"
-  # Split P1 được khóa ở Dataset V1 và dùng lại cho Gold v1_1 → nhãn data_version phải là v1
-  # (XGBoost/LightGBM từ chối manifest P1 mang nhãn khác). sha256 chỉ băm danh sách bệnh nhân nên không đổi.
   if [ "$LOCAL" = "1" ]; then
-    # Máy cá nhân: tạo lại cả 3 split và đối chiếu sha256 với bản đã khóa (cùng Gold + seed → phải trùng)
     for t in p1 p2 p3; do
       local dvx=(); [ "$t" = "p1" ] && dvx=(--data-version v1)
       step A "split_$t" 1 env HG_TASK=$t python -m ml.common.split --gold "$B3/gold/$t/$VERSION/" \
            --out "$B3/splits/$t/v1/split_manifest.json" "${CHECK_LOCKED[@]}" "${dvx[@]}"
     done
   else
-    # Bucket mới (tài khoản AWS khác): split P1 chưa có → tạo lại và bắt buộc trùng bản đã khóa
     if ! aws s3 ls "$B3/splits/p1/v1/split_manifest.json" >/dev/null 2>&1; then
       step A split_p1 1 env HG_TASK=p1 python -m ml.common.split --gold "$B3/gold/p1/$VERSION/" \
            --out "$B3/splits/p1/v1/split_manifest.json" "${CHECK_LOCKED[@]}" --data-version v1
@@ -139,7 +105,6 @@ batch_A() {
 batch_B() {
   local G1="$B3/gold/p1/$VERSION/" S1="$B3/splits/p1/v1/split_manifest.json"
   step B train_lr 0 python -m ml.models.logistic --gold "$G1" --split "$S1" --trials "$TRIALS"
-  # Ghi ra file riêng theo phiên bản dữ liệu: script XGBoost/LightGBM không ghi đè kết quả GĐ4 (v1)
   step B train_xgb 0 python -m ml.models.xgboost_model --gold "$G1" --split "$S1" --trials "$TRIALS" --jobs "$JOBS" "${TRAIN_X[@]}" --out "results/models/xgboost_${VERSION}.csv"
   step B train_lgbm 0 python -m ml.models.lightgbm_model --gold "$G1" --split "$S1" --trials "$TRIALS" --jobs "$JOBS" "${TRAIN_X[@]}" --out "results/models/lightgbm_${VERSION}.csv"
   step B compare 0 python -m ml.compare
@@ -147,7 +112,6 @@ batch_B() {
     step B "trust_$t" 0 env HG_TASK=$t python -m ml.trust.run --gold "$B3/gold/$t/$VERSION/" \
          --split "$B3/splits/$t/v1/split_manifest.json" --jobs "$JOBS" "${TRUST_X[@]}"
   done
-  # C6: bỏ phép đo có storetime rỗng → Gold riêng → đánh giá (không đóng gói mô hình)
   step B gold_c6 0 python -m data_spark.features --drop-null-storetime --skip-verify \
        --cohort "$B/processed/cohort" --labels "$B/processed/labels/p1" --label-col label_mortality \
        --out "$B/gold/p1/_c6_no_null_storetime" --report results/data/features_p1_c6.md "${FEAT_X[@]}"
@@ -156,8 +120,6 @@ batch_B() {
        --docs-dir results/trust/p1_c6
 }
 
-# C4 (phân tích độ nhạy P1'): xuất viện về hospice tính là tử vong → nhãn riêng → Gold riêng → đánh giá CV.
-# Cùng tập lượt nhập viện với P1 nên dùng lại split P1 đã khoá; KHÔNG mở test, KHÔNG đóng gói mô hình.
 batch_C4() {
   step C4 labels_c4 1 python -m data_spark.labels --cohort "$B/processed/cohort" --out "$B/processed/labels_c4" \
        --hospice-as-death --report results/data/labels_result_c4.md
@@ -169,7 +131,6 @@ batch_C4() {
        --model "${MODEL_P1:-XGBoost}" --docs-dir results/trust/p1_c4
 }
 
-# Chỉ chạy lại 3 mô hình + bảng so sánh (khi Gold đã có, không cần chạy lại cả lượt B)
 batch_models() {
   local G1="$B3/gold/p1/$VERSION/" S1="$B3/splits/p1/v1/split_manifest.json"
   step M train_xgb 0 python -m ml.models.xgboost_model --gold "$G1" --split "$S1" --trials "$TRIALS" --jobs "$JOBS" "${TRAIN_X[@]}" --out "results/models/xgboost_${VERSION}.csv"
@@ -178,13 +139,7 @@ batch_models() {
 }
 
 batch_C() {
-  # Cấu hình theo đề xuất của Hùng: m5.2xlarge, driver memory cố định cho mọi lần chạy, pandas chạy CUỐI
-  # (có thể hết RAM). Trước khi chạy: df -h / (job có shuffle). Ước lượng thời gian: chạy thử
-  #   python -m data_spark.scaling strong --cores 1 --repeats 1   rồi xoá dòng đó khỏi results/benchmark/scaling.csv
   export HG_DRIVER_MEMORY="${HG_DRIVER_MEMORY:-22g}"
-  # Event log để xem lại Spark UI (DAG, Stages, SQL plan) bằng History Server sau khi chạy:
-  #   $(python -c "import pyspark,os;print(os.path.dirname(pyspark.__file__))")/sbin/start-history-server.sh
-  #   rồi mở http://<ip>:18080 (mở cổng 18080 chỉ cho IP của nhóm) hoặc dùng SSH tunnel: ssh -L 18080:localhost:18080 ...
   local EV="/tmp/spark-events"; [ "$LOCAL" = "1" ] && EV="$B/_spark-events"
   export HG_EVENT_LOG="${HG_EVENT_LOG:-file://$EV}"
   mkdir -p "$EV"
@@ -215,20 +170,16 @@ batch_D() {
   done
 }
 
-# Sinh lại bảng LaTeX, hình và số cho slide từ results/ (không cần Spark, chạy được cả trên Windows)
 batch_R() {
   step R report_assets 0 python tools/build_report_assets.py
-  echo "→ Biên dịch báo cáo: cd report && latexmk -xelatex main.tex · Slide: node report/slides/build_slides_short.js report/HeartGuard_AI_Nhom11.pptx"
+  echo "→ Biên dịch báo cáo: cd report && latexmk -pdf main.tex · Slide: node report/slides/build_slides_short.js report/HeartGuard_AI_Nhom11.pptx"
 }
 
-# Bản vá sau chấm điểm. Không đổi mô hình đã chốt: --model lấy từ test_lock.json của lần mở đầu; --addendum
-# kiểm tra PR-AUC test tái tạo đúng số cũ (lệch > 0.005 thì check_results --stage D báo FAIL).
 batch_V2() {
   export HG_DRIVER_MEMORY="${HG_DRIVER_MEMORY:-22g}"
   local WEAK="${BENCH_WEAK_CORES:-2 4 $TOPC}"
   [ "$TOPC" -le 4 ] && WEAK="${BENCH_WEAK_CORES:-1 2 $TOPC}"
   step V2 bench_weak_inputs 0 python -m data_spark.scaling weak-inputs --cores $WEAK
-  # Lượt weak/ablation cũ đo sai (xem data_spark/scaling.py): bỏ khỏi scaling.csv, giữ strong
   step V2 bench_drop_old 0 python - <<'PY'
 import pandas as pd
 p = "results/benchmark/scaling.csv"

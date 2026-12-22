@@ -95,7 +95,7 @@ def _num_props(s: pd.Series, edges: np.ndarray) -> np.ndarray:
     v = s.dropna().to_numpy(float)
     idx = np.searchsorted(edges, v, side="right")
     counts = np.bincount(idx, minlength=len(edges) + 1).astype(float)
-    counts = np.append(counts, s.isna().sum())  # bin cuối = thiếu
+    counts = np.append(counts, s.isna().sum())
     return counts / max(len(s), 1)
 
 
@@ -103,9 +103,6 @@ def period_order(values) -> list[str]:
     return sorted(pd.Series(values).dropna().astype(str).unique())
 
 
-# ----------------------------------------------------------------------------------------------
-# Drift nâng cao: ngưỡng có căn cứ, drift đa biến, drift mã hóa, chiến lược bảo trì mô hình
-# ----------------------------------------------------------------------------------------------
 def psi_null_thresholds(X_ref: pd.DataFrame, sample_size: int, n_boot: int = 50, q: float = 0.99,
                         seed: int = 42) -> dict:
     """Ngưỡng PSI theo phân phối NULL (không có drift): bootstrap hai mẫu rời nhau cỡ `sample_size`
@@ -223,7 +220,6 @@ def maintenance_strategies(pipe, X: pd.DataFrame, y, period, calibrator_factory,
         if cur.sum() == 0 or y[cur].sum() < 5:
             continue
         p_static = base_cal.transform(base_model.predict_proba(X[cur])[:, 1])
-        # (b): intercept học trên các lô sau train đã có nhãn; lô đầu tiên sau train chưa có gì để học
         if seen_post.any() and y[seen_post].sum() >= 10:
             p_seen = base_cal.transform(base_model.predict_proba(X[seen_post])[:, 1])
             a, _ = fit_logistic_1d(logit(p_seen), y[seen_post], offset=logit(p_seen), fit_slope=False)
@@ -243,14 +239,9 @@ def maintenance_strategies(pipe, X: pd.DataFrame, y, period, calibrator_factory,
     return {"available": True, "train_periods": periods[:n_train_periods], "rows": rows}
 
 
-# ----------------------------------------------------------------------------------------------
-# Drift THẬT hay drift do CÁCH GHI DỮ LIỆU? (cửa sổ tiền sử không giới hạn, đổi hệ mã)
-# ----------------------------------------------------------------------------------------------
-# Đặc trưng tiền sử đếm trên TOÀN BỘ quá khứ có trong cơ sở dữ liệu: bệnh nhân ở lô sau có cửa sổ nhìn lại dài hơn
-# (dữ liệu bắt đầu từ 2008), nên số lần nhập viện trước tăng dần một cách máy móc dù bệnh nhân không đổi.
 HISTORY_UNBOUNDED = ["n_prior_hf_adm", "days_since_last_discharge", "first_admission", "n_prior_all"]
-HISTORY_BOUNDED = ["n_prior_adm_365d"]              # cửa sổ cố định 365 ngày: ít bị ảnh hưởng hơn
-CODING_FEATURES = ["admission_location_group", "admission_type_group"]   # danh mục hành chính có thể đổi mã
+HISTORY_BOUNDED = ["n_prior_adm_365d"]
+CODING_FEATURES = ["admission_location_group", "admission_type_group"]
 
 
 def feature_groups(columns) -> dict[str, list[str]]:

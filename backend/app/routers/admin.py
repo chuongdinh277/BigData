@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Query
@@ -44,7 +45,6 @@ def data_overview():
     if (bench / "scaling.csv").exists():
         with (bench / "scaling.csv").open(encoding="utf-8") as f:
             scaling = list(csv.DictReader(f))
-    # Cụm EMR (scale-out, deploy/emr/run_scaling.sh): cùng job, tăng số NODE; gộp như strong scaling nhưng tách chế độ
     if (bench / "emr_scaling.csv").exists():
         with (bench / "emr_scaling.csv").open(encoding="utf-8") as f:
             scaling += [{**r, "mode": "emr"} for r in csv.DictReader(f) if r.get("mode") == "strong"]
@@ -56,7 +56,6 @@ def data_overview():
                    "layers": [{**x, "path": x["path"].format(b=_bucket())} for x in LAYERS]})
 
 
-# Bucket lấy từ cấu hình MODEL_S3_PREFIX (bucket thật của lượt chạy), không ghi cứng
 def _bucket() -> str:
     pre = settings.model_s3_prefix
     return pre[5:].split("/", 1)[0] if pre.startswith("s3://") else "<bucket>"
@@ -103,6 +102,53 @@ def _scaling_summary(rows: list[dict]) -> list[dict]:
                 row.update(vs_full=round(t / t0, 2))
             out.append(row)
     return out
+
+
+PILLARS = ["freshness", "volume", "schema", "distribution", "lineage", "pipeline"]
+_RANK = {"PASS": 0, "WARN": 1, "FAIL": 2}
+
+
+def _pillars(run: dict) -> dict:
+    out = {}
+    for p in PILLARS:
+        st = [c["status"] for c in run.get("checks", []) if c["pillar"] == p]
+        out[p] = max(st, key=lambda s: _RANK.get(s, 0)) if st else "N/A"
+    return out
+
+
+def _schedule(run: dict, now: datetime) -> dict:
+    """Lô có đến đúng hạn không: chỉ xét khi đặt pipeline_run.schedule_minutes trong configs/data_slos.yaml."""
+    limit = run.get("max_gap_minutes")
+    try:
+        gap = (now - datetime.fromisoformat(run["finished_at"])).total_seconds() / 60
+    except (KeyError, TypeError, ValueError):
+        return {"enabled": False}
+    return {"enabled": bool(limit), "minutes_since_last": round(gap, 1), "limit_minutes": limit,
+            "late": bool(limit) and gap > limit}
+
+
+@router.get("/observability")
+def observability():
+    """Giám sát dữ liệu: nhật ký chấm từng lô Gold do pipeline ghi (observability/gate.py), nguyên nhân, tác động,
+    khắc phục. Chưa có lượt chạy thật thì dùng nhật ký DEMO (artifacts/demo_observability) và ghi rõ."""
+    real, demo_dir = RESULTS / "observability" / "pipeline", REPO_ROOT / "artifacts" / "demo_observability"
+    demo = not any(real.glob("*.json"))
+    now = datetime.now(timezone.utc)
+    batches = []
+    for p in sorted((demo_dir if demo else real).glob("*.json")):
+        doc = _json(p)
+        if not doc or not doc.get("runs"):
+            continue
+        runs = [{**r, "pillars": _pillars(r)} for r in reversed(doc["runs"])]
+        batches.append({"key": doc["key"], "task": doc["task"], "synthetic": demo or doc["key"].endswith("_synthetic"),
+                        "schedule": _schedule(runs[0], now), "runs": runs})
+    ev = (_json(RESULTS / "observability" / "incidents_summary.json") or {}).get("overall")
+    evaluation = None
+    if ev:
+        evaluation = {k: ev.get(k) for k in ("n_incidents", "n_scenarios", "detected", "mttd_min", "mttdiag_s", "top1",
+                                             "clean_batches")}
+        evaluation["false_alarm_rate"] = (ev.get("false_alarm_rate") or {}).get("ours")
+    return _clean({"demo": demo and bool(batches), "batches": batches, "evaluation": evaluation})
 
 
 @router.get("/models")

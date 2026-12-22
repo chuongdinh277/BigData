@@ -17,7 +17,7 @@ ROWS = 1500
 @pytest.fixture(scope="module")
 def setup():
     slos = copy.deepcopy(load_slos())
-    slos["reference"]["psi_null_boot"] = 60          # nhanh hơn cho test
+    slos["reference"]["psi_null_boot"] = 60
     c = Contract.load("p1")
     ref, ref_df = build_reference(c, slos, 3, ROWS)
     return slos, c, ref
@@ -74,10 +74,9 @@ def test_incident_detected_and_diagnosed(setup, sc):
     assert inc.top_causes[0] == sc.true_cause, (sc.name, inc.top_causes)
     assert inc.remediation
     assert inc.ttdiag_min is not None and inc.ttdiag_min >= 0
-    if sc.fn is None:      # lô trễ: phát hiện sau hạn + dung sai SLO, trong một chu kỳ kiểm tra
+    if sc.fn is None:
         lim = slos["slos"]["freshness"]["max_delay_minutes"] + slos["batch"]["freshness_poll_minutes"]
-        assert slos["slos"]["freshness"]["max_delay_minutes"] < inc.ttd_min <= lim + 0.01   # + thời gian tính
-    # cổng hiện có (B0) không bao giờ phát hiện sớm hơn hệ đề xuất
+        assert slos["slos"]["freshness"]["max_delay_minutes"] < inc.ttd_min <= lim + 0.01
     if first["B0_gates"] is not None:
         assert first["ours"] <= first["B0_gates"]
 
@@ -128,7 +127,7 @@ def test_incident_log_mttd():
     t = pd.Timestamp("2180-01-01")
     log.add(Incident("a", "s", "x", t, t + pd.Timedelta(minutes=10), t + pd.Timedelta(minutes=10, seconds=6), top_causes=["x"]))
     log.add(Incident("b", "s", "x", t, t + pd.Timedelta(minutes=30), t + pd.Timedelta(minutes=30, seconds=2), top_causes=["y", "x"]))
-    log.add(Incident("c", "s", "x", t))           # không phát hiện
+    log.add(Incident("c", "s", "x", t))
     s = log.summary().iloc[0]
     assert s["n"] == 3 and s["detected"] == pytest.approx(2 / 3)
     assert s["mttd_min"] == pytest.approx(20) and s["mttdiag_s"] == pytest.approx(4)
@@ -139,7 +138,7 @@ def test_spark_profile_matches_pandas(spark):
     from observability.profile import profile_spark
     c = Contract.load("p1")
     d, _, _ = clean_batch(c, 5, 2, 600)
-    d = pd.concat([d, d.iloc[:7]], ignore_index=True)        # 7 khoá lặp
+    d = pd.concat([d, d.iloc[:7]], ignore_index=True)
     edges = {"age": [60.0, 70.0, 80.0], "lactate_max": [1.0, 2.0, 3.0], "hr_mean": [80.0, 90.0]}
     pp = profile_pandas(d, c, edges)
     sdf = spark.createDataFrame(d.astype({"admittime": "datetime64[us]", "prediction_time": "datetime64[us]"}))

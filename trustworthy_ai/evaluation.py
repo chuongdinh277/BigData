@@ -67,7 +67,7 @@ def calibration_stats(y, p, weight=None, n_bins=10) -> dict:
     lp = logit(p)
     if len(np.unique(y[w > 0])) == 2:
         _, slope = fit_logistic_1d(lp, y, weight=w)
-        citl, _ = fit_logistic_1d(lp, y, offset=lp, fit_slope=False, weight=w)  # intercept khi slope cố định = 1
+        citl, _ = fit_logistic_1d(lp, y, offset=lp, fit_slope=False, weight=w)
     else:
         slope = citl = float("nan")
     obs = float(np.average(y, weights=w))

@@ -20,7 +20,6 @@ from ..schemas import PredictionOut, Task
 
 router = APIRouter()
 
-# Mỗi "kind" là một khóa trong results/trust/<task>/results.json (do ml.trust.run sinh ra)
 REPORT_KEYS = {
     "summary": ["task_name", "data_version", "run_id", "git_commit", "real_data", "dev", "chosen_model", "chosen_by",
                 "model_version", "n_features"],
@@ -35,7 +34,6 @@ REPORT_KEYS = {
     "drift": ["drift", "temporal_validation", "coding_drift", "maintenance"],
     "review": ["review_dev", "review_test", "confidence_validation_dev", "confidence_validation_test",
                "risk_coverage_dev", "risk_coverage_test", "capacity_dev", "review_rules_summary"],
-    # Lượt V2: kiểm định bổ sung trên tập test (mở lần hai dạng addendum, PR-AUC phải khớp lần đầu)
     "v2": ["addendum_consistency", "conformal_dev", "conformal_test", "confidence_by_reason_test", "capacity_queue_test",
            "subgroup_tests_test", "imputation_dev", "category_shift", "history_window_check"],
 }
@@ -102,7 +100,6 @@ def _results(task: str) -> dict:
     path = _results_dir(task) / "results.json"
     if not path.exists():
         raise HTTPException(404, f"Chưa có kết quả đánh giá cho {task}. Chạy: HG_TASK={task} python -m ml.trust.run")
-    # results.json do json.dumps ghi có thể chứa NaN (chỉ số không xác định) → đổi thành null khi trả API
     return json.loads(path.read_text(encoding="utf-8"))
 
 

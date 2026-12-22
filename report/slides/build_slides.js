@@ -1,10 +1,3 @@
-// HeartGuard AI — bản slide đầy đủ 26 slide; bản nộp 15 slide lấy từ đây qua build_slides_short.js, theo đúng bảy chương của cấu trúc báo cáo trong đề:
-//   1 Giới thiệu → 2 Cơ sở lý thuyết → 3 Mô hình hoá bài toán → 4 Giải pháp → 5 Thiết kế thực nghiệm → 6 Kết quả → 7 Kết luận.
-// Mỗi slide trình bày một thiết kế hoặc một kết quả: sơ đồ, bảng, công thức, biểu đồ, kèm số đo trên dữ liệu thật.
-//   npm install pptxgenjs@3.12.0
-//   python tools/build_report_assets.py          # (tuỳ chọn) xuất số liệu từ results/ → report/generated/slide_numbers.json
-//   node report/slides/build_slides.js report/HeartGuard_AI_Nhom11_DayDu.pptx
-// Số liệu: số THẬT trên MIMIC-IV, lấy từ report/generated/slide_numbers.json và các bảng trong report/generated/.
 const pptxgen = require("pptxgenjs");
 const fs = require("fs");
 const path = require("path");
@@ -17,17 +10,15 @@ const get = (p) => p.split(".").reduce((o, k) => (o == null ? undefined : o[k]),
 const vn = (x, d = 3) => (x == null || Number.isNaN(x) ? null : Number(x).toFixed(d).replace(".", ","));
 const pctv = (x, d = 1) => (x == null ? null : (100 * x).toFixed(d).replace(".", ",") + "%");
 
-// ---------------- màu ----------------
 const K = {
   indigo: "2E2B9F", ink: "1B1A5E", tint: "ECEBF7", text: "1F2233", muted: "6B7280", line: "C9CBD6",
   red: "B3261E", redTint: "FBECEB", orange: "C9781A", orangeTint: "FBF1E4", teal: "1F6F6A", tealTint: "E5F1EF",
   green: "2E7D32", grey: "6B7280", greyTint: "EEF0F3", white: "FFFFFF",
 };
 const FONT = "Calibri";
-// Thang cỡ chữ thống nhất: nội dung 13, chú thích 11, kết luận 15, số nổi bật 16
 const F = { body: 13, cap: 11, lead: 15, stat: 16 };
 const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
+pres.layout = "LAYOUT_WIDE";
 pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 pres.title = "HeartGuard AI — Nhóm 11";
 pres.author = "Nhóm 11";
@@ -48,7 +39,6 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({ title: "PLAIN", background: { color: K.white }, objects: [] });
 
-// ---------------- helpers ----------------
 let n = 0;
 const id = (p) => `${p}-${++n}`;
 const T = (s, t, o) => s.addText(t, { isTextBox: true, fontFace: FONT, color: K.text, valign: "top", margin: 0.06, objectName: id("t"), fontSize: F.body, ...o });
@@ -105,9 +95,8 @@ const hi = (s, x, y, w, h, txt) => {
 };
 const q = (t) => get(t) || {};
 const P1 = q("p1");
-const LX = 0.55, LW = 5.6, RX = 6.45, RW = 6.3;   // cột trái: cách làm · cột phải: kết quả
+const LX = 0.55, LW = 5.6, RX = 6.45, RW = 6.3;
 
-// ---------------- thanh mục lục: 7 chương của báo cáo, chương đang trình bày được tô màu ----------------
 const CHAPS = [["1", "Giới thiệu"], ["2", "Cơ sở"], ["3", "Bài toán"], ["4", "Giải pháp"], ["5", "Thực nghiệm"], ["6", "Kết quả"], ["7", "Kết luận"]];
 const CHC = { 1: K.indigo, 2: K.ink, 3: K.green, 4: K.teal, 5: K.orange, 6: K.red, 7: K.indigo };
 let CUR = "0", CURT = "Mở đầu";
@@ -126,13 +115,11 @@ const who = (s, name) => {
 const S = (title) => {
   const s = pres.addSlide({ masterName: "FRAME", sectionTitle: CURT });
   s.addText(title, { placeholder: "title" });
-  // số trang ghi bằng chữ thường (không dùng trường slideNumber) để Canva nhập vào vẫn giữ được
   s.addText(String(pres._slides.length), { x: 11.3, y: 7.22, w: 1.75, h: 0.28, fontSize: 10, color: K.white, fontFace: FONT, align: "right", valign: "middle", margin: 0 });
   return s;
 };
 const SEC0 = "Mở đầu", SECA = "A · Dữ liệu lớn", SECB = "B · Mô hình", SECC = "C · Độ tin cậy", SECD = "D · Hệ thống", SECE = "Kết quả";
 
-// ---------------- khối thiết kế: hộp, mũi tên, công thức ----------------
 const box = (s, x, y, w, h, title, sub, color = K.indigo, fill = K.white, code = false) => {
   const ts = code === true ? F.cap : F.body, ss = F.cap;
   rrect(s, x, y, w, h, fill, color, 1.5);
@@ -141,8 +128,6 @@ const box = (s, x, y, w, h, title, sub, color = K.indigo, fill = K.white, code =
       { x: x + 0.04, y, w: w - 0.08, h, align: "center", valign: "middle", margin: 0.03 });
   } else T(s, title, { x: x + 0.04, y, w: w - 0.08, h, fontSize: ts, bold: true, align: "center", valign: "middle", margin: 0.03 });
 };
-// mũi tên ngang (x1 < x2) hoặc dọc (y1 < y2); back = mũi tên đi ngược lại
-// vẽ bằng thân chữ nhật + đầu tam giác, không dùng đường thẳng: Canva nhập đường cao 0 thành nét nghiêng
 const arr = (s, x1, y1, x2, y2, color = K.indigo, back = false, dash) => {
   if (dash) return s.addShape(pres.shapes.LINE, { x: x1, y: y1, w: x2 - x1, h: y2 - y1, objectName: id("ar"), line: { color, width: 1.75, dashType: "dash", ...(back ? { beginArrowType: "triangle" } : { endArrowType: "triangle" }) } });
   const horiz = y1 === y2, TH = 0.024, HD = 0.1, L = horiz ? x2 - x1 : y2 - y1, body = Math.max(L - HD * 0.8, 0.01);
@@ -164,7 +149,6 @@ const formula = (s, x, y, w, h, lines, title = "CÔNG THỨC", color = K.indigo)
 const label = (s, t, x, y, w, color = K.indigo) => T(s, t, { x, y, w, h: 0.3, fontSize: F.body, bold: true, color, charSpacing: 1, margin: 0 });
 
 chapter("0");
-// ==================================================== 1. Bìa
 let s;
 s = pres.addSlide({ masterName: "PLAIN", sectionTitle: SEC0 });
 rrect(s, 0.55, 0.55, 12.2, 1.75, K.indigo);
@@ -178,7 +162,6 @@ T(s, [{ text: "MIMIC-IV v3.1 · Apache Spark trên AWS", options: { bullet: true
 T(s, "Tháng 12, 2026", { x: 0.55, y: 6.2, w: 12.2, h: 0.4, fontSize: 17, align: "center" });
 s.addNotes("Kính chào thầy cô. Nhóm 11 trình bày đề tài HeartGuard AI. Bài trình bày đi theo bảy chương của báo cáo: giới thiệu, cơ sở lý thuyết, mô hình hoá bài toán, giải pháp, thiết kế thực nghiệm, kết quả và kết luận.");
 
-// ==================================================== 2. Nội dung
 s = S("Nội dung trình bày");
 const AG = [
   ["1", "Giới thiệu", "Động lực, thách thức, khoảng trống, bài toán, mục tiêu, đóng góp", "3–4"],
@@ -201,7 +184,6 @@ AG.forEach(([k, t, d, pg], i) => {
 s.addNotes("Bài trình bày đi theo đúng bảy chương của cấu trúc báo cáo mà đề yêu cầu. Phần lớn thời gian dành cho chương 4 về giải pháp và chương 6 về kết quả.");
 
 chapter("1");
-// ==================================================== 3. Động lực
 s = S("Động lực, thách thức và khoảng trống nghiên cứu");
 who(s, "Đinh Văn Quốc Chưởng");
 label(s, "ĐỘNG LỰC: BA RỦI RO NỐI TIẾP SAU MỘT LẦN NHẬP VIỆN", 0.55, 1.3, 5.9, K.indigo);
@@ -227,7 +209,6 @@ T(s, [
 takeaway(s, "Chưa có hệ thống nối từ dữ liệu thô quy mô lớn tới thẻ dự đoán, với mỗi khâu được kiểm chứng trên dữ liệu thật.", 6.45);
 s.addNotes("Suy tim là nguyên nhân nhập viện hàng đầu ở người cao tuổi. Sau một lần nhập viện có ba rủi ro nối tiếp, mỗi rủi ro gắn với một quyết định cụ thể của khoa. Nguồn lực có hạn nên cần một công cụ xếp hạng nguy cơ đúng mức. Hai thách thức là quy mô dữ liệu, vượt khả năng một máy, và độ tin cậy, vì AUC không phát hiện được phần lớn các lỗi quan trọng. Các giải pháp hiện có giải quyết từng mảnh, chưa nối thành một hệ thống.");
 
-// ==================================================== 4. Mục tiêu
 s = S("Phát biểu bài toán, mục tiêu và đóng góp chính");
 who(s, "Đinh Văn Quốc Chưởng");
 label(s, "PHÁT BIỂU BÀI TOÁN", 0.55, 1.3, 6.4, K.indigo);
@@ -259,7 +240,6 @@ takeaway(s, "Mỗi mục tiêu được truy vết tới thành phần hệ th�
 s.addNotes("Bài toán gồm ba phần: xử lý phân tán không rò rỉ, dự đoán xác suất đã hiệu chuẩn cho ba kết cục, và bao quanh mỗi dự đoán bằng bằng chứng tin cậy. Bảy mục tiêu bên phải là yêu cầu của đề; báo cáo có bảng truy vết từng mục tiêu tới mã nguồn và kết quả. Bốn đóng góp chính được chứng minh ở các phần sau.");
 
 chapter("2");
-// ==================================================== 5. Cơ sở lý thuyết
 s = S("Cơ sở lý thuyết và công nghệ Big Data liên quan");
 who(s, "Đinh Văn Quốc Chưởng");
 label(s, "KHÁI NIỆM NỀN TẢNG", 0.55, 1.3, 5.6, K.ink);
@@ -281,7 +261,6 @@ label(s, "CÁC THÀNH PHẦN BIG DATA ĐƯỢC DÙNG", 6.45, 4.35, 6.3, K.ink);
 takeaway(s, "Spark được chọn vì cùng một mã chạy được từ một máy tới cụm nhiều máy, và kế hoạch thực thi kiểm chứng được.", 6.45);
 s.addNotes("Bên trái là bốn khái niệm nền tảng của phần độ tin cậy. Bên phải là so sánh các lựa chọn xử lý dữ liệu: pandas không nạp nổi dữ liệu, PostgreSQL như MIMIC-Extract chỉ chạy một máy, Dask khả thi nhưng ít công cụ quan sát. Spark được chọn vì đọc thẳng S3, tối ưu truy vấn bằng Catalyst và AQE, và chạy trên YARN của EMR mà không sửa mã.");
 
-// ==================================================== 6. Nghiên cứu liên quan
 s = S("Nghiên cứu liên quan và khoảng trống cần giải quyết");
 who(s, "Đinh Văn Quốc Chưởng");
 table(s, ["Nhóm giải pháp", "Đại diện", "Hạn chế", "HeartGuard AI giải quyết"], [
@@ -296,7 +275,6 @@ takeaway(s, "Mỗi giải pháp hiện có làm tốt một khâu; khoảng tr�
 s.addNotes("Bảng tóm tắt sáu nhóm giải pháp liên quan, hạn chế của từng nhóm và cách hệ thống của nhóm lấp khoảng trống. Thang điểm lâm sàng đơn giản nhưng kém chính xác; các mô hình học máy thường chỉ báo cáo AUC; pipeline MIMIC phổ biến chạy một máy. Đóng góp của nhóm là nối các khâu thành một hệ thống và kiểm chứng từng khâu.");
 
 chapter("3");
-// ==================================================== 7. Mô hình hoá
 s = S("Mô hình hoá bài toán: đầu vào, đầu ra, mục tiêu và ràng buộc");
 who(s, "Đinh Văn Quốc Chưởng");
 formula(s, 0.55, 1.3, 6.6, 2.05, [
@@ -327,7 +305,6 @@ takeaway(s, "Bài toán được đặc tả có hệ thống: đầu vào, đ�
 s.addNotes("Đặc trưng chỉ tổng hợp các sự kiện đã có trong hệ thống trước mốc dự đoán, tức thời điểm lưu storetime nhỏ hơn mốc. Mục tiêu tối ưu là PR-AUC, với ràng buộc hiệu chuẩn vì xác suất được hiển thị cho bác sĩ. Kiểm tra lineage là ràng buộc không rò rỉ ở mức từng giá trị. Mười hai tác vụ được ánh xạ tới bảy mục tiêu. Các giả định được kiểm tra bằng phân tích độ nhạy, và các ràng buộc đến từ thoả thuận dữ liệu và tài nguyên.");
 
 chapter("4");
-// ==================================================== 8. Tám lớp
 s = S("Ý tưởng: khung tám lớp kiểm chứng quanh mô hình");
 who(s, "Đinh Văn Quốc Chưởng");
 const LY2 = [
@@ -346,10 +323,8 @@ table(s, ["Lớp", "Giả thuyết lỗi (AUC không thấy)", "Phương pháp k
 takeaway(s, "Ba nguyên tắc: tính toán nặng đẩy về Spark, kiểm chứng thay vì tin, một nguồn sự thật cho báo cáo và ứng dụng.", 6.1);
 s.addNotes("Ý tưởng trung tâm: độ tin cậy là thuộc tính của cả hệ thống. Mỗi lớp được viết thành một giả thuyết về một lỗi ẩn mà AUC không thấy, kèm phương pháp kiểm chứng và một cổng tự động. Ba lớp đầu đứng trước mô hình, năm lớp sau đứng quanh mô hình. Kết quả của từng lớp được trình bày ở chương 6.");
 
-// ==================================================== 9. Kiến trúc
 s = S("Kiến trúc tổng thể: tách xử lý theo lượt khỏi phục vụ trực tuyến", SEC0);
 who(s, "Đinh Văn Quốc Chưởng");
-// người dùng
 [["Nhân viên y tế", 0.75], ["Người duyệt, quản trị", 2.55], ["Kỹ sư dữ liệu, ML", 5.85]].forEach(([t, x]) => {
   rrect(s, x, 1.22, 1.7, 0.42, K.greyTint, K.grey, 0.75);
   T(s, t, { x, y: 1.22, w: 1.7, h: 0.42, fontSize: F.cap, bold: true, align: "center", valign: "middle", margin: 0 });
@@ -387,7 +362,6 @@ label(s, "SÁU NGUYÊN TẮC KIẾN TRÚC", 9.05, 1.25, 3.7, K.indigo);
 takeaway(s, "Cập nhật mô hình chỉ cần thay biến MODEL_VERSION_*; các gói cũ được lưu giữ nên có thể quay lui ngay.", 6.3);
 s.addNotes("Đây là sơ đồ container theo mô hình C4. Bên trái là phần phục vụ trực tuyến chạy bằng Docker Compose trên EC2. Bên phải là phần xử lý theo lượt chạy Spark local[8] trên cùng EC2 hoặc trên cụm EMR. Hai phần không gọi trực tiếp nhau mà chỉ trao đổi qua S3: pipeline ghi Gold, phần huấn luyện ghi gói mô hình, API tải gói bằng IAM Role và kiểm SHA256 trước khi dùng. Sáu nguyên tắc bên phải là cơ sở của mọi quyết định thiết kế phía sau.");
 
-// ==================================================== 10. Data lake
 s = S("Tổ chức data lake trên S3 theo kiến trúc medallion", SECA);
 who(s, "Đoàn Thái Hùng", "A");
 table(s, ["Tầng", "Đường dẫn S3", "Định dạng, hạt", "Tạo bởi", "Quyền"], [
@@ -412,7 +386,6 @@ chip(s, 8.55, 4.35, 4.2, "6,2→3,5 GB", "dung lượng sau khi chuyển csv.gz 
 chip(s, 8.55, 5.17, 4.2, "11 bảng", "schema khai báo trước, không suy luận kiểu", K.indigo);
 s.addNotes("Dữ liệu được tổ chức thành bảy tầng trên S3, tầng sau sinh từ tầng trước. Bronze giữ nguyên bản csv.gz và chỉ đọc. Silver chuyển sang Parquet với schema khai báo trước; riêng labevents được phân vùng theo itemid để phục vụ lọc sớm. Gold chỉ được ghi qua staging khi cổng chất lượng PASSED. Bản chia và gói mô hình cũng nằm trên S3 và có mã băm. Hai bảng lớn nhất là chartevents 433 triệu dòng và labevents 158 triệu dòng.");
 
-// ==================================================== 11. Đặc trưng
 s = S("Xây dựng đặc trưng: luồng xử lý nhánh xét nghiệm của P1", SECA);
 who(s, "Đoàn Thái Hùng", "A");
 const dfd = [["3.1", "Lọc 20 itemid", "đẩy bộ lọc xuống Parquet", "61,94 tr"], ["3.2", "Join cohort", "theo subject_id, broadcast", "20,27 tr"], ["3.3", "Lọc cửa sổ", "[−6h, +24h] và storetime", "2,59 tr"],
@@ -441,7 +414,6 @@ chip(s, 10.55, 5.62, 2.2, "+28%", "thời gian khi tắt broadcast", K.red);
 takeaway(s, "Physical plan xác nhận thiết kế: số bước Exchange giảm từ 4 xuống 2 khi bật broadcast.", 6.5);
 s.addNotes("Đây là sơ đồ luồng dữ liệu mức 2 của tiến trình tạo đặc trưng, nhánh xét nghiệm P1, với số dòng đo thật trên mỗi luồng. Hai quyết định làm phễu chạy nhanh: lọc theo itemid trước khi join nhờ phân vùng Parquet, và broadcast bảng cohort nhỏ. Bảng bên trái là năm nhánh đặc trưng cùng cửa sổ thời gian; mọi cửa sổ đều kết thúc trước mốc dự đoán để không rò rỉ thông tin. Tắt broadcast làm job chậm từ 198,2 lên 253,4 giây.");
 
-// ==================================================== 12. Cổng chất lượng
 s = S("Lượt chạy và cổng chất lượng: chặn lỗi trước khi lan sang bước sau", SECA);
 who(s, "Đinh Văn Quốc Chưởng", "A");
 const runs = [["Lượt A", "Silver → Gold P1–P3", "st"], ["Cổng A", "Gold PASSED", "g"], ["Lượt B", "CV, chọn mô hình, L1–L8 trên dev", "st"], ["Cổng B", "không rò rỉ", "g"], ["Lượt D", "mở test một lần, đóng gói", "st"], ["Cổng D", "test_lock, gói đủ 11 tệp", "g"], ["Triển khai", "đổi MODEL_VERSION_*", "ok"]];
@@ -468,7 +440,6 @@ table(s, ["Xét nghiệm", "Bị đọc thành thiếu ở v1.0", "Khôi phục 
 takeaway(s, "Dataset v1.1 chuyển giá trị bị chặn thành số kèm cờ đánh dấu; kiểm thử trong CI ngăn lỗi tái diễn.", 6.5);
 s.addNotes("Dữ liệu thật đi qua bốn lượt nối tiếp; cuối mỗi lượt, check_results.py kiểm tra và lượt sau chỉ chạy khi lượt trước đạt. Mỗi lượt mất vài giờ nên cách làm này giúp phát hiện lỗi sớm. Cổng đã chặn thật hai sự cố. Thứ nhất, cổng lineage chặn một lần ghi Gold sai ngày 29/11. Thứ hai, khi soát tỷ lệ thiếu, nhóm phát hiện máy xét nghiệm ghi kết quả ngoài ngưỡng đo dưới dạng chuỗi; pipeline v1.0 coi đó là chưa làm xét nghiệm, làm mất 31,2% phép đo troponin. Mô hình trên v1.0 vẫn đạt chỉ số tốt, nên không chỉ số hiệu năng nào phát hiện được lỗi này.");
 
-// ==================================================== 13. Thuật toán
 s = S("Thuật toán: mô hình, luật chọn, hiệu chuẩn và ngưỡng");
 who(s, "Tôn Thiện Khoẻ");
 label(s, "LƯỚI ỨNG VIÊN", 0.55, 1.3, 6.1, K.teal);
@@ -499,7 +470,6 @@ T(s, "t_HIGH: F1 lớn nhất · t_MED: lớn nhất còn độ nhạy ≥ 0,80 
 takeaway(s, "Không dùng trọng số lớp vì làm Brier tăng 2–4 lần; xác suất được hiệu chỉnh ở bước hiệu chuẩn.", 6.45);
 s.addNotes("Mỗi họ mô hình được thử ba cấu hình và so với mốc Dummy và thang điểm lâm sàng. Luật chọn viết ra trước khi xem kết quả: mô hình phức tạp hơn chỉ được chọn khi khoảng tin cậy của chênh lệch PR-AUC, tính bằng bootstrap ghép cặp theo bệnh nhân, không chứa 0. Hiệu chuẩn được chọn bằng cross-fit để không bao giờ chấm trên dữ liệu đã học. Hai ngưỡng chia ba mức nguy cơ trên xác suất đã hiệu chuẩn.");
 
-// ==================================================== 14. API
 s = S("Tích hợp: API dự đoán, luồng xử lý một ca và cơ sở dữ liệu", SECD);
 who(s, "Bùi Anh Chiến", "D");
 label(s, "COMPONENT TRONG CONTAINER API", 0.55, 1.25, 7.3, K.teal);
@@ -541,7 +511,6 @@ T(s, "Mỗi lần chuyển trạng thái ghi đúng một dòng review_audit; tr
 takeaway(s, "API dùng chính thư viện trustworthy_ai của bước đánh giá, nên cờ và lời giải thích trùng khớp với kết quả đã kiểm chứng.", 6.5);
 s.addNotes("Container API gồm sáu router dùng chung các component xác thực, giới hạn tần suất, nạp mô hình và truy cập CSDL. Mỗi dự đoán đi qua sáu bước của ModelBundle: đưa về đúng lược đồ, đánh giá chất lượng đầu vào, tính xác suất đã hiệu chuẩn và độ lệch giữa năm mô hình fold, gắn cờ, xác định tập conformal và tính SHAP. Dự đoán, ca duyệt và nhật ký được ghi trong cùng một giao dịch. Bảng review_audit chỉ cho phép thêm dòng; trigger trong PostgreSQL chặn cả câu lệnh SQL viết tay.");
 
-// ==================================================== 15. Triển khai
 s = S("Triển khai trên AWS, tích hợp liên tục và bảo mật", SECD);
 who(s, "Đinh Văn Quốc Chưởng", "D");
 group(s, 0.55, 1.25, 6.3, 3.55, "AWS ap-southeast-2 · một tài khoản, cùng vùng để không mất phí truyền", K.ink);
@@ -576,7 +545,6 @@ takeaway(s, "Không tự động triển khai sau mỗi lần hợp nhất mã: 
 s.addNotes("Toàn bộ hạ tầng nằm trong một vùng AWS. Một máy EC2 làm hai việc: chạy pipeline Spark local[8] trong môi trường ảo và chạy ba container ứng dụng. Cụm EMR chỉ được tạo khi đo khả năng mở rộng và tự tắt, chi phí khoảng 0,6 USD mỗi giờ. Cùng một mã chạy trên ba môi trường: máy cá nhân với dữ liệu giả, CI và AWS. Bảo mật áp dụng theo lớp vì dữ liệu MIMIC-IV thuộc thoả thuận sử dụng dữ liệu DUA.");
 
 chapter("5");
-// ==================================================== 16. Môi trường
 s = S("Môi trường, bộ dữ liệu và kịch bản thực nghiệm");
 who(s, "Đoàn Thái Hùng");
 label(s, "MÔI TRƯỜNG", 0.55, 1.3, 6.1, K.orange);
@@ -603,7 +571,6 @@ steps(s, 6.95, 1.3, 5.8, "BỐN KỊCH BẢN, CHẠY THEO LƯỢT A → B → C 
 takeaway(s, "Tái lập được: cùng seed, sha256 bản chia tập; chạy lại trên tài khoản AWS mới cho cùng kết quả.", 6.45);
 s.addNotes("Thực nghiệm chạy trên một EC2 m5.2xlarge và một cụm EMR nhỏ. Dữ liệu là toàn bộ MIMIC-IV v3.1 thật. Bốn kịch bản tương ứng các lượt chạy: E1 đo hiệu năng và khả năng mở rộng, E2 chọn mô hình, E3 kiểm chứng độ tin cậy, E4 kiểm chứng hệ thống đã triển khai. Toàn bộ thí nghiệm đã được chạy lại trên một tài khoản AWS mới và cho cùng kết quả.");
 
-// ==================================================== 17. Quy trình đánh giá
 s = S("Quy trình đánh giá: chia theo bệnh nhân, dự đoán ngoài fold, test mở một lần", SECB);
 who(s, "Đinh Văn Quốc Chưởng", "B");
 label(s, "CHIA TẬP THEO BỆNH NHÂN, SEED 42", 0.55, 1.25, 7.4, K.orange);
@@ -632,7 +599,6 @@ label(s, "BỐN ĐƯỜNG RÒ RỈ VÀ CÁCH CHẶN", 8.25, 1.25, 4.5, K.orange)
 takeaway(s, "Mọi phân tích độ tin cậy dùng dự đoán ngoài fold; tập test chỉ dùng để báo cáo kết quả cuối cùng.", 6.4);
 s.addNotes("Một bệnh nhân có thể nhập viện nhiều lần; nếu chia theo lượt, cùng một người sẽ nằm ở cả train và test, làm kết quả cao hơn thực tế. Vì vậy nhóm hoán vị mã bệnh nhân với seed 42 rồi cắt 70/15/15. Trên tập phát triển, GroupKFold 5 fold cho mỗi lượt đúng một dự đoán ngoài fold, nên mọi phân tích độ tin cậy chạy được mà không chạm vào tập test. Tập test chỉ mở một lần ở lượt D và được ghi vào test_lock.json.");
 
-// ==================================================== 18. Đối chứng
 s = S("Phương pháp đối chứng và chỉ số đánh giá");
 who(s, "Đặng Thái Hà");
 table(s, ["Câu hỏi", "Đối chứng", "Đề xuất"], [
@@ -661,7 +627,6 @@ takeaway(s, "Mỗi giải pháp đề xuất đều có ít nhất một đối 
 s.addNotes("Bảng bên trái liệt kê đối chứng cho từng câu hỏi thực nghiệm, từ hạ tầng tới hàng đợi review. Bên phải là các chỉ số: PR-AUC là chỉ số chính vì tỷ lệ dương thấp, kèm lift để so giữa các bài; hiệu chuẩn đo bằng Brier, O/E, độ dốc và ECE; lợi ích lâm sàng bằng decision curve; drift bằng PSI; khả năng mở rộng bằng speedup và hiệu suất. Mọi khoảng tin cậy dùng bootstrap theo bệnh nhân.");
 
 chapter("6");
-// ==================================================== 19. Hiệu năng
 s = S("Hiệu năng xử lý và khả năng mở rộng", SECA);
 who(s, "Đoàn Thái Hùng", "A");
 table(s, ["Phép đo", "Cấu hình", "Kết quả"], [
@@ -688,7 +653,6 @@ chip(s, 11.05, 5.35, 1.7, "OOM", "pandas", K.red);
 takeaway(s, "Hiệu suất weak scaling còn 61% do phần tuần tự và shuffle; mở rộng ngang chỉ cần cho pipeline, ứng dụng chạy trên một máy.", 6.35);
 s.addNotes("Nhóm thiết kế năm phép đo. Đối chứng pandas cho thấy một máy 32 GB không nạp nổi labevents. Strong scaling giữ nguyên dữ liệu và tăng lõi: nhanh 3,51 lần với 8 lõi, phần tuần tự ước khoảng 18% theo định luật Amdahl. Weak scaling tăng dữ liệu cùng số lõi, hiệu suất còn 61% ở 8 lõi. Ablation cho thấy broadcast đóng góp 28%, còn AQE gần như không ảnh hưởng. Trên EMR, mỗi node một executor, cụm tự tắt sau khi đo.");
 
-// ==================================================== 20. Chất lượng mô hình
 s = S("Chất lượng phân tích: mô hình, hiệu chuẩn và tám lỗi ẩn");
 who(s, "Tôn Thiện Khoẻ");
 label(s, "KẾT QUẢ TRÊN TẬP TEST MỞ MỘT LẦN", 0.55, 1.3, 7.3, K.red);
@@ -710,7 +674,6 @@ chip(s, 8.15, 5.1, 4.6, "1,00–1,02", "O/E trên test ở cả ba bài, không 
 takeaway(s, "Hiệu chuẩn tốt ngay khi không dùng trọng số lớp; lựa chọn mô hình dựa trên kiểm định, không dựa trên một con số.", 6.45);
 s.addNotes("Bảng trên cùng là kết quả cuối trên tập test chỉ mở một lần, đủ bốn nhóm chỉ số đề yêu cầu. P1 đạt PR-AUC gấp 7 lần tỷ lệ nền. Đường cong hiệu chuẩn P1 bám sát đường chéo. Bảng dưới trả lời câu hỏi trung tâm: năm trong tám lỗi ẩn đã thật sự xảy ra trong dự án và đều bị lớp kiểm chứng tương ứng bắt, không phải bởi AUC.");
 
-// ==================================================== 21. Giải thích, nhóm con
 s = S("Chất lượng phân tích: giải thích, nhóm con và thiếu dữ liệu");
 who(s, "Bùi Anh Chiến");
 label(s, "KIỂM CHỨNG GIẢI THÍCH SHAP", 0.55, 1.3, 6.1, K.red);
@@ -739,7 +702,6 @@ chip(s, 6.95, 5.4, 5.8, "luôn gắn cờ", "ca thiếu xét nghiệm then chố
 takeaway(s, "Sau hiệu chỉnh đa so sánh, 42 cờ nhóm con còn 6 và đều có nguyên nhân; thiếu xét nghiệm xấu làm mô hình đánh giá thấp nguy cơ.", 6.45);
 s.addNotes("SHAP qua đủ bốn phép kiểm trên cả ba bài. Mười hai cột ngược chiều được phân tích bằng ba giả thuyết; ép đơn điệu làm giảm PR-AUC ở P1 và P3, nên chiều ngược mang thông tin thật. Về nhóm con, hiệu chỉnh Holm giảm 42 cờ thô còn 6, mỗi cờ còn lại đều có giải thích như rủi ro cạnh tranh ở P2. Khi giá trị xét nghiệm xấu bị thiếu, O/E lên 1,78, nên ca thiếu xét nghiệm then chốt luôn được gắn cờ.");
 
-// ==================================================== 22. Drift, review
 s = S("Chất lượng phân tích: drift và xem xét thủ công");
 who(s, "Đặng Thái Hà");
 label(s, "DRIFT THEO 5 GIAI ĐOẠN", 0.55, 1.3, 6.1, K.red);
@@ -765,7 +727,6 @@ T(s, [{ text: "Đo từng lý do riêng lẻ: ", options: { bold: true } }, { te
 takeaway(s, "Hiệu chỉnh intercept là biện pháp bảo trì rẻ nhất; hàng đợi phải cắt theo năng lực xem, không theo ngưỡng F1.", 6.45);
 s.addNotes("Tỷ lệ tử vong P1 tăng gấp đôi trong 12 năm. Bộ phân loại miền phân biệt lô đầu và lô cuối với AUC 0,99, nhưng ROC-AUC của P1 ở lô cuối vẫn 0,83, chỉ hiệu chuẩn lệch; hiệu chỉnh intercept đưa O/E từ 1,26 về 1,16. Bên phải, khi người duyệt chỉ xem 10% số ca có nguy cơ cao nhất, họ gặp gần 55% số ca tử vong. Dự đoán conformal đạt đúng độ phủ 90% cho cả lớp tử vong hiếm. Đánh giá từng lý do gắn cờ cho thấy chỉ hai lý do thật sự bắt ca mô hình kém.");
 
-// ==================================================== 23. Giám sát dữ liệu (MTTD, MTTDiag)
 s = S("Giám sát dữ liệu: phát hiện và chẩn đoán sự cố");
 who(s, "Đinh Văn Quốc Chưởng");
 label(s, "MỖI LÔ GOLD ĐI QUA NĂM BƯỚC", 0.55, 1.3, 6.1, K.red);
@@ -792,7 +753,6 @@ chip(s, 9.95, 5.0, 2.8, "56,9%", "ca mất dự đoán ước tính; thật 55,0
 takeaway(s, "Cổng sẵn có chỉ bắt 35% sự cố; giám sát theo SLO bắt 99%, phần lớn ngay khi lô đến, kèm nguyên nhân, tác động và việc cần làm.", 6.3);
 s.addNotes("Module observability giám sát từng lô Gold. Mỗi lô được tóm thành một hồ sơ cộng dồn được, không chứa dòng bệnh nhân, rồi kiểm tra theo Data SLO của sáu trụ cột: độ tươi mới, khối lượng, lược đồ, phân phối, nguồn gốc và sức khoẻ pipeline. Khi có vi phạm, bộ chẩn đoán xếp hạng 18 nguyên nhân, định vị tầng lỗi, ước tính bài toán và số ca bị ảnh hưởng và đưa ra việc cần làm. Vì MIMIC-IV là ảnh chụp tĩnh, nhóm mô phỏng luồng lô mỗi giờ trên Gold giả và gài 17 loại sự cố, mỗi loại 10 lần. Cổng chất lượng hiện có chỉ bắt 35%, thêm PSI quy ước được 59%, hệ đề xuất bắt 99,4% với 0,2% lô sạch bị báo nhầm. MTTD trung bình là 12,7 phút nhưng trung vị gần bằng 0: 14 trên 17 kịch bản bị bắt ngay khi lô đến, còn trung bình bị kéo lên bởi ba kịch bản chậm là lô trễ, tỷ lệ kết cục tăng và tuổi tăng. Với lô trễ, MTTD do SLO quyết định. Hạn chế: sự cố do chính nhóm thiết kế nên độ đúng chẩn đoán là cận trên.");
 
-// ==================================================== 24. SOTA
 s = S("So sánh với các phương pháp và giải pháp hiện có");
 who(s, "Đặng Thái Hà");
 label(s, "CÙNG DỮ LIỆU, CÙNG TẬP CON BỆNH NHÂN (DEV, NGOÀI FOLD)", 0.55, 1.3, 6.6, K.red);
@@ -818,7 +778,6 @@ block(s, 10.2, 4.7, 2.55, 1.6, "Hạn chế", "P2 hơn ít; chưa kiểm định
 takeaway(s, "Đề không yêu cầu vượt SOTA; nhóm có đối chứng phù hợp trên cùng dữ liệu và chỉ rõ ưu, nhược điểm.", 6.45);
 s.addNotes("So sánh công bằng duy nhất là trên cùng dữ liệu và cùng tập con bệnh nhân với các thang điểm đang dùng. Mô hình vượt GWTG-HF ở P1 và HOSPITAL, LACE ở P2 cả về PR-AUC lẫn ROC-AUC. Bên phải là số liệu công bố chỉ để tham khảo vì khác quần thể: P1 vượt mức khoảng 0,75 của GWTG-HF trên dữ liệu gốc, còn P2 nằm trong khoảng thường gặp của bài toán tái nhập viện, cho thấy giới hạn nằm ở bản chất bài toán.");
 
-// ==================================================== 25. Thảo luận
 s = S("Thảo luận, hạn chế và khả năng ứng dụng thực tiễn");
 who(s, "Đinh Văn Quốc Chưởng");
 block(s, 0.55, 1.3, 4.0, 4.9, "Bài học rút ra", "Kiểm tra dữ liệu phải là cổng bắt buộc: lỗi giá trị bị chặn không chỉ số hiệu năng nào thấy.\n\nHiệu chuẩn quan trọng ngang phân biệt: xác suất 30% phải nghĩa là 30%.\n\nMô hình phức tạp phải chứng minh giá trị bằng kiểm định ghép cặp.\n\nAblation “không đổi” phải kiểm bằng physical plan.", K.indigo, K.tint);
@@ -828,7 +787,6 @@ takeaway(s, "Drift dữ liệu mạnh chưa chắc làm hỏng mô hình: quyế
 s.addNotes("Bốn bài học chính của nhóm nằm bên trái. Ở giữa là các hạn chế được báo cáo trung thực. Bên phải là khả năng ứng dụng: hệ thống phù hợp nhất cho danh sách ưu tiên đầu ca của P1 và cho giám sát mô hình sau triển khai; để dùng ở bệnh viện Việt Nam cần ánh xạ dữ liệu, kiểm định ngoài và hiệu chỉnh lại.");
 
 chapter("7");
-// ==================================================== 26. Kết luận
 s = S("Kết luận và hướng phát triển");
 who(s, "Đinh Văn Quốc Chưởng");
 const hl2 = [
@@ -856,7 +814,6 @@ T(s, "Research prototype – not for clinical use", { x: 0.55, y: 6.55, w: 12.2,
 s.addNotes("Mỗi dòng là một kết quả định lượng cho một mục tiêu của đề. Đóng góp quan trọng nhất là coi độ tin cậy như thuộc tính của cả hệ thống, và năm trong tám lỗi ẩn đã thật sự xảy ra mà AUC không phát hiện. Hướng phát triển gồm mở rộng cụm, kiểm định ngoài và đánh giá với bác sĩ thật. Xin cảm ơn thầy cô, nhóm xin nhận câu hỏi.");
 
 if ((pres._slides || []).length && pres._slides.length !== TOTAL) console.warn("Số slide khác", TOTAL, pres._slides.length);
-// Canva không đọc nhãn trục kiểu nhiều cấp của pptxgenjs (hiện 1, 2, 3…): đổi về nhãn một cấp; bỏ luôn mục thư mục rỗng trong zip
 (async () => {
   const JSZip = require("jszip");
   const src = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));

@@ -101,13 +101,13 @@ from data_spark.common.session import get_spark, maybe_broadcast
 
 SCHEMA_PATH = REPO_ROOT / "contracts/gold_schema_p1.json"
 
-PRED_HOURS = 24  # prediction_time = admittime + 24h
+PRED_HOURS = 24
 
-LAB_BEFORE_HOURS = 6  # xét nghiệm lấy từ admittime - 6h
+LAB_BEFORE_HOURS = 6
 
 OMR_LOOKBACK_DAYS = 365
 
-LBS_TO_KG = 0.45359237  # omr_weight_last được quy đổi lb -> kg
+LBS_TO_KG = 0.45359237
 
 SPARK_TYPES = {
     "long": "long",
@@ -136,11 +136,6 @@ def _num(col):
     return F.when(col.rlike(r"^\s*-?\d+(\.\d+)?\s*$"), F.trim(col).cast("double"))
 
 
-# Giá trị bị chặn của máy xét nghiệm: "<0.01" (dưới ngưỡng phát hiện), ">60" (eGFR ngoại trú).
-# Đây là KẾT QUẢ CÓ THẬT, không phải dữ liệu thiếu. Trước Dataset v1.1, troponin T mất 31.2% phép đo
-# (24,073/77,209) vì valuenum rỗng ở các dòng "<0.01", và eGFR OMR thiếu 99.9% vì bỏ ">60".
-# Phân tích độ nhạy C6: bỏ hẳn phép đo có storetime NULL (mặc định giữ, xem D-014). Bật bằng
-# HG_DROP_NULL_STORETIME=1 hoặc cờ --drop-null-storetime của features.py.
 DROP_NULL_STORETIME = os.getenv("HG_DROP_NULL_STORETIME") == "1"
 
 CENSORED_RE = r"^\s*([<>]=?)\s*([0-9]*\.?[0-9]+)\s*$"
@@ -162,9 +157,6 @@ def parse_censored(df: DataFrame, value_col: str = "value", num_col: str = "valu
     return df.withColumn("censored", cens.cast("int")).withColumn(
         num_col, F.when(cens, _censored_num(F.col(value_col))).otherwise(F.col(num_col))
     )
-
-
-# --------------------------------------------------------------------------- kiểm tra itemid
 
 
 def verify_items(spark, root, fmt, items) -> list[str]:
@@ -225,9 +217,6 @@ def verify_items(spark, root, fmt, items) -> list[str]:
     return problems
 
 
-# --------------------------------------------------------------------------- quần thể nền
-
-
 def build_base(
     cohort: DataFrame,
     sample_frac=None,
@@ -239,7 +228,6 @@ def build_base(
         "prediction_time", F.expr(f"admittime + INTERVAL {PRED_HOURS} HOURS")
     )
 
-    # Quy tắc P1: còn nằm viện và chưa tử vong tại mốc dự đoán
 
     b = b.filter(
         (F.col("admittime") < F.col("prediction_time"))
@@ -256,7 +244,7 @@ def build_base(
             F.pmod(F.hash("subject_id"), F.lit(10000)) < int(sample_frac * 10000)
         )
 
-    if labels is not None:  # nhãn của Hà: giới hạn đúng tập P1 và lấy nhãn từ đó
+    if labels is not None:
 
         lab = labels.select(
             "hadm_id", F.col(label_col).cast("int").alias("label_mortality")
@@ -269,9 +257,6 @@ def build_base(
         b = b.withColumn("label_mortality", F.col("hospital_expire_flag").cast("int"))
 
     return b
-
-
-# --------------------------------------------------------------------------- nhân khẩu học + subgroup
 
 
 def demographics(base: DataFrame, icustays: DataFrame, dx: DataFrame) -> DataFrame:
@@ -349,9 +334,6 @@ def demographics(base: DataFrame, icustays: DataFrame, dx: DataFrame) -> DataFra
             "icd_version_group", F.coalesce(F.col("icd_version_group"), F.lit("ICD10"))
         )
     )
-
-
-# --------------------------------------------------------------------------- tiền sử
 
 
 def history(
@@ -453,7 +435,6 @@ def omr_features(base: DataFrame, omr: DataFrame) -> DataFrame:
         "v",
         F.when(F.col("metric") == "sbp", _num(F.split(val, "/").getItem(0)))
         .when(F.col("metric") == "weight_kg", _num(val) * LBS_TO_KG)
-        # eGFR ">60" là kết quả bình thường bị chặn trên, không phải thiếu (D-019)
         .when(F.col("metric") == "egfr", F.coalesce(_num(val), _censored_num(val)))
         .otherwise(_num(val)),
     )
@@ -486,9 +467,6 @@ def omr_features(base: DataFrame, omr: DataFrame) -> DataFrame:
     )
 
 
-# --------------------------------------------------------------------------- xét nghiệm
-
-
 def lab_window(
     labevents: DataFrame, base: DataFrame, strict_store: bool = True, censored: bool = True
 ) -> DataFrame:
@@ -517,7 +495,7 @@ def lab_window(
 
     if (
         strict_store
-    ):  # L5: kết quả phải có (storetime) tại mốc dự đoán; storetime NULL thì không kiểm được -> giữ
+    ):
 
         j = j.filter(
             (F.col("storetime").isNull() & F.lit(not DROP_NULL_STORETIME))
@@ -543,7 +521,6 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
     if not names:
         raise ValueError("feature_items.yaml không chứa cấu hình xét nghiệm")
 
-    # 1) Ánh xạ itemid -> lab + khoảng hợp lệ bằng một bảng cấu hình nhỏ.
     mapping = []
     seen = {}
     for name, config in lab_cfg.items():
@@ -556,16 +533,13 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
                         f"itemid {itemid} trùng ở lab '{seen[itemid]}' và '{name}'; "
                         "cần báo người phụ trách feature_items.yaml"
                     )
-                continue  # Không nhân bản các bản ghi do itemid lặp cùng một lab.
+                continue
             seen[itemid] = name
             mapping.append((itemid, name, low, high))
 
     if not mapping:
         raise ValueError("Cấu hình xét nghiệm không có itemid")
 
-    # Tạo bảng cấu hình bằng Spark SQL VALUES (không dùng Python RDD/cloudpickle).
-    # Python 3.14 + một số phiên bản PySpark cũ có thể PicklingError ngay tại
-    # spark.createDataFrame(list, schema) dù danh sách mapping rất nhỏ.
     def sql_str(value: str) -> str:
         return "'" + value.replace("'", "''") + "'"
 
@@ -584,8 +558,6 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
         "unit", F.coalesce(F.col("valueuom"), F.lit(""))
     )
 
-    # 2) Giữ nguyên cách xác định đơn vị chủ đạo: chỉ tính valuenum != NULL.
-    # Dữ liệu collect() ở đây rất nhỏ: số lab * số đơn vị đo, không phải dữ liệu EHR.
     counts = (
         sel.filter(F.col("valuenum").isNotNull())
         .groupBy("lab", "unit")
@@ -616,7 +588,6 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
         "SELECT * FROM VALUES " + units_values + " AS lab_units(lab, dominant_unit)"
     )
 
-    # 3) So sánh trực tiếp với cột cấu hình, tránh OR / CASE WHEN cho 20 labs.
     with_rules = sel.join(maybe_broadcast(units_df), "lab", "left")
     has_number = F.col("valuenum").isNotNull()
     unit_ok = F.col("dominant_unit").isNotNull() & (
@@ -653,7 +624,6 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
         for r in stats_rows
     }
 
-    # 4) Tính theo dạng long trước rồi pivot để không tổng hợp 60 CASE WHEN.
     good = tagged.filter((F.col("f_nonnum") + F.col("f_unit") + F.col("f_range")) == 0)
     per_lab_aggs = [
         F.min(F.struct("charttime", "valuenum")).getField("valuenum").alias("first"),
@@ -668,13 +638,11 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
         )
         suffixes.append("last")
     per_lab = good.groupBy("hadm_id", "lab").agg(*per_lab_aggs)
-    # Danh sách pivot tường minh bảo đảm có đủ các cột kể cả lab vắng mặt.
     wide = (
         per_lab.groupBy("hadm_id")
         .pivot("lab", names)
         .agg(*[F.first(s).alias(s) for s in suffixes])
     )
-    # Đặt lại thứ tự để khớp tên cột được hợp đồng Gold sử dụng.
     return (
         wide.select(
             "hadm_id",
@@ -682,9 +650,6 @@ def lab_features(lab_win: DataFrame, lab_cfg: dict, min_unit_share: float = 0.95
         ),
         stats,
     )
-
-
-# --------------------------------------------------------------------------- sinh hiệu ICU
 
 
 def vitals_features(
@@ -723,7 +688,7 @@ def vitals_features(
 
     conv = F.col("valuenum")
 
-    if "temperature" in vit_cfg:  # °F -> °C trước khi kiểm khoảng hợp lệ
+    if "temperature" in vit_cfg:
 
         conv = F.when(
             F.col("vital") == "temperature", (F.col("valuenum") - 32.0) * 5.0 / 9.0
@@ -761,9 +726,6 @@ def vitals_features(
     out = j.groupBy("hadm_id").agg(*aggs)
 
     return out, cols, {"n_raw": n_raw}
-
-
-# --------------------------------------------------------------------------- ghép + chuẩn hóa theo schema
 
 
 def schema_columns(schema: dict) -> list[tuple[str, str]]:
@@ -835,9 +797,6 @@ def assemble(
     assert not forbidden, f"Cột bị cấm xuất hiện: {forbidden}"
 
     return out
-
-
-# --------------------------------------------------------------------------- báo cáo
 
 
 def write_report(
@@ -918,9 +877,6 @@ def write_report(
     path.parent.mkdir(parents=True, exist_ok=True)
 
     path.write_text("\n".join(L), encoding="utf-8")
-
-
-# --------------------------------------------------------------------------- main
 
 
 def main() -> None:

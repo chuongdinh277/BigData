@@ -14,7 +14,6 @@ import numpy as np
 from observability.contract import Contract, STAGES, tasks_using
 from observability.monitor import FAIL, PASS, Reference
 
-# Hệ số đổi đơn vị hay gặp giữa phòng xét nghiệm Mỹ (mg/dL) và SI (Việt Nam, châu Âu)
 UNIT_FACTORS = {"creatinine": 88.4, "glucose": 0.0555, "bun": 0.357, "hemoglobin": 10.0, "albumin": 10.0,
                 "bilirubin": 17.1, "magnesium": 0.411, "troponin_t": 1000.0, "lactate": 9.0}
 
@@ -101,7 +100,6 @@ def diagnose(checks: list[dict], prof: dict, ref: Reference, manifest: dict | No
     if (t := _failing(checks, "label_invalid")):
         add("label_join_error", 9, f"{t[0]['observed']} nhãn ngoài {{0,1}}", [c.label])
 
-    # Khối lượng: định vị tầng đầu tiên lệch theo manifest
     if (v := _failing(checks, "row_count_deviation")):
         stage, ev = None, f"số dòng lệch {v[0]['observed']:+.0%} so với trung vị tham chiếu"
         sr = (manifest or {}).get("stage_rows", {})
@@ -114,7 +112,6 @@ def diagnose(checks: list[dict], prof: dict, ref: Reference, manifest: dict | No
         add("partial_load" if v[0]["observed"] < 0 else "duplicate_load", 7 if v[0]["status"] == FAIL else 4, ev,
             stage=stage)
 
-    # Thiếu tăng đột biến: một họ cột → lỗi đọc giá trị; nhiều họ cùng nguồn → mất bảng/join
     if (nu := _cols(checks, "null_rate_increase")):
         fam = Counter(c.family.get(x, x) for x in nu)
         src = Counter(c.source.get(x, "?") for x in nu)
@@ -123,7 +120,6 @@ def diagnose(checks: list[dict], prof: dict, ref: Reference, manifest: dict | No
         else:
             top = fam.most_common(1)[0][0]
             add("parse_failure", 7.5, f"họ {top}: tỷ lệ thiếu tăng ở {len(nu)} cột", nu)
-    # Ngoài khoảng: nếu tỷ số trung bình khớp hệ số đổi đơn vị → đổi đơn vị
     if (oo := _cols(checks, "out_of_range")):
         best = None
         for col in oo:
@@ -140,7 +136,6 @@ def diagnose(checks: list[dict], prof: dict, ref: Reference, manifest: dict | No
             add("unit_change", 8.8, f"{best[0]}: trung bình gấp {best[1]:.1f} lần tham chiếu, khớp hệ số {best[2]}", oo)
         else:
             add("out_of_range", 6.5, f"{len(oo)} cột vượt khoảng sinh lý", oo)
-    # Dịch chuyển phân phối không kèm lỗi định dạng
     if (ps := _cols(checks, "psi_over_null")):
         explained = set(_cols(checks, "out_of_range")) | set(_cols(checks, "null_rate_increase"))
         rest = [x for x in ps if x not in explained]
@@ -180,7 +175,7 @@ def impact(hyp: dict, prof: dict, ref: Reference, importance: dict[str, float] |
         affected = max((prof["num"][x]["oor"] for x in cols if x in prof["num"]), default=rows)
     elif hyp["cause"] == "duplicate_load":
         affected = prof["dup_keys"]
-    elif hyp["cause"] == "partial_load":          # ca lẽ ra phải có trong lô nhưng mất → mất dự đoán
+    elif hyp["cause"] == "partial_load":
         affected = max(ref.rows_median - rows, 0)
     else:
         affected = rows

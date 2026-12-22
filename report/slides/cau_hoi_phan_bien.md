@@ -17,7 +17,7 @@ Mỗi câu gồm bốn phần:
 
 ## Phần A. Kiến trúc hệ thống
 
-### Câu 1. Ứng dụng web chỉ chạy trên một máy EC2. Vậy dùng Spark và EMR có phải là "làm quá" không?
+### Câu 1. Ứng dụng web chỉ chạy trên một máy EC2. Vậy dùng Spark và EMR có cần thiết không?
 
 **Thầy muốn kiểm tra:** nhóm chọn công nghệ vì cần, hay vì muốn có tên công nghệ trong báo cáo.
 
@@ -27,7 +27,7 @@ Mỗi câu gồm bốn phần:
 - Nửa phục vụ chỉ dự đoán từng ca, nên một máy là đủ. Nhóm cố ý **không** dùng Spark ở đó.
 - EMR không chạy thường trực: chỉ bật khi cần đo hoặc chạy lại, rồi tắt ngay để tiết kiệm chi phí.
 
-**Câu chốt:** "Nhóm em dùng công cụ lớn đúng chỗ cần, và dùng công cụ nhỏ ở chỗ không cần."
+**Câu chốt:** "Spark được dùng cho pipeline dữ liệu; phần ứng dụng chạy trên một máy là đủ."
 
 **Người trả lời:** Hùng.
 
@@ -41,7 +41,7 @@ Mỗi câu gồm bốn phần:
 - Phần huấn luyện có thể tắt hoàn toàn (EMR tắt sau khi chạy) mà web vẫn chạy.
 - Đổi gói mới bằng biến MODEL_VERSION. Quay lui về gói cũ ngay lập tức vì gói cũ vẫn nằm trên S3.
 
-**Câu chốt:** "S3 là hợp đồng giữa hai nửa: bên này viết, bên kia đọc, không bên nào phụ thuộc bên kia còn sống."
+**Câu chốt:** "Hai phần của hệ thống chỉ trao đổi qua S3, nên có thể chạy và cập nhật độc lập."
 
 **Người trả lời:** Chưởng.
 
@@ -58,7 +58,7 @@ Mỗi câu gồm bốn phần:
 - Gói có 11 tệp; cổng D kiểm đủ tệp và đúng mã băm trước khi phát hành, API kiểm lại một lần nữa trước khi nạp.
 - API truy cập S3 bằng IAM Role, không có khoá bí mật nào nằm trong mã hay trong container.
 
-**Câu chốt:** "Một mô hình y tế bị sai im lặng nguy hiểm hơn một mô hình không chạy."
+**Câu chốt:** "Với mô hình y tế, nạp sai mà không có cảnh báo rủi ro hơn việc từ chối nạp."
 
 **Người trả lời:** Chưởng.
 
@@ -74,7 +74,7 @@ Mỗi câu gồm bốn phần:
 - Chính tầng Bronze đã cứu nhóm khi phát hiện lỗi troponin: nhóm quay về dữ liệu gốc và xây lại Dataset v1.1, không phải tải lại.
 - Về dung lượng: chuyển sang Parquet còn **giảm** từ 6,2 xuống 3,5 GB. Lưu trữ S3 rẻ hơn nhiều so với công sức tải lại hay mất dấu vết.
 
-**Câu chốt:** "Tầng dữ liệu là bảo hiểm cho những lỗi nhóm em chưa biết sẽ gặp, và nhóm em đã thật sự dùng đến nó."
+**Câu chốt:** "Việc giữ dữ liệu theo tầng cho phép tạo lại bản v1.1 khi phát hiện lỗi đọc giá trị."
 
 **Người trả lời:** Hùng.
 
@@ -88,7 +88,7 @@ Mỗi câu gồm bốn phần:
 - Nhóm đo được tối ưu nào có tác dụng: tắt broadcast làm job **chậm 28%**; tắt AQE gần như không ảnh hưởng.
 - Hướng cải thiện: giảm shuffle bằng cách phân vùng sớm theo khoá join; trên EMR thêm node thì đỡ tranh chấp bộ nhớ (1 lên 2 node nhanh 1,65 lần).
 
-**Câu chốt:** "Nhóm em không chỉ đo được tốc độ, mà giải thích được vì sao nó dừng ở đó."
+**Câu chốt:** "Kết quả đo phù hợp với định luật Amdahl, với phần tuần tự khoảng 18%."
 
 **Người trả lời:** Hùng.
 
@@ -102,7 +102,7 @@ Mỗi câu gồm bốn phần:
 - Dự đoán, ca duyệt và nhật ký được ghi trong **một giao dịch**: hoặc ghi đủ cả ba, hoặc không ghi gì, không có trạng thái nửa vời.
 - Trong y tế, câu hỏi "ai đã quyết định gì, lúc nào, dựa trên dự đoán nào" phải luôn trả lời được.
 
-**Câu chốt:** "Nhật ký mà sửa được thì không còn là nhật ký."
+**Câu chốt:** "Ràng buộc ở cơ sở dữ liệu áp dụng cho mọi cách truy cập, không chỉ qua API."
 
 **Người trả lời:** Chiến.
 
@@ -151,7 +151,7 @@ Mỗi câu gồm bốn phần:
 - Lỗi troponin được phát hiện chính nhờ bước soát tỷ lệ thiếu, không phải nhờ AUC.
 - Sau khi sửa, nhóm thêm test vào CI để lỗi này không thể quay lại.
 
-**Câu chốt:** "Nhóm em không dám nói là hết lỗi, nhưng có quy trình để lỗi lộ ra, và đã chứng minh quy trình đó bắt được lỗi thật."
+**Câu chốt:** "Nhóm em không khẳng định đã hết lỗi, nhưng có quy trình kiểm tra và quy trình này đã phát hiện lỗi trong quá trình thực hiện."
 
 **Người trả lời:** Chưởng.
 
@@ -165,7 +165,7 @@ Mỗi câu gồm bốn phần:
 3. **Chia theo bệnh nhân:** cùng một người không thể nằm ở cả train lẫn test.
 4. **Cổng nghi ngờ:** ROC-AUC trên 0,95 là cổng B chặn, vì kết quả quá tốt so với y văn thường là dấu hiệu rò rỉ.
 
-Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cuối, nên nhóm không thể vô tình tinh chỉnh theo test.
+Thêm vào đó, tập test bị khoá và chỉ mở ở cuối, sau khi đã chốt mô hình, nên nhóm không thể vô tình tinh chỉnh theo test.
 
 **Câu chốt:** "Rò rỉ không được chống bằng một lần kiểm tra, mà bằng thiết kế ngay từ đầu."
 
@@ -181,7 +181,7 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 - Cái chuyển được là **phương pháp**: khung tám lớp kiểm chứng, quy trình hiệu chuẩn lại, giám sát drift. Đó là những thứ một bệnh viện mới cần để biết mô hình có dùng được ở chỗ họ không.
 - Hướng tiếp theo: kiểm định ngoài trên eICU (nhiều bệnh viện); với bệnh viện mới thì hiệu chuẩn lại trên dữ liệu địa phương trước khi dùng.
 
-**Câu chốt:** "Nhóm em không bán một con số AUC, mà bán một quy trình để biết con số đó có còn đúng ở nơi khác không."
+**Câu chốt:** "Phần có thể áp dụng ở nơi khác là quy trình kiểm chứng và hiệu chuẩn lại, không phải trực tiếp các con số."
 
 **Người trả lời:** Chưởng.
 
@@ -213,7 +213,7 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 - Ở P1, chênh lệch so với mô hình thay thế là **+0,0079**, khoảng tin cậy [0,0038; 0,0117], không chứa 0, nên việc chọn có căn cứ.
 - Nếu khoảng tin cậy chứa 0, luật buộc nhóm chọn mô hình đơn giản hơn.
 
-**Câu chốt:** "Luật chọn viết trước giúp nhóm em không tự lừa mình bằng một con số may mắn."
+**Câu chốt:** "Luật chọn đặt trước giúp tránh chọn mô hình dựa trên chênh lệch ngẫu nhiên."
 
 **Người trả lời:** Khoẻ.
 
@@ -222,14 +222,14 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 **Thầy muốn kiểm tra:** hiểu sâu sự khác nhau giữa xếp hạng tốt và xác suất đúng.
 
 **Ý trả lời:**
-- Trọng số lớp và SMOTE làm mô hình "tưởng" ca dương phổ biến hơn thực tế, nên **thổi phồng xác suất**.
+- Trọng số lớp và SMOTE làm mô hình "tưởng" ca dương phổ biến hơn thực tế, nên **xác suất dự đoán cao hơn thực tế**.
 - Nhóm đã thử: trọng số lớp làm Brier **tăng 2 đến 4 lần**. Bác sĩ có thể thấy 40% trong khi thực tế chỉ khoảng 10%.
 - Mất cân bằng là vấn đề của **quyết định**, không phải của **xác suất**. Nhóm xử lý nó ở đúng chỗ:
   - đánh giá bằng PR-AUC thay vì chỉ accuracy;
   - đặt ngưỡng theo F1 và theo độ nhạy tối thiểu 0,80;
   - cắt hàng đợi theo năng lực người duyệt.
 
-**Câu chốt:** "Nhóm em giữ xác suất trung thực, và xử lý mất cân bằng ở bước ra quyết định."
+**Câu chốt:** "Nhóm em giữ xác suất đã hiệu chuẩn và xử lý mất cân bằng ở bước chọn ngưỡng."
 
 **Người trả lời:** Hà.
 
@@ -273,7 +273,7 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 - Hàng đợi được cắt theo **năng lực người duyệt**, không theo ngưỡng F1: bệnh viện quyết định xem được bao nhiêu phần trăm ca, hệ thống xếp ưu tiên trong phạm vi đó.
 - Hiệu quả đo được: xem 10% số ca bắt được **54,9%** ca tử vong; xem 20% bắt được gần 70%.
 
-**Câu chốt:** "Nhóm em thiết kế hệ thống theo sức của con người, chứ không bắt con người theo hệ thống."
+**Câu chốt:** "Số ca chuyển duyệt được giới hạn theo năng lực của người duyệt."
 
 **Người trả lời:** Hà.
 
@@ -287,7 +287,7 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 - **Nguyên nhân:** nhóm "chủng tộc UNKNOWN" có tử vong **gấp 3,4 lần**. Đây là ca cấp cứu nặng không kịp ghi thông tin, tức là dấu vết của **quy trình ghi chép**, không phải một nhóm dân số.
 - Nhóm **không bỏ qua** chênh lệch đó: nó được ghi vào báo cáo và các ca liên quan được gắn cờ. Với P2, nhóm thừa nhận mô hình kém hơn ở người cao tuổi (0,649 so với 0,717) do rủi ro cạnh tranh với tử vong, và ghi rõ là giới hạn của thiết kế nhãn.
 
-**Câu chốt:** "Tìm ra nguyên nhân không phải để bào chữa, mà để biết phải sửa ở đâu: ở mô hình hay ở dữ liệu."
+**Câu chốt:** "Việc tìm nguyên nhân cho biết cần điều chỉnh mô hình hay cách ghi dữ liệu."
 
 **Người trả lời:** Chiến.
 
@@ -304,7 +304,7 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 - Huấn luyện lại cần nhiều nhãn mới. Ở P3, nhãn 90 ngày phải chờ ba tháng mới có, nên càng khó.
 - Luật trong trang giám sát: lệch xác suất thì hiệu chỉnh; AUC giảm thật mới huấn luyện lại; thiếu nhãn thì thu thêm kết cục trước.
 
-**Câu chốt:** "Biết drift chưa đủ; phải biết loại drift nào thì chữa bằng cách nào, và nhóm em đo được điều đó."
+**Câu chốt:** "Mỗi loại drift cần biện pháp bảo trì khác nhau, và nhóm em đã so sánh ba biện pháp."
 
 **Người trả lời:** Chiến.
 
@@ -323,7 +323,7 @@ Thêm vào đó, tập test bị khoá và chỉ mở đúng một lần ở cu�
 - Hệ thống **tự nói ra khi nó không chắc**: cờ độ tin cậy thấp, tập conformal mơ hồ, thiếu xét nghiệm, ngoài phân phối.
 - **Thừa nhận:** người duyệt trong dự án chưa phải bác sĩ thật. Trước khi dùng thật cần thử nghiệm lâm sàng và phê duyệt theo quy định.
 
-**Câu chốt:** "Một mô hình y tế tốt không phải mô hình không bao giờ sai, mà là mô hình biết khi nào mình có thể sai và để lại dấu vết khi sai."
+**Câu chốt:** "Mô hình chỉ hỗ trợ; quyết định thuộc về người duyệt và mọi bước đều được ghi lại."
 
 **Người trả lời:** Chưởng.
 

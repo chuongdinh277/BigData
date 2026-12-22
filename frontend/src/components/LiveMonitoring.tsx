@@ -2,7 +2,6 @@ import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api, num, pct, Task } from "../api";
 import { DemoPill, ErrorBox, Kpis, Table } from "./ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 export const STATUS_CLS: Record<string, string> = {
   "ỔN ĐỊNH": "LOW",
@@ -14,7 +13,6 @@ export const STATUS_CLS: Record<string, string> = {
 const Status = ({ s }: { s: string }) => <span className={`pill ${STATUS_CLS[s] ?? "gray"}`}>{s}</span>;
 const LABEL_WAIT: Record<Task, string> = { p1: "khi ra viện", p2: "sau 30 ngày", p3: "sau 90 ngày" };
 
-/** Giám sát sau triển khai trên chính các dự đoán ứng dụng đã phục vụ: drift dữ liệu (ngay) + drift mô hình (khi có kết cục). */
 export default function LiveMonitoring({ task }: { task: Task }) {
   const [size, setSize] = useState(200);
   const [mode, setMode] = useState<"batch" | "day">("batch");

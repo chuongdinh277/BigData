@@ -9,21 +9,20 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Tầng pipeline theo thứ tự xuôi dòng; chẩn đoán tìm tầng đầu tiên có dấu hiệu lệch.
 STAGES = ["bronze", "silver", "cohort", "features", "gold"]
 
 
 @dataclass
 class Contract:
     task: str
-    columns: dict[str, str]                       # tên cột → kiểu khai báo (long, int, double, string, timestamp)
+    columns: dict[str, str]
     label: str
     primary_key: list[str]
     forbidden: list[str]
     features: list[str]
     ranges: dict[str, tuple[float, float]] = field(default_factory=dict)
-    source: dict[str, str] = field(default_factory=dict)   # cột → bảng nguồn MIMIC-IV
-    family: dict[str, str] = field(default_factory=dict)   # cột → họ đặc trưng (creatinine, hr, hx_...)
+    source: dict[str, str] = field(default_factory=dict)
+    family: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def load(cls, task: str = "p1") -> "Contract":

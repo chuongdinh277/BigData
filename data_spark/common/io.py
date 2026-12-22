@@ -14,7 +14,6 @@ from pyspark.sql import functions as F
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Cột cần dùng và kiểu đích. Chỉ ép kiểu những cột này; cột khác giữ dạng string.
 TABLE_SPECS: dict[str, dict] = {
     "patients": {"module": "hosp", "cols": {
         "subject_id": "long", "gender": "string", "anchor_age": "int",

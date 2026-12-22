@@ -1,9 +1,10 @@
-\begin{table*}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{AUC bộ phân loại miền khi bỏ dần đặc trưng nghi do cách ghi dữ liệu}\label{tab:drift_attribution}
+\caption{AUC của bộ phân loại miền khi bỏ dần các đặc trưng nghi chịu ảnh hưởng của cách ghi dữ liệu}\label{tab:drift_attribution}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrrrr}
 \toprule
-Bài & \multicolumn{1}{c}{Giai đoạn} & \multicolumn{1}{c}{Đủ} & \multicolumn{1}{c}{Bỏ tiền sử không giới hạn} & \multicolumn{1}{c}{Bỏ thêm mã hành chính + ICD} \\
+Bài & \multicolumn{1}{c}{Giai đoạn} & \multicolumn{1}{c}{Đủ} & \multicolumn{1}{c}{Bỏ tiền sử} & \multicolumn{1}{c}{Bỏ thêm mã} \\
 \midrule
 P1 & 2011--2013 & 0,732 & 0,714 & 0,688 \\
  & 2014--2016 & 0,863 & 0,838 & 0,800 \\
@@ -21,4 +22,6 @@ P3 & 2011--2013 & 0,741 & 0,727 & 0,707 \\
  & 2020--2022 & 0,990 & 0,983 & 0,959 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Bỏ tiền sử: bỏ các cột tiền sử không giới hạn thời gian. Bỏ thêm mã: bỏ thêm các mã hành chính và mã ICD.}
+\end{table}

@@ -1,0 +1,34 @@
+\documentclass[border=0pt]{standalone}
+\input{common}
+\begin{document}\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{8.5}{10.5}\selectfont, text=ink]
+\path[use as bounding box] (0,0) rectangle (18.1,7.9);
+\node[hdr] at (0,7.9) {KHỐI LƯỢNG ĐÃ HOÀN THÀNH, CÓ SỐ ĐO};
+\foreach \k/\x/\y/\c/\p/\v/\t in {
+ 1/0/5.55/navy/pnavy/{606,6 tr}/{dòng, 10 bảng MIMIC-IV trên S3},
+ 2/2.95/5.55/navy/pnavy/{80.746}/{lượt nhập viện, 3 bài toán},
+ 3/5.9/5.55/navy/pnavy/{114--146}/{đặc trưng mỗi lượt, có lineage},
+ 4/0/3.45/teal/pteal/{27}/{cấu hình mô hình: 3 họ × 3 cách × 3 bài},
+ 5/2.95/3.45/teal/pteal/{8 lớp}/{kiểm chứng; phát hiện 5 loại lỗi},
+ 6/5.9/3.45/teal/pteal/{13 trục}/{nhóm bệnh nhân, hiệu chỉnh Holm},
+ 7/0/1.35/orng/porng/{170}/{sự cố dữ liệu mô phỏng, 17 kịch bản},
+ 8/2.95/1.35/orng/porng/{213/213}/{test tự động; 17/17 kiểm tra triển khai},
+ 9/5.9/1.35/orng/porng/{25 trang}/{báo cáo IEEE, 56 bảng, 30 hình}}{
+ \fill[\p] (\x,\y) rectangle ++(2.8,1.85);
+ \fill[\c] (\x,\y) rectangle ++(0.09,1.85);
+ \node[anchor=north west, font=\fontsize{15}{17}\selectfont\bfseries, text=\c] at (\x+0.25,\y+1.68) {\v};
+ \node[anchor=north west, text width=2.45cm, font=\fontsize{7.5}{9}\selectfont, text=gry] at (\x+0.25,\y+0.95) {\t};}
+\node[hdr] at (9.25,7.9) {PHÂN CÔNG THEO TÁC VỤ V1--V13 VÀ THỰC NGHIỆM E1--E4};
+\foreach \r/\n/\v/\d/\c in {
+ 0/{Đinh Văn Quốc Chưởng}/{V3 V4 V5 V13 E4}/{kiến trúc; Silver--Gold; cổng chất lượng, lineage; chia tập; giám sát sự cố; vận hành AWS}/navy,
+ 1/{Đoàn Thái Hùng}/{V1 E1}/{nạp Bronze; Bronze--Silver; phễu labevents; đo hiệu năng Spark trên EC2, EMR}/teal,
+ 2/{Đặng Thái Hà}/{V2 V7 V11}/{cohort và nhãn; thang điểm lâm sàng; hiệu chuẩn, ngưỡng; quy trình duyệt ca}/orng,
+ 3/{Tôn Thiện Khoẻ}/{V6 V8 V12}/{ba họ mô hình; Optuna; CV, bootstrap; mở test; đóng gói; SHAP}/red,
+ 4/{Bùi Anh Chiến}/{V9 V10 V12}/{nhóm con; drift; độ nhạy; API, PostgreSQL, web, Docker}/grn}{
+ \pgfmathsetmacro\yy{7.4-\r*1.42}
+ \fill[lbg] (9.25,\yy-1.32) rectangle (18.1,\yy);
+ \fill[\c] (9.25,\yy-1.32) rectangle (9.34,\yy);
+ \node[anchor=north west, font=\fontsize{8.5}{10}\selectfont\bfseries] at (9.5,\yy-0.12) {\n};
+ \node[anchor=north east, font=\fontsize{7.5}{9}\selectfont\bfseries, text=\c] at (17.95,\yy-0.14) {\v};
+ \node[anchor=north west, text width=8.2cm, font=\fontsize{7.5}{9}\selectfont, text=gry] at (9.5,\yy-0.52) {\d};}
+\node[anchor=west, font=\fontsize{9}{11}\selectfont\bfseries] at (0,0.18) {$\rightarrow$ Mỗi phần việc có kết quả đo được và có người phụ trách.};
+\end{tikzpicture}\end{document}

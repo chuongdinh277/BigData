@@ -76,12 +76,10 @@ from trustworthy_ai.subgroup import (RELEVANCE, add_subgroup_columns, fairness_g
                                      worst_group_analysis)
 
 LOG = logging.getLogger("heartguard.stage5")
-# Bài toán chọn bằng HG_TASK (ml/common/config.py); mỗi bài có Gold, split, gói mô hình riêng.
 DEFAULT_GOLD = f"{data_root()}/gold/{TASK}/v1/"
 DEFAULT_SPLIT = f"{data_root()}/splits/{TASK}/v1/split_manifest.json"
-# Split đã khóa (D-013). P2/P3 khóa khi nhóm tạo split v1 và ghi sha256 vào decision_log.
-LOCKED_SPLIT_SHA256 = {t: locked_split_sha256(t) for t in ("p1", "p2", "p3")}  # configs/splits.yaml
-S3_ARTIFACTS = f"{data_root()}/model-artifacts/{TASK}"   # HG_DATA_ROOT: thư mục cục bộ
+LOCKED_SPLIT_SHA256 = {t: locked_split_sha256(t) for t in ("p1", "p2", "p3")}
+S3_ARTIFACTS = f"{data_root()}/model-artifacts/{TASK}"
 TASK_NAMES = {"p1": "P1 — tử vong trong viện (mốc +24h)",
               "p2": "P2 — tái nhập viện 30 ngày (mốc xuất viện)",
               "p3": "P3 — tử vong 90 ngày sau xuất viện (mốc xuất viện)"}
@@ -90,13 +88,9 @@ RESULTS = {"XGBoost": "results/models/xgboost.csv", "LightGBM": "results/models/
            "LogisticRegression": "results/models/logistic.csv"}
 LEARNING_FRACTIONS = (0.05, 0.10, 0.25, 0.50, 1.0)
 REVIEW_CAPACITIES = (0.05, 0.10, 0.15, 0.20)
-# P2/P3: nếu có file results_<task>.csv (Optuna riêng cho bài đó) thì dùng, không thì dùng tham số GĐ4 của P1.
 DROP_KEYS = {"n_jobs", "random_state", "objective", "tree_method", "max_iter", "n_trials", "solver", "verbosity"}
 
 
-# ----------------------------------------------------------------------------------------------
-# Ứng viên
-# ----------------------------------------------------------------------------------------------
 def best_params(model: str) -> dict:
     """Tham số Optuna tốt nhất của GĐ4 (dòng *optuna* có PR-AUC cao nhất)."""
     path = REPO_ROOT / RESULTS[model]
@@ -128,9 +122,6 @@ def candidate_pipelines(df: pd.DataFrame, feats: list[str], jobs: int, names: li
     return out
 
 
-# ----------------------------------------------------------------------------------------------
-# Các bước
-# ----------------------------------------------------------------------------------------------
 def make_folds(y, groups, k: int) -> np.ndarray:
     folds = np.full(len(y), -1)
     sgkf = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=SEED)
@@ -181,7 +172,6 @@ def temporal_validation(pipe, X, y, period, groups, method: str, k: int) -> dict
         row = {"period": per, "n": int(te.sum()), "n_pos": int(yy.sum()), "positive_rate": m["positive_rate"],
                "roc_auc": m["roc_auc"], "pr_auc": m["pr_auc"], "pr_auc_lift": m["pr_auc_lift"], "brier": m["brier"],
                "ece": m["ece"], "oe_ratio": m["oe_ratio"], "mean_predicted": m["mean_predicted"]}
-        # Biện pháp: hiệu chỉnh lại intercept trên nửa bệnh nhân của giai đoạn, đánh giá nửa còn lại
         subj = np.unique(groups[te])
         half = set(rng.choice(subj, size=len(subj) // 2, replace=False).tolist())
         a_mask = np.array([g in half for g in groups[te]])
@@ -228,7 +218,6 @@ def sensitivity_analyses(dev: pd.DataFrame, y, p_cal, pipe, X, folds, skip_extra
         drop = [c for c in X.columns if c.endswith("_missing") or c.startswith("n_lab_tests")]
         keep = [c for c in X.columns if c not in drop]
         if drop and keep:
-            # C5: bỏ đặc trưng "hành vi bệnh viện" (số lần xét nghiệm, cờ thiếu) rồi CV lại cùng fold
             num, cat = split_feature_types(X, keep)
             from ml.common.runner import make_preprocessor
             pipe5 = clone(pipe)
@@ -320,7 +309,6 @@ def git_commit() -> str:
         return "unknown"
 
 
-# ----------------------------------------------------------------------------------------------
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="GĐ5: độ tin cậy + chọn mô hình + test một lần + đóng gói")
     ap.add_argument("--gold", default=DEFAULT_GOLD)
@@ -359,7 +347,7 @@ def main(argv=None) -> int:
         a.n_boot, a.subgroup_boot, a.repeats, a.shap_sample = 100, 30, 1, 1500
     null_boot = 10 if a.quick else 50
 
-    real = is_real_data(a.gold)   # S3, hoặc thư mục HG_DATA_ROOT trên máy cá nhân
+    real = is_real_data(a.gold)
     if a.synthetic and real:
         raise SystemExit("--synthetic không dùng với dữ liệu thật (S3 / HG_DATA_ROOT)")
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -369,7 +357,6 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     lock_path = (docs_real / "test_lock.json") if real else out / "test_lock.json"
 
-    # ---------- dữ liệu ----------
     LOG.info("Đọc Gold và split...")
     df = load_gold(a.gold)
     manifest = load_manifest(a.split)
@@ -401,7 +388,6 @@ def main(argv=None) -> int:
          "dev": {"rows": len(dev), "patients": int(dev[GROUP_KEY].nunique()), "positives": int(y.sum())}}
     folds = make_folds(y, g, a.folds)
 
-    # ---------- 1. CV + chọn mô hình ----------
     cands = candidate_pipelines(df, feats, a.jobs, a.candidates)
     cvs, cv_table = {}, {}
     for name, (pipe, params) in cands.items():
@@ -410,7 +396,7 @@ def main(argv=None) -> int:
         cv_table[name] = {**summarize_cv(cvs[name]), "params": params}
     chosen = a.model or max(cv_table, key=lambda m: cv_table[m]["pr_auc_mean"])
     best_pf = pd.DataFrame(cv_table[chosen]["per_fold"])["pr_auc"].to_numpy()
-    for name in cv_table:  # chênh lệch ghép cặp theo fold so với mô hình được chọn
+    for name in cv_table:
         d = best_pf - pd.DataFrame(cv_table[name]["per_fold"])["pr_auc"].to_numpy()
         cv_table[name]["pr_auc_diff_vs_chosen_mean"] = float(d.mean())
         cv_table[name]["pr_auc_diff_vs_chosen_sd"] = float(d.std(ddof=1)) if len(d) > 1 else float("nan")
@@ -435,7 +421,6 @@ def main(argv=None) -> int:
     R["best_by_cv"] = max(cv_table, key=lambda m: cv_table[m]["pr_auc_mean"])
     LOG.info("Chọn mô hình: %s", chosen)
 
-    # ---------- 2. Hiệu chỉnh + ngưỡng ----------
     calib = {}
     for name, cv in cvs.items():
         method, rep = select_calibrator(cv["oof"], y, folds)
@@ -445,8 +430,8 @@ def main(argv=None) -> int:
     R["calibration"] = calib
     method = calib[chosen]["method"]
     p_raw = cvs[chosen]["oof"]
-    p_cal = crossfit_calibrate(p_raw, y, folds, method)   # trung thực, dùng cho mọi phân tích trên dev
-    calibrator = Calibrator(method).fit(p_raw, y)          # bộ hiệu chỉnh cuối cho gói mô hình
+    p_cal = crossfit_calibrate(p_raw, y, folds, method)
+    calibrator = Calibrator(method).fit(p_raw, y)
     R["reliability_dev"] = {"raw": calibration_stats(y, p_raw)["bins"], "calibrated": calibration_stats(y, p_cal)["bins"]}
     thresholds = choose_thresholds(y, p_cal)
     R["thresholds"] = thresholds
@@ -455,7 +440,6 @@ def main(argv=None) -> int:
     lv = risk_level(p_cal, thresholds)
     R["dev_risk_level_mortality"] = {k: float(y[lv == k].mean()) for k in ("LOW", "MEDIUM", "HIGH") if (lv == k).any()}
 
-    # ---------- 2b. Mốc so sánh + learning curve + lợi ích lâm sàng ----------
     LOG.info("Mốc so sánh (Dummy, thang điểm lâm sàng)...")
     R["baselines_dev"] = evaluate_baselines(dev, y, TASK, p_model=p_cal)
     lo, hi = DEFAULT_DCA_RANGE[TASK]
@@ -469,7 +453,6 @@ def main(argv=None) -> int:
         LOG.info("Learning curve...")
         R["learning_curve"] = learning_curve(cands[chosen][0], X, y, g, folds)
 
-    # ---------- mô hình cuối ----------
     final_pipe = cands[chosen][0]
     LOG.info("Huấn luyện mô hình cuối trên train+validation...")
     final = clone(final_pipe).fit(X, y)
@@ -477,7 +460,6 @@ def main(argv=None) -> int:
     background = X.sample(min(2000, len(X)), random_state=SEED) if chosen == "LogisticRegression" else None
     std_dev = np.column_stack([calibrator.transform(m.predict_proba(X)[:, 1]) for m in fold_models]).std(axis=1)
 
-    # ---------- 3. SHAP ----------
     LOG.info("SHAP...")
     sample = X.sample(min(a.shap_sample, len(X)), random_state=SEED)
     expl = Explainer(final, background)
@@ -502,7 +484,6 @@ def main(argv=None) -> int:
         LOG.info("Thí nghiệm ràng buộc đơn điệu theo y văn...")
         R["shap"]["monotone_experiment"] = monotone_experiment(final_pipe, X, y, folds, g, p_raw, min(a.n_boot, 500))
 
-    # ---------- 4. Thiếu dữ liệu ----------
     LOG.info("Độ bền khi thiếu dữ liệu...")
 
     def oof_predict(Xm):
@@ -520,7 +501,6 @@ def main(argv=None) -> int:
         LOG.info("So sánh cách xử lý dữ liệu thiếu (median/cờ, NaN gốc, MICE)...")
         R["imputation_dev"] = imputation_comparison(final_pipe, X, y, folds)
 
-    # ---------- 5. Nhóm bệnh nhân ----------
     LOG.info("Phân tích nhóm bệnh nhân...")
     sg = add_subgroup_columns(dev, missing_fraction(X))
     sg_table = subgroup_table(sg, y, p_cal, g, thresholds["medium_high"], n_boot=a.subgroup_boot)
@@ -530,7 +510,6 @@ def main(argv=None) -> int:
     R["subgroup_tests_dev"] = subgroup_tests(sg, y, p_cal)
     R["worst_group_dev"] = worst_group_analysis(sg, y, p_cal, folds, missing_fraction(X), sg_table)
 
-    # ---------- 6. Drift ----------
     LOG.info("Drift theo giai đoạn...")
     periods = period_order(period)
     ref_p = periods[0]
@@ -567,7 +546,6 @@ def main(argv=None) -> int:
     R["temporal_validation"] = temporal_validation(final_pipe, X, y, period, g, method, a.folds)
     R["explanation_drift"] = explanation_drift(final_pipe, X, y, period, sample, background)
 
-    # ---------- 7. Xem xét thủ công ----------
     rules = build_rules(thresholds=thresholds, X_train=X, std_train=std_dev, p_train=p_cal, y_train=y,
                         high_risk_capacity=a.review_capacity_high, conformal_alpha=a.conformal_alpha)
     flags_dev = flag_cases(X, p_cal, rules, std_dev)
@@ -580,7 +558,6 @@ def main(argv=None) -> int:
     R["review_rules_summary"] = {k: v for k, v in rules.items() if k not in ("valid_ranges", "ood_bounds")}
     R["review_rules_summary"]["high_risk_flag_share_dev"] = float((p_cal >= rules["high_risk_threshold"]).mean())
 
-    # ---------- 8. Test (một lần) ----------
     if a.open_test:
         LOG.info("MỞ TẬP TEST (một lần)...")
         test = parts["test"]
@@ -636,7 +613,6 @@ def main(argv=None) -> int:
                                     repeats=a.repeats, scenarios=scen)
         R["robustness_test"] = summarize_curve(curve_t).to_dict(orient="records")
 
-    # ---------- 9. Đóng gói ----------
     version = (f"{'synthetic-' if not real else ''}{TASK}-{chosen.lower()}-"
                f"{datetime.now(timezone.utc):%Y%m%d}-{git_commit()}")
     R["model_version"] = version
@@ -670,10 +646,9 @@ def main(argv=None) -> int:
         prev["openings"].append(entry)
         write_json(lock_path, prev)
 
-    # ---------- báo cáo ----------
     write_json(out / "stage5_results.json", R)
     docs.mkdir(parents=True, exist_ok=True)
-    write_json(docs / "results.json", R)   # chỉ số liệu tổng hợp; backend /reports đọc file này
+    write_json(docs / "results.json", R)
     from ml.trust.report import write_report
     md = write_report(R, docs)
     LOG.info("Xong. Kết quả chi tiết: %s · Báo cáo: %s · Gói mô hình: %s", out, md, bundle_dir)

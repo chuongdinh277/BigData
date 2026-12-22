@@ -44,8 +44,7 @@ LOG = logging.getLogger("heartguard.chien.lightgbm")
 DEFAULT_GOLD = bucket_path("s3://heartguard-mimic-group11/gold/p1/v1/")
 DEFAULT_SPLIT = bucket_path("s3://heartguard-mimic-group11/splits/p1/v1/split_manifest.json")
 DEFAULT_OUT = "results/models/lightgbm.csv"
-# Nguồn: configs/splits.yaml. SHA256 là hash danh sách bệnh nhân theo split.
-LOCKED_SPLIT_SHA256 = locked_split_sha256("p1")  # configs/splits.yaml
+LOCKED_SPLIT_SHA256 = locked_split_sha256("p1")
 
 MEMBER = "chien"
 STRATEGY = "S1"
@@ -161,8 +160,6 @@ def tune_optuna(
             "n_estimators": trial.suggest_int("n_estimators", 100, 500, step=50),
             "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
             "max_depth": (depth := trial.suggest_int("max_depth", 3, 10)),
-            # Cây độ sâu d có tối đa 2^d lá: num_leaves lớn hơn không có tác dụng (GĐ4 từng chọn 101 lá
-            # với depth 6, tức chỉ dùng được 64). Ràng buộc để Optuna không phí lượt thử.
             "num_leaves": trial.suggest_int("num_leaves", 7, min(127, 2 ** depth)),
             "min_child_samples": trial.suggest_int("min_child_samples", 10, 100),
             "subsample": trial.suggest_float("subsample", 0.6, 1.0),
@@ -170,7 +167,6 @@ def tune_optuna(
             "colsample_bytree": trial.suggest_float("colsample_bytree", 0.6, 1.0),
             "reg_alpha": trial.suggest_float("reg_alpha", 1e-4, 10.0, log=True),
             "reg_lambda": trial.suggest_float("reg_lambda", 1e-3, 20.0, log=True),
-            # Không dùng thông tin val/test để tính class weight.
             "scale_pos_weight": trial.suggest_categorical("scale_pos_weight", [1.0, train_weight]),
         }
         pipeline = build_pipeline(numeric, categorical, jobs=jobs, params=params)

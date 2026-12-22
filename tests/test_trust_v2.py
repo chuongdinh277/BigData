@@ -18,13 +18,11 @@ def _probs(n=4000, prev=0.1, seed=0):
     return y, 1 / (1 + np.exp(-z))
 
 
-# ---------------------------------------------------------------- MT7: conformal + năng lực
 def test_conformal_coverage_per_class_on_fresh_data():
     y_cal, p_cal = _probs(seed=1)
     y_new, p_new = _probs(seed=2)
     conf = conformal_fit(y_cal, p_cal, alpha=0.1)
     rep = conformal_report(y_new, p_new, conf)
-    # bảo đảm 1 − α theo TỪNG lớp (sai lệch nhỏ do mẫu hữu hạn)
     assert rep["coverage_class0"] >= 0.87 and rep["coverage_class1"] >= 0.87
     assert abs(rep["share_ambiguous"] + rep["share_empty"] + rep["share_singleton"] - 1) < 1e-9
     in0, in1 = conformal_sets(p_new, conf)
@@ -34,7 +32,7 @@ def test_conformal_coverage_per_class_on_fresh_data():
 def test_capacity_caps_high_risk_share_and_adds_conformal_flag():
     y, p = _probs(prev=0.25, seed=3)
     X = pd.DataFrame({"age": np.full(len(y), 70.0), "creatinine_first": 1.0, "creatinine_missing": 0})
-    thr = {"low_medium": 0.05, "medium_high": float(np.quantile(p, 0.5))}   # ngưỡng F1 "quá thấp": 50% ca
+    thr = {"low_medium": 0.05, "medium_high": float(np.quantile(p, 0.5))}
     rules = build_rules(thresholds=thr, X_train=X, p_train=p, y_train=y, high_risk_capacity=0.15, conformal_alpha=0.1)
     assert rules["high_risk_threshold"] > thr["medium_high"]
     assert abs((p >= rules["high_risk_threshold"]).mean() - 0.15) < 0.01
@@ -45,7 +43,7 @@ def test_capacity_caps_high_risk_share_and_adds_conformal_flag():
     assert "CONFORMAL_AMBIGUOUS" in rows and "brier_scaled_ratio" in rows["CONFORMAL_AMBIGUOUS"]
     q = capacity_queue(flags, p, y, 0.10)
     assert q["n_reviewed"] == round(0.10 * len(y))
-    assert q["positive_rate_reviewed"] > y.mean()          # ưu tiên ca nguy cơ cao → tỷ lệ dương cao hơn nền
+    assert q["positive_rate_reviewed"] > y.mean()
 
 
 def test_capacity_does_not_change_threshold_when_under_capacity():
@@ -56,7 +54,6 @@ def test_capacity_does_not_change_threshold_when_under_capacity():
     assert rules["high_risk_threshold"] == thr["medium_high"]
 
 
-# ---------------------------------------------------------------- MT6: đa so sánh
 def test_adjust_pvalues_holm_and_bh():
     p = np.array([0.01, 0.04, 0.03, np.nan, 0.5])
     holm, bh = adjust_pvalues(p, "holm"), adjust_pvalues(p, "bh")
@@ -71,7 +68,7 @@ def test_subgroup_tests_find_miscalibrated_group_only():
     n = 6000
     g = rng.choice(["A", "B", "C"], n)
     p = rng.uniform(0.05, 0.4, n)
-    y = (rng.random(n) < np.where(g == "C", np.clip(p * 1.8, 0, 1), p)).astype(int)   # C bị đánh giá thấp
+    y = (rng.random(n) < np.where(g == "C", np.clip(p * 1.8, 0, 1), p)).astype(int)
     res = subgroup_tests(pd.DataFrame({"nhom": g}), y, p)
     t = pd.DataFrame(res["tests"]).set_index("group")
     assert t.loc["C", "p_oe_holm"] < 0.05 and t.loc["C", "oe_ratio"] > 1.3
@@ -79,7 +76,6 @@ def test_subgroup_tests_find_miscalibrated_group_only():
     assert "nhom = C" in res["summary"]["oe"]["significant_after_holm"]
 
 
-# ---------------------------------------------------------------- MT4: đặc trưng ngược chiều
 def test_contrary_explanation_detects_trend_signal():
     """creatinine_first ngược chiều nhưng cả họ đúng chiều và SHAP của first tăng theo mức xấu đi → H1+H2."""
     from trustworthy_ai.explain import contrary_explanations
@@ -90,7 +86,6 @@ def test_contrary_explanation_detects_trend_signal():
     rise = rng.exponential(0.3, n)
     mx = first + rise
     X = pd.DataFrame({"creatinine_first": first, "creatinine_max": mx, "creatinine_min": first * 0.95})
-    # mô hình "học" nguy cơ theo max và theo mức tăng: SHAP first âm theo first khi max cố định
     shap = pd.DataFrame({"creatinine_max": 0.9 * (mx - mx.mean()), "creatinine_first": 0.5 * (rise - rise.mean()),
                          "creatinine_min": 0.0 * first}, index=X.index)
     plaus = pd.DataFrame([{"feature": "creatinine_first", "concept": "creatinine", "verdict": "NGƯỢC CHIỀU",
@@ -101,7 +96,6 @@ def test_contrary_explanation_detects_trend_signal():
     assert row["verdict"] == "H1+H2"
 
 
-# ---------------------------------------------------------------- MT5: drift do cách ghi dữ liệu
 def test_history_window_check_and_category_shift():
     from trustworthy_ai.drift import category_shift, drift_attribution, history_window_check
 
@@ -110,8 +104,8 @@ def test_history_window_check_and_category_shift():
     for k, per in enumerate(["2008 - 2010", "2011 - 2013", "2014 - 2016"]):
         m = 800
         rows.append(pd.DataFrame({
-            "period": per, "n_prior_hf_adm": rng.poisson(0.3 + 0.6 * k, m),           # cửa sổ không giới hạn: tăng dần
-            "n_prior_adm_365d": rng.poisson(0.8, m),                                  # cửa sổ 365 ngày: đứng yên
+            "period": per, "n_prior_hf_adm": rng.poisson(0.3 + 0.6 * k, m),
+            "n_prior_adm_365d": rng.poisson(0.8, m),
             "admission_location_group": np.where(rng.random(m) < (0.6 if k < 2 else 0.0), "EMERGENCY ROOM",
                                                  "EMERGENCY_DEPT" if k == 2 else "CLINIC"),
             "age": rng.normal(70, 10, m)}))
@@ -122,10 +116,9 @@ def test_history_window_check_and_category_shift():
     cs = category_shift(ref, cur, "admission_location_group")
     assert "EMERGENCY_DEPT" in cs["new_categories"] and "EMERGENCY ROOM" in cs["vanished_categories"]
     att = drift_attribution(ref, cur, n_max=800)
-    assert att["full"] > 0.9 and att["without_history_and_coding"] < 0.65   # bỏ 2 nhóm → gần như hết drift
+    assert att["full"] > 0.9 and att["without_history_and_coding"] < 0.65
 
 
-# ---------------------------------------------------------------- MT8: MNAR + top SHAP
 def test_mask_mnar_only_hides_bad_values():
     from trustworthy_ai.robustness import UNITS, mask_mnar, units_for_families
 
@@ -136,12 +129,11 @@ def test_mask_mnar_only_hides_bad_values():
                       f"{lab}_max": rng.normal(1.2, 0.3, 2000), f"{lab}_missing": 0})
     Xm = mask_mnar(X, [f"lab:{lab}"], 1.0, np.random.default_rng(0))
     hidden = Xm[f"{lab}_first"].isna()
-    assert 0.2 < hidden.mean() < 0.3                         # đúng phần tư xấu
+    assert 0.2 < hidden.mean() < 0.3
     assert (Xm.loc[hidden, f"{lab}_missing"] == 1).all()
     assert units_for_families(["sinh_hieu", lab, "age"], k=2) == ["vitals", f"lab:{lab}"]
 
 
-# ---------------------------------------------------------------- MT1: ablation broadcast
 def test_maybe_broadcast_can_be_disabled(monkeypatch):
     pytest.importorskip("pyspark")
     from data_spark.common.session import maybe_broadcast
@@ -172,7 +164,6 @@ def test_weak_scaling_reads_sampled_inputs(monkeypatch):
     assert env["HG_EXPLICIT_BROADCAST"] == "0" and "autoBroadcastJoinThreshold=-1" in conf
 
 
-# ---------------------------------------------------------------- MT7: nhật ký append-only + danh tính người duyệt
 def test_audit_actor_and_append_only(monkeypatch, tmp_path):
     from dataclasses import replace
 
@@ -208,4 +199,4 @@ def test_audit_actor_and_append_only(monkeypatch, tmp_path):
             s.commit()
         s.rollback()
     with eng.begin() as conn, pytest.raises(Exception):
-        conn.execute(text("DELETE FROM review_audit"))          # SQL viết tay cũng bị trigger chặn
+        conn.execute(text("DELETE FROM review_audit"))

@@ -1,4 +1,3 @@
-# ---- DỮ LIỆU MIMIC: TUYỆT ĐỐI KHÔNG COMMIT (DUA PhysioNet) ----
 *.csv
 *.csv.gz
 *.parquet
@@ -10,25 +9,20 @@
 /data/
 mimic*/
 mlruns/
-# dữ liệu giả thì được phép (tạo lại bằng tools/)
 !sample_data/
 !sample_data/**
 sample_data/mimic_fake/
 sample_data/quality_fixture*/
 
-# ---- split_manifest chứa subject_id của MIMIC: không bao giờ commit ----
 **/split_manifest*.json
 
-# ---- Số liệu TỔNG HỢP được commit (không có dòng bệnh nhân, ô < 10 đã che) ----
 !results/**/*.csv
 results/benchmark/_features_*.md
 
-# ---- Đầu ra cục bộ (gói mô hình, báo cáo trung gian, log chạy) ----
 artifacts/
 reports/
 *.db
 
-# ---- Bí mật ----
 .env
 .env.*
 !.env.example
@@ -37,7 +31,6 @@ reports/
 credentials*
 .aws/
 
-# ---- Python / Node / Notebook ----
 __pycache__/
 *.py[cod]
 .venv/
@@ -51,20 +44,15 @@ dist/
 build/
 *.tsbuildinfo
 
-# ---- Spark ----
 spark-warehouse/
 metastore_db/
 derby.log
 
-# ---- IDE / hệ điều hành / công cụ ----
 .idea/
 .vscode/
-.claude/
 .DS_Store
 Thumbs.db
 
-# Báo cáo LaTeX: file biên dịch. Bảng/hình trong report/generated, report/figures do tools/build_report_assets.py
-# sinh từ results/ — commit bằng `git add -f` chỉ khi đã sinh từ dữ liệu thật (không commit bản --demo).
 report/*.aux
 report/*.bbl
 report/*.blg
@@ -75,7 +63,6 @@ report/*.out
 report/*.xdv
 report/*.synctex.gz
 report/main.pdf
-# Báo cáo chi tiết (docs/bao_cao_chi_tiet): chỉ giữ .tex và BaoCaoChiTiet_HeartGuardAI.pdf
 docs/bao_cao_chi_tiet/*.aux
 docs/bao_cao_chi_tiet/*.bbl
 docs/bao_cao_chi_tiet/*.blg
@@ -88,11 +75,12 @@ docs/bao_cao_chi_tiet/build.out
 docs/bao_cao_chi_tiet/main.pdf
 report/generated/
 report/figures/
-# Đặc tả giải pháp và báo cáo tuần (LaTeX): chỉ giữ .tex, hình và PDF chính thức
 docs/dac_ta_giai_phap/*.aux
 docs/dac_ta_giai_phap/*.bbl
 docs/dac_ta_giai_phap/*.blg
 docs/dac_ta_giai_phap/*.log
+docs/dac_ta_giai_phap/*.fls
+docs/dac_ta_giai_phap/*.fdb_latexmk
 docs/dac_ta_giai_phap/*.lof
 docs/dac_ta_giai_phap/*.lot
 docs/dac_ta_giai_phap/*.out
@@ -103,5 +91,6 @@ report/tuan/*.log
 report/tuan/*.out
 report/tuan/*.toc
 report/tuan/main.pdf
-# Gói nộp bài (tạo bằng git archive)
 /Nhom11_HeartGuardAI_NopBai.zip
+/nop_bai/
+~$*

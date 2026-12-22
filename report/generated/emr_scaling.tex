@@ -1,12 +1,14 @@
-\begin{table}[!t]
+\begin{table}[!tp]
 \centering\footnotesize
-\caption{Scale-out trên cụm Amazon EMR (YARN, mỗi node m4.large một executor 2 core): job đặc trưng P1, toàn cohort}\label{tab:emr_scaling}
+\caption{Mở rộng ra cụm Amazon EMR (YARN, mỗi node m4.large chạy một executor 2 lõi): job tạo đặc trưng P1 trên toàn cohort}\label{tab:emr_scaling}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrrrrr}
 \toprule
-Node & \multicolumn{1}{c}{Core} & \multicolumn{1}{c}{Số lần} & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Speedup} & \multicolumn{1}{c}{Hiệu suất} \\
+Node & \multicolumn{1}{c}{Số lõi} & \multicolumn{1}{c}{Số lần} & \multicolumn{1}{c}{Giây} & \multicolumn{1}{c}{Speedup} & \multicolumn{1}{c}{Hiệu suất} \\
 \midrule
 1 & 2 & 2 & 445,2 & 1,00 & 100\% \\
 2 & 4 & 2 & 269,3 & 1,65 & 83\% \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

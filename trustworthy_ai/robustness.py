@@ -28,9 +28,8 @@ CORE_LABS = ["creatinine", "bun", "sodium", "potassium", "chloride", "bicarbonat
              "hemoglobin", "hematocrit", "wbc", "platelet", "rdw"]
 SPECIAL_LABS = [lab for lab in LABS if lab not in CORE_LABS]
 
-# đơn vị che: tên → (cột giá trị, cột cờ thiếu)
 def _units() -> dict[str, tuple[list[str], str | None]]:
-    sufs = [s for s in SCHEMA["feature_columns"]["labs"]["suffixes"] if s != "_missing"]  # P2/P3 có thêm _last
+    sufs = [s for s in SCHEMA["feature_columns"]["labs"]["suffixes"] if s != "_missing"]
     u = {f"lab:{lab}": ([f"{lab}{s}" for s in sufs], f"{lab}_missing") for lab in LABS}
     u["vitals"] = (VITALS, "vitals_missing")
     for c in OMR:

@@ -30,7 +30,6 @@ def test_build_commands_order_and_flags():
     assert feat[1:3] == ["-m", "data_spark.features"]
     for flag in ("--labels", "--label-col", "--sample-frac", "--skip-verify", "--cohort", "--out"):
         assert flag in feat
-    # features chỉ ghi bản tạm; Gold chính thức chỉ có sau khi cổng chất lượng PASSED
     assert feat[feat.index("--out") + 1] == p["gold_p1_staging"] == p["gold_p1"] + "_staging"
     labels_cmd = dict(cmds)["labels"]
     assert labels_cmd == [] or labels_cmd[1:] == ["-m", "data_spark.labels"]
@@ -40,13 +39,13 @@ def test_gate_plan_only_promotes_passed_staging():
     p = pr.resolve_paths(CFG, "v1", None)
     ok = pr.gate_plan(p, staged=True, passed=True)
     assert ok["promote"] and ok["source"] == p["gold_p1_staging"]
-    assert ok["manifest"] == p["manifest"]                      # manifest đi cùng Gold chính thức
+    assert ok["manifest"] == p["manifest"]
 
     bad = pr.gate_plan(p, staged=True, passed=False)
     assert not bad["promote"], "Gold FAILED không bao giờ được thành Gold chính thức"
     assert bad["manifest"].startswith(p["gold_p1_staging"]), "manifest FAILED nằm cạnh bản tạm, không đè Gold cũ"
 
-    recheck = pr.gate_plan(p, staged=False, passed=False)       # chạy riêng --steps validate
+    recheck = pr.gate_plan(p, staged=False, passed=False)
     assert not recheck["promote"] and recheck["source"] == p["gold_p1"]
 
 
@@ -97,9 +96,9 @@ def test_dry_run_cli():
 
 def test_promote_replaces_gold_only_from_staging(spark, tmp_path):
     gold, staging = str(tmp_path / "gold" / "p1" / "v9"), str(tmp_path / "gold" / "p1" / "v9_staging")
-    spark.range(3).write.parquet(gold)                 # Gold cũ: 3 dòng
+    spark.range(3).write.parquet(gold)
     assert not pr._path_exists(spark, staging)
-    spark.range(5).write.parquet(staging)              # bản tạm mới: 5 dòng
+    spark.range(5).write.parquet(staging)
     assert pr._path_exists(spark, staging)
     pr._promote(spark, staging, gold)
     assert spark.read.parquet(gold).count() == 5
@@ -114,7 +113,6 @@ def test_validate_on_synthetic_gold(spark, tmp_path):
     for c in ("admittime", "prediction_time"):
         pdf[c] = pd.to_datetime(pdf[c])
     from data_spark import quality
-    # Gold giả sinh ngẫu nhiên có thể vượt khoảng hợp lệ; features thật đã lọc khoảng nên làm tương tự.
     gold = quality.null_invalid_values(spark.createDataFrame(pdf))
     gold_path = str(tmp_path / "gold_p1")
     gold.write.mode("overwrite").parquet(gold_path)
@@ -136,7 +134,7 @@ def test_validate_on_synthetic_gold(spark, tmp_path):
     assert all(c["ok"] for c in pr.cross_checks(summary, cohort_p1))
     assert qrep["checks"]["profile"]["status"] == "PASSED", qrep["checks"]["profile"]["duplicates"]
     assert qrep["checks"]["prediction_times"]["status"] == "PASSED", qrep["checks"]["prediction_times"]
-    assert qrep["checks"]["leakage"]["status"] == "NOT_CHECKED"  # chưa có lineage
+    assert qrep["checks"]["leakage"]["status"] == "NOT_CHECKED"
 
 
 def test_build_lineage_and_validate_on_synthetic_mimic(spark, tmp_path):

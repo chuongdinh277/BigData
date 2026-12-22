@@ -1,0 +1,39 @@
+\documentclass[border=0pt]{standalone}
+\input{common}
+\newcommand{\rf}[1]{\textcolor{navy}{\bfseries[#1]}}
+\begin{document}\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{7}{8.4}\selectfont, text=ink]
+\path[use as bounding box] (0,0) rectangle (18.1,7.9);
+\node[hdr] at (0,7.9) {CÁC HƯỚNG ĐÃ CÓ, HẠN CHẾ VÀ PHẦN HEARTGUARD AI BỔ SUNG};
+\node[hdr] at (13.5,7.9) {CHỌN CÔNG NGHỆ XỬ LÝ DỮ LIỆU};
+\def\ca{0}\def\cb{2.25}\def\cc{5.7}\def\cd{9.1}\def\ce{13.1}
+\fill[navy] (\ca,7.05) rectangle (\ce,7.55);
+\foreach \x/\t in {\ca/Hướng, \cb/Giải pháp tiêu biểu [nguồn], \cc/Hạn chế, \cd/HeartGuard AI bổ sung}
+ \node[anchor=west, text=white, font=\fontsize{7.2}{9}\selectfont\bfseries] at (\x+0.1,7.3) {\t};
+\foreach \i/\a/\b/\c/\d in {
+ 0/{Thang điểm lâm sàng suy tim}/{GWTG-HF \rf{1} cho tử vong trong viện; HOSPITAL \rf{2}, LACE \rf{3} cho tái nhập viện}/{ít biến; ROC-AUC khoảng 0,75 trên dữ liệu gốc, 0,60--0,72 khi kiểm định ngoài}/{114--146 đặc trưng từ 606,6 triệu dòng; so trên cùng tập bệnh nhân},
+ 1/{Học máy trên bệnh án điện tử}/{cây tăng cường so với hồi quy logistic \rf{4}}/{lợi thế của mô hình phức tạp hay bị đánh giá quá cao; chủ yếu báo AUC}/{bootstrap ghép cặp, luật chọn đặt trước; test mở sau khi chốt},
+ 2/{Tiền xử lý và lưu trữ MIMIC}/{MIMIC-Extract \rf{5} chạy trên \mbox{PostgreSQL}; lakehouse \rf{6}}/{một máy chủ; không tách lưu trữ và tính toán}/{Spark trên S3 và EMR; \mbox{Bronze--Silver--Gold}; lineage từng giá trị},
+ 3/{AI đáng tin cậy trong y tế}/{hiệu chuẩn \rf{7}; thiên lệch theo nhóm \rf{8}; hướng dẫn TRIPOD+AI \rf{9}}/{khuyến nghị và đánh giá riêng lẻ, chưa thành hệ thống chạy được}/{tám lớp kiểm chứng trong một thư viện; thẻ tin cậy, hàng đợi duyệt ca},
+ 4/{Giám sát drift}/{PSI từng biến; bộ phân loại miền \rf{10}}/{ngưỡng PSI cố định báo động giả khi lô nhỏ}/{ngưỡng theo cỡ lô; bảo trì dựa trên O/E và PR-AUC}}{
+ \pgfmathsetmacro{\yt}{7.05-\i*1.12}
+ \ifodd\i \fill[lbg] (\ca,\yt-1.12) rectangle (\ce,\yt); \fi
+ \node[anchor=north west, text width=2.05cm, font=\fontsize{7.2}{8.6}\selectfont\bfseries] at (\ca+0.1,\yt-0.14) {\a};
+ \node[anchor=north west, text width=3.25cm] at (\cb+0.1,\yt-0.14) {\b};
+ \node[anchor=north west, text width=3.2cm, text=gry] at (\cc+0.1,\yt-0.14) {\c};
+ \node[anchor=north west, text width=3.7cm, text=teal, font=\fontsize{7}{8.4}\selectfont\bfseries] at (\cd+0.1,\yt-0.14) {\d};
+ \draw[gry!40] (\ca,\yt-1.12) -- (\ce,\yt-1.12);}
+\foreach \i/\t/\s/\c/\p in {
+ 0/{pandas}/{không vượt RAM: hết bộ nhớ khi nạp labevents trên máy 32 GB}/red/pred,
+ 1/{PostgreSQL \rf{5}}/{vượt RAM nhưng chỉ một máy; phải nạp toàn bộ csv vào cơ sở dữ liệu}/orng/porng,
+ 2/{Dask}/{chạy được nhiều máy; ít công cụ xem kế hoạch truy vấn}/orng/porng,
+ 3/{Apache Spark \rf{11}: nhóm chọn}/{đọc thẳng S3, kiểm được physical plan, cùng mã cho một máy và cụm}/grn/pgrn}{
+ \pgfmathsetmacro{\yt}{7.55-\i*1.54}
+ \fill[\p] (13.5,\yt-1.42) rectangle (18.1,\yt);
+ \fill[\c] (13.5,\yt-1.42) rectangle (13.6,\yt);
+ \node[anchor=north west, text=\c, font=\fontsize{8}{9.5}\selectfont\bfseries] at (13.75,\yt-0.12) {\t};
+ \node[anchor=north west, text width=4.15cm] at (13.75,\yt-0.55) {\s};}
+\node[anchor=west, font=\fontsize{8.5}{10}\selectfont\bfseries] at (0,1.2) {$\rightarrow$ Mỗi hướng làm tốt một khâu; chưa có hệ thống nối từ dữ liệu thô tới dự đoán, có kiểm chứng ở từng khâu.};
+\draw[gry!50] (0,0.95) -- (18.1,0.95);
+\node[anchor=north west, text width=18.1cm, font=\fontsize{6.2}{7.6}\selectfont, text=gry, align=left, inner sep=0] at (0,0.85) {%
+\textbf{Nguồn:} [1] Peterson và cs., \textit{Circ. Cardiovasc. Qual. Outcomes}, 2010 \; [2] Donzé và cs., \textit{JAMA Intern. Med.}, 2013 \; [3] van Walraven và cs., \textit{CMAJ}, 2010 \; [4] Christodoulou và cs., \textit{J. Clin. Epidemiol.}, 2019 \; [5] Wang và cs., MIMIC-Extract, \textit{ACM CHIL}, 2020 \; [6] Armbrust và cs., Lakehouse, \textit{CIDR}, 2021 \; [7] Van Calster và cs., \textit{BMC Med.}, 2019 \; [8] Obermeyer và cs., \textit{Science}, 2019 \; [9] Collins và cs., TRIPOD+AI, \textit{BMJ}, 2024 \; [10] Rabanser và cs., \textit{NeurIPS}, 2019 \; [11] Zaharia và cs., Apache Spark, \textit{Commun. ACM}, 2016.};
+\end{tikzpicture}\end{document}

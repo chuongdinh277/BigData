@@ -4,7 +4,6 @@ import { api, num, pct } from "../api";
 import { useTask } from "../components/TaskContext";
 import { DemoNotice, DemoPill, ErrorBox, Kpis, Table } from "../components/ui";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = Record<string, any>;
 
 const PILLARS: [string, string, string][] = [
@@ -16,7 +15,6 @@ const PILLARS: [string, string, string][] = [
   ["Xem xét thủ công", "Máy không chắc thì ai quyết?", "/admin/reviews"],
 ];
 
-/** Tổng quan cổng quản trị: bảng so sánh 3 bài toán + hàng đợi + 6 trụ "đáng tin cậy". */
 export default function Dashboard() {
   const { tasks, error: ctxError } = useTask();
   const [rep, setRep] = useState<Record<string, R>>({});
@@ -68,7 +66,7 @@ export default function Dashboard() {
       <div className="card" style={{ marginBottom: 10 }}>
         <h2>Ba bài toán · mô hình đang phục vụ</h2>
         <Table head={["Bài", "Kết cục", "Mốc dự đoán", "Dev (lượt)", "Tỷ lệ dương", "Mô hình", "PR-AUC CV", "ROC-AUC CV", "PR-AUC test [CI95]", "F1 test", "Brier", "O/E", "Ngưỡng HIGH (gói đang phục vụ)", "Dữ liệu đánh giá"]} rows={rows} />
-        <p className="sub" style={{ margin: "6px 0 0" }}>CV: 5 fold theo bệnh nhân trên train+validation, trung bình ± độ lệch chuẩn. Test mở đúng một lần. O/E = tỷ lệ quan sát / dự đoán trung bình (1 = hiệu chuẩn đúng). Cột "Dữ liệu đánh giá" cho biết nguồn của các chỉ số; "Ngưỡng HIGH" lấy từ gói mô hình đang chạy trên web.</p>
+        <p className="sub" style={{ margin: "6px 0 0" }}>CV: 5 fold theo bệnh nhân trên train+validation, trung bình ± độ lệch chuẩn. Test chỉ mở sau khi chốt mô hình. O/E = tỷ lệ quan sát / dự đoán trung bình (1 = hiệu chuẩn đúng). Cột "Dữ liệu đánh giá" cho biết nguồn của các chỉ số; "Ngưỡng HIGH" lấy từ gói mô hình đang chạy trên web.</p>
       </div>
       {Object.keys(mon).length > 0 && (
         <div className="card" style={{ marginBottom: 10 }}>

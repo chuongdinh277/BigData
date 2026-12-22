@@ -1,5 +1,3 @@
-// Lớp gọi API duy nhất của frontend. Mọi URL đi qua /api/v1 (proxy Vite khi dev, nginx khi triển khai).
-
 export type Task = "p1" | "p2" | "p3";
 export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
 export type ReviewStatus = "PENDING" | "IN_REVIEW" | "REVIEWED" | "ESCALATED";
@@ -13,7 +11,6 @@ export interface TaskInfo {
   enabled: boolean;
   model_version: string | null;
   thresholds: { low_medium: number; medium_high: number } | null;
-  /** Gói mô hình huấn luyện trên dữ liệu GIẢ: xác suất, ngưỡng và giải thích không phải số thật. */
   demo?: boolean;
   error?: string | null;
 }
@@ -69,7 +66,6 @@ export interface PredictResult {
   threshold: number;
   risk_level: RiskLevel;
   review: { flag: boolean; reasons: string[]; priority: number; review_id: number | null };
-  /** Tập dự đoán conformal (Mondrian, mức phủ 90%): [0], [1], [0, 1] = không phân định, [] = rỗng; null nếu gói cũ. */
   conformal_set?: number[] | null;
   input_quality: InputQuality;
   explanation?: Explanation;
@@ -114,7 +110,6 @@ export interface PredictionRow {
   risk_level: RiskLevel;
   review_flag: boolean;
   created_at: string;
-  /** Kết cục thật đã ghi (1 = có biến cố, 0 = không), null nếu chưa biết. */
   outcome?: 0 | 1 | null;
 }
 
@@ -125,7 +120,6 @@ export interface PdfExtract {
   n_measurements: number;
   n_schema_fields: number;
   fields: Record<string, FeatureValue>;
-  /** Dòng gốc trong PDF của từng giá trị, để người dùng đối chiếu. */
   evidence: Record<string, string>;
   notes: string[];
   n_pages: number;
@@ -160,7 +154,6 @@ export interface Worklist {
   expected_events_total: number;
   expected_events_in_capacity: number;
   expected_capture_share: number | null;
-  /** Bằng chứng từ tập test V2 ở mức năng lực gần nhất. */
   validated_capture: { capacity: number; positives_captured_share: number; positive_rate_reviewed: number; positive_rate_not_reviewed: number } | null;
   columns_used: number;
   columns_expected: number;
@@ -174,7 +167,6 @@ export class ApiError extends Error {
   }
 }
 
-// Khoá cổng quản trị: giữ trong sessionStorage (mất khi đóng tab). Có thể bị chặn (chế độ riêng tư) → chỉ giữ trong bộ nhớ.
 const TOKEN_KEY = "hg_admin_token";
 let memoryToken: string | null = null;
 export const adminToken = {
@@ -191,7 +183,6 @@ export const adminToken = {
       if (t) sessionStorage.setItem(TOKEN_KEY, t);
       else sessionStorage.removeItem(TOKEN_KEY);
     } catch {
-      /* bộ nhớ trình duyệt bị chặn: dùng memoryToken */
     }
   },
 };
@@ -220,7 +211,6 @@ export const api = {
   cases: (t: Task) => call<DemoCase[]>(`/cases/${t}`),
   predict: (t: Task, case_id: string, features: Record<string, FeatureValue>) =>
     post<PredictResult>(`/predict/${t}`, { case_id, features, options: { explain: true, top_k: 10 } }),
-  // Gửi nguyên file PDF làm thân request; máy chủ chỉ đọc trong bộ nhớ, không lưu file
   extractPdf: (t: Task, file: File) =>
     call<PdfExtract>(`/extract/${t}`, { method: "POST", body: file, headers: { "Content-Type": "application/pdf" } }),
   worklist: (t: Task, file: File, capacity: number, save: boolean) =>
@@ -230,7 +220,6 @@ export const api = {
     post<{ input_quality: InputQuality; model_version: string }>(`/validate/${t}`, { features }),
   predictions: (t?: Task) => call<PredictionRow[]>(`/predictions${t ? `?task=${t}` : ""}`),
   prediction: (id: number) =>
-    // features chỉ có khi gọi bằng khoá quản trị (null ở cổng người dùng)
     call<{ id: number; case_id: string; task: Task; features: Record<string, FeatureValue> | null; result: PredictResult; review_id: number | null }>(
       `/predictions/${id}`,
     ),
@@ -244,12 +233,9 @@ export const api = {
   review: (id: number) => call<Review>(`/reviews/${id}`),
   updateReview: (id: number, body: { status: ReviewStatus; reviewer: string; decision?: string; note?: string }) =>
     call<Review>(`/reviews/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   report: (t: Task, kind: string) => call<Record<string, any>>(`/reports/${t}/${kind}`),
   figure: (t: Task, name: string) => `/api/v1/reports/${t}/figures/${name}`,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drift: (t: Task, records: Record<string, FeatureValue>[]) => post<Record<string, any>>(`/drift/${t}`, { records }),
-  // Giám sát sau triển khai (cổng quản trị): kết cục thật + drift dữ liệu/mô hình theo cửa sổ
   setOutcome: (id: number, label: 0 | 1, recorded_by: string, note?: string) =>
     call<{ prediction_id: number; label: number; created: boolean }>(`/predictions/${id}/outcome`, {
       method: "PUT",
@@ -258,17 +244,15 @@ export const api = {
   importOutcomes: (t: Task, file: File) =>
     call<{ matched_by: string; created: number; updated: number; n_not_found: number; not_found: string[]; n_invalid: number }>(
       `/outcomes/${t}/csv`, { method: "POST", body: file, headers: { "Content-Type": "text/csv" } }),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   monitoring: (t: Task, size = 200, mode: "batch" | "day" = "batch") => call<Record<string, any>>(`/monitoring/${t}?size=${size}&mode=${mode}`),
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = Record<string, any>;
 
-/** Cổng quản trị: mọi lời gọi cần khoá (X-Admin-Token) khi máy chủ bật ADMIN_TOKEN. */
 export const adminApi = {
   whoami: () => call<{ role: string; auth_enabled: boolean }>("/admin/whoami"),
   data: () => call<Json>("/admin/data"),
+  observability: () => call<Json>("/admin/observability"),
   models: () => call<Json[]>("/admin/models"),
   system: () => call<Json>("/admin/system"),
   audit: (limit = 200) => call<Json[]>(`/admin/audit?limit=${limit}`),

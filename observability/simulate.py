@@ -26,7 +26,6 @@ from make_synthetic_gold import make_gold  # noqa: E402
 T0 = pd.Timestamp("2180-01-01 00:00")
 
 
-# ------------------------------------------------------------------ lô sạch
 def clean_batch(contract: Contract, k: int, seed: int, rows: int = 2000) -> tuple[pd.DataFrame, dict, pd.Timestamp]:
     rng = np.random.default_rng(seed * 100_003 + k)
     n = int(max(200, rng.normal(rows, rows * 0.05)))
@@ -45,7 +44,6 @@ def clean_batch(contract: Contract, k: int, seed: int, rows: int = 2000) -> tupl
     return df, man, bt
 
 
-# ------------------------------------------------------------------ sự cố
 def _scale(df, cols, f):
     for c in cols:
         if c in df:
@@ -159,7 +157,7 @@ class Scenario:
     name: str
     true_cause: str
     pillar: str
-    fn: Callable | None      # None = lô không đến (trễ)
+    fn: Callable | None
     label: str = "Sự cố"
 
 
@@ -183,8 +181,6 @@ SCENARIOS = [
     Scenario("pipeline_failure", "pipeline_failure", "pipeline", inj_pipeline_failure, "Bước validate lỗi"),
 ]
 
-# ------------------------------------------------------------------ phương pháp đối chứng
-# B0: cổng chất lượng hiện có của pipeline (chạy khi ghi Gold); B1: B0 + PSI ngưỡng quy ước 0.25 mỗi lô.
 B0_CHECKS = {"missing_columns", "forbidden_columns", "duplicate_keys", "label_invalid", "prediction_time_offset",
              "key_nulls", "status", "failed_steps"}
 
@@ -199,12 +195,11 @@ def method_alerts(checks: list[dict], prof: dict, ref: Reference) -> dict[str, b
             "ours_no_window": any("@window" not in c["check"] for c in a), "ours": bool(a)}
 
 
-# ------------------------------------------------------------------ mô hình nhỏ để ước tính tác động
 class ScoreModel:
     def __init__(self, ref_df: pd.DataFrame, contract: Contract, seed: int = 0):
         import lightgbm as lgb
         self.cols = [c for c in contract.features if contract.columns[c] != "string" and c in ref_df]
-        half = np.arange(len(ref_df)) % 2 == 0          # học trên nửa, đặt ngưỡng trên nửa còn lại
+        half = np.arange(len(ref_df)) % 2 == 0
         X = self._X(ref_df)
         self.m = lgb.LGBMClassifier(n_estimators=150, learning_rate=.05, num_leaves=15, verbose=-1, random_state=seed)
         self.m.fit(X[half], ref_df[contract.label][half])
@@ -227,7 +222,6 @@ class ScoreModel:
                 "mean_score_change": round(float(s.mean() - self.ref_mean), 4)}
 
 
-# ------------------------------------------------------------------ một lần thử
 def build_reference(contract, slos, seed, rows=2000):
     nb = slos["reference"]["batches"]
     batches, mans = [], []
@@ -260,7 +254,7 @@ def run_trial(sc: Scenario, ref: Reference, model: ScoreModel | None, slos: dict
     inc = Incident(f"{sc.name}-{seed}", sc.name, sc.true_cause, occurred)
     first: dict[str, pd.Timestamp | None] = {m: None for m in ("B0_gates", "B1_gates_psi025", "ours_no_window", "ours")}
 
-    if sc.fn is None:   # lô không đến: bộ giám sát kiểm tra độ tươi mới theo chu kỳ
+    if sc.fn is None:
         now = last_arrival
         while now < occurred + 3 * interval:
             now = now + poll
@@ -304,8 +298,6 @@ def run_trial(sc: Scenario, ref: Reference, model: ScoreModel | None, slos: dict
             inc.diagnosed_at = arrival + pd.Timedelta(seconds=time.perf_counter() - t)
             inc.top_causes, inc.impact, inc.remediation = [h["cause"] for h in hyp], imp, rem
             if model and imp is not None:
-                # Tác động thật (chỉ đo được trong mô phỏng vì có bản sạch song sinh): tỷ lệ bệnh nhân bị đổi cờ
-                # cảnh báo hoặc mất dự đoán so với khi dữ liệu đúng.
                 ok = pd.Series(model.score(twin) >= model.thr, index=twin["hadm_id"].to_numpy())
                 dd = d.drop_duplicates("hadm_id") if "hadm_id" in d else d
                 bad = pd.Series(model.score(dd) >= model.thr, index=dd["hadm_id"].to_numpy()).reindex(ok.index)

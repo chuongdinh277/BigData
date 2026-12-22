@@ -90,7 +90,6 @@ def _audit_is_append_only(*_args):
     raise PermissionError("review_audit chỉ được thêm dòng, không được sửa/xóa")
 
 
-# Chặn ở tầng CSDL (kể cả SQL viết tay, không qua ORM): trigger từ chối UPDATE/DELETE trên review_audit
 _AUDIT_TRIGGERS = {
     "sqlite": [
         "CREATE TRIGGER IF NOT EXISTS review_audit_no_update BEFORE UPDATE ON review_audit "
@@ -125,8 +124,6 @@ def init_db() -> None:
                 for sql in stmts:
                     conn.exec_driver_sql(sql)
         return
-    # Nhiều worker uvicorn khởi động cùng lúc: tạo bảng/trigger đồng thời gây "tuple concurrently updated".
-    # Khoá advisory theo giao dịch → các worker tạo lần lượt (khoá tự nhả khi commit).
     with engine.begin() as conn:
         conn.exec_driver_sql("SELECT pg_advisory_xact_lock(724311)")
         Base.metadata.create_all(conn)
