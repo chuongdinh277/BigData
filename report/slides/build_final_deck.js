@@ -321,7 +321,7 @@ H(s, "Chênh lệch PR-AUC ngoài fold, tập phát triển", 7.75, 1.42, 5.0);
 H(s, "Luật chọn đặt trước", 7.75, 4.62, 5.0);
 FX(s, "select", 7.75, 5.12, "chọn A khi khoảng tin cậy của chênh lệch không chứa 0", 1.42);
 T(s, [{ text: "Chọn: ", options: { bold: true } }, { text: "P1 XGBoost · P2 LightGBM · P3 XGBoost", options: { bold: true, color: K.red } }], 7.75, 5.42, 5.0, 0.36, { fontSize: 16, valign: "middle" });
-T(s, "27 cấu hình = 3 họ × 3 cấu hình × 3 bài", 7.75, 5.8, 5.0, 0.32, { fontSize: 14, color: K.grey, valign: "middle" });
+T(s, "9 cấu hình dò trên P1, bộ tốt nhất chạy cả 3 bài", 7.75, 5.8, 5.0, 0.32, { fontSize: 14, color: K.grey, valign: "middle" });
 MEAN(s, "Lựa chọn dựa trên bằng chứng thống kê, không dựa vào chênh lệch ngẫu nhiên giữa các lần chia.");
 
 // 12 ----------------------------------------------------------------
